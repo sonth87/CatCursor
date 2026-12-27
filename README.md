@@ -2,18 +2,20 @@
 <div align="center">
   <img src="docs/images/icon.png" alt="Cat Cursor app icon" width="96" height="96">
   <h1>Cat Cursor</h1>
-  <p>A little cat that chases your Mac pointer, catches what you drag, and falls asleep when you stop.</p>
+  <p>A little animal that chases your pointer, catches what you drag, and falls asleep when you stop. For macOS, with a Windows beta.</p>
   <p>
-    <a href="https://github.com/0xlau/CatCursor/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/0xlau/CatCursor?color=21564d&amp;label=download"></a>
-    <a href="https://github.com/0xlau/CatCursor/actions/workflows/macos.yml"><img alt="macOS build" src="https://github.com/0xlau/CatCursor/actions/workflows/macos.yml/badge.svg?branch=main"></a>
+    <a href="https://github.com/sonth87/CatCursor/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sonth87/CatCursor?color=21564d&amp;label=download"></a>
+    <a href="https://github.com/sonth87/CatCursor/actions/workflows/macos.yml"><img alt="macOS build" src="https://github.com/sonth87/CatCursor/actions/workflows/macos.yml/badge.svg?branch=main"></a>
     <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-353535?logo=apple">
-    <a href="#license"><img alt="MIT for the macOS app" src="https://img.shields.io/badge/macOS_app-MIT-d79626"></a>
+    <img alt="Windows 10 or later, beta" src="https://img.shields.io/badge/Windows-beta-0078d4">
+    <a href="#license"><img alt="MIT for the app code" src="https://img.shields.io/badge/app_code-MIT-d79626"></a>
   </p>
   <p>
-    <strong><a href="https://github.com/0xlau/CatCursor/releases/latest/download/CatCursor-macOS-universal.dmg">Download for Mac ↓</a></strong>
+    <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-macOS-universal.dmg">Download for Mac ↓</a></strong>
+    · <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe">Windows beta ↓</a></strong>
     · <a href="README.zh-CN.md">简体中文</a>
-    · <a href="https://github.com/0xlau/CatCursor/issues/new?template=bug.yml">Report a bug</a>
-    · <a href="https://github.com/0xlau/CatCursor/issues/new?template=idea.yml">Suggest a feature</a>
+    · <a href="https://github.com/sonth87/CatCursor/issues/new?template=bug.yml">Report a bug</a>
+    · <a href="https://github.com/sonth87/CatCursor/issues/new?template=idea.yml">Suggest a feature</a>
   </p>
   <img src="docs/images/demo.gif" width="880" alt="The orange tabby meows, the black cat chases the pointer and swats at a click.">
 </div>
@@ -35,95 +37,121 @@
 
 ## About
 
-Cat Cursor lives in your menu bar. Move slowly to take a walk, flick the pointer across your desktop to start a chase, or drag a window and watch the paws hold on. The transparent overlay lets clicks and drops reach the app underneath.
+Cat Cursor lives in your menu bar, or in the tray on Windows. Move slowly to take a walk, flick the pointer across your desktop to start a chase, or drag a window and watch the paws hold on. The transparent overlay lets clicks and drops reach the app underneath.
 
-**Built with** Swift, AppKit, SwiftUI, WebKit and Canvas. The cats and their animation engine are the work of [@bitan_builds](https://x.com/bitan_builds). This independent macOS companion is inspired by the [original Cat cursor playground](https://cat-cursor-xi.vercel.app/#play).
+<img src="docs/images/animals.png" width="880" alt="Fifteen of the animals, among them a hamster, a buffalo, a tiger, a cat, a dragon, a snake, a unicorn and a crab.">
+
+- **43 looks**: the twelve animals of the zodiac with their relatives, cats, dogs and a crab. Each moves and sounds in its own way.
+- **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
+- **A studio on the Mac**: change the coat, eyes, ears, tail, accessories and speech bubble, throw a random coat and keep the ones you like.
+
+This project builds on [0xlau/CatCursor](https://github.com/0xlau/CatCursor). The original cats and their animation engine are the work of [@bitan_builds](https://x.com/bitan_builds), inspired by the [Cat cursor playground](https://cat-cursor-xi.vercel.app/#play). **Built with** Swift, AppKit, SwiftUI and WebKit on the Mac, Rust and Tauri on Windows, and Canvas on both.
 
 ## Getting started
 
+### macOS
+
 One download works on **Apple silicon and Intel Macs running macOS Sonoma 14 or later**.
 
-1. Download the [DMG](https://github.com/0xlau/CatCursor/releases/latest/download/CatCursor-macOS-universal.dmg) or [ZIP](https://github.com/0xlau/CatCursor/releases/latest/download/CatCursor-macOS-universal.zip).
+1. Download the [DMG](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-macOS-universal.dmg) or [ZIP](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-macOS-universal.zip).
 2. Open the disk image or extract the ZIP. Drag **Cat Cursor.app** to **Applications**.
-3. Open **Cat Cursor**. Look for a cat face in the menu bar. There is no Dock window.
+3. Open **Cat Cursor**. Look for an animal's face in the menu bar. There is no Dock window.
 
-> **Starting with v1.0.2**, the official DMG and the app in both downloads are signed by **PEIQIANG LIU** (Developer ID team `ZK7D6M3F8L`) and notarized by Apple. The original v1.0.0 used an ad hoc signature. Local development builds are still ad hoc signed.
+> These builds are **not signed with a Developer ID and not notarized by Apple**, so macOS blocks the first launch. If you trust the download, open **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**.
+
+### Windows (beta)
+
+For 64-bit **Windows 10 and 11**.
+
+1. Download the [installer](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe) and run it.
+2. Look for the Cat Cursor icon in the tray, possibly behind the **^** arrow. Click it to choose an animal, an effect, its density and the size, or to quit.
+
+> The installer is **not signed**, so SmartScreen may warn. If you trust the download, choose **More info → Run anyway**. The Windows version is new and barely tested. It has no studio yet and does not hide the system pointer. [Tell us what goes wrong](https://github.com/sonth87/CatCursor/issues).
 
 <details>
 <summary>Verify your download</summary>
 
-Save [SHA256SUMS](https://github.com/0xlau/CatCursor/releases/latest/download/SHA256SUMS) beside the file from the same release. For the DMG, run the following in Terminal. Substitute `.zip` for `.dmg` if needed.
+Save [SHA256SUMS](https://github.com/sonth87/CatCursor/releases/latest/download/SHA256SUMS) beside the file from the same release. For the DMG, run the following in Terminal. Substitute `.zip` for `.dmg` if needed.
 
 ```sh
 cd ~/Downloads
 grep '  CatCursor-macOS-universal[.]dmg$' SHA256SUMS | shasum -a 256 -c -
 ```
 
-The result should end in `OK`. Checksums verify file integrity, not developer identity.
+The result should end in `OK`. On Windows, compare the output of this command in PowerShell with the line in the file:
+
+```powershell
+Get-FileHash $HOME\Downloads\CatCursor-Windows-x64-setup.exe
+```
+
+Checksums verify file integrity, not developer identity.
 
 </details>
 
 ## Usage
 
-<img align="right" width="340" alt="Cat Cursor settings with the two cat portraits, three sliders and the pointer switch" src="docs/images/settings.png">
+<img align="right" width="420" alt="The studio: a black cat on its stage, sliders for size, opacity, gap and speed, and the gallery of animals below" src="docs/images/settings.png">
 
-Click the **cat face → Settings…** to pick a coat, adjust the size and gap, or hide the system pointer. Changes are saved automatically.
+On the Mac, click the **face in the menu bar → Customize…** to open the studio. Pick an animal, change how it looks, choose a paw effect, and set the size, gap and speed. Changes are saved automatically. **⌃⌥⌘C** shows or hides the animal.
 
-**Try a chase.** Turn off **Hide system pointer**, drag **Max follow speed** to the left, then move the arrow quickly. Your cat runs to catch up. Move the slider all the way right for instant tracking.
+**Try a chase.** Drag **Max follow speed** to the left, then move the pointer quickly. Your animal runs to catch up. Move the slider all the way right for instant tracking.
 
-While you drag, the paws stay at the actual grab point. Let go to restore your preferred speed and spacing. To stop the app, choose **Quit** from the cat menu.
+While you drag, the paws stay at the actual grab point. To stop the app, choose **Quit** from the menu.
 
 <br clear="right">
 
-| Try this | What the cat does |
+| Try this | What it does |
 | --- | --- |
-| Move slowly, then quickly | Walks, runs and bounds |
+| Move slowly, then quickly | Walks, runs and bounds; snakes and dragons undulate |
 | Click, right-click or middle-click | Swats with one paw or both |
-| Hold and drag | Reaches with both front paws and steps with the back legs |
-| Scroll | Rolls along with the wheel or trackpad |
-| Change output volume | Meows visually on supported audio devices |
+| Hold and drag | Holds on with its front paws |
+| Scroll | Rolls or digs along with the wheel or trackpad |
+| Change output volume (Mac) | Calls out: meows, barks, moos, roars… |
 | Shake gently or vigorously | Purrs and turns, or spins and tumbles |
-| Launch another app | Briefly shows a waiting animation |
-| Leave the pointer still, then move | Sits down, naps and wakes up |
+| Launch another app (Mac) | Briefly shows a waiting animation |
+| Leave the pointer still, then move | Plays, sits down, naps and wakes up |
 
-**Privacy.** Both cats and their animations are bundled for offline use. The app observes pointer position, button state, scrolling, app launches and output volume changes. It does not inspect dragged files, record audio, collect typed text or send usage analytics. It can temporarily show the system pointer over its own controls. Other apps and macOS can override cursor hiding.
+**Privacy.** Everything is bundled for offline use. The app observes pointer position, button state and scrolling, and on the Mac also app launches, output volume changes and how many keys were pressed, never which ones. It does not inspect dragged files, record audio, collect typed text or send usage analytics.
 
 ## Building from source
 
-Use a Mac with Xcode 26 or later, Swift 6.2 or later and the Xcode command-line tools.
+**macOS**: a Mac with Xcode 26 or later, Swift 6.2 or later and the Xcode command-line tools.
 
 ```sh
-git clone https://github.com/0xlau/CatCursor.git
+git clone https://github.com/sonth87/CatCursor.git
 cd CatCursor
 swift test
 ./scripts/build.sh
 open "dist/Cat Cursor.app"
 ```
 
-Run `./scripts/package.sh` to generate the universal DMG, ZIP and checksums in `dist/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the rendering tests and the [macOS workflow](.github/workflows/macos.yml) for release checks.
+Run `./scripts/package.sh` to generate the universal DMG, ZIP and checksums in `dist/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the rendering tests.
+
+**Windows**: Rust and Node. The steps are in [windows/README.md](windows/README.md).
 
 ## Roadmap
 
-- [x] Click-through tracking, dragging, gestures and two coats
-- [x] English and Simplified Chinese settings
-- [ ] More accessible high-contrast pointer options
-- [x] Developer ID signing and notarization
+- [x] The twelve zodiac animals, paw effects and a studio
+- [x] First Windows beta
+- [ ] A studio on Windows
+- [ ] Signed downloads for both systems
 
 ## Contributing
 
-Small, focused contributions are welcome. Start with the [development guide](CONTRIBUTING.md) or [open an issue](https://github.com/0xlau/CatCursor/issues).
+Small, focused contributions are welcome. Start with the [development guide](CONTRIBUTING.md) or [open an issue](https://github.com/sonth87/CatCursor/issues).
 
 ## License
 
-The macOS integration is available under the [MIT License](LICENSE). The original cat designs and animation engine are redistributed with permission and are not covered by this MIT license. See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and scope.
+The app code is available under the [MIT License](LICENSE). The original cat designs and animation engine are redistributed with permission and are not covered by this MIT license. See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and scope.
 
 ## Contact
 
-[0xlau](https://github.com/0xlau) · [Issues and feedback](https://github.com/0xlau/CatCursor/issues) · [Releases](https://github.com/0xlau/CatCursor/releases)
+[sonth87](https://github.com/sonth87) · [Issues and feedback](https://github.com/sonth87/CatCursor/issues) · [Releases](https://github.com/sonth87/CatCursor/releases)
 
 ## Acknowledgments
 
-- Thank you to **[@bitan_builds](https://x.com/bitan_builds)** for the cats, their expressive animation and the [playground](https://cat-cursor-xi.vercel.app/#play) that inspired this Mac project.
+- Thank you to **[0xlau](https://github.com/0xlau)** for the [Mac app](https://github.com/0xlau/CatCursor) this project builds on.
+- Thank you to **[@bitan_builds](https://x.com/bitan_builds)** for the cats, their expressive animation and the [playground](https://cat-cursor-xi.vercel.app/#play) that inspired it all.
 - README adapted from [Best-README-Template](https://github.com/othneildrew/Best-README-Template) by [@othneildrew](https://github.com/othneildrew).
 
 <p align="right"><a href="#readme-top">Back to top ↑</a></p>

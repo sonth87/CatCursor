@@ -26,7 +26,9 @@ Run `swift test`, `node Tests/WebKit/TestOverlay.cjs`, `node Tests/WebKit/TestCo
 
 ## Releasing
 
-Update `VERSION` and `docs/release.md` together. Run `./scripts/package.sh` and check both archives. After the main branch passes, push a new annotated tag matching `v$(cat VERSION)`. Never reuse a published version tag.
+Update `VERSION`, the versions in `windows/src-tauri/tauri.conf.json` and `windows/src-tauri/Cargo.toml`, and `docs/release.md` together. Run `./scripts/package.sh` and check both archives. After the main branch passes, push a new annotated tag matching `v$(cat VERSION)`. Never reuse a published version tag.
+
+In this repository the tag starts [release.yml](.github/workflows/release.yml), which publishes unsigned downloads for macOS and Windows. The signing described below only runs in the upstream repository `0xlau/CatCursor`.
 
 The standard macOS 26 Intel runner builds both CPU slices. **Actions → macOS → Run workflow** adds an optional Apple silicon compatibility run with Xcode 27. Local builds, branches and pull requests use ad hoc signatures. Only a pushed version tag for the current main commit can start the official signing job.
 

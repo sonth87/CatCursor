@@ -1,9 +1,14 @@
-name: Windows prototype
+name: Windows
 
 on:
   push:
-    branches: [windows-prototype]
+    branches: [main]
+    paths: ['windows/**', 'Resources/**', 'ThirdParty/**', '.github/workflows/windows.yml']
+  pull_request:
+    branches: [main]
+    paths: ['windows/**', 'Resources/**', 'ThirdParty/**', '.github/workflows/windows.yml']
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

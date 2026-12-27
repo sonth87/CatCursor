@@ -62,6 +62,7 @@ func checkInput() {
   precondition(Set(CatStyle.builtins.map(\.id)).count == CatStyle.builtins.count)
   precondition(CatStyle.zodiac.map(\.id).sorted() == CatStyle.builtins.map(\.id).sorted())
   m.selectedStyleId = "marmalade"
+  m.language = "en"  // the names below are the English ones, whatever the system speaks
   precondition(m.currentStyle.isBuiltin && m.currentStyle.displayTitle == "Marmalade")
 
   // Editing built-in forks "My Marmalade"

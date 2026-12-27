@@ -1,4 +1,4 @@
-# Cat Cursor for Windows (prototype)
+# Cat Cursor for Windows (beta)
 
 An animal that follows the pointer, its paw effects, its voice, and a tray menu to change them. There is no studio window yet.
 
@@ -16,6 +16,6 @@ npx @tauri-apps/cli@2 icon ../docs/images/icon.png
 npx @tauri-apps/cli@2 build
 ```
 
-GitHub builds the same installer for every push to `windows-prototype` (artifact `cat-cursor-windows`). It is not signed, so Windows warns before running it.
+GitHub builds the same installer for changes on `main` (artifact `cat-cursor-windows`) and for every release. It is not signed, so Windows warns before running it.
 
 The drawing code in `ThirdParty` has its own terms: see [the notices](../THIRD_PARTY_NOTICES.md).

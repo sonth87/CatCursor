@@ -1,0 +1,82 @@
+name: Release
+
+# Unsigned downloads for macOS and Windows. The upstream repository signs its own in macos.yml.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository != '0xlau/CatCursor'
+    name: Tag, versions and main agree
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          [[ "$(jq -r .version windows/src-tauri/tauri.conf.json)" == "$version" ]]
+          grep -qx "version = \"$version\"" windows/src-tauri/Cargo.toml
+          test "$(git rev-parse HEAD)" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+
+  mac:
+    needs: check
+    name: macOS · universal, ad hoc signed
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift test
+      - run: scripts/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cat-cursor-macos
+          path: |
+            dist/CatCursor-macOS-universal.dmg
+            dist/CatCursor-macOS-universal.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  windows:
+    needs: check
+    uses: ./.github/workflows/windows.yml
+
+  publish:
+    needs: [mac, windows]
+    name: Publish GitHub Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: files
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd files
+          mv ./*-setup.exe CatCursor-Windows-x64-setup.exe
+          sha256sum CatCursor-macOS-universal.dmg CatCursor-macOS-universal.zip CatCursor-Windows-x64-setup.exe > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Cat Cursor $GITHUB_REF_NAME" \
+            --notes-file ../docs/release.md -R "$GITHUB_REPOSITORY" \
+            CatCursor-macOS-universal.dmg CatCursor-macOS-universal.zip CatCursor-Windows-x64-setup.exe SHA256SUMS
