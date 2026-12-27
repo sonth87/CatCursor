@@ -45,7 +45,9 @@ Cat Cursor lives in your menu bar, or in the tray on Windows. Move slowly to tak
 - **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
 - **A studio on the Mac**: change the coat, eyes, ears, tail, accessories and speech bubble, throw a random coat and keep the ones you like.
 
-This project builds on [0xlau/CatCursor](https://github.com/0xlau/CatCursor). The original cats and their animation engine are the work of [@bitan_builds](https://x.com/bitan_builds), inspired by the [Cat cursor playground](https://cat-cursor-xi.vercel.app/#play). **Built with** Swift, AppKit, SwiftUI and WebKit on the Mac, Rust and Tauri on Windows, and Canvas on both.
+The idea, the original cats and their animation engine come from [@bitan_builds](https://x.com/bitan_builds) and the [Cat cursor playground](https://cat-cursor-xi.vercel.app/#play).
+
+**Built with** Swift, AppKit, SwiftUI and WebKit on the Mac, Rust and Tauri on Windows, and Canvas on both.
 
 ## Getting started
 
@@ -150,8 +152,7 @@ The app code is available under the [MIT License](LICENSE). The original cat des
 
 ## Acknowledgments
 
-- Thank you to **[0xlau](https://github.com/0xlau)** for the [Mac app](https://github.com/0xlau/CatCursor) this project builds on.
-- Thank you to **[@bitan_builds](https://x.com/bitan_builds)** for the cats, their expressive animation and the [playground](https://cat-cursor-xi.vercel.app/#play) that inspired it all.
+- Thank you to **[@bitan_builds](https://x.com/bitan_builds)** for the cats, their expressive animation and the [playground](https://cat-cursor-xi.vercel.app/#play) that inspired this project.
 - README adapted from [Best-README-Template](https://github.com/othneildrew/Best-README-Template) by [@othneildrew](https://github.com/othneildrew).
 
 <p align="right"><a href="#readme-top">Back to top ↑</a></p>

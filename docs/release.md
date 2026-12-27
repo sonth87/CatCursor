@@ -1,4 +1,8 @@
-**The whole zodiac has moved in, and there is a first beta for Windows.**
+**Housekeeping after 1.1.0: the Mac app has a new identifier. The animals and effects are unchanged.**
+
+**On a Mac, quit the previous version before you open this one.** macOS sees it as a different app, so settings and saved coats start afresh, and opening at login has to be switched on again. The Windows beta keeps its settings.
+
+What is in it since 1.1.0:
 
 - **43 looks**: rats, oxen, big cats, dragons, a snake, horses, goats, apes, birds, dogs, pigs, new cats and a crab. Each has its own way of moving and its own voice.
 - **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
@@ -20,4 +24,4 @@ The Windows version was built and its page tested automatically, but it has hard
 
 [Installation](https://github.com/sonth87/CatCursor#getting-started) · [中文安装指南](https://github.com/sonth87/CatCursor/blob/main/README.zh-CN.md#安装)
 
-Built on [0xlau/CatCursor](https://github.com/0xlau/CatCursor). The original cats and their animation engine are by [@bitan_builds](https://x.com/bitan_builds) and are not covered by the MIT license: [credits and notices](https://github.com/sonth87/CatCursor/blob/main/THIRD_PARTY_NOTICES.md).
+The idea, the original cats and their animation engine are by [@bitan_builds](https://x.com/bitan_builds). The cats and the engine are not covered by the MIT license: [credits and notices](https://github.com/sonth87/CatCursor/blob/main/THIRD_PARTY_NOTICES.md).

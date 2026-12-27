@@ -6,7 +6,7 @@ work="$(mktemp -d)"
 trap 'rm -r "$work"' EXIT
 app="$work/Probe.app"
 ditto "dist/Cat Cursor.app" "$app"
-plutil -replace CFBundleIdentifier -string "io.github.0xlau.CatCursorProbe.$(uuidgen)" "$app/Contents/Info.plist"
+plutil -replace CFBundleIdentifier -string "io.github.sonth87.CatCursorProbe.$(uuidgen)" "$app/Contents/Info.plist"
 cp Tests/WebKit/Smoke.swift "$work/main.swift"
 sources=()
 for f in Sources/CatCursor/*/*.swift; do

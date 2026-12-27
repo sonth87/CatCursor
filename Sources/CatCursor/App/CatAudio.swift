@@ -22,7 +22,7 @@ enum CatSoundEffect: String, CaseIterable, Sendable {
 final class CatAudio: @unchecked Sendable {
   static let shared = CatAudio()
 
-  private let queue = DispatchQueue(label: "io.github.0xlau.CatCursor.audio", qos: .userInteractive)
+  private let queue = DispatchQueue(label: "io.github.sonth87.CatCursor.audio", qos: .userInteractive)
   /// One recording: every animal has a voice of its own size, and calls differ a little from time to time.
   private struct Take: Hashable {
     var effect: CatSoundEffect

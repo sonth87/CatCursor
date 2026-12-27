@@ -28,17 +28,6 @@ Run `swift test`, `node Tests/WebKit/TestOverlay.cjs`, `node Tests/WebKit/TestCo
 
 Update `VERSION`, the versions in `windows/src-tauri/tauri.conf.json` and `windows/src-tauri/Cargo.toml`, and `docs/release.md` together. Run `./scripts/package.sh` and check both archives. After the main branch passes, push a new annotated tag matching `v$(cat VERSION)`. Never reuse a published version tag.
 
-In this repository the tag starts [release.yml](.github/workflows/release.yml), which publishes unsigned downloads for macOS and Windows. The signing described below only runs in the upstream repository `0xlau/CatCursor`.
+The tag starts [release.yml](.github/workflows/release.yml). It checks that the versions agree and that the tag is the current main commit, builds both systems and publishes them in one release. The downloads are not signed: the Mac app has an ad hoc signature and is not notarized. Never commit signing keys or certificates.
 
-The standard macOS 26 Intel runner builds both CPU slices. **Actions → macOS → Run workflow** adds an optional Apple silicon compatibility run with Xcode 27. Local builds, branches and pull requests use ad hoc signatures. Only a pushed version tag for the current main commit can start the official signing job.
-
-### Release credentials
-
-The upstream repository restricts the `personal-developer-id` GitHub environment to tags matching `v*`. Only the signing step receives its secrets. The signing job has read-only repository access. The separate publishing job has write permission but no Apple credentials.
-
-- `PERSONAL_CERT_P12` and `PERSONAL_CERT_PASSWORD` hold the base64-encoded, password-protected PKCS#12 identity and its password.
-- `PERSONAL_NOTARY_KEY`, `PERSONAL_NOTARY_KEY_ID` and `PERSONAL_NOTARY_ISSUER` hold the base64-encoded App Store Connect API key and its identifiers.
-
-Only use the personal Developer ID Application identity for team `ZK7D6M3F8L`. The workflow checks the issuer fingerprint, imports a single identity into a temporary keychain, verifies both slices and requests Apple notarization for the app and DMG separately. A certificate renewal must keep the same team and subject. Never commit credentials or use an organization identity as a fallback.
-
-Run `CHECK_GATEKEEPER=1 scripts/verify-distribution.sh /path/to/release-files` on a Mac to verify the signed, stapled archives for the checked-out version. Local development packages are expected to fail this release-only check.
+The standard macOS 26 Intel runner builds both CPU slices. **Actions → macOS → Run workflow** adds an optional Apple silicon compatibility run with Xcode 27.

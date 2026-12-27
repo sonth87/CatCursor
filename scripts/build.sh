@@ -62,7 +62,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleExecutable</key><string>CatCursor</string>
-  <key>CFBundleIdentifier</key><string>io.github.0xlau.CatCursor</string>
+  <key>CFBundleIdentifier</key><string>io.github.sonth87.CatCursor</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleName</key><string>Cat Cursor</string>
   <key>CFBundleDisplayName</key><string>Cat Cursor</string>
@@ -78,17 +78,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist" "$resources"/*.lproj/Localizable.strings
-case "${SIGN_MODE:-development}" in
-  development) codesign --force --sign - --timestamp=none "$app" ;;
-  personal)
-    identity='Developer ID Application: PEIQIANG LIU (ZK7D6M3F8L)'
-    flags=(--force --options runtime --timestamp --sign "$identity")
-    if [[ -n "${SIGNING_KEYCHAIN:-}" ]]; then flags+=(--keychain "$SIGNING_KEYCHAIN"); fi
-    codesign "${flags[@]}" "$app"
-    scripts/verify-identity.sh "$app"
-    ;;
-  *) echo "Unsupported signing mode" >&2; exit 1 ;;
-esac
+codesign --force --sign - --timestamp=none "$app"
 scripts/verify.sh "$app"
 if [[ -e 'dist/Cat Cursor.app' ]]; then
   mv 'dist/Cat Cursor.app' "$work/previous.app"

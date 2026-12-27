@@ -45,7 +45,7 @@ func checkInput() {
 }
 
 @MainActor func checkModelAndLocalization() {
-  let suiteName = "io.github.0xlau.CatCursorModelProbe.\(UUID().uuidString)"
+  let suiteName = "io.github.sonth87.CatCursorModelProbe.\(UUID().uuidString)"
   let defs = UserDefaults(suiteName: suiteName)!
   defer { defs.removePersistentDomain(forName: suiteName) }
 
@@ -191,7 +191,7 @@ func checkInput() {
 
 /// Random coats survive a restart, can be kept, and old saved styles still open.
 @MainActor func checkCompanionModel() {
-  let suiteName = "io.github.0xlau.CatCursorCompanionProbe.\(UUID().uuidString)"
+  let suiteName = "io.github.sonth87.CatCursorCompanionProbe.\(UUID().uuidString)"
   let defs = UserDefaults(suiteName: suiteName)!
   defer { defs.removePersistentDomain(forName: suiteName) }
   CatLang.setLanguage("en")
@@ -574,7 +574,7 @@ checkModelAndLocalization()
 checkCompanionModel()
 agent.asleep = true
 let suite = Bundle.main.bundleIdentifier!
-precondition(suite.hasPrefix("io.github.0xlau.CatCursorProbe."))
+precondition(suite.hasPrefix("io.github.sonth87.CatCursorProbe."))
 UserDefaults.standard.set(false, forKey: CatPrefs.hideCursor)
 Task { @MainActor in
   do {

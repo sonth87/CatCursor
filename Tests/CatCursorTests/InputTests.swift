@@ -50,7 +50,7 @@ final class InputTests: XCTestCase {
 
   @MainActor
   func testStylesForkOnEditAndLocalization() {
-    let suiteName = "io.github.0xlau.CatCursorTests.\(UUID().uuidString)"
+    let suiteName = "io.github.sonth87.CatCursorTests.\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suiteName)!
     defer { defaults.removePersistentDomain(forName: suiteName) }
 

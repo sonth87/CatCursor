@@ -44,7 +44,9 @@ Cat Cursor 用一个支持点击穿透的透明浮窗，让小动物跟着鼠标
 - **7 种脚下特效**：光带、闪电、火焰、冰雪、震波、暗影和星尘，疏密可调。
 - **Mac 版自定义工作室**：可更改毛色、眼睛、耳朵、尾巴、配饰和气泡文字，也可以随机生成花纹并保存。
 
-本项目基于 [0xlau/CatCursor](https://github.com/0xlau/CatCursor)。最初的小猫与动画引擎由 [@bitan_builds](https://x.com/bitan_builds) 创作，灵感来自 [Cat cursor 网页](https://cat-cursor-xi.vercel.app/#play)。Mac 版使用 Swift、AppKit、SwiftUI 和 WebKit，Windows 版使用 Rust 和 Tauri。
+本应用的创意、最初的小猫与动画引擎均来自 [@bitan_builds](https://x.com/bitan_builds) 及其 [Cat cursor 网页](https://cat-cursor-xi.vercel.app/#play)。
+
+Mac 版使用 Swift、AppKit、SwiftUI 和 WebKit，Windows 版使用 Rust 和 Tauri。
 
 ## 安装
 
@@ -146,7 +148,6 @@ open "dist/Cat Cursor.app"
 ## 联系与致谢
 
 - 维护者 [sonth87](https://github.com/sonth87) · [反馈与建议](https://github.com/sonth87/CatCursor/issues) · [发布记录](https://github.com/sonth87/CatCursor/releases)
-- 感谢 **[0xlau](https://github.com/0xlau)** 开发了本项目所基于的 [Mac 应用](https://github.com/0xlau/CatCursor)。
 - 感谢原作者 **[@bitan_builds](https://x.com/bitan_builds)** 创作了这两只猫和灵动的动画。[原版 Cat cursor](https://cat-cursor-xi.vercel.app/#play) 是这个项目的灵感来源。
 - 本文档采用 [@othneildrew](https://github.com/othneildrew) 的 [Best-README-Template](https://github.com/othneildrew/Best-README-Template) 结构。
 

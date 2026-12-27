@@ -6,7 +6,7 @@ plist="$app/Contents/Info.plist"
 binary="$app/Contents/MacOS/CatCursor"
 test -x "$binary"
 test "$(plutil -extract CFBundleShortVersionString raw "$plist")" = "$(cat VERSION)"
-test "$(plutil -extract CFBundleIdentifier raw "$plist")" = io.github.0xlau.CatCursor
+test "$(plutil -extract CFBundleIdentifier raw "$plist")" = io.github.sonth87.CatCursor
 test "$(plutil -extract LSUIElement raw "$plist")" = true
 if xcrun -f actool >/dev/null 2>&1; then
   test -s "$app/Contents/Resources/Assets.car"
