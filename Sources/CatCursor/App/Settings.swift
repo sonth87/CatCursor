@@ -328,7 +328,7 @@ struct CatSettings: View {
 
           WrappingFlowLayout(spacing: 6) {
             ForEach(CatPreviewAct.allCases) { clip in
-              Button(clip.label(for: style.species.family)) {
+              Button(clip.label(for: style.species)) {
                 stageAct = clip
                 actTrigger += 1
                 if let sfx = clip.soundEffect {
@@ -359,15 +359,15 @@ struct CatSettings: View {
                   .contentShape(Rectangle())
               }
               .buttonStyle(.plain)
-              .help(CatLang.tr(tab.key, for: style.species.family))
-              .accessibilityLabel(CatLang.tr(tab.key, for: style.species.family))
+              .help(CatLang.tr(tab.key, for: style.species))
+              .accessibilityLabel(CatLang.tr(tab.key, for: style.species))
               .accessibilityAddTraits(active ? .isSelected : [])
             }
           }
 
           VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 8) {
-              Text(CatLang.tr(Self.tabs[selectedTab].key, for: style.species.family))
+              Text(CatLang.tr(Self.tabs[selectedTab].key, for: style.species))
                 .font(.system(size: 15, weight: .bold))
               Spacer()
               Button {
@@ -429,7 +429,7 @@ struct CatSettings: View {
       stylesGallerySection
         .padding(.top, 12)
     }
-    .frame(minWidth: 910, minHeight: 685)
+    .frame(minWidth: 910, minHeight: 713)
     .background(look.page)
     .foregroundStyle(.black)
     .preferredColorScheme(.light)
@@ -544,6 +544,24 @@ struct CatSettings: View {
       .padding(.horizontal, 20)
 
       ScrollViewReader { proxy in
+        // The signs of the zodiac: a press brings that kind of animal into view
+        ScrollView(.horizontal, showsIndicators: false) {
+          HStack(spacing: 4) {
+            if let mine = model.customStyles.last {
+              signChip(CatLang.tr("sign.mine"), active: !current.isBuiltin) {
+                withAnimation { proxy.scrollTo(mine.id, anchor: .leading) }
+              }
+            }
+            ForEach(CatSpecies.Family.allCases, id: \.order) { sign in  // not by name: "tiger" is a style, too
+              signChip(sign.label, active: current.isBuiltin && current.species.family == sign) {
+                guard let first = CatStyle.zodiac.first(where: { $0.species.family == sign }) else { return }
+                withAnimation { proxy.scrollTo(first.id, anchor: .leading) }
+              }
+            }
+          }
+          .padding(.horizontal, 20)
+        }
+
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 8) {
             ForEach(model.allDisplayStyles) { item in
@@ -595,6 +613,24 @@ struct CatSettings: View {
   }
 }
 
+extension CatSettings {
+  fileprivate func signChip(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Text(title)
+        .font(.system(size: 11.5, weight: active ? .bold : .medium))
+        .lineLimit(1)
+        .fixedSize()
+        .padding(.horizontal, 10)
+        .frame(height: 22)
+        .background(Capsule().fill(active ? model.look.accent : model.look.card))
+        .foregroundStyle(active ? model.look.onAccentInk : .black)
+        .contentShape(Capsule())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(active ? .isSelected : [])
+  }
+}
+
 // MARK: - Tabs 0..4: Appearance, Face, Shape, Extras, Sticker
 
 private struct CatStyleEditorTabView: View {
@@ -616,7 +652,7 @@ private struct CatStyleEditorTabView: View {
     _ range: ClosedRange<Double>
   ) -> some View {
     PlayfulSlider(
-      label: CatLang.tr(titleKey),
+      label: CatLang.tr(titleKey, for: model.currentStyle.species),
       iconKind: icon,
       look: model.look,
       style: model.currentStyle,
@@ -626,7 +662,8 @@ private struct CatStyleEditorTabView: View {
   }
 
   private func swatch(_ titleKey: String, _ keyPath: WritableKeyPath<CatStyle, String>) -> some View {
-    ColorSwatchBar(label: CatLang.tr(titleKey), look: model.look, hex: styleBinding(keyPath))
+    ColorSwatchBar(
+      label: CatLang.tr(titleKey, for: model.currentStyle.species), look: model.look, hex: styleBinding(keyPath))
   }
 
   private func pictureTile(
@@ -733,7 +770,7 @@ private struct CatStyleEditorTabView: View {
 
         // Visual pattern selector
         VStack(alignment: .leading, spacing: 6) {
-          Text(CatLang.tr("edit.pattern", for: s.species.family))
+          Text(CatLang.tr("edit.pattern", for: s.species))
             .font(.system(size: 12.5, weight: .semibold))
           LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
             ForEach(s.species.patterns) { pat in
@@ -814,7 +851,7 @@ private struct CatStyleEditorTabView: View {
         if !model.savedPatterns.isEmpty { savedPatternGrid }
 
         swatch("edit.mainColour", \.fur)
-        if s.pattern != .solid || s.species == .crab {
+        if s.pattern != .solid || ![.cat, .dog].contains(s.species.family) {
           swatch("edit.secondColour", \.fur2)
         }
         if s.species != .crab {
@@ -859,9 +896,9 @@ private struct CatStyleEditorTabView: View {
           slider("edit.crabClaws", .extras, \.tail, 0.4...1.35)
         } else {
           slider("edit.head", .head, \.head, 0.8...1.25)
-          slider("edit.ears", .ears, \.ears, 0.55...1.45)
-          slider("edit.tail", .tail, \.tail, 0.4...1.35)
-          slider("edit.fluff", .fluff, \.fluff, 0.7...2.4)
+          if s.species != .snake { slider("edit.ears", .ears, \.ears, 0.55...1.45) }
+          if s.species.hasTail { slider("edit.tail", .tail, \.tail, 0.4...1.35) }
+          if s.species.hasFluff { slider("edit.fluff", .fluff, \.fluff, 0.7...2.4) }
         }
 
       case 3:  // Extras (Accessories & Trail Powers)
@@ -913,11 +950,18 @@ private struct CatStyleEditorTabView: View {
                 if pwr != .none { onPreviewPower() }
               } label: {
                 VStack(spacing: 4) {
-                  Image(systemName: pwr.symbol)
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(active ? look.onAccentInk : Color.catHex(s.accent))
-                    .shadow(color: .black.opacity(0.25), radius: 0.6)
-                    .frame(height: 30)
+                  if let picture = thumbs.powerImage(pwr, for: s) {
+                    Image(nsImage: picture)
+                      .resizable()
+                      .interpolation(.high)
+                      .scaledToFit()
+                      .frame(width: 50, height: 42)
+                  } else {
+                    Image(systemName: pwr.symbol)
+                      .font(.system(size: 19, weight: .semibold))
+                      .foregroundStyle(active ? look.onAccentInk : .black.opacity(0.45))
+                      .frame(height: 42)
+                  }
                   Text(pwr.label)
                     .font(.system(size: 10, weight: active ? .bold : .medium))
                     .lineLimit(2)
@@ -936,7 +980,9 @@ private struct CatStyleEditorTabView: View {
         }
 
         if s.power != .none {
-          swatch("edit.powerColour", \.accent)
+          ColorSwatchBar(
+            label: CatLang.tr("edit.powerColour"), look: look, hex: styleBinding(\.powerColor),
+            natural: CatLang.tr("edit.powerNatural"))
           PlayfulSlider(
             label: CatLang.tr("edit.powerOpacity"),
             iconKind: .opacity,
@@ -947,6 +993,20 @@ private struct CatStyleEditorTabView: View {
               get: { s.powerOpacity },
               set: { v in
                 model.editCurrentStyle { $0.powerOpacity = v }
+                onPreviewPower()
+              }
+            )
+          )
+          PlayfulSlider(
+            label: CatLang.tr("edit.powerDensity"),
+            iconKind: .density,
+            look: look,
+            style: s,
+            range: 0.25...2.0,
+            value: Binding(
+              get: { s.powerDensity },
+              set: { v in
+                model.editCurrentStyle { $0.powerDensity = v }
                 onPreviewPower()
               }
             )
@@ -1018,7 +1078,7 @@ private struct CatStyleEditorTabView: View {
                 .background(RoundedRectangle(cornerRadius: 10).fill(look.tile))
             }
             .buttonStyle(.plain)
-            .help(CatLang.tr("move.meow", for: s.species.family))
+            .help(CatLang.tr("move.meow", for: s.species))
           }
         }
 
@@ -1172,6 +1232,7 @@ private struct CatPointerTabView: View {
 
 private struct CatCursorTabView: View {
   @ObservedObject var model: CatModel
+  @ObservedObject var thumbs = CatThumbStore.shared
   var onPreviewToy: () -> Void
 
   private func toggle(_ key: String, _ binding: Binding<Bool>) -> some View {
@@ -1213,7 +1274,7 @@ private struct CatCursorTabView: View {
 
       // Idle Toys 6-tile visual picker
       VStack(alignment: .leading, spacing: 6) {
-        Text(CatLang.tr("toy.title", for: model.currentStyle.species.family))
+        Text(CatLang.tr("toy.title", for: model.currentStyle.species))
           .font(.system(size: 12.5, weight: .semibold))
 
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
@@ -1224,9 +1285,11 @@ private struct CatCursorTabView: View {
               if item != .none { onPreviewToy() }
             } label: {
               VStack(spacing: 2) {
-                Image(nsImage: IdleToyArtwork.image(for: item, side: 44, accentHex: look.accentHex))
+                Image(nsImage: thumbs.toyImage(item, for: model.currentStyle, accentHex: look.accentHex))
+                  .resizable()
+                  .interpolation(.high)
                   .frame(width: 44, height: 44)
-                Text(item.label(for: model.currentStyle.species.family))
+                Text(item.label(for: model.currentStyle.species))
                   .font(.system(size: 10.5, weight: active ? .bold : .medium))
                   .lineLimit(2)
                   .multilineTextAlignment(.center)
@@ -1242,7 +1305,7 @@ private struct CatCursorTabView: View {
           }
         }
 
-        Text(CatLang.tr("toy.note", for: model.currentStyle.species.family))
+        Text(CatLang.tr("toy.note", for: model.currentStyle.species))
           .font(.system(size: 11.5))
           .foregroundStyle(.black.opacity(0.62))
           .fixedSize(horizontal: false, vertical: true)
@@ -1302,7 +1365,7 @@ private struct CatCursorTabView: View {
 
       Text(CatLang.tr("cursor.reactsTitle"))
         .font(.system(size: 12.5, weight: .bold))
-      Text(CatLang.tr("reacts.summary", for: model.currentStyle.species.family))
+      Text(CatLang.tr("reacts.summary", for: model.currentStyle.species))
         .font(.system(size: 11.5))
         .lineSpacing(3.5)
         .foregroundStyle(.black.opacity(0.66))

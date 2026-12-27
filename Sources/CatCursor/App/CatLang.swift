@@ -44,10 +44,12 @@ enum CatLang {
     return value
   }
 
-  /// Wording for one kind of animal ("move.roll.dog"), falling back to the cat's ("move.roll").
-  static func tr(_ key: String, for family: CatSpecies.Family) -> String {
-    let own = "\(key).\(family.rawValue)"
-    return currentPack.strings[own] ?? english.strings[own] ?? tr(key)
+  /// Wording for one animal ("move.meow.rooster") or its kind ("move.meow.bird"), falling back to the cat's ("move.meow").
+  static func tr(_ key: String, for species: CatSpecies) -> String {
+    for own in ["\(key).\(species.rawValue)", "\(key).\(species.family.rawValue)"] {
+      if let found = currentPack.strings[own] ?? english.strings[own] { return found }
+    }
+    return tr(key)
   }
 
   // MARK: - Language Packs
@@ -123,9 +125,11 @@ enum CatLang {
       "edit.itsColour": "Accessory colour",
       "edit.power": "Trail power",
       "edit.powerColour": "Power colour",
+      "edit.powerNatural": "Natural",
       "edit.powerOpacity": "Trail opacity",
-      "edit.powerLength": "Trail length",
-      "edit.powerScale": "Trail width",
+      "edit.powerLength": "How long it stays",
+      "edit.powerScale": "Effect size",
+      "edit.powerDensity": "Sparse or dense",
       "edit.edgeWidth": "Edge width",
       "edit.edgeColour": "Edge colour",
       "edit.says": "Says",
@@ -185,6 +189,7 @@ enum CatLang {
       "wear.santa": "Santa hat",
       "wear.cape": "Cape",
       "power.none": "None",
+      "power.light": "Light ribbon",
       "power.lightning": "Lightning",
       "power.fire": "Fire",
       "power.ice": "Ice",
@@ -265,7 +270,7 @@ enum CatLang {
       "reacts.summary.dog": "• Move: runs after the pointer, tongue out, tail wagging\n• Click: gives a paw, or pounces with both\n• Drag: carries it along in its mouth\n• Scroll: digs a hole\n• Shake gently or hard: rolls over for a belly rub, or chases its own tail\n• Volume: barks (huskies howl). Left alone it sniffs, bows to play, sits, then sploots and sleeps",
       "reacts.summary.crab": "• Move: scuttles sideways, always facing you\n• Click: snips with the left, right or both claws\n• Drag: hangs on by one claw\n• Scroll: steps from side to side\n• Shake gently or hard: dances with its claws, or lands on its back\n• Volume: raises both claws and clacks. Left alone it blows bubbles, then buries itself in the sand",
       "word.meow": "MEOW!",
-    ]
+    ].merging(animalsEnglish) { own, _ in own }
   )
 
   static let vietnamese = CatLanguagePack(
@@ -337,11 +342,13 @@ enum CatLang {
       "edit.fluff": "Độ bông đuôi",
       "edit.wearing": "Đang đeo",
       "edit.itsColour": "Màu phụ kiện",
-      "edit.power": "Hiệu ứng vệt đuôi",
+      "edit.power": "Hiệu ứng dưới chân",
       "edit.powerColour": "Màu hiệu ứng",
+      "edit.powerNatural": "Màu tự nhiên",
       "edit.powerOpacity": "Độ đậm (Opacity)",
-      "edit.powerLength": "Độ dài dải vệt",
-      "edit.powerScale": "Độ rộng dải vệt",
+      "edit.powerLength": "Lưu lại bao lâu",
+      "edit.powerScale": "Độ lớn hiệu ứng",
+      "edit.powerDensity": "Thưa hay dày",
       "edit.edgeWidth": "Độ dày viền sticker",
       "edit.edgeColour": "Màu viền",
       "edit.says": "Tiếng kêu",
@@ -401,6 +408,7 @@ enum CatLang {
       "wear.santa": "Mũ Noel",
       "wear.cape": "Áo choàng",
       "power.none": "Không",
+      "power.light": "Vệt sáng",
       "power.lightning": "Tia sét",
       "power.fire": "Lửa",
       "power.ice": "Băng tuyết",
@@ -486,7 +494,7 @@ enum CatLang {
       "reacts.summary.dog": "• Di chuột: chạy theo, thè lưỡi, vẫy đuôi\n• Click chuột: bắt tay trái, phải hoặc chồm cả hai chân\n• Kéo giữ chuột: ngậm tha đi\n• Cuộn trang: đào đất\n• Lắc chuột nhẹ / mạnh: lăn ra ngửa bụng hoặc đuổi theo đuôi mình\n• Đổi âm lượng: sủa (husky thì hú). Để yên thì ngửi ngửi, rủ chơi, ngồi, rồi nằm bẹp ngủ",
       "reacts.summary.crab": "• Di chuột: bò ngang, mặt luôn hướng về bạn\n• Click chuột: kẹp càng trái, phải hoặc cả hai\n• Kéo giữ chuột: đu theo bằng một càng\n• Cuộn trang: lắc qua lắc lại\n• Lắc chuột nhẹ / mạnh: múa càng hoặc lật ngửa\n• Đổi âm lượng: giơ hai càng dọa. Để yên thì nhả bong bóng, rồi vùi mình xuống cát",
       "word.meow": "MEO!",
-    ]
+    ].merging(animalsVietnamese) { own, _ in own }
   )
 
   static let chineseSimplified = CatLanguagePack(
@@ -560,9 +568,11 @@ enum CatLang {
       "edit.itsColour": "配饰颜色",
       "edit.power": "拖尾特效",
       "edit.powerColour": "特效颜色",
+      "edit.powerNatural": "自然色",
       "edit.powerOpacity": "拖尾不透明度",
-      "edit.powerLength": "拖尾长度",
-      "edit.powerScale": "拖尾宽度",
+      "edit.powerLength": "停留时间",
+      "edit.powerScale": "特效大小",
+      "edit.powerDensity": "疏密程度",
       "edit.edgeWidth": "贴纸描边宽度",
       "edit.edgeColour": "描边颜色",
       "edit.says": "气泡文字",
@@ -622,6 +632,7 @@ enum CatLang {
       "wear.santa": "圣诞帽",
       "wear.cape": "披风",
       "power.none": "无",
+      "power.light": "光带",
       "power.lightning": "闪电",
       "power.fire": "火焰",
       "power.ice": "冰雪",
@@ -702,7 +713,7 @@ enum CatLang {
       "reacts.summary.dog": "• 移动：吐着舌头摇着尾巴追过来\n• 点击：伸出左爪、右爪，或双爪扑\n• 拖拽：用嘴叼着走\n• 滚动：刨坑\n• 轻摇 / 猛摇：翻肚皮，或追自己的尾巴\n• 音量变化：汪汪叫（哈士奇会嚎叫）。没人理时会闻一闻、邀你玩、坐下，然后趴着睡着",
       "reacts.summary.crab": "• 移动：横着走，脸始终朝向你\n• 点击：夹左钳、右钳或双钳\n• 拖拽：用一只钳子吊着\n• 滚动：左右横移\n• 轻摇 / 猛摇：挥钳跳舞，或四脚朝天\n• 音量变化：举起双钳示威。没人理时会吐泡泡，然后埋进沙里",
       "word.meow": "喵！",
-    ]
+    ].merging(animalsChinese) { own, _ in own }
   )
 
   static let japanese = CatLanguagePack(

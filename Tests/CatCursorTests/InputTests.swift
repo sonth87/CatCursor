@@ -56,7 +56,7 @@ final class InputTests: XCTestCase {
 
     CatLang.setLanguage("en")
     let model = CatModel(defaults: defaults)
-    XCTAssertEqual(CatStyle.builtins.map(\.id), ["midnight", "marmalade", "siamese"])
+    XCTAssertEqual(CatStyle.builtins.prefix(3).map(\.id), ["midnight", "marmalade", "siamese"])
 
     model.selectedStyleId = "marmalade"
     XCTAssertTrue(model.currentStyle.isBuiltin)

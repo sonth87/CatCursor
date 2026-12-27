@@ -57,17 +57,45 @@ enum CatPattern: String, CaseIterable, Identifiable, Codable {
   var label: String { CatLang.tr("pattern.\(rawValue)") }
 }
 
-/// Which animal follows the pointer. Raw values are the names used by critters.js.
+/// Which animal follows the pointer. Raw values are the names used by critters.js and menagerie.js.
 enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
-  case cat, sphynx, corgi, husky, poodle, dachshund, crab
+  case mouse, hamster, capybara
+  case buffalo, cow, dairycow, gaur, yak
+  case tiger, panther, leopard, jaguar, cheetah, lion
+  case cat, sphynx
+  case asiandragon, eurodragon
+  case snake
+  case horse, unicorn
+  case goat, sheep
+  case monkey, chimp, gorilla
+  case chick, rooster, hen, turkey, peacock, ostrich
+  case corgi, husky, poodle, dachshund
+  case pig, boar
+  case crab
   var id: String { rawValue }
 
-  enum Family: String, Sendable { case cat, dog, crab }
+  /// The twelve signs in their order, the cat being the fourth as in Vietnam, and whoever is not one of them.
+  enum Family: String, CaseIterable, Identifiable, Sendable {
+    case rat, ox, tiger, cat, dragon, snake, horse, goat, monkey, bird, dog, pig, crab
+    var id: String { rawValue }
+    var label: String { CatLang.tr("sign.\(rawValue)") }
+    var order: Int { Self.allCases.firstIndex(of: self) ?? 0 }
+  }
   var family: Family {
     switch self {
+    case .mouse, .hamster, .capybara: return .rat
+    case .buffalo, .cow, .dairycow, .gaur, .yak: return .ox
+    case .tiger, .panther, .leopard, .jaguar, .cheetah, .lion: return .tiger
     case .cat, .sphynx: return .cat
+    case .asiandragon, .eurodragon: return .dragon
+    case .snake: return .snake
+    case .horse, .unicorn: return .horse
+    case .goat, .sheep: return .goat
+    case .monkey, .chimp, .gorilla: return .monkey
+    case .chick, .rooster, .hen, .turkey, .peacock, .ostrich: return .bird
+    case .corgi, .husky, .poodle, .dachshund: return .dog
+    case .pig, .boar: return .pig
     case .crab: return .crab
-    default: return .dog
     }
   }
 
@@ -76,47 +104,99 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
     case .cat: return [.solid, .tabby, .tuxedo, .patches, .points, .spots, .random]
     case .dog: return [.breed, .solid, .tuxedo, .patches, .points, .spots, .random]
     case .crab: return [.solid, .tabby, .spots, .random]
+    case .bird, .snake, .dragon: return [.breed, .solid, .tuxedo, .patches, .spots, .random]
+    default: return [.breed, .solid, .tabby, .tuxedo, .patches, .points, .spots, .random]
     }
   }
 
+  /// Only cats and dogs come with different ears; everybody else has the ears of their kind.
   var earStyles: [CatEarStyle] {
     switch family {
     case .cat: return [.upright, .folded, .curled, .foldLeft, .foldRight, .airplane]
     case .dog: return [.upright, .floppy, .folded, .foldLeft, .foldRight]
-    case .crab: return []
+    default: return []
     }
   }
 
-  var defaultWord: String {
+  /// What the sliders of the Shape tab can change on this animal.
+  var hasTail: Bool { ![.capybara, .chimp, .gorilla, .chick, .snake, .asiandragon, .crab].contains(self) }
+
+  var hasFluff: Bool { ![.capybara, .chimp, .gorilla, .pig, .snake, .crab].contains(self) }
+
+  /// The word in its speech bubble: a key of the language packs.
+  private var wordKey: String {
     switch self {
-    case .cat, .sphynx: return "MEOW!"
-    case .husky: return "AWOOO!"
-    case .crab: return "CLACK!"
-    default: return "WOOF!"
+    case .mouse, .hamster: return "word.mouse"
+    case .capybara: return "word.capybara"
+    case .asiandragon, .eurodragon: return "word.dragon"
+    case .goat, .sheep, .chick, .rooster, .hen, .turkey, .peacock, .ostrich, .pig, .boar, .husky:
+      return "word.\(rawValue)"
+    default: return family == .cat ? "word.meow" : "word.\(family.rawValue)"
     }
   }
+  var defaultWord: String { CatLang.english.strings[wordKey] ?? "MEOW!" }
 
   /// What it says when the user never changed the word.
-  var localizedWord: String {
-    switch self {
-    case .cat, .sphynx: return CatLang.tr("word.meow")
-    case .husky: return CatLang.tr("word.husky")
-    case .crab: return CatLang.tr("word.crab")
-    default: return CatLang.tr("word.dog")
-    }
-  }
+  var localizedWord: String { CatLang.tr(wordKey) }
 
   /// The same event sounds different from every animal.
   func voice(_ effect: CatSoundEffect) -> CatSoundEffect {
     switch (family, effect) {
     case (.dog, .meow): return self == .husky ? .howl : .bark
     case (.dog, .purr): return .pant
-    case (.dog, .roll): return .dig
     case (.crab, .tapLeft), (.crab, .tapRight): return .snip
     case (.crab, .meow): return .clack
     case (.crab, .purr): return .bubbles
     case (.crab, .roll): return .scuttle
+    case (.rat, .meow): return self == .capybara ? .whistle : .squeak
+    case (.ox, .meow): return .moo
+    case (.tiger, .meow): return .roar
+    case (.dragon, .meow): return .dragonRoar
+    case (.snake, .meow), (.snake, .purr): return .hiss
+    case (.snake, .roll): return .slither
+    case (.horse, .meow): return .neigh
+    case (.goat, .meow): return self == .sheep ? .baa : .bleat
+    case (.monkey, .meow): return self == .gorilla ? .chest : .hoot
+    case (.bird, .meow):
+      switch self {
+      case .chick: return .cheep
+      case .rooster: return .crow
+      case .turkey: return .gobble
+      case .peacock: return .peacock
+      case .ostrich: return .boom
+      default: return .cluck
+      }
+    case (.pig, .meow): return .oink
+    case (.dragon, .roll), (.dragon, .purr): return .flap
+    case (.pig, .purr): return .munch
+    case (.rat, .purr), (.rat, .roll): return self == .capybara ? .bubbles : effect == .purr ? .munch : self == .hamster ? .scuttle : .dig
+    case (.ox, .purr), (.horse, .purr), (.goat, .purr), (.monkey, .purr): return .munch
+    case (.bird, .purr): return self == .chick ? .cheep : .flap
+    case (.dog, .roll), (.ox, .roll), (.horse, .roll), (.pig, .roll), (.bird, .roll), (.tiger, .roll): return .dig
     default: return effect
+    }
+  }
+
+  /// Big animals sound deep and hollow, small ones high and thin.
+  var voiceSize: CatVoiceSize {
+    switch self {
+    case .corgi: return CatVoiceSize(pitch: 1.12, body: 1.05)
+    case .dachshund: return CatVoiceSize(pitch: 1.25, body: 1.1)
+    case .poodle: return CatVoiceSize(pitch: 1.5, body: 1.2)
+    case .hamster: return CatVoiceSize(pitch: 0.82)
+    case .buffalo: return CatVoiceSize(pitch: 0.86, body: 0.92)
+    case .gaur: return CatVoiceSize(pitch: 0.78, body: 0.86)
+    case .yak: return CatVoiceSize(pitch: 0.72, body: 0.88)
+    case .dairycow: return CatVoiceSize(pitch: 1.06)
+    case .lion: return CatVoiceSize(pitch: 0.86, body: 0.93)
+    case .tiger: return CatVoiceSize(pitch: 0.95, body: 0.97)
+    case .leopard: return CatVoiceSize(pitch: 1.14, body: 1.05)
+    case .cheetah: return CatVoiceSize(pitch: 1.5, body: 1.16)
+    case .eurodragon: return CatVoiceSize(pitch: 0.9, body: 0.94)
+    case .unicorn: return CatVoiceSize(pitch: 1.14, body: 1.06)
+    case .monkey: return CatVoiceSize(pitch: 1.25, body: 1.12)
+    case .boar: return CatVoiceSize(pitch: 0.76, body: 0.86)
+    default: return CatVoiceSize()
     }
   }
 }
@@ -145,12 +225,13 @@ enum CatAccessory: String, CaseIterable, Identifiable, Codable {
 }
 
 enum CatPower: String, CaseIterable, Identifiable, Codable {
-  case none, lightning, fire, ice, quake, shadow, stars
+  case none, light, lightning, fire, ice, quake, shadow, stars
   var id: String { rawValue }
   var label: String { CatLang.tr("power.\(rawValue)") }
   var symbol: String {
     switch self {
     case .none: return "circle.slash"
+    case .light: return "wand.and.rays"
     case .lightning: return "bolt.fill"
     case .fire: return "flame.fill"
     case .ice: return "snowflake"
@@ -164,7 +245,7 @@ enum CatPower: String, CaseIterable, Identifiable, Codable {
 enum CatIdleToy: String, CaseIterable, Identifiable, Codable {
   case none, any, yarn, mouse, feather, fish
   var id: String { rawValue }
-  func label(for family: CatSpecies.Family) -> String { CatLang.tr("toy.\(rawValue)", for: family) }
+  func label(for species: CatSpecies) -> String { CatLang.tr("toy.\(rawValue)", for: species) }
 }
 
 enum CatPointerStyle: String, CaseIterable, Identifiable, Codable {
@@ -178,7 +259,7 @@ enum CatPreviewAct: String, CaseIterable, Identifiable {
   case pawLeft, pawRight, pawBoth, drag, spinFall, purr360, stretch, meow, roll, play
 
   var id: String { rawValue }
-  func label(for family: CatSpecies.Family) -> String { CatLang.tr("move.\(rawValue)", for: family) }
+  func label(for species: CatSpecies) -> String { CatLang.tr("move.\(rawValue)", for: species) }
   var soundEffect: CatSoundEffect? {
     switch self {
     case .pawLeft, .pawBoth: return .tapLeft
@@ -219,6 +300,10 @@ struct CatStyle: Codable, Identifiable, Equatable {
   var powerOpacity: Double = 0.85
   var powerLength: Double = 1.0
   var powerScale: Double = 1.0
+  /// How many flames, stars or sparks: 1 as drawn, less is sparser, more is thicker.
+  var powerDensity: Double = 1.0
+  /// Empty: the effect keeps the colours it has in nature.
+  var powerColor: String = ""
   var accent: String = "EAB73C"
   var outline: String = "F6F6F3"
   var outlineWidth: Double = 1.0
@@ -251,6 +336,8 @@ struct CatStyle: Codable, Identifiable, Equatable {
     powerOpacity: Double = 0.85,
     powerLength: Double = 1.0,
     powerScale: Double = 1.0,
+    powerDensity: Double = 1.0,
+    powerColor: String = "",
     accent: String = "EAB73C",
     outline: String = "F6F6F3",
     outlineWidth: Double = 1.0,
@@ -282,6 +369,8 @@ struct CatStyle: Codable, Identifiable, Equatable {
     self.powerOpacity = powerOpacity
     self.powerLength = powerLength
     self.powerScale = powerScale
+    self.powerDensity = powerDensity
+    self.powerColor = powerColor
     self.accent = accent
     self.outline = outline
     self.outlineWidth = outlineWidth
@@ -291,7 +380,7 @@ struct CatStyle: Codable, Identifiable, Equatable {
   enum CodingKeys: String, CodingKey {
     case id, name, species, pattern, patternSeed, fur, fur2, inner, eye, eyeRight, pupil, eyeSize, pupilSize, nose
     case chub, head, ears, earStyle, tail, fluff, accessory, accessoryColor
-    case power, powerOpacity, powerLength, powerScale, accent, outline, outlineWidth, word
+    case power, powerOpacity, powerLength, powerScale, powerDensity, powerColor, accent, outline, outlineWidth, word
   }
 
   init(from decoder: Decoder) throws {
@@ -324,6 +413,8 @@ struct CatStyle: Codable, Identifiable, Equatable {
     powerOpacity = try c.decodeIfPresent(Double.self, forKey: .powerOpacity) ?? 0.85
     powerLength = try c.decodeIfPresent(Double.self, forKey: .powerLength) ?? 1.0
     powerScale = try c.decodeIfPresent(Double.self, forKey: .powerScale) ?? 1.0
+    powerDensity = try c.decodeIfPresent(Double.self, forKey: .powerDensity) ?? 1.0
+    powerColor = try c.decodeIfPresent(String.self, forKey: .powerColor) ?? ""
     accent = try c.decodeIfPresent(String.self, forKey: .accent) ?? "EAB73C"
     outline = try c.decodeIfPresent(String.self, forKey: .outline) ?? "F6F6F3"
     outlineWidth = try c.decodeIfPresent(Double.self, forKey: .outlineWidth) ?? 1.0
@@ -383,7 +474,177 @@ struct CatStyle: Codable, Identifiable, Equatable {
       fur: "E4572E", fur2: "FBD9B5", inner: "FBD9B5",
       eye: "3A2A22", pupil: "16110F"
     ),
+    CatStyle(
+      id: "mouse", name: "Mouse", species: .mouse, pattern: .breed,
+      fur: "9DA3AD", fur2: "F1EFEF", inner: "F2AEB4",
+      eye: "1C1412", pupil: "14100E", pupilSize: 0.9
+    ),
+    CatStyle(
+      id: "hamster", name: "Hamster", species: .hamster, pattern: .breed,
+      fur: "E3A35A", fur2: "FFFAF0", inner: "F4B7AE",
+      eye: "1C1412", pupil: "14100E", pupilSize: 0.9
+    ),
+    CatStyle(
+      id: "capybara", name: "Capybara", species: .capybara, pattern: .breed,
+      fur: "A8764C", fur2: "6E4A32", inner: "5B3B2A",
+      eye: "3A251A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "buffalo", name: "Water Buffalo", species: .buffalo, pattern: .breed,
+      fur: "5A5655", fur2: "BDB4A9", inner: "B08A83",
+      eye: "3A251A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "cow", name: "Cow", species: .cow, pattern: .breed,
+      fur: "D99A52", fur2: "F6E2BF", inner: "EFC3A0",
+      eye: "3A251A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "dairycow", name: "Dairy Cow", species: .dairycow, pattern: .breed,
+      fur: "CB8A50", fur2: "FFFDF8", inner: "F0B9A8",
+      eye: "3A251A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "holstein", name: "Holstein", species: .dairycow, pattern: .breed,
+      fur: "1E1C1C", fur2: "FFFFFF", inner: "F0B9A8",
+      eye: "3A251A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "gaur", name: "Gaur", species: .gaur, pattern: .breed,
+      fur: "4A3026", fur2: "EADBBB", inner: "A87A66",
+      eye: "6B4526", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "yak", name: "Yak", species: .yak, pattern: .breed,
+      fur: "DDD2BE", fur2: "5C4B40", inner: "B0766A",
+      eye: "33241B", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "tiger", name: "Tiger", species: .tiger, pattern: .breed,
+      fur: "F0912F", fur2: "1E1512", inner: "F7D9C4",
+      eye: "E8B93A", pupil: "14100E", pupilSize: 0.6
+    ),
+    CatStyle(
+      id: "panther", name: "Black Panther", species: .panther, pattern: .breed,
+      fur: "1D1C22", fur2: "34323D", inner: "3A343C",
+      eye: "B9D24A", pupil: "14100E", pupilSize: 0.55
+    ),
+    CatStyle(
+      id: "leopard", name: "Leopard", species: .leopard, pattern: .breed,
+      fur: "F0C36E", fur2: "33211A", inner: "F6E0BE",
+      eye: "A9C25A", pupil: "14100E", pupilSize: 0.58
+    ),
+    CatStyle(
+      id: "jaguar", name: "Jaguar", species: .jaguar, pattern: .breed,
+      fur: "E3A047", fur2: "2A1A12", inner: "F6E0BE",
+      eye: "C9B23C", pupil: "14100E", pupilSize: 0.58
+    ),
+    CatStyle(
+      id: "cheetah", name: "Cheetah", species: .cheetah, pattern: .breed,
+      fur: "EDBB62", fur2: "2A1C14", inner: "F6E0BE",
+      eye: "D98A2B", pupil: "14100E", pupilSize: 0.62
+    ),
+    CatStyle(
+      id: "lion", name: "Lion", species: .lion, pattern: .breed,
+      fur: "E3AC58", fur2: "8A4A22", inner: "F3D3AE",
+      eye: "C98425", pupil: "14100E", pupilSize: 0.6
+    ),
+    CatStyle(
+      id: "asiandragon", name: "Asian Dragon", species: .asiandragon, pattern: .breed,
+      fur: "D93A2B", fur2: "F6C343", inner: "FBE7A8",
+      eye: "F6D23C", pupil: "14100E", pupilSize: 0.5
+    ),
+    CatStyle(
+      id: "eurodragon", name: "European Dragon", species: .eurodragon, pattern: .breed,
+      fur: "4FA35C", fur2: "F5DC95", inner: "E9824A",
+      eye: "F2C12E", pupil: "14100E", pupilSize: 0.5
+    ),
+    CatStyle(
+      id: "snake", name: "Snake", species: .snake, pattern: .breed,
+      fur: "6FB04A", fur2: "2F6B36", inner: "F6EFB6",
+      eye: "F0C330", pupil: "14100E", pupilSize: 0.5
+    ),
+    CatStyle(
+      id: "horse", name: "Horse", species: .horse, pattern: .breed,
+      fur: "A5622F", fur2: "3B241A", inner: "D9A583",
+      eye: "33211A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "unicorn", name: "Unicorn", species: .unicorn, pattern: .breed,
+      fur: "FFFDFE", fur2: "E9A6E0", inner: "F9C6DA",
+      eye: "8E6BD8", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "goat", name: "Goat", species: .goat, pattern: .breed,
+      fur: "F3EEE4", fur2: "8B6A50", inner: "EDB9A8",
+      eye: "E0A63C", pupil: "14100E", pupilSize: 0.6
+    ),
+    CatStyle(
+      id: "sheep", name: "Sheep", species: .sheep, pattern: .breed,
+      fur: "FCF8EE", fur2: "5A4A44", inner: "C99A90",
+      eye: "E9D9B0", pupil: "14100E", pupilSize: 0.75
+    ),
+    CatStyle(
+      id: "monkey", name: "Monkey", species: .monkey, pattern: .breed,
+      fur: "9C6238", fur2: "F6D3AC", inner: "EDB08E",
+      eye: "4A2C1A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "chimp", name: "Chimpanzee", species: .chimp, pattern: .breed,
+      fur: "35292A", fur2: "DDB18E", inner: "D59A7C",
+      eye: "6B4224", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "gorilla", name: "Gorilla", species: .gorilla, pattern: .breed,
+      fur: "42424B", fur2: "A3A7B0", inner: "5B545C",
+      eye: "6B4224", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "chick", name: "Chick", species: .chick, pattern: .breed,
+      fur: "FFD94F", fur2: "FFF1A8", inner: "F08A24",
+      eye: "1C1412", pupil: "14100E", pupilSize: 0.9
+    ),
+    CatStyle(
+      id: "rooster", name: "Rooster", species: .rooster, pattern: .breed,
+      fur: "B4471F", fur2: "1F5A4C", inner: "E0322B",
+      eye: "F0A62E", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "hen", name: "Hen", species: .hen, pattern: .breed,
+      fur: "C77A42", fur2: "8A4A26", inner: "E2473D",
+      eye: "F0A62E", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "turkey", name: "Turkey", species: .turkey, pattern: .breed,
+      fur: "5B3A2A", fur2: "C98B4A", inner: "D8403A",
+      eye: "3A251A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "peacock", name: "Peacock", species: .peacock, pattern: .breed,
+      fur: "1F62C4", fur2: "2E9E6B", inner: "F0B93A",
+      eye: "1C1412", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "ostrich", name: "Ostrich", species: .ostrich, pattern: .breed,
+      fur: "2B2829", fur2: "FBF8F2", inner: "EDB7A2",
+      eye: "4A2C1A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "pig", name: "Pig", species: .pig, pattern: .breed,
+      fur: "F7B7B4", fur2: "FCD8D3", inner: "EE9A9C",
+      eye: "33211A", pupil: "14100E", pupilSize: 0.78
+    ),
+    CatStyle(
+      id: "boar", name: "Wild Boar", species: .boar, pattern: .breed,
+      fur: "6E523E", fur2: "B89B7C", inner: "8E6A5C",
+      eye: "2A1A12", pupil: "14100E", pupilSize: 0.78
+    ),
   ]
+
+  /// The gallery: the twelve signs in order, then everybody else.
+  static let zodiac: [CatStyle] = CatSpecies.Family.allCases.flatMap { sign in
+    builtins.filter { $0.species.family == sign }
+  }
 
   var isBuiltin: Bool {
     Self.builtins.contains { $0.id == id }
@@ -444,7 +705,7 @@ struct CatStyle: Codable, Identifiable, Equatable {
     s.name = names.randomElement() ?? "Mochi"
     s.species = species
     s.word = species.defaultWord
-    s.pattern = (species.patterns + [.random, .random]).randomElement() ?? .tabby
+    s.pattern = (species.patterns + [.random, .random]).randomElement() ?? .random
     s.patternSeed = newSeed()
     s.earStyle =
       species == .poodle || species == .dachshund
@@ -475,6 +736,13 @@ struct CatStyle: Codable, Identifiable, Equatable {
   }
 }
 
+/// What the hidden WebKit page can draw for the settings and the menu bar.
+enum CatPicture: Equatable, Sendable {
+  case body, head
+  case toy(CatIdleToy)
+  case power(CatPower)
+}
+
 /// Manages cached thumbnails rendered by WebKit's CatRig, with immediate CoreGraphics vector fallback.
 @MainActor
 final class CatThumbStore: ObservableObject {
@@ -483,15 +751,33 @@ final class CatThumbStore: ObservableObject {
   private var headIcons: [String: NSImage] = [:]
   private var pending: Set<String> = []
   private var latest: [String: NSImage] = [:]  // last picture of a tile: shown while its next one is on the way
-  var renderer: ((CatStyle, Int, Bool, @escaping @MainActor (NSImage?) -> Void) -> Void)?
+  var renderer: ((CatStyle, Int, CatPicture, @escaping @MainActor (NSImage?) -> Void) -> Void)?
   var onHeadIconReady: ((CatStyle, NSImage) -> Void)?
 
   func image(for style: CatStyle, side: CGFloat = 72) -> NSImage {
     let bucket = 136
     let key = "body|\(bucket)|\(style.visualCacheKey)"
     if let img = rendered[key] { return img }
-    requestRender(style: style, bucket: bucket, headOnly: false, key: key)
+    requestRender(style: style, bucket: bucket, picture: .body, key: key)
     return latest[Self.slot(style)] ?? Self.fallbackPortrait(style: style, side: side)
+  }
+
+  /// The ball and the treat differ from animal to animal; the cat's own are drawn here.
+  func toyImage(_ toy: CatIdleToy, for style: CatStyle, accentHex: String) -> NSImage {
+    let own = style.species.family != .cat && (toy == .yarn || toy == .fish)
+    let key = "toy|\(toy.rawValue)|\(style.species.rawValue)"
+    if own, let img = rendered[key] { return img }
+    if own { requestRender(style: style, bucket: 88, picture: .toy(toy), key: key) }
+    return IdleToyArtwork.image(for: toy, side: 44, accentHex: accentHex)
+  }
+
+  /// The effect itself, in its own colours or the one that was picked; a plain symbol until it is drawn.
+  func powerImage(_ power: CatPower, for style: CatStyle) -> NSImage? {
+    guard power != .none else { return nil }
+    let key = "power|\(power.rawValue)|\(style.powerColor)"
+    if let img = rendered[key] { return img }
+    requestRender(style: style, bucket: 88, picture: .power(power), key: key)
+    return rendered["power|\(power.rawValue)|"]
   }
 
   private static func slot(_ s: CatStyle) -> String {
@@ -501,7 +787,7 @@ final class CatThumbStore: ObservableObject {
   func statusBarIcon(for style: CatStyle) -> NSImage {
     let key = "head|88|\(style.visualCacheKey)"
     if let img = headIcons[key] { return img }
-    requestRender(style: style, bucket: 88, headOnly: true, key: key)
+    requestRender(style: style, bucket: 88, picture: .head, key: key)
     return Self.menuBarCatFace(style: style, colored: true)
   }
 
@@ -516,18 +802,17 @@ final class CatThumbStore: ObservableObject {
   func warmUp(styles: [CatStyle]) {
     for s in styles {
       _ = image(for: s, side: 72)
-      _ = statusBarIcon(for: s)
     }
   }
 
-  private func requestRender(style: CatStyle, bucket: Int, headOnly: Bool, key: String) {
+  private func requestRender(style: CatStyle, bucket: Int, picture: CatPicture, key: String) {
     guard !pending.contains(key), let renderer else { return }
     pending.insert(key)
-    renderer(style, bucket, headOnly) { [weak self] img in
+    renderer(style, bucket, picture) { [weak self] img in
       guard let self else { return }
       self.pending.remove(key)
       if let img {
-        if headOnly {
+        if picture == .head {
           img.size = NSSize(width: 22, height: 22)
           img.isTemplate = false
           if self.headIcons.count > 120 { self.headIcons.removeAll() }
@@ -536,8 +821,10 @@ final class CatThumbStore: ObservableObject {
         } else {
           if self.rendered.count > 180 { self.rendered.removeAll() }
           self.rendered[key] = img
-          if self.latest.count > 180 { self.latest.removeAll() }
-          self.latest[Self.slot(style)] = img
+          if picture == .body {
+            if self.latest.count > 180 { self.latest.removeAll() }
+            self.latest[Self.slot(style)] = img
+          }
         }
         self.objectWillChange.send()
       }
@@ -1001,7 +1288,7 @@ final class CatModel: ObservableObject {
   }
 
   var allDisplayStyles: [CatStyle] {
-    customStyles.reversed() + CatStyle.builtins
+    customStyles.reversed() + CatStyle.zodiac
   }
 
   var currentStyle: CatStyle {
@@ -1144,7 +1431,6 @@ final class CatModel: ObservableObject {
   }
 
   func resetExtrasToDefault() {
-    let base = defaultBaseline(for: currentStyle)
     editCurrentStyle {
       $0.accessory = .none
       $0.accessoryColor = "D8392F"
@@ -1152,7 +1438,8 @@ final class CatModel: ObservableObject {
       $0.powerOpacity = 0.85
       $0.powerLength = 1.0
       $0.powerScale = 1.0
-      $0.accent = base.accent
+      $0.powerDensity = 1.0
+      $0.powerColor = ""
     }
   }
 
@@ -1224,7 +1511,9 @@ final class CatModel: ObservableObject {
 
   func playSound(_ effect: CatSoundEffect) {
     guard sounds else { return }
-    CatAudio.shared.play(currentStyle.species.voice(effect), volume: soundVolume)
+    let species = currentStyle.species
+    // scrolling goes on for seconds at a time: its sound stays in the background
+    CatAudio.shared.play(species.voice(effect), volume: soundVolume * (effect == .roll ? 0.3 : 1), size: species.voiceSize)
   }
 
   private func saveCustomStyles() {

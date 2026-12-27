@@ -52,7 +52,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   let web = WKWebView(frame: NSRect(x: 0, y: 0, width: 480, height: 480))
   private let thumbWeb = WKWebView(frame: NSRect(x: 0, y: 0, width: 160, height: 160))
   private var thumbReady = false
-  private var thumbQueue: [(CatStyle, Int, Bool, @MainActor (NSImage?) -> Void)] = []
+  private var thumbQueue: [(CatStyle, Int, CatPicture, @MainActor (NSImage?) -> Void)] = []
 
   let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   let draggingLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.draggingWindow)) + 1)
@@ -188,7 +188,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     popoverPanel?.close()
     if settingsWindow == nil {
       let win = NSWindow(
-        contentRect: NSRect(x: 0, y: 0, width: 944, height: 710),
+        contentRect: NSRect(x: 0, y: 0, width: 944, height: 738),
         styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
         backing: .buffered,
         defer: false)
@@ -260,8 +260,8 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       self?.buildApplicationMenu()
     }
 
-    CatThumbStore.shared.renderer = { [weak self] style, px, headOnly, completion in
-      self?.enqueueThumbnailRender(style: style, px: px, headOnly: headOnly, completion: completion)
+    CatThumbStore.shared.renderer = { [weak self] style, px, picture, completion in
+      self?.enqueueThumbnailRender(style: style, px: px, picture: picture, completion: completion)
     }
     CatThumbStore.shared.onHeadIconReady = { [weak self] renderedStyle, img in
       guard let self, self.model.coloredMenuIcon else { return }
@@ -663,9 +663,9 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   // MARK: - Offscreen WebKit Thumbnail Generation
 
   private func enqueueThumbnailRender(
-    style: CatStyle, px: Int, headOnly: Bool, completion: @escaping @MainActor (NSImage?) -> Void
+    style: CatStyle, px: Int, picture: CatPicture, completion: @escaping @MainActor (NSImage?) -> Void
   ) {
-    thumbQueue.append((style, px, headOnly, completion))
+    thumbQueue.append((style, px, picture, completion))
     drainThumbnailQueue()
   }
 
@@ -673,9 +673,14 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     guard thumbReady, !thumbQueue.isEmpty else { return }
     let batch = thumbQueue
     thumbQueue.removeAll()
-    for (style, px, headOnly, completion) in batch {
-      let fn = headOnly ? "renderStatusHeadIcon" : "renderThumbnail"
-      let js = "\(fn)(\(style.toJSONString()), \(px))"
+    for (style, px, picture, completion) in batch {
+      let js: String
+      switch picture {
+      case .body: js = "renderThumbnail(\(style.toJSONString()), \(px))"
+      case .head: js = "renderStatusHeadIcon(\(style.toJSONString()), \(px))"
+      case .power(let power): js = "renderPower(\(style.toJSONString()), \(px), '\(power.rawValue)')"
+      case .toy(let toy): js = "renderToy(\(style.toJSONString()), \(px), '\(toy.rawValue)')"
+      }
       thumbWeb.evaluateJavaScript(js) { result, _ in
         var decodedImage: NSImage?
         if let dataURL = result as? String,

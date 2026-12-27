@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Visual icon motifs used for tabs and "Cat Parts" theme slider handles.
 enum CatPartIconKind {
-  case coat, eyeSize, pupilSize, body, head, ears, tail, fluff, extras, sticker, pointer, size, opacity, gap, speed, volume
+  case coat, eyeSize, pupilSize, body, head, ears, tail, fluff, extras, sticker, pointer, size, opacity, density, gap, speed, volume
 
   func draw(in g: GraphicsContext, side: CGFloat, progress f: CGFloat, style: CatStyle) {
     var c = g
@@ -142,6 +142,16 @@ enum CatPartIconKind {
     case .opacity:
       c.opacity = 0.2 + 0.8 * f
       drawPaw(scale: 0.92, color: fur)
+
+    case .density:
+      // a few specks, then more and more of them
+      let spots: [(CGFloat, CGFloat, CGFloat)] = [
+        (26, 26, 5), (13, 17, 3.8), (38, 34, 4), (37, 14, 3.4), (14, 37, 3.6), (25, 10, 3), (26, 42, 3), (6.5, 27, 2.8), (45.5, 24, 2.8),
+      ]
+      for (x, y, r) in spots.prefix(2 + Int((f * 7).rounded())) {
+        c.fill(oval(x, y, r, r), with: .color(.catHex("E5B437")))
+        c.stroke(oval(x, y, r, r), with: rim, lineWidth: 1)
+      }
 
     case .gap:
       c.fill(oval(14, 26, 5.5, 5.5), with: .color(.black.opacity(0.75)))
@@ -681,6 +691,8 @@ struct ColorSwatchBar: View {
   let label: String
   let look: ThemeLook
   @Binding var hex: String
+  /// Names the choice of no colour at all (an empty hex), where there is one.
+  var natural: String? = nil
 
   static let presets = [
     "050505", "FAF8F5", "8A5A3C", "EE8E35", "F3CB57", "D8392F", "F2A0B5", "8E4FD0", "3E86D0",
@@ -688,11 +700,29 @@ struct ColorSwatchBar: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text(label)
-        .font(.system(size: 12.5, weight: .semibold))
+      HStack(spacing: 8) {
+        Text(label)
+          .font(.system(size: 12.5, weight: .semibold))
+        if let natural {
+          Spacer(minLength: 0)
+          Button {
+            hex = ""
+          } label: {
+            Text(natural)
+              .font(.system(size: 11, weight: hex.isEmpty ? .bold : .medium))
+              .foregroundStyle(hex.isEmpty ? look.onAccentInk : .black)
+              .padding(.horizontal, 10)
+              .padding(.vertical, 4)
+              .background(Capsule().fill(hex.isEmpty ? look.accent : look.tile))
+              .contentShape(Capsule())
+          }
+          .buttonStyle(.plain)
+          .accessibilityAddTraits(hex.isEmpty ? .isSelected : [])
+        }
+      }
       HStack(spacing: 5) {
         Button {
-          ActiveColorPickerController.shared.open(initialHex: hex) { newHex in
+          ActiveColorPickerController.shared.open(initialHex: hex.isEmpty ? "FF8F1F" : hex) { newHex in
             hex = newHex
           }
         } label: {
@@ -704,7 +734,7 @@ struct ColorSwatchBar: View {
                   center: .center)
               )
             Circle()
-              .fill(Color.catHex(hex))
+              .fill(hex.isEmpty ? Color.white : Color.catHex(hex))
               .padding(5)
               .overlay(Circle().stroke(.white, lineWidth: 1.5).padding(5))
           }
@@ -747,16 +777,22 @@ struct ColorSwatchBar: View {
 /// Speech bubble shape with pointer tail for the Language Picker button and cards.
 struct SpeechBubbleShape: Shape {
   func path(in r: CGRect) -> Path {
-    let box = CGRect(x: r.minX, y: r.minY, width: r.width, height: max(4, r.height - 6))
-    var p = Path(roundedRect: box, cornerRadius: min(13, box.height / 2))
-    let tail = Path { q in
-      q.move(to: CGPoint(x: box.minX + box.width * 0.24, y: box.maxY - 2))
-      q.addLine(to: CGPoint(x: box.minX + box.width * 0.19, y: r.maxY))
-      q.addLine(to: CGPoint(x: box.minX + box.width * 0.42, y: box.maxY - 2))
-      q.closeSubpath()
+    // One outline round bubble and tail together: a tail laid on top would show its own edge inside the bubble.
+    let bottom = r.minY + max(4, r.height - 6)
+    let k = min(13, (bottom - r.minY) / 2, r.width / 2)
+    let left = r.minX + max(k, min(r.width * 0.24, 20))
+    let right = min(r.maxX - k, left + 9)
+    return Path { p in
+      p.move(to: CGPoint(x: r.minX + k, y: r.minY))
+      p.addArc(tangent1End: CGPoint(x: r.maxX, y: r.minY), tangent2End: CGPoint(x: r.maxX, y: bottom), radius: k)
+      p.addArc(tangent1End: CGPoint(x: r.maxX, y: bottom), tangent2End: CGPoint(x: r.minX, y: bottom), radius: k)
+      p.addLine(to: CGPoint(x: right, y: bottom))
+      p.addQuadCurve(to: CGPoint(x: left - 4, y: r.maxY), control: CGPoint(x: left + 3, y: bottom + 4))
+      p.addQuadCurve(to: CGPoint(x: left, y: bottom), control: CGPoint(x: left, y: bottom + 3))
+      p.addArc(tangent1End: CGPoint(x: r.minX, y: bottom), tangent2End: CGPoint(x: r.minX, y: r.minY), radius: k)
+      p.addArc(tangent1End: CGPoint(x: r.minX, y: r.minY), tangent2End: CGPoint(x: r.maxX, y: r.minY), radius: k)
+      p.closeSubpath()
     }
-    p.addPath(tail)
-    return p
   }
 }
 

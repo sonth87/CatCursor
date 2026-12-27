@@ -1,7 +1,7 @@
-// Dogs, the crab, ear shapes and random coats: node Tests/WebKit/TestCompanions.cjs
+// Every animal but the classic cat, ear shapes and random coats: node Tests/WebKit/TestCompanions.cjs
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('node:assert/strict');
 for (const f of ['pose', 'rig', 'clips', 'controller']) require(path.resolve('ThirdParty/CatCursor', f + '.js'));
-require(path.resolve('Resources/critters.js')); require(path.resolve('Resources/companions.js'));
+for (const f of ['critters', 'menagerie', 'companions', 'habits']) require(path.resolve('Resources', f + '.js'));
 
 let t = 0;
 const ctx = { scale() {}, clearRect() {} };
@@ -11,13 +11,15 @@ CritterKit.draw = (c, pose, opts, style) => { frame = { pose, ...opts }; return 
 vm.runInNewContext(fs.readFileSync('Resources/overlay.js', 'utf8') + ';Object.assign(this,{paint,setStyle,setConfig,stageConfigure,stageStep})', box);
 
 const base = { pattern: 'solid', fur: 'E0944A', fur2: 'FFFAF2', inner: 'F3C3A8', eye: '5A3418', pupil: '1A0F0A', chub: 1, head: 1, ears: 1, tail: 1, fluff: 1, accessory: 'none', power: 'none' };
-const dogs = ['corgi', 'husky', 'poodle', 'dachshund'], all = [...dogs, 'crab'];
+const all = Object.keys(CritterKit.SPECIES).filter((s) => CritterKit.kindOf({ species: s }) !== 'cat');
+assert.equal(all.length, 5 + 32);
 const finite = (o, at) => { for (const k in o) { if (typeof o[k] === 'number') assert(Number.isFinite(o[k]), `${at}.${k} is ${o[k]}`); else if (o[k] && typeof o[k] === 'object') finite(o[k], at + '.' + k); } };
 const step = (x, y, o = {}) => { t += o.ms || 1000 / 60; return box.paint(x, y, o.hit || 0, !!o.reset, false, o.scale || 1, 0, !!o.drag, 0, o.scroll || 0, o.action || '', o.edge || 0); };
 
 for (const species of all) {
   box.setStyle({ ...base, species }); box.setConfig({ allowNaps: true, idleToy: 'none' });
-  // every act of the studio, all the way through
+  // every act of the studio, all the way through; an act may only leave for one that exists
+  for (const a of CompanionMind.clips(species)._.antics || []) assert(CompanionMind.clips(species)[a], `${species} has no ${a}`);
   for (const [name, clip] of Object.entries(CompanionMind.clips(species))) if (name !== '_') for (let i = 0; i <= 40; i++) finite(clip.pose(i / 40), `${species}.${name}`);
   // reactions
   for (const [o, expected] of [[{ hit: 1 }, 'pawLeft'], [{ hit: 2 }, 'pawRight'], [{ hit: 3 }, 'pawBoth'], [{ action: 'meow' }, 'meow'], [{ action: 'loading' }, 'loading'], [{ action: 'spinFall' }, 'spinFall'], [{ action: 'purr360' }, 'purr360'], [{ scroll: 60 }, 'roll'], [{}, 'sleep']]) {
@@ -33,11 +35,11 @@ for (const species of all) {
     for (let i = 0; i < 200; i++) { seen.add(step(5000 + Math.min(i, 120) * vx, 5000 + Math.min(i, 120) * vy, { reset: i === 0, scale })); finite(frame.pose, species); assert(Math.hypot(frame.x - 240, frame.y - 240) < 175, `${species} left its panel at ${scale}: ${frame.x}, ${frame.y}`); }
     assert(seen.has('run'), `${species} should run at ${vx}, ${vy}, scale ${scale}`);
   }
-  // carrying: the mouth, or the claw, stays on the pointer
+  // carrying: the mouth, the claw or the hand stays on the pointer
   for (const [vx, vy] of [[6, 0], [-6, 0], [0, 5], [0, 0]]) for (let i = 0; i < 90; i++) {
     const s = step(9000 + i * vx, 9000 + i * vy, { reset: i === 0, drag: i > 3 });
     if (i < 25) continue;
-    assert.equal(s, 'stretch'); const sk = CritterKit.solve(frame.pose, { ...base, species }), a = CatRig.project(sk.legFL.foot), b = CatRig.project(sk.legFR.foot), h = species === 'crab' ? (a.y < b.y ? a : b) : CatRig.project(sk.mouthAt);
+    assert.equal(s, 'stretch'); const sk = CritterKit.solve(frame.pose, { ...base, species }), a = CatRig.project(sk.legFL.foot), b = CatRig.project(sk.legFR.foot), h = species === 'crab' ? (a.y < b.y ? a : b) : CatRig.project(sk.holdAt || sk.mouthAt);
     assert(Math.hypot(frame.x + h.x - 240, frame.y + h.y - 240) < 0.01, species + ' let go of what it carries');
   }
   // toys, no naps
@@ -58,12 +60,72 @@ box.setStyle({ ...base, species: 'corgi' });
 for (const vx of [8, -8]) { for (let i = 0; i < 90; i++) step(3000 + i * vx, 3000, { reset: i === 0 }); assert(Math.sin(frame.pose.root.yaw) * Math.sign(vx) > 0.8, 'the dog should face the way it runs'); }
 console.log('Crab sidesteps, dogs run nose first');
 
+// The body of the long ones follows the way the head went: after a right angle the tail is still on the first leg of it
+for (const species of ['snake', 'asiandragon']) {
+  box.setStyle({ ...base, species }); let bend = 0;
+  for (let i = 0; i < 150; i++) { step(4000 + Math.min(i, 70) * 5, 4000 + Math.max(0, i - 70) * 5, { reset: i === 0 }); const n = frame.pose.serp.n; if (i > 80 && i < 110) bend = Math.max(bend, Math.abs((n[n.length - 3] - n[24]) / Math.max(1, Math.abs(n[n.length - 1] - n[26])))); }
+  assert(bend > 1, species + ' should bend round the corner it turned, not swing round like a stick');
+}
+// An ape hangs under the pointer, everybody else keeps their head there
+for (const species of ['monkey', 'chimp', 'gorilla']) { box.setStyle({ ...base, species }); for (let i = 0; i < 60; i++) step(9000, 9000, { reset: i === 0, drag: i > 3 }); const sk = CritterKit.solve(frame.pose, { ...base, species }); assert(CatRig.project(sk.holdAt).y < CatRig.project(sk.head).y - 8, species + ' should hang by a raised hand'); }
+// The wheel of the peacock opens when it is happy; the hamster runs in its own
+assert(CompanionMind.clips('peacock').purr360.pose(0.5).bird.fan > 0.9); assert(CompanionMind.clips('hamster').roll.pose(0.8).dog.wheel > 0.9);
+console.log('Long bodies follow the trail, apes hang by a hand');
+
 // One seed is one coat for ever; another seed is another coat
 const coat = (seed) => JSON.stringify(CritterKit.rollCoat(seed));
 assert.equal(coat(42), coat(42)); assert.equal(new Set(Array.from({ length: 300 }, (_, i) => coat(i + 1))).size, 300);
+// Every coat on every animal
+const paper = new Proxy({ getTransform: () => ({ a: 1, b: 0 }), measureText: () => ({ width: 10 }) }, { get: (o, k) => k in o ? o[k] : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}, set: (o, k, v) => (o[k] = v, true) });
+globalThis.Path2D = globalThis.Path2D || class { moveTo() {} lineTo() {} closePath() {} quadraticCurveTo() {} bezierCurveTo() {} arc() {} ellipse() {} addPath() {} rect() {} };
+for (const species of ['sphynx', ...all]) for (const pattern of ['breed', 'solid', 'tabby', 'tuxedo', 'patches', 'points', 'spots', 'random']) { const clips = species === 'sphynx' ? CatClips.clips : CompanionMind.clips(species); draw(paper, clips.idle.pose(0.1), { x: 240, y: 240, scale: 1 }, { ...base, species, pattern, patternSeed: 5 }); }
 // The original rig still draws the classic cat; new ears, coats and animals go to the kit
 for (const [style, own] of [[{ ...base }, false], [{ ...base, species: 'cat', earStyle: 'upright', pattern: 'tabby' }, false], [{ ...base, earStyle: 'folded' }, true], [{ ...base, pattern: 'random' }, true], [{ ...base, species: 'sphynx' }, true], [{ ...base, species: 'crab' }, true]]) assert.equal(CritterKit.handles(style), own);
 // Folded ears are short; upright ears keep the size of the original
 const tall = (earStyle) => { const st = { ...base, species: 'cat', earStyle }; return st; };
 assert(CritterKit.handles(tall('foldLeft')));
 console.log('Coats are stable and the classic cat is untouched');
+
+// Nothing may hop from one frame to the next: jerk = third difference of where the joints are, in units
+const joints = (species, q) => {
+  const s = q.pose.serp, out = [], put = (v) => out.push([q.x + v.x, v.y, q.y + v.z]);
+  if (s) { put(s.head); for (let i = 0; i < s.n.length; i += 3) put({ x: s.n[i], y: s.n[i + 1], z: s.n[i + 2] }); return out; }
+  const sk = CritterKit.solve(q.pose, { ...base, species }); for (const v of [sk.head, sk.chest, sk.pelvis, ...(sk.tail || [])]) if (v) put(v); return out;
+};
+const swing = (u) => 420 * (1 - Math.cos(Math.PI * Math.min(1, (u % 1.4) / 0.7))) / 2 * (Math.floor(u / 1.4) % 2 ? -1 : 1) + (Math.floor(u / 1.4) % 2 ? 420 : 0);
+const paths = { still: () => 0, line: (u) => Math.min(u, 4) * 220, swing };
+for (const [species, most] of Object.entries({ snake: 24, asiandragon: 16, eurodragon: 16, tiger: 14, corgi: 10, horse: 16 })) for (const [name, path] of Object.entries(paths)) {
+  const c = CompanionMind.create({ species, x: 0, y: 0, scale: 1 }), H = []; let ms = 0, worst = 0;
+  for (let i = 0; i < 420; i++) { ms += 1000 / 60; c.pointerMove(path(i / 60), 0, ms); H.push(joints(species, c.update(1 / 60, ms))); if (i > 32) H[i].forEach((v, j) => { let a = 0; for (let m = 0; m < 3; m++) a += (v[m] - 3 * H[i - 1][j][m] + 3 * H[i - 2][j][m] - H[i - 3][j][m]) ** 2; worst = Math.max(worst, Math.sqrt(a)); }); }
+  assert(worst < most, `${species} ${name}: a joint hops by ${worst.toFixed(1)}`);
+}
+console.log('Snakes, dragons, cats, dogs and horses move without a hop');
+
+// the head of a snake or a dragon swings with its body, and holds still what it has in its mouth
+for (const species of ['snake', 'asiandragon']) for (const held of [false, true]) {
+  const c = CompanionMind.create({ species, x: 0, y: 0, scale: 1 }), turn = [], mouth = []; let ms = 0; const reach = CompanionMind.clips(species)._.reach;
+  for (let i = 0; i < 420; i++) { ms += 1000 / 60; c.pointerMove(i * 3, 0, ms); if (i === 5 && held) c.grab(); const q = c.update(1 / 60, ms); if (i > 240) { turn.push(q.pose.serp.yaw - q.yaw); const s = q.pose.serp; mouth.push(s.n[2] + reach * Math.cos(s.yaw)); } }
+  const span = (a) => Math.max(...a) - Math.min(...a); assert(span(turn) > 0.25, `${species}: the head turns by ${span(turn).toFixed(2)}`); if (held) assert(span(mouth) < 1.5, `${species}: the mouth slips by ${span(mouth).toFixed(1)}`);
+}
+console.log('Snake and dragon heads ride the wave');
+
+{ // the peacock opens its wheel when it stops or strolls and folds it to run, to be dragged and to sleep
+  const c = CompanionMind.create({ species: 'peacock', x: 0, y: 0, scale: 1 }); let ms = 0, x = 0, q; const go = (s, v) => { for (let i = 0; i < s * 60; i++) { ms += 1000 / 60; x += v / 60; c.pointerMove(x, 0, ms); q = c.update(1 / 60, ms); } return q.pose.bird.fan; };
+  assert(go(2, 0) > 0.9, 'open at rest'); assert(go(1.2, 500) < 0.05, 'folded at a run'); assert(go(3, 60) > 0.9, 'open at a stroll'); c.grab(); assert(go(0.8, 60) < 0.05, 'folded when dragged'); c.drop(); go(14, 0); assert.equal(c.state, 'sleep'); assert(q.pose.bird.fan < 0.05, 'folded asleep');
+}
+console.log('The peacock opens its wheel when it stops or strolls');
+
+{ // a dog's tail keeps clear of its head, whatever it does and however long the user makes the tail
+  for (const species of ['corgi', 'husky', 'dachshund', 'poodle']) for (const tail of [1, 1.35]) {
+    const B = CritterKit.SPECIES[species], C = CompanionMind.clips(species);
+    for (const n in C) if (C[n].pose && !['spinFall', 'purr360'].includes(n)) for (let i = 0; i < 24; i++) { // chasing it and rolling over are another matter
+      const sk = CritterKit.solve(C[n].pose(i / 24), { ...base, species, tail }), m = sk.tail.length - 1;
+      sk.tail.forEach((q, j) => {
+        const u = j / m, r = (B.tail[1] * (1 - u) + B.tail[2] * u) * (1 + (B.bushy || 0) * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.08)));
+        const d = [q.x - sk.head.x, q.y - sk.head.y, q.z - sk.head.z], l = Math.hypot(...d), k = Math.hypot(...d.map((v, a) => v / B.skull[a]));
+        assert(l - l / k - r > (tail > 1 ? 0 : 5), `${species} ${n}: the tail touches the head`);
+      });
+    }
+  }
+  console.log('Dogs keep their tails off their heads');
+}

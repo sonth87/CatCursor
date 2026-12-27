@@ -4,6 +4,8 @@
  *   m.pointerMove m.press m.scroll m.grab m.drop m.trigger m.setScale m.update(dt, ms) -> { pose, x, y, scale, state }
  *   CompanionMind.clips(species)[act] -> { duration, loop, next, pose(phase) } for the studio stage and pictures
  *
+ * Dogs and the crab live here; habits.js adds the rest of the zodiac through CompanionMind.add(species, clips factory, own mind).
+ *
  * The act names are shared with the cat, but every animal answers in its own way:
  *              dog                                       crab
  *   walk/run   trots and gallops, tongue out             scuttles SIDEWAYS, never turning its back to run
@@ -165,27 +167,42 @@
     o.claw = b.claw.map((h, i) => { const q = {}, w = a.claw[i]; for (const k in h) q[k] = num(w[k], h[k], t); return q; }); o.eyes = {}; for (const k in b.eyes) o.eyes[k] = num(a.eyes[k], b.eyes[k], t);
     return o;
   }
+  function blendSerp(a, b, t) {
+    const o = {}; for (const k in b) o[k] = num(a[k], b[k], t); o.n = b.n.map((v, i) => mix(a.n[i], v, t)); o.head = { x: mix(a.head.x, b.head.x, t), y: mix(a.head.y, b.head.y, t), z: mix(a.head.z, b.head.z, t) };
+    o.yaw = a.yaw + wrap(b.yaw - a.yaw) * t; o.t = b.t; o.paddle = b.paddle; o.face = b.face; return o;
+  }
+  const CLOCKS = { t: 1, digPhase: 1, wheelTurn: 1 };
   function blend(a, b, t) {
     if (t <= 0) return a; if (t >= 1) return b;
-    const o = {}; for (const k in b) { if (k === 'crab') { o.crab = blendCrab(a.crab, b.crab, t); continue; } const u = a[k] || b[k], v = b[k]; o[k] = {}; for (const c in v) o[k][c] = (k === 'root' && (c === 'yaw' || c === 'roll' || c === 'pitch')) ? (u[c] || 0) + wrap(v[c] - (u[c] || 0)) * t : num(u[c], v[c], t); }
-    o.eyes.dizzy = t > 0.5 ? b.eyes.dizzy : a.eyes.dizzy; o.eyes.phase = b.eyes.phase; o.fx.phase = b.fx.phase; o.spinner.phase = b.spinner.phase; if (o.dog) o.dog.digPhase = b.dog.digPhase;
+    const o = {}; for (const k in b) { if (k === 'serp') { o.serp = blendSerp(a.serp, b.serp, t); continue; } if (k === 'crab') { o.crab = blendCrab(a.crab, b.crab, t); continue; } const u = a[k] || b[k], v = b[k]; o[k] = {}; for (const c in v) o[k][c] = (k === 'root' && (c === 'yaw' || c === 'roll' || c === 'pitch')) ? (u[c] || 0) + wrap(v[c] - (u[c] || 0)) * t : num(u[c], v[c], t); }
+    if (a.tail && b.tail && a.tail.phase !== b.tail.phase && isFinite(a.tail.phase) && isFinite(b.tail.phase)) { // two waves add up; a phase half way between two others would whip the tail round
+      const x = (a.tail.wave || 0) * (1 - t) * cos(a.tail.phase) + (b.tail.wave || 0) * t * cos(b.tail.phase), y = (a.tail.wave || 0) * (1 - t) * sin(a.tail.phase) + (b.tail.wave || 0) * t * sin(b.tail.phase); o.tail.wave = hypot(x, y); o.tail.phase = o.tail.wave > 1e-6 ? atan2(y, x) : b.tail.phase;
+    }
+   
+    o.eyes.dizzy = t > 0.5 ? b.eyes.dizzy : a.eyes.dizzy; o.eyes.phase = b.eyes.phase; o.fx.phase = b.fx.phase; o.spinner.phase = b.spinner.phase; for (const k of ['dog', 'bird']) if (o[k]) for (const c in CLOCKS) if (c in b[k]) o[k][c] = b[k][c];
     return o;
   }
 
-  const cache = {};
-  const clips = (species) => cache[species] || (cache[species] = species === 'crab' ? crabClips : dogClips(species));
+  const cache = {}, book = {};
+  const clips = (species) => cache[species] || (cache[species] = species === 'crab' ? crabClips : book[species] ? book[species].make(species) : dogClips(species));
+  // make(species) -> its clips, with everything the controller needs under _; mind: a create() of its own
+  const add = (species, make, mind) => { for (const s of [].concat(species)) { book[s] = { make, mind }; delete cache[s]; } };
 
   // ================================================================ the controller
   const REST = { sit: 1, lieDown: 1, sleep: 1 }, BUSY = { spinFall: 1, purr360: 1 };
   function create(opts) {
+    const own = opts && book[opts.species]; if (own && own.mind) return own.mind(opts);
     const o = Object.assign({ species: 'corgi', x: 0, y: 0, scale: 1, reducedMotion: false }, opts), crab = o.species === 'crab', L = clips(o.species), K = L._, D = K.reach;
+    const T = Object.assign(crab ? { w: 20, z: 1.02, cap: 900, run: 260, lazy: 8, pace: 7.5 } : { w: 18, z: 0.74, cap: 1500, run: 190, lazy: 10.5, pace: 4.4, antic: 5.2 }, K.tune); // back: how far it reaches behind its middle, so that the tail stays on the panel; w, z: how eagerly it follows; run: speed at which it breaks into a run
     let scale = o.scale, naps = true, awake = false; const calm = !!o.reducedMotion;
     const fx = (px) => px / scale, fz = (py) => py / (scale * SE), ptr = { x: o.x, y: o.y }, shake = new g.CatController.Shake();
     let yaw = crab ? 0 : o.heading == null ? -PI / 4 : o.heading, yawV = 0, turnSign = 0, side = -1, R = null, V = { x: 0, z: 0 }, now = 0, t = Math.random() * 3;
-    let gait = 'idle', ph = 0, still = 0, moved = 0, act = null, paw = null, grip = false, gripK = 0, lastShake = -1e9, armed = true, cool = -1e9, scrollUntil = -1e9, nextAntic = 3.2, dice = floor(Math.random() * 5), groggy = false, lap = null, dir = { x: 1, z: 0 }, walkK = 0;
+    let gait = 'idle', ph = 0, still = 0, moved = 0, act = null, paw = null, grip = false, gripK = 0, lastShake = -1e9, armed = true, cool = -1e9, scrollUntil = -1e9, nextAntic = 3.2, dice = floor(Math.random() * 5), groggy = false, lap = null, dir = { x: 1, z: 0 }, walkK = 0, runK = 0, stroll = 0, slow = 0, proud = false, fan = 0, fanV = 0;
     let shown = null, from = null, fade = 1, fadeT = 0.2, state = 'idle';
     // where the body belongs for the way it faces: nose, or the leading claw, on the pointer
-    const spot = (H) => crab ? { x: H.x - side * D * cos(yaw) - 14 * sin(yaw), z: H.z + side * D * sin(yaw) - 14 * cos(yaw) } : { x: H.x - D * sin(yaw), z: H.z - D * cos(yaw) };
+    // (a big one with a long tail stands closer when it is shown large, or its tail would leave the panel)
+    const near = () => K.tune && K.tune.back ? clamp(204 / scale - K.tune.back, D * 0.5, D) : D;
+    const spot = (H) => crab ? { x: H.x - side * D * cos(yaw) - 14 * sin(yaw), z: H.z + side * D * sin(yaw) - 14 * cos(yaw) } : { x: H.x - near() * sin(yaw), z: H.z - near() * cos(yaw) };
     { const s = spot({ x: fx(ptr.x), z: fz(ptr.y) }); R = { x: s.x, z: s.z }; }
     const ease = (dur) => { if (shown) { from = shown; fade = 0; fadeT = dur; } };
     const begin = (name, dur = 0.22, until) => { act = { name, t: 0, until }; ease(dur); };
@@ -225,9 +242,9 @@
       const s = spot(H), gx = s.x - R.x, gz = s.z - R.z, gd = hypot(gx, gz);
       if (busy && gd < 26) { V.x *= exp(-h * 12); V.z *= exp(-h * 12); }
       else { // dogs are eager and slide a little past the mark; the crab darts and stops dead
-        const w = crab ? 20 : still > 0.55 ? 9 : 18, z = crab ? 1.02 : 0.74, cap = crab ? 900 : 1500; V.x += (w * w * gx - 2 * z * w * V.x) * h; V.z += (w * w * gz - 2 * z * w * V.z) * h; const v = hypot(V.x, V.z); if (v > cap) { V.x *= cap / v; V.z *= cap / v; }
+        const w = crab || still <= 0.55 ? T.w : T.w / 2, z = T.z, cap = T.cap; V.x += (w * w * gx - 2 * z * w * V.x) * h; V.z += (w * w * gz - 2 * z * w * V.z) * h; const v = hypot(V.x, V.z); if (v > cap) { V.x *= cap / v; V.z *= cap / v; }
       }
-      R.x += V.x * h; R.z += V.z * h; const qx = s.x - R.x, qz = s.z - R.z, q = hypot(qx, qz * 0.55), lim = min(52, 95 / scale); if (q > lim) { const k = 1 - lim / q; R.x += qx * k; R.z += qz * k; V.x += qx * k * 6; V.z += qz * k * 6; }
+      R.x += V.x * h; R.z += V.z * h; const qx = s.x - R.x, qz = s.z - R.z, q = hypot(qx, qz * 0.55), lim = min(52, 95 / scale, T.back ? max(6, 222 / scale - near() - T.back) : 99); if (q > lim) { const k = 1 - lim / q; R.x += qx * k; R.z += qz * k; V.x += qx * k * 6; V.z += qz * k * 6; }
     }
 
     function update(dt, ms) {
@@ -242,28 +259,32 @@
         else if (!C.loop && act.t >= C.duration) { if (C.next === 'sleep') begin('sleep', 0.45); else stop(BUSY[act.name] ? 0.12 : 0.25); if (BUSY[state]) cool = ms + 1200; }
         else if (act && !BUSY[act.name] && gdFar()) stir();
       } else if (!grip && !paw && !lap && !awake && v < 30) {
-        const lazy = crab ? 8 : 10.5;
-        if (groggy && still > 0.45) { groggy = false; if (!crab) begin('shake', 0.15); }
+        const lazy = T.lazy;
+        if (groggy && still > 0.45) { groggy = false; if (L.shake) begin('shake', 0.15); }
         else if (naps && still > lazy) begin('lieDown', 0.3);
-        else if (still > nextAntic) { const A = K.antics; dice = (dice + 1) % A.length; const n = calm ? 'sit' : A[dice]; begin(n, 0.28, n === 'sit' ? ms + 3400 : n === 'roll' ? ms + 1500 : 0); nextAntic = still + 5.2; }
+        else if (still > nextAntic) { const A = K.antics; dice = (dice + 1) % A.length; const n = calm ? 'sit' : A[dice]; begin(n, 0.28, n === 'sit' ? ms + 3400 : n === 'roll' ? ms + 1500 : 0); nextAntic = still + (T.antic || 5.2); }
       }
       // gait
-      const run = crab ? 260 : 190; gait = v > (gait === 'run' ? run * 0.7 : run) ? 'run' : v > (gait === 'idle' ? 24 : 12) ? 'walk' : 'idle'; walkK += ((gait === 'idle' ? 0 : 1) - walkK) * (1 - exp(-dt / 0.07));
-      const stride = crab ? 25 : K.stride[gait === 'run' ? 'run' : 'walk']; ph += min(v / stride, crab ? 7.5 : gait === 'run' ? 4.4 : 3.8) * dt;
+      const run = T.run; gait = v > (gait === 'run' ? run * 0.7 : run) ? 'run' : v > (gait === 'idle' ? 24 : 12) ? 'walk' : 'idle'; walkK += ((gait === 'idle' ? 0 : 1) - walkK) * (1 - exp(-dt / 0.07)); { const d = dt / (T.shift || 0.2); runK = clamp(runK + clamp((gait === 'run' ? 1 : 0) - runK, -d, d), 0, 1); }
+      const stride = crab ? 25 : K.stride[gait === 'run' ? 'run' : 'walk']; ph += min(v / stride, crab ? 7.5 : gait === 'run' ? T.pace : T.pace - 0.6) * dt;
       let p, s = gait;
       if (act) { p = L[act.name].at(act.t); s = L[act.name].next === undefined && !L[act.name].loop ? 'idle' : act.name; }
       else if (crab) {
         p = K.base(t); if (walkK > 0.02) { const c = cos(yaw), q = sin(yaw), sp = hypot(vx, vz) || 1; dir.x += ((vx * c - vz * q) / sp - dir.x) * min(1, dt * 14); dir.z += ((vx * q + vz * c) / sp - dir.z) * min(1, dt * 14); K.scuttle(p, ph, dir.x, dir.z, walkK * (gait === 'run' ? 1.2 : 1)); p.crab.eyes.lookX = mix(p.crab.eyes.lookX, clamp(dir.x, -1, 1), walkK); }
         else { p.crab.eyes.lookX = mix(p.crab.eyes.lookX, side, still < 1.2 ? 0.8 : 0); if (still > 4) { p.crab.foam = 1; p.crab.foamPhase = frac(t / 2.6); } }
-      } else { p = L.idle.at(t); if (walkK > 0.02) p = blend(p, K.gait(gait === 'run' ? 'run' : 'walk', ph, t), walkK); }
-      const k0 = gait === 'run' ? 1 : 0; if (!act && !crab) { p.root.y += calm ? 0 : 1.6 * k0; p.root.roll = clamp(-yawV * 0.012, -0.12, 0.12); }
+      } else { p = (K.rest || L.idle.at)(t); if (walkK > 0.02) { const r = ss(0, 1, runK), q = r > 0 ? K.gait('run', ph, t) : null; p = blend(p, r <= 0 ? K.gait('walk', ph, t) : r >= 1 ? q : blend(K.gait('walk', ph, t), q, r), walkK); } }
+      const k0 = ss(0, 1, runK) * walkK; if (!act && !crab) { p.root.y += calm ? 0 : 1.6 * k0; p.root.roll = clamp(-yawV * 0.012, -0.12, 0.12); }
       if (paw) {
         paw.t += dt; const T = paw.t, S = paw.side; s = { left: 'pawLeft', right: 'pawRight', both: 'pawBoth' }[S];
         if (crab) { const e = hump(T, 0, 0.09, 0.28, 0.46); for (const i of S === 'both' ? [0, 1] : [S === 'left' ? 0 : 1]) K.snip(p, i, e, T < 0.13 ? 1.15 : 0); p.fx.impactL = S !== 'right' ? hump(T, 0.12, 0.15, 0.2, 0.36) : 0; p.fx.impactR = S !== 'left' ? hump(T, 0.12, 0.15, 0.2, 0.36) : 0; if (T > 0.46) paw = null; }
         else if (S === 'both') { K.pounce(p, calm ? 0 : hump(T, 0.01, 0.16, 0.2, 0.36), hump(T, 0.3, 0.38, 0.42, 0.6)); if (T > 0.6) paw = null; } else { K.give(p, S, hump(T, 0, 0.13, 0.28, 0.5)); if (T > 0.5) paw = null; }
       }
+      if (K.flair) { // opens once it stops or slows to a stroll, folds before it runs, is dragged or lies down; standing about it has had enough after a while
+        const sp = hypot(vx, vz * 0.8); stroll += (sp - stroll) * (1 - exp(-dt * 6)); const calmly = !grip && stroll < (proud ? 150 : 110) && still < 7.4 && !(act && (REST[act.name] || BUSY[act.name] || act.name === 'roll' || act.name === 'loading'));
+        slow = calmly ? slow + dt : 0; proud = slow > 0.35; const w = proud ? 5.2 : 9, h = min(dt, 1 / 30); fanV += (w * w * ((proud ? 1 : 0) - fan) - 1.7 * w * fanV) * h; fan = clamp(fan + fanV * h, 0, 1.04); if (fan <= 0) fanV = max(0, fanV); if (fan > 0.002) K.flair(p, fan, t);
+      }
       gripK += ((grip ? 1 : 0) - gripK) * (1 - exp(-dt / 0.07));
-      if (grip) { s = 'stretch'; if (crab) p = K.hang(t, side < 0 ? 1 : 0); else K.carry(p, t); }
+      if (grip) { s = 'stretch'; if (crab) p = K.hang(t, side < 0 ? 1 : 0); else p = K.carry(p, t) || p; }
       if (from) { fade += dt / fadeT; if (fade >= 1) from = null; else p = blend(from, p, ss(0, 1, fade)); }
       shown = p;
       const out = clonePose(p); if (crab) out.crab.yaw = yaw + (p.crab.yaw || 0); else out.root.yaw += yaw;
@@ -281,6 +302,7 @@
   /* play(species, yaw, toy, t) -> { pose, spot }: spot is where the toy is, in the animal's own axes */
   function play(species, yaw, toy, t) {
     const L = clips(species), K = L._; let p, spot;
+    if (K.play) return K.play(species, yaw, toy, t);
     if (species === 'crab') { // tosses it from claw to claw
       const T = 1.05, u = (t / T) % 1, left = floor(t / T) % 2 === 0, s = left ? 1 : -1; p = K.base(t); const c = p.crab; K.scuttle(p, t * 1.8, -s, 0, 0.35); p.root.x = 5 * sin(t * PI / T);
       const fly = clamp((u - 0.24) / 0.62, 0, 1), x = mix(27, -27, fly) * s, y = 34 + 25 * 4 * fly * (1 - fly); spot = { x, y, z: 31, rot: t * 5 * s };
@@ -295,6 +317,6 @@
     if (species === 'crab') p.crab.yaw = yaw; else p.root.yaw = yaw; p.fx.zzz = 0; return { pose: p, spot };
   }
 
-  g.CompanionMind = { create, clips, play, blend };
+  g.CompanionMind = { create, clips, play, blend, add, tools: { clamp, mix, wrap, frac, ss, hump, blink, setLeg } };
   if (typeof module !== 'undefined') module.exports = g.CompanionMind;
 })(typeof globalThis !== 'undefined' ? globalThis : window);

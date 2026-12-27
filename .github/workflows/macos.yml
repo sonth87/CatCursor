@@ -39,6 +39,7 @@ jobs:
           swift test
           node Tests/WebKit/TestOverlay.cjs
           node Tests/WebKit/TestCompanions.cjs
+          node Tests/WebKit/TestTrails.cjs
       - name: Build the development app
         if: github.ref_type != 'tag'
         run: scripts/build.sh
@@ -112,6 +113,7 @@ jobs:
           swift test
           node Tests/WebKit/TestOverlay.cjs
           node Tests/WebKit/TestCompanions.cjs
+          node Tests/WebKit/TestTrails.cjs
           scripts/build.sh
 
   release:

@@ -123,7 +123,9 @@ struct CatMenuPopoverView: View {
             .padding(.horizontal, 16)
           }
           .onAppear {
-            proxy.scrollTo(model.selectedStyleId, anchor: .center)
+            DispatchQueue.main.async {
+              proxy.scrollTo(model.selectedStyleId, anchor: .center)
+            }
           }
         }
 

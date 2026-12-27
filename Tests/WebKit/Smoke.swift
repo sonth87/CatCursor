@@ -52,10 +52,15 @@ func checkInput() {
   CatLang.setLanguage("en")
   let m = CatModel(defaults: defs)
   precondition(
-    CatStyle.builtins.map(\.id) == [
+    CatStyle.builtins.map(\.id).starts(with: [
       "midnight", "marmalade", "siamese", "scottish", "sphynx", "corgi", "husky", "poodle",
       "dachshund", "crab",
-    ])
+    ]))
+  // Every animal has a style, every sign of the zodiac an animal, and the gallery shows each style once
+  precondition(Set(CatStyle.builtins.map(\.species)) == Set(CatSpecies.allCases))
+  precondition(Set(CatStyle.builtins.map(\.species.family)).count == 13)
+  precondition(Set(CatStyle.builtins.map(\.id)).count == CatStyle.builtins.count)
+  precondition(CatStyle.zodiac.map(\.id).sorted() == CatStyle.builtins.map(\.id).sorted())
   m.selectedStyleId = "marmalade"
   precondition(m.currentStyle.isBuiltin && m.currentStyle.displayTitle == "Marmalade")
 
@@ -95,6 +100,25 @@ func checkInput() {
   print("Style presets, Default resets, custom Pointer config, and multi-language checks passed")
 }
 
+/// Waits for something to become true, so that a busy machine does not fail the run.
+@MainActor func eventually(_ seconds: Double = 12, _ test: @MainActor () async -> Bool) async throws -> Bool {
+  let end = Date().addingTimeInterval(seconds)
+  while Date() < end {
+    if await test() { return true }
+    try await Task.sleep(for: .milliseconds(40))
+  }
+  return await test()
+}
+
+/// The page has loaded and something is drawn on it.
+@MainActor func drawn(_ web: WKWebView) async throws -> Bool {
+  try await eventually {
+    // WebKit rests the animation of a covered window or a locked screen, so the stage is moved on by hand
+    let js = "typeof ctx !== 'undefined' && (document.hidden && stageStep(1/60), true) && ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v)"
+    return (try? await web.evaluateJavaScript(js)) as? Bool == true
+  }
+}
+
 @MainActor func checkPanel() async throws {
   let defaults = UserDefaults.standard
   precondition(!agent.hiding)
@@ -122,12 +146,15 @@ func checkInput() {
   let wasInitiallyVisible = CGSBackgroundCursor.isSystemCursorVisible
   defaults.set(true, forKey: CatPrefs.hideCursor)
   agent.syncCursor()
-  try await Task.sleep(for: .milliseconds(25))
-  precondition(agent.hiding && !CGSBackgroundCursor.isSystemCursorVisible)
+  // another copy of the app may be showing and hiding the same system cursor meanwhile
+  let hid = try await eventually(3) { agent.hiding && !CGSBackgroundCursor.isSystemCursorVisible }
+  precondition(hid)
   defaults.set(false, forKey: CatPrefs.hideCursor)
   agent.syncCursor()
-  try await Task.sleep(for: .milliseconds(25))
-  precondition(!agent.hiding && (!wasInitiallyVisible || CGSBackgroundCursor.isSystemCursorVisible))
+  let back = try await eventually(3) {
+    !agent.hiding && (!wasInitiallyVisible || CGSBackgroundCursor.isSystemCursorVisible)
+  }
+  precondition(back)
   print("Background cursor hide & restore verified (wasInitiallyVisible=\(wasInitiallyVisible))")
 
   agent.stop()
@@ -203,6 +230,14 @@ func checkInput() {
       for e in species.earStyles { precondition(s["ears.\(e.rawValue)"] != nil) }
     }
     for b in CatStyle.builtins { precondition(s["style.\(b.id)"] != nil, "\(code) \(b.id)") }
+    for f in CatSpecies.Family.allCases { precondition(s["sign.\(f.rawValue)"] != nil) }
+    for species in CatSpecies.allCases {
+      precondition(!species.localizedWord.hasPrefix("word."), "\(code) \(species)")
+      if species.family != .cat {
+        precondition(
+          s["reacts.summary.\(species.family.rawValue)"] != nil && s["move.roll.\(species.family.rawValue)"] != nil)
+      }
+    }
   }
   CatLang.setLanguage("en")
   print("Random coats persist, saved patterns and old styles passed")
@@ -211,7 +246,7 @@ func checkInput() {
 /// Every new animal on the live panel and in the studio.
 @MainActor func checkCompanionStudio() async throws {
   let window = NSWindow(
-    contentRect: NSRect(x: 0, y: 0, width: 944, height: 710),
+    contentRect: NSRect(x: 0, y: 0, width: 944, height: 738),
     styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
   window.isReleasedWhenClosed = false
   window.ignoresMouseEvents = true
@@ -220,6 +255,7 @@ func checkInput() {
     ("midnight", 2, "classic"), ("marmalade", 0, "coat-random"), ("scottish", 2, "ears-scottish"),
     ("sphynx", 0, "sphynx"), ("corgi", 0, "corgi"), ("husky", 2, "husky"),
     ("poodle", 0, "poodle"), ("dachshund", 6, "dachshund"), ("crab", 2, "crab"),
+    ("hamster", 0, "hamster"), ("tiger", 6, "tiger"), ("asiandragon", 2, "asiandragon"), ("peacock", 0, "peacock"),
   ]
   for (id, tab, name) in shots {
     agent.model.selectedStyleId = id
@@ -239,8 +275,8 @@ func checkInput() {
       print("\(id): the studio has no stage")
       exit(4)
     }
-    let shown = try await stage.evaluateJavaScript("ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v)")
-    precondition(shown as? Bool == true, "\(id) is missing on the stage")
+    let shown = try await drawn(stage)
+    precondition(shown, "\(id) is missing on the stage")
     let web = try await stage.takeSnapshot(configuration: nil)
     if let out = ProcessInfo.processInfo.environment["CAT_SETTINGS_CAPTURE"], let tiff = web.tiffRepresentation {
       try NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])?.write(
@@ -258,11 +294,28 @@ func checkInput() {
     precondition(ms >= 0, "\(id) is missing on the panel")
     print("\(id): \(String(format: "%.1f", ms)) ms per frame")
   }
+  // Everybody: on the live panel, carried, awake and running, in the gallery and in the menu bar
+  for b in CatStyle.builtins {
+    let ms = try await agent.web.evaluateJavaScript(
+      """
+      setStyle(\(b.toJSONString()));
+      (()=>{ const run=(n,drag)=>{ for(let i=0;i<n;i++) paint(4000+i*9,4000,i===3&&!drag?1:0,i===0,false,1,42,drag&&i>2,0,0,'',0); };
+        run(12,true); run(20,false); const a=performance.now(); run(20,false); const ms=(performance.now()-a)/20;
+        return ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v) && renderThumbnail(\(b.toJSONString()),136).length>4000
+          && ['yarn', 'fish'].every(t=>renderToy(\(b.toJSONString()),88,t).length>2000) && renderStatusHeadIcon(\(b.toJSONString()),88).length>2000 ? ms : -1; })()
+      """) as? Double ?? -1
+    precondition(ms >= 0, "\(b.id) is missing on the panel, in the gallery or in the menu bar")
+    print("\(b.id) \(String(format: "%.1f", ms))", terminator: ", ")
+  }
+  print("ms per frame")
   let popHost = NSHostingView(
     rootView: CatMenuPopoverView(
       model: agent.model, isYarnActive: false, onThrowYarn: {}, onCustomize: {}, onQuit: {}))
   popHost.frame = NSRect(origin: .zero, size: popHost.fittingSize)
   popHost.layoutSubtreeIfNeeded()
+  window.setContentSize(popHost.frame.size)
+  window.contentView = popHost
+  try await Task.sleep(for: .milliseconds(900))
   try captureView(popHost, suffix: "-new-popover")
   window.orderOut(nil)
   print("New animals on the panel, in the studio and in the popover passed")
@@ -276,6 +329,98 @@ func checkInput() {
     try image.representation(using: .png, properties: [:])?.write(
       to: URL(fileURLWithPath: name + suffix + ".png"))
   }
+}
+
+/// The effects under the paws: on the desktop with Core Graphics, on the stage, and in the picker.
+@MainActor func checkTrails() async throws {
+  let out = ProcessInfo.processInfo.environment["CAT_SETTINGS_CAPTURE"]
+  let screen = NSScreen.main?.frame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
+  // the density is kept with the look, and looks saved before it existed still open
+  let thick = try JSONDecoder().decode(CatStyle.self, from: JSONEncoder().encode(CatStyle(power: .light, powerDensity: 2.5)))
+  precondition(thick.power == .light && thick.powerDensity == 2.5)
+  let older = try JSONDecoder().decode(CatStyle.self, from: Data(#"{"id":"a","name":"b","power":"stars"}"#.utf8))
+  precondition(older.power == .stars && older.powerDensity == 1)
+  // every animal has a voice, none of them louder than the others or cut off
+  for species in CatSpecies.allCases {
+    for effect in [CatSoundEffect.meow, .purr, .roll, .tapLeft] {
+      let wav = CatAudio.synthesizeWAV(for: species.voice(effect), size: species.voiceSize)
+      let loudest = wav.dropFirst(44).withUnsafeBytes { raw in
+        stride(from: 0, to: raw.count - 1, by: 2).map { abs(Int(raw.loadUnaligned(fromByteOffset: $0, as: Int16.self))) }.max() ?? 0
+      }
+      precondition(wav.count > 4000 && loudest > 1200 && loudest < 32000, "\(species) \(effect): \(loudest)")
+    }
+  }
+  for power in CatPower.allCases where power != .none {
+    let trail = PowerTrailOverlayController()
+    let style = CatStyle(power: power)
+    var spent = 0.0
+    var at = CGPoint.zero
+    for i in 0..<60 {
+      at = CGPoint(x: screen.midX - 260 + CGFloat(i) * 8, y: screen.midY + 30 * sin(CGFloat(i) / 9))
+      let start = CACurrentMediaTime()
+      trail.step(
+        at: at, pawPoint: at, time: Double(i) / 60, dt: 1 / 60, clicked: i == 56, catScale: 1,
+        masterAlpha: 1, style: style)
+      spent += CACurrentMediaTime() - start
+    }
+    precondition(trail.orderCount > 100, "\(power) leaves nothing on the desktop")
+    guard let view = trail.canvasView else { fatalError("no canvas") }
+    let part = CGRect(
+      x: screen.midX - 280 - screen.minX, y: screen.midY - 110 - screen.minY, width: 560, height: 300)
+    guard let image = view.bitmapImageRepForCachingDisplay(in: part) else { exit(8) }
+    let start = CACurrentMediaTime()
+    view.cacheDisplay(in: part, to: image)
+    let draw = (CACurrentMediaTime() - start) * 1000
+    var inked = 0
+    for x in stride(from: 0, to: image.pixelsWide, by: 6) {
+      for y in stride(from: 0, to: image.pixelsHigh, by: 6)
+      where (image.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.3 { inked += 1 }
+    }
+    precondition(inked > 60, "\(power) is not drawn on the desktop")
+    print("\(power): \(String(format: "%.2f + %.2f", spent * 1000 / 60, draw)) ms per frame, \(trail.orderCount) numbers")
+    if let out {
+      try image.representation(using: .png, properties: [:])?.write(
+        to: URL(fileURLWithPath: "\(out)-trail-\(power.rawValue).png"))
+    }
+    trail.hide()
+    precondition(trail.orderCount == 0)
+  }
+
+  let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 944, height: 738),
+    styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+  window.isReleasedWhenClosed = false
+  window.ignoresMouseEvents = true
+  let before = agent.model.selectedStyleId
+  agent.model.selectedStyleId = "corgi"
+  for (i, power) in CatPower.allCases.enumerated() where power != .none {
+    agent.model.editCurrentStyle {
+      $0.power = power
+      $0.powerColor = i == 6 ? "8E4FD0" : ""
+    }
+    window.contentView = NSHostingView(rootView: CatSettings(model: agent.model, initialTab: 3))
+    window.contentView?.wantsLayer = true
+    window.contentView?.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+    window.orderBack(nil)
+    try await Task.sleep(for: .milliseconds(1200))
+    guard let view = window.contentView, let stage = findWeb(view) else { exit(4) }
+    let shown = try await drawn(stage)
+    precondition(shown)
+    _ = try await stage.evaluateJavaScript(
+      "stageConfigure({act:'run'}); for(let i=0;i<50;i++) stageStep(1/60); 'ok'")
+    let size = try await stage.evaluateJavaScript("stageTrail.size") as? Int ?? 0
+    precondition(size > 100, "\(power) leaves nothing on the stage")
+    let web = try await stage.takeSnapshot(configuration: nil)
+    if let out, let tiff = web.tiffRepresentation {
+      try NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])?.write(
+        to: URL(fileURLWithPath: "\(out)-trail-\(power.rawValue)-stage.png"))
+    }
+    if i == 2 || i == 6 { try captureView(view, suffix: "-trail-\(power.rawValue)-studio") }
+  }
+  let made = agent.model.currentStyle
+  if made.id != "corgi" { agent.model.deleteStyle(made) }
+  agent.model.selectedStyleId = before
+  window.close()
+  print("Six effects drawn on the desktop, on the stage and in the picker")
 }
 
 @MainActor func checkSettings() async throws {
@@ -303,9 +448,11 @@ func checkInput() {
   window.orderBack(nil)
   try await Task.sleep(for: .milliseconds(800))
   guard let view = window.contentView, let preview = findWeb(view) else { exit(4) }
-  let js = "ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v)"
-  let pixels = try await preview.evaluateJavaScript(js)
-  precondition(pixels as? Bool == true)
+  let pixels = try await drawn(preview)
+  if !pixels {
+    print("The stage stays empty:", (try? await preview.evaluateJavaScript("[typeof ctx, typeof stageTrail, document.readyState, innerWidth, document.hidden].join()")) ?? "no page", view.window?.occlusionState.rawValue ?? 0)
+    exit(4)
+  }
   print("Rendered Studio settings", view.frame, "stage", preview.frame)
   try captureView(view)
   let before = try await preview.evaluateJavaScript("canvas.toDataURL()") as? String
@@ -316,7 +463,7 @@ func checkInput() {
   try await Task.sleep(for: .milliseconds(350))
   precondition(agent.wantsHiddenCursor)
   try captureView(view, suffix: "-marmalade")
-  let after = try await preview.evaluateJavaScript("canvas.toDataURL()") as? String
+  let after = try await preview.evaluateJavaScript("stageStep(1/60); canvas.toDataURL()") as? String
   precondition(before != after)
 
   // Verify switching to Siamese updates both stage and status bar 3D head icon
@@ -334,7 +481,7 @@ func checkInput() {
 
   // Verify new Pointer tab UI + true 3D surface coats & 3D rotating accessories across 360°
   let studioWindow = NSWindow(
-    contentRect: NSRect(x: 0, y: 0, width: 944, height: 710),
+    contentRect: NSRect(x: 0, y: 0, width: 944, height: 738),
     styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
   agent.model.pointerStyle = .paw
   agent.model.pointerColor = "D8392F"
@@ -435,6 +582,7 @@ Task { @MainActor in
     try await checkPanel()
     try await checkRendering()
     try await checkSettings()
+    try await checkTrails()
     try await checkCompanionStudio()
     UserDefaults.standard.removePersistentDomain(forName: suite)
     exit(0)
@@ -443,5 +591,5 @@ Task { @MainActor in
     exit(1)
   }
 }
-DispatchQueue.main.asyncAfter(deadline: .now() + 75) { exit(7) }
+DispatchQueue.main.asyncAfter(deadline: .now() + 300) { print("Timed out"); exit(7) }
 app.run()

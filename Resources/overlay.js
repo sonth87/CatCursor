@@ -97,14 +97,13 @@ function calicoThird(furHex, fur2Hex) {
   return luma(furHex) > 0.55 && luma(fur2Hex) > 0.35 ? '#26201D' : '#FBF5EA';
 }
 
-// ---------------------------------------------------------------- Other animals, ear shapes and coats (critters.js, companions.js)
+// ---------------------------------------------------------------- Other animals, ear shapes and coats (critters.js, menagerie.js, companions.js, habits.js)
 const Kit = globalThis.CritterKit || null, Mind = globalThis.CompanionMind || null;
 let kitDepth = false;
-// 'corgi', 'husky', 'poodle', 'dachshund' or 'crab'; null for every cat, the Sphynx included
+// the species name of every animal with a mind of its own; null for every cat, the Sphynx included
 function critterOf(style) {
   if (!Kit || !Mind || !style) return null;
-  const kind = Kit.kindOf(style);
-  return kind === 'dog' || kind === 'crab' ? style.species : null;
+  return Kit.kindOf(style) !== 'cat' ? style.species : null;
 }
 function makeCompanion(x, y, scale, heading) {
   const species = critterOf(activeStyle), o = { x, y, scale, reducedMotion: motion.matches };
@@ -116,11 +115,12 @@ function clipFor(style, act) {
   return set[act] || set.idle;
 }
 function turnPose(pose, yaw) {
+  if (pose.serp) return Mind.bake(pose, yaw);
   if (pose.crab) pose.crab = Object.assign({}, pose.crab, { yaw: (pose.crab.yaw || 0) + yaw });
   else pose.root.yaw = (pose.root.yaw || 0) + yaw;
   return pose;
 }
-const poseYaw = (pose) => (pose.crab ? pose.crab.yaw : pose.root && pose.root.yaw) || 0;
+const poseYaw = (pose) => (pose.serp ? pose.serp.face : pose.crab ? pose.crab.yaw : pose.root && pose.root.yaw) || 0;
 const solveStyled = (pose, style) => (Kit && style && Kit.handles(style) ? Kit.solve(pose, style) : CatRig.solve(pose));
 
 // A crab has no neck: the bow and the bell sit under its chin, the cape hangs off the back of the shell
@@ -140,22 +140,47 @@ function drawCrabWear(c, sk, pose, style, speed, pass) {
   c.restore();
 }
 
+// What each animal says, eats and rolls about. Unlisted: the dogs' ways
+const FOLK = {};
+for (const [names, word, ball, food] of [
+  ['mouse', 'SQUEAK!', 'yarn', 'cheese'], ['hamster', 'SQUEAK!', 'beach', 'seed'], ['capybara', 'WHEEK!', 'orange', 'melon'],
+  ['buffalo cow dairycow gaur yak', 'MOOO!', 'beach', 'grass'], ['tiger panther cheetah jaguar leopard lion', 'ROAR!', 'yarn', 'steak'],
+  ['asiandragon', 'RAWR!', 'pearl', 'steak'], ['eurodragon', 'RAWR!', 'pearl', 'steak'], ['snake', 'HISS!', 'yarn', 'egg'],
+  ['horse unicorn', 'NEIGH!', 'beach', 'carrot'], ['goat', 'MEEEH!', 'beach', 'grass'], ['sheep', 'BAAA!', 'beach', 'grass'],
+  ['monkey chimp', 'OOH OOH!', 'beach', 'banana'], ['gorilla', 'OOH OOH!', 'beach', 'banana'],
+  ['chick', 'CHEEP!', 'beach', 'corn'], ['rooster', 'COCK-A-DOODLE!', 'beach', 'corn'], ['hen', 'CLUCK!', 'beach', 'corn'], ['turkey', 'GOBBLE!', 'beach', 'corn'], ['peacock', 'AOWW!', 'beach', 'corn'], ['ostrich', 'BOOM!', 'beach', 'corn'],
+  ['pig', 'OINK!', 'beach', 'apple'], ['boar', 'GRUNT!', 'beach', 'apple'], ['crab', 'CLACK!', 'beach', 'fish'], ['husky', 'AWOOO!', 'tennis', 'bone'],
+]) for (const n of names.split(' ')) FOLK[n] = { word, ball, food };
+const folkOf = (species) => FOLK[species] || { word: 'WOOF!', ball: 'tennis', food: 'bone' };
+
+// How big a collar, hat and cape have to be, and where they go. null: as for the cat
+let wearing = null;
+function wearOf(style, sk) {
+  const B = Kit.specOf(style); if (B.kind === 'dog' || B.kind === 'cat' || B.kind === 'crab') return null;
+  const w = { hat: B.skull[0] / 26, crown: B.skull[1] * clamp(Number(style.head) || 1, 0.75, 1.35), chub: clamp(Number(style.chub) || 1, 0.6, 1.4) };
+  if (B.kind === 'bird') Object.assign(w, { at: 0.72, R: B.neck[1] * 1.18 + 1.6, cape: B.body[0] / 15 });
+  else if (B.kind === 'serpent') Object.assign(w, { nodes: sk.nodes, R: B.thick * w.chub * 1.1, cape: 0.62 });
+  else Object.assign(w, { at: 0.42, R: 13 * Math.max(0.86, (B.neck || 1) * 1.02) * (B.wool ? 1.2 : 1), cape: (B.body || 1) * (B.wool ? 1.42 : 1.05) });
+  return w;
+}
+
 let crabTrack = 1; // which flank trails behind
 function drawCritter(targetCtx, rawPose, opts, style, ex) {
-  const species = critterOf(style), pose = species === 'crab' ? clonePose(rawPose) : adjustPoseForStyle(rawPose, style);
+  const species = critterOf(style), pose = species === 'crab' || rawPose.serp ? clonePose(rawPose) : adjustPoseForStyle(rawPose, style);
   if (rawPose.crab) pose.crab = rawPose.crab; // its lists stay as they are
   if (rawPose.earL) { pose.earL = Object.assign({}, rawPose.earL); pose.earR = Object.assign({}, rawPose.earR); } // size is the kit's own business
   const word = style.word ? String(style.word).trim() : '', says = (pose.fx && pose.fx.meow) || 0, loud = pose.fx && pose.fx.loud != null ? pose.fx.loud : 1;
   const plain = !word || word === 'MEOW!' || word === 'MEOW', own = says > 0.01 && (species || !plain);
   if (own) pose.fx = Object.assign({}, pose.fx, { meow: 0 });
-  const text = plain && species ? (species === 'crab' ? 'CLACK!' : species === 'husky' ? 'AWOOO!' : 'WOOF!') : word;
+  const text = plain && species ? folkOf(species).word : word;
   const wears = Boolean(style.accessory && style.accessory !== 'none'), dress = species === 'crab' && style.accessory !== 'santa' ? drawCrabWear : draw3DAccessory, speed = ex.speedMag || 0;
   kitDepth = true;
+  const fitted = (c, sk, pass) => { wearing = wearOf(style, sk); try { dress(c, sk, pose, style, speed, pass); } finally { wearing = null; } };
   try {
     return Kit.draw(targetCtx, pose, opts, style, {
-      behind: wears ? (c, sk) => dress(c, sk, pose, style, speed, 'behind') : null,
+      behind: wears ? (c, sk) => fitted(c, sk, 'behind') : null,
       front: (c, sk) => {
-        if (wears) dress(c, sk, pose, style, speed, 'front');
+        if (wears) fitted(c, sk, 'front');
         if (ex.toy && ex.toySpot) drawToyGraphic(c, pose, ex.toy, ex.toySpot, style.accent || '#C23A54', ex.toyAlpha == null ? 1 : ex.toyAlpha, species);
         if (own) drawCustomSpeechBubble(c, sk, says, loud, text);
       },
@@ -888,6 +913,11 @@ function blitCoatSurface(targetCtx) {
 
 // ---------------------------------------------------------------- True 3D Rotating Accessories (Santa Hat, Collar, Bow, Cape)
 function getNeck3DFrame(sk, pose) {
+  if (wearing) {
+    const n = wearing.nodes, F = norm3(sk.headAxes.z, V3(0, 0, 1)), C = n ? n[2] : bez3(sk.chest, sk.neck, sk.head, wearing.at), T = norm3(n ? sub3(n[0], n[4]) : sub3(sk.head, sk.neck), V3(0, 1, 0));
+    const f = norm3(add3(F, T, -dot3(F, T)), V3(0, -1, 0)), E_fwd = n && Math.abs(T.y) < 0.75 ? norm3(add3(V3(0, -1, 0), T, T.y), F) : f;
+    return { C, T, E_fwd, E_left: norm3(cross3(T, E_fwd), V3(1, 0, 0)), R: wearing.R, kx: 1, k: clamp(wearing.R / 13, 0.62, 1.4) };
+  }
   const K = sk._;
   const neckCtl = K ? K.neckCtl : lerp3(sk.chest, sk.head, 0.5);
   const sq = clamp((pose.root && pose.root.squash) == null ? 1 : pose.root.squash, 0.4, 2);
@@ -898,7 +928,7 @@ function getNeck3DFrame(sk, pose) {
   const E_fwd = norm3(add3(fwdRaw, T, -dot3(fwdRaw, T)), V3(0, 0, 1));
   const E_left = norm3(cross3(T, E_fwd), V3(1, 0, 0));
   const R = 13.0 * kx;
-  return { C, T, E_fwd, E_left, R, kx };
+  return { C, T, E_fwd, E_left, R, kx, k: 1 };
 }
 
 function draw3DNeckBand(c, frame, colorHex, darkHex, lineW, pass) {
@@ -945,7 +975,7 @@ function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
   const accCol = normHex(style.accessoryColor, '#D8392F');
   const accDark = shadeHex(accCol, -0.34);
   const accHi = shadeHex(accCol, 0.22);
-  const headS = clamp(Number(style.head) || 1, 0.75, 1.35);
+  const headS = clamp(Number(style.head) || 1, 0.75, 1.35) * (wearing ? wearing.hat : 1);
 
   c.save();
 
@@ -953,7 +983,7 @@ function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
     // True 3D Santa hat built in headAxes local space sitting cleanly ON TOP of the crown so brim, curved cone, and pom-pom rotate 360°!
     const S = CatRig.DIM.skull;
     const brimR = 15.2 * headS;
-    const brimY = S[1] * 0.90;
+    const brimY = (wearing ? wearing.crown : S[1]) * 0.90;
     const parts = [];
 
     // 1. 3D White Fluffy Fur Brim Ring sitting cleanly on top of the skull between the ears
@@ -1017,7 +1047,7 @@ function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
     draw3DNeckBand(c, frame, accCol, accDark, 4.0, pass);
 
     // 3D Gold Bell hanging from front of collar (orbits cleanly around neck in 3D!)
-    const bell3 = add3(add3(frame.C, frame.E_fwd, frame.R + 2.4), frame.T, -3.8);
+    const bell3 = add3(add3(frame.C, frame.E_fwd, frame.R + 2.4), frame.T, -3.8 * frame.k);
     const qb = CatRig.project(bell3);
     const catZ = sampleCatDepth(qb.x, qb.y);
     const isFront = qb.depth >= catZ - 2.0;
@@ -1026,14 +1056,14 @@ function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
       c.strokeStyle = '#7A560C';
       c.lineWidth = 1.15;
       c.beginPath();
-      c.arc(qb.x, qb.y, 4.4, 0, Math.PI * 2);
+      c.arc(qb.x, qb.y, 4.4 * frame.k, 0, Math.PI * 2);
       c.fill();
       c.stroke();
 
       // Keyhole rotates on the front of the 3D bell sphere
       if (dirCamFacing(frame.E_fwd) > 0.05) {
-        const hole = CatRig.project(add3(bell3, frame.E_fwd, 3.6));
-        const slotBot = CatRig.project(add3(add3(bell3, frame.E_fwd, 3.4), frame.T, -2.5));
+        const hole = CatRig.project(add3(bell3, frame.E_fwd, 3.6 * frame.k));
+        const slotBot = CatRig.project(add3(add3(bell3, frame.E_fwd, 3.4 * frame.k), frame.T, -2.5 * frame.k));
         c.fillStyle = '#4A3205';
         c.beginPath();
         c.arc(hole.x, hole.y, 1.05, 0, Math.PI * 2);
@@ -1053,7 +1083,7 @@ function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
 
     // True 3D Bow Tie geometry curved around the front throat in (E_left, T, E_fwd)
     const anchor = add3(frame.C, frame.E_fwd, frame.R + 1.5);
-    const bowPt = (lx, ly, lz) => add3(add3(add3(anchor, frame.E_left, lx), frame.T, ly), frame.E_fwd, lz);
+    const bowPt = (lx, ly, lz) => add3(add3(add3(anchor, frame.E_left, lx * frame.k), frame.T, ly * frame.k), frame.E_fwd, lz * frame.k);
     const drawPoly = (pts3, fillCol) => {
       const proj = pts3.map((p) => CatRig.project(p));
       let avgX = 0, avgY = 0, avgD = 0;
@@ -1098,7 +1128,7 @@ function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
         c.strokeStyle = accDark;
         c.lineWidth = 1.25;
         c.beginPath();
-        c.arc(knotQ.x, knotQ.y, 3.3, 0, Math.PI * 2);
+        c.arc(knotQ.x, knotQ.y, 3.3 * frame.k, 0, Math.PI * 2);
         c.fill();
         c.stroke();
       },
@@ -1139,7 +1169,7 @@ function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
     }
 
     // True 3D Cape Cloth Mesh draped over neck -> spine -> flowing behind rump!
-    const rows = 7, cols = 6;
+    const rows = 7, cols = 6, wide = wearing ? wearing.cape : 1, limp = Boolean(wearing && wearing.nodes);
     const grid = [];
     for (let r = 0; r <= rows; r++) {
       const u = r / rows; // 0 = neck collar, 1 = billowing tail hem
@@ -1151,9 +1181,10 @@ function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
         const tailExt = (u - 0.72) / 0.28;
         spineC = add3(add3(sk.pelvis, backDir, 18 * tailExt), upDir, -3 * tailExt);
       }
-      const lift = mix(15.0, 17.5, Math.sin(u * Math.PI * 0.65)) - (u > 0.72 ? (u - 0.72) * 20 : 0);
+      if (limp) spineC = add3(add3(frame.C, backDir, 34 * u), V3(0, 1, 0), -13 * u - 4); // no shoulders to lie on: it streams from the neck
+      const lift = (mix(15.0, 17.5, Math.sin(u * Math.PI * 0.65)) - (u > 0.72 ? (u - 0.72) * 20 : 0)) * wide;
       const halfAngle = mix(1.05, 1.48, u);
-      const rad = mix(13.5, 22.0, u);
+      const rad = mix(13.5, 22.0, u) * wide;
       const rowPts = [];
       for (let j = 0; j <= cols; j++) {
         const v = (j / cols) * 2 - 1; // -1 (right) .. +1 (left)
@@ -1363,11 +1394,27 @@ function buildAwakePlayPoseAndSpot(yaw, toy, t) {
   return { pose: p, spot: { x: bx, y: by, z: 38, rot: -bx * 0.15 } };
 }
 
+// treats: [path, colour, line width when it is a line]
+const DISC = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const TREATS = {
+  cheese: [['M-11 3L7 -7Q12 -4 11 3Z', '#FFE08A'], ['M-11 3H11V9H-11Z', '#F6BE3B'], [DISC(-4, 6.4, 1.6), '#D99A1E'], [DISC(5, 5.6, 2), '#D99A1E'], [DISC(5, -1.6, 1.5), '#E9B94C']],
+  seed: [['M0 -10C7 -3 7 7 0 9C-7 7 -7 -3 0 -10Z', '#3B3330'], ['M0 -7V7', '#EFE6D6', 1.5], ['M-3.4 -2C-4 2 -3.4 5 -2.4 6.4', '#EFE6D6', 1.2], ['M3.4 -2C4 2 3.4 5 2.4 6.4', '#EFE6D6', 1.2]],
+  melon: [['M-12 -4A12 12 0 0 0 12 -4Z', '#3E9A4A'], ['M-10 -4A10 10 0 0 0 10 -4Z', '#F3F5D6'], ['M-8.8 -4A8.8 8.8 0 0 0 8.8 -4Z', '#EE5253'], [DISC(-4, -1, 0.9), '#2A1B18'], [DISC(0, 1.4, 0.9), '#2A1B18'], [DISC(4, -1, 0.9), '#2A1B18']],
+  grass: [['M-2 8C-8 2 -11 -3 -12 -9C-6 -6 -3 -2 -1 2C-2 -4 -2 -9 1 -13C4 -8 4 -3 3 2C5 -2 8 -6 12 -8C11 -2 8 4 3 8Z', '#5DAE4B'], ['M0 7C-1 1 0 -5 1 -9', '#A9DB7C', 1.3], ['M-4 5H5V8.4H-4Z', '#E2B45C']],
+  steak: [['M-11 1C-11 -7 -3 -9 3 -8C10 -7 13 -1 10 4C7 9 1 6 -3 8C-8 10 -11 6 -11 1Z', '#F7DCD0'], ['M-8.6 1C-8.6 -5 -2 -6.6 3 -5.8C8.4 -5 10 -0.6 8 2.8C5.6 6 0.6 3.6 -3.4 5.4C-6.6 6.6 -8.6 4 -8.6 1Z', '#D2473F'], [DISC(-2.4, -0.8, 2.3), '#FFF7EE']],
+  egg: [['M0 -10C6 -10 8.6 0 8 3C7 9 -7 9 -8 3C-8.6 0 -6 -10 0 -10Z', '#F7EAD3'], ['M-3.4 -5C-5 -2 -5.4 0 -5.2 2', '#FFFFFF', 1.8]],
+  carrot: [['M-3 -7C1 -9 6 -4 5 0C2 5 -5 9 -12 11C-9 4 -7 -4 -3 -7Z', '#F08A33'], ['M2 -5C3 -10 6 -12 9 -12C8 -9 12 -9 13 -7C10 -5 7 -3 4 -3Z', '#4FA548'], ['M-4 -2L-1 0M-7 3L-4 4', '#C9661B', 1.2]],
+  banana: [['M-11 -3C-7 5 3 7 10 -2L12 -7L9 -8C5 -1 -3 1 -9 -5Z', '#F9D13F'], ['M-8 -1.4C-3 3 4 3 9 -4', '#D9A520', 1.2], ['M9 -8L12 -7L11.6 -10L9.6 -10.4Z', '#6B4A1E']],
+  corn: [['M0 -11C5 -9 6 2 3 9H-3C-6 2 -5 -9 0 -11Z', '#FBD04A'], ['M-4 -5H4M-4.8 -1H4.8M-4.6 3H4.6M0 -10V8', '#DDA324', 1.1], ['M-1 10C-8 8 -9 1 -8 -4C-5 -1 -3 3 0 7C3 3 5 -1 8 -4C9 1 8 8 1 10Z', '#6DB04F']],
+  apple: [['M0 -6C-4 -9 -10 -7 -10 0C-10 6 -5 10 0 8C5 10 10 6 10 0C10 -7 4 -9 0 -6Z', '#E0463C'], ['M0 -6C0 -9 1 -11 3 -12', '#6B4A2A', 1.8], ['M2 -9C5 -12 8 -11 9 -10C7 -7 4 -7 2 -9Z', '#62AE4C'], ['M-6.6 -2C-6.4 -4 -5 -5 -4 -5', '#FFC9BE', 1.8]],
+  orange: [[DISC(0, 0, 8.6), '#F7A427'], ['M0 -8C2 -12 6 -12 8 -11C6 -7 3 -7 0 -8Z', '#57A44B'], ['M-5 -3C-4 -5 -3 -5.6 -1.6 -6', '#FFDC94', 1.8]],
+  pearl: [[DISC(0, 0, 9), '#F3EFFF'], ['M-9 0A9 9 0 0 0 9 0C6 5 -5 5 -9 0Z', '#C9C2F0'], [DISC(-3, -3.4, 2.4), '#FFFFFF'], ['M4 -4C7 -1 6 3 3 5', '#FFD9EC', 1.8]],
+};
+
 function drawToyGraphic(c, pose, toy, spot, accentHex, alpha, species) {
   if (!spot || !toy || toy === 'none' || alpha <= 0.01) return;
-  // dogs get a tennis ball and a bone, the crab a beach ball
-  if (species === 'crab') toy = toy === 'yarn' ? 'beach' : toy;
-  else if (species) toy = toy === 'yarn' ? 'tennis' : toy === 'fish' ? 'bone' : toy;
+  // everybody gets their own kind of ball and their own treat
+  if (species) toy = toy === 'yarn' ? folkOf(species).ball : toy === 'fish' ? folkOf(species).food : toy;
   const yaw = poseYaw(pose);
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
   const wx = spot.x * cy + spot.z * sy;
@@ -1418,6 +1465,10 @@ function drawToyGraphic(c, pose, toy, spot, accentHex, alpha, species) {
     for (const [x, y] of [[-9, -3], [-9, 3], [9, -3], [9, 3]]) { c.moveTo(x + 3.6, y); c.arc(x, y, 3.6, 0, Math.PI * 2); }
     c.rect(-9, -2.8, 18, 5.6);
     c.stroke(); c.fill();
+  } else if (TREATS[toy]) {
+    const P = (d, col, open) => { const p = new Path2D(d); if (open) { c.strokeStyle = col; c.lineWidth = open; c.stroke(p); return; } c.fillStyle = col; c.fill(p); };
+    c.strokeStyle = '#FAFAF7'; c.lineWidth = 3.4; for (const [d, , open] of TREATS[toy]) if (!open || open > 2) c.stroke(new Path2D(d));
+    for (const [d, col, open] of TREATS[toy]) P(d, col, open);
   } else if (toy === 'mouse') {
     c.strokeStyle = '#E58B98';
     c.lineWidth = 2;
@@ -1689,15 +1740,15 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
   let dy = c.y - y + gap * (length > 2 ? (c.y - y) / length : 0);
   let pose = c.pose;
 
-  if (w > 0 && species) { // a dog carries it in its mouth, the crab hangs on by a claw
+  if (w > 0 && species) { // carried in the mouth; the crab hangs on by a claw, an ape by a hand
     pose = clonePose(pose); if (c.pose.crab) pose.crab = c.pose.crab;
-    if (species !== 'crab') {
+    if (species !== 'crab' && !pose.serp) {
       const yaw = pose.root.yaw, target = edge && edge * Math.sin(yaw) < 0.35 ? edge * 0.88 : yaw;
       facing += Math.max(-dt * 15, Math.min(dt * 15, CatPose.wrap(target - facing)));
       pose.root.yaw = yaw + CatPose.wrap(facing - yaw) * w;
     }
     const sk = Kit.solve(pose, activeStyle), l = CatRig.project(sk.legFL.foot), rr = CatRig.project(sk.legFR.foot);
-    const hold = species === 'crab' ? (l.y < rr.y ? l : rr) : CatRig.project(sk.mouthAt);
+    const hold = species === 'crab' ? (l.y < rr.y ? l : rr) : CatRig.project(sk.holdAt || sk.mouthAt);
     dx = dx * (1 - w) - hold.x * scale * w;
     dy = dy * (1 - w) - hold.y * scale * w;
   } else if (w > 0) {
@@ -1772,8 +1823,7 @@ function preview(orange, scale, distance, hideCursor = false) {
   const width = innerWidth, height = innerHeight;
   canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
   canvas.width = width * 2; canvas.height = height * 2; ctx.scale(2, 2);
-  const pose = CatClips.clips.idle.pose(0.12);
-  pose.root.yaw = -0.8;
+  const pose = turnPose(clipFor(activeStyle, 'idle').pose(0.12), -0.8);
   const x = width / 2 - 30 * scale - distance / 2, y = height / 2 + 38 * scale;
   if (activeStyle) {
     drawStyledCat(ctx, pose, { x: x + distance + 30 * scale, y: y - 10 * scale, scale }, activeStyle);
@@ -1789,159 +1839,18 @@ function preview(orange, scale, distance, hideCursor = false) {
 
 // ---------------------------------------------------------------- Interactive Customize Studio Stage & Cat-Anchored Trail
 let stageState = { act: 'idle', t: 0, heading: -0.78, bones: false, toy: 'yarn', lastMs: 0 };
-const stageTrailNodes = [];
-const stageSparks = [];
-let stageTrailAccum = 0;
-
-function emitStageSpark(power, accentHex, x, y, driftVx, driftVy, scaleK, burst) {
-  const count = burst ? 9 : 1;
-  for (let i = 0; i < count; i++) {
-    if (stageSparks.length > 72) stageSparks.shift();
-    const ang = Math.random() * Math.PI * 2;
-    const spread = burst ? (35 + Math.random() * 70) : (10 + Math.random() * 24);
-    stageSparks.push({
-      kind: power,
-      color: normHex(accentHex, '#FFC933'),
-      x: x + (Math.random() - 0.5) * 14 * scaleK,
-      y: y + (Math.random() - 0.5) * 10 * scaleK,
-      vx: driftVx * (0.7 + Math.random() * 0.45) + Math.cos(ang) * spread,
-      vy: driftVy * (0.7 + Math.random() * 0.45) + (power === 'fire' ? -28 - Math.random() * 32 : Math.sin(ang) * spread * 0.55),
-      age: 0,
-      life: (burst ? 0.55 : 0.48) + Math.random() * 0.25,
-      size: (burst ? 4.8 : 3.6) * scaleK * (0.75 + Math.random() * 0.5),
-    });
-  }
-}
-
-function drawFlowingRibbonTrail(c, nodes, sparks, style) {
-  if (!style || !style.power || style.power === 'none') return;
-  const power = style.power;
-  const accent = normHex(style.accent, '#FFC933');
-  const opacity = clamp(style.powerOpacity == null ? 0.85 : Number(style.powerOpacity), 0.08, 1.0);
-  const widthScale = clamp(style.powerScale == null ? 1.0 : Number(style.powerScale), 0.4, 2.0);
-
-  if (nodes.length >= 2) {
-    const n = nodes.length;
-    const buildRibbon = (baseHalfW) => {
-      const L = [], R = [];
-      for (let i = 0; i < n; i++) {
-        const prev = nodes[Math.max(0, i - 1)], next = nodes[Math.min(n - 1, i + 1)];
-        const dx = next.x - prev.x, dy = next.y - prev.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = -dy / len, ny = dx / len;
-        const u = i / (n - 1);
-        const w = baseHalfW * widthScale * Math.pow(u, 0.78) * nodes[i].lifeRatio;
-        L.push({ x: nodes[i].x + nx * w, y: nodes[i].y + ny * w });
-        R.push({ x: nodes[i].x - nx * w, y: nodes[i].y - ny * w });
-      }
-      c.beginPath();
-      c.moveTo(L[0].x, L[0].y);
-      for (let i = 1; i < n; i++) {
-        const mx = (L[i - 1].x + L[i].x) / 2, my = (L[i - 1].y + L[i].y) / 2;
-        c.quadraticCurveTo(L[i - 1].x, L[i - 1].y, mx, my);
-      }
-      c.lineTo(L[n - 1].x, L[n - 1].y);
-      for (let i = n - 1; i >= 1; i--) {
-        const mx = (R[i].x + R[i - 1].x) / 2, my = (R[i].y + R[i - 1].y) / 2;
-        c.quadraticCurveTo(R[i].x, R[i].y, mx, my);
-      }
-      c.lineTo(R[0].x, R[0].y);
-      c.closePath();
-    };
-
-    c.save();
-    const head = nodes[n - 1], tail = nodes[0];
-    const makeGrad = (colHex, headA, midA) => {
-      const g = c.createLinearGradient(tail.x, tail.y, head.x, head.y);
-      g.addColorStop(0, rgbaStr(colHex, 0));
-      g.addColorStop(0.45, rgbaStr(colHex, midA * opacity));
-      g.addColorStop(1, rgbaStr(colHex, headA * opacity));
-      return g;
-    };
-
-    if (power === 'shadow') {
-      buildRibbon(16); c.fillStyle = makeGrad('#1F182E', 0.62, 0.34); c.fill();
-      buildRibbon(8.5); c.fillStyle = makeGrad(accent, 0.45, 0.22); c.fill();
-    } else if (power === 'fire') {
-      buildRibbon(16); c.fillStyle = makeGrad(shadeHex(accent, -0.25), 0.48, 0.22); c.fill();
-      buildRibbon(10); c.fillStyle = makeGrad(accent, 0.78, 0.42); c.fill();
-      buildRibbon(4.5); c.fillStyle = makeGrad('#FFF4B8', 0.9, 0.45); c.fill();
-    } else {
-      buildRibbon(15); c.fillStyle = makeGrad(accent, 0.38, 0.18); c.fill();
-      buildRibbon(8); c.fillStyle = makeGrad(shadeHex(accent, 0.35), 0.74, 0.38); c.fill();
-      buildRibbon(3.2); c.fillStyle = makeGrad('#FFFFFF', 0.85, 0.35); c.fill();
-    }
-
-    if (power === 'lightning') {
-      c.strokeStyle = rgbaStr('#FFFFFF', 0.92 * opacity);
-      c.lineWidth = 2.1 * widthScale;
-      c.lineJoin = 'round';
-      c.beginPath();
-      for (let i = 0; i < n; i++) {
-        const u = i / (n - 1);
-        const jag = (i === 0 || i === n - 1) ? 0 : Math.sin(i * 3.7 + performance.now() * 0.045) * 7.5 * widthScale * u;
-        const prev = nodes[Math.max(0, i - 1)], next = nodes[Math.min(n - 1, i + 1)];
-        const dx = next.x - prev.x, dy = next.y - prev.y, l = Math.hypot(dx, dy) || 1;
-        const px2 = nodes[i].x + (-dy / l) * jag, py2 = nodes[i].y + (dx / l) * jag;
-        if (i === 0) c.moveTo(px2, py2); else c.lineTo(px2, py2);
-      }
-      c.stroke();
-    }
-    c.restore();
-  }
-
-  if (sparks.length) {
-    c.save();
-    for (const p of sparks) {
-      const u = clamp(1 - p.age / p.life, 0, 1);
-      c.globalAlpha = u * opacity * 0.92;
-      c.fillStyle = p.kind === 'shadow' ? '#2B2140' : p.color;
-      c.strokeStyle = p.color;
-      const r = p.size * (0.4 + 0.6 * u);
-      if (p.kind === 'lightning') {
-        c.lineWidth = 1.8;
-        c.beginPath();
-        c.moveTo(p.x - r, p.y - r);
-        c.lineTo(p.x + 1.5, p.y - 0.5);
-        c.lineTo(p.x - 1.5, p.y + 1);
-        c.lineTo(p.x + r, p.y + r);
-        c.stroke();
-      } else if (p.kind === 'ice' || p.kind === 'stars') {
-        c.beginPath();
-        for (let k = 0; k < 8; k++) {
-          const a = (k / 8) * Math.PI * 2, m = k % 2 ? r * 0.38 : r * 1.3;
-          if (k) c.lineTo(p.x + Math.cos(a) * m, p.y + Math.sin(a) * m);
-          else c.moveTo(p.x + Math.cos(a) * m, p.y + Math.sin(a) * m);
-        }
-        c.closePath();
-        c.fill();
-      } else if (p.kind === 'quake') {
-        c.lineWidth = 1.7;
-        c.beginPath();
-        c.ellipse(p.x, p.y + 4, r * (2.4 - u), r * 0.85, 0, 0, Math.PI * 2);
-        c.stroke();
-      } else {
-        c.beginPath();
-        c.arc(p.x, p.y, r, 0, Math.PI * 2);
-        c.fill();
-      }
-    }
-    c.restore();
-  }
-}
+// the same engine draws the trail on the desktop: see trails.js
+const stageTrail = globalThis.CatTrails ? globalThis.CatTrails.create() : null;
+const trailOptions = (style, size) => ({ power: style.power, color: style.powerColor || '', size,
+  width: clamp(Number(style.powerScale) || 1, 0.4, 2), length: clamp(Number(style.powerLength) || 1, 0.35, 2.2), density: clamp(Number(style.powerDensity) || 1, 0.2, 3),
+  opacity: clamp(style.powerOpacity == null ? 0.85 : Number(style.powerOpacity), 0.08, 1) });
 
 let pendingStageBurst = false;
 function stageConfigure(opts) {
   if (!opts) return 'ok';
   if (opts.style !== undefined) {
-    const prevPower = activeStyle && activeStyle.power;
     activeStyle = opts.style;
-    if (!activeStyle || !activeStyle.power || activeStyle.power === 'none') {
-      stageTrailNodes.length = 0;
-      stageSparks.length = 0;
-    } else if (activeStyle.power !== prevPower) {
-      stageTrailNodes.length = 0;
-    }
+    if (stageTrail && (!activeStyle || !activeStyle.power || activeStyle.power === 'none')) stageTrail.clear();
   }
   if (opts.heading !== undefined) stageState.heading = Number(opts.heading);
   if (opts.bones !== undefined) stageState.bones = Boolean(opts.bones);
@@ -1988,7 +1897,7 @@ function stageStep(forcedDt) {
     toySpot = played.spot;
   } else if (act === 'drag' && critter) {
     const clip = clipFor(activeStyle, critter === 'crab' ? 'stretch' : 'haul');
-    pose = turnPose(clip.pose((stageState.t / clip.duration) % 1), heading);
+    pose = turnPose(clip.at(stageState.t), heading);
   } else if (act === 'drag') {
     const walkP = CatClips.clips.walk.pose((stageState.t / 0.72) % 1);
     const reach = CatClips.stretchAt((stageState.t / 2.8) % 1, 2);
@@ -2003,7 +1912,8 @@ function stageStep(forcedDt) {
     const clip = clipFor(activeStyle, act);
     const u = stageState.t / clip.duration;
     const phase = clip.loop ? (u % 1) : Math.min(1, u);
-    pose = turnPose(clip.pose(phase, heading), heading);
+    // an animal's own clips run on without a seam; cut into laps they would hitch once a lap
+    pose = turnPose(critter && clip.loop && clip.at ? clip.at(stageState.t) : clip.pose(phase, heading), heading);
     if (!clip.loop && u >= 1.15) {
       stageState.act = clip.next || 'idle';
       stageState.t = 0;
@@ -2023,7 +1933,7 @@ function stageStep(forcedDt) {
   }
 
   // Trail ONLY emits when the cat is actually moving (Walk, Run, Drag, Roll) and anchors directly to the cat's hind paws!
-  if (activeStyle && activeStyle.power && activeStyle.power !== 'none') {
+  if (stageTrail && activeStyle && activeStyle.power && activeStyle.power !== 'none') {
     const skStage = critter ? Kit.solve(pose, activeStyle) : solveStyled(adjustPoseForStyle(pose, activeStyle), activeStyle);
     const bl = CatRig.project(skStage.legBL.foot), br = CatRig.project(skStage.legBR.foot);
     const fl = CatRig.project(skStage.legFL.foot), fr = CatRig.project(skStage.legFR.foot);
@@ -2038,49 +1948,11 @@ function stageStep(forcedDt) {
     const backY = (critter === 'crab' ? Math.sin(heading) : -Math.cos(heading)) * SE;
     const bLen = Math.hypot(backX, backY) || 1;
     const ux = backX / bLen, uy = backY / bLen;
-    const pxNorm = -uy, pyNorm = ux;
     const isMovingGait = act === 'run' || act === 'walk' || act === 'drag' || act === 'roll';
     const flowSpeed = act === 'run' ? 285 : (act === 'roll' ? 220 : (isMovingGait ? 155 : 0));
-    const maxLife = 0.52 * clamp(Number(activeStyle.powerLength) || 1.0, 0.35, 2.2);
-    const scaleK = clamp(Number(activeStyle.powerScale) || 1.0, 0.4, 2.0);
-
-    if (pendingStageBurst) {
-      pendingStageBurst = false;
-      emitStageSpark(activeStyle.power, activeStyle.accent, pawX, pawY, 0, 0, scaleK, true);
-    }
-
-    for (let i = stageTrailNodes.length - 1; i >= 0; i--) {
-      const nd = stageTrailNodes[i];
-      nd.age += dt;
-      if (nd.age >= maxLife) { stageTrailNodes.splice(i, 1); continue; }
-      if (flowSpeed > 0) {
-        const sway = Math.sin(stageState.t * 9 - nd.age * 11) * 22 * dt;
-        nd.x += ux * flowSpeed * dt + pxNorm * sway;
-        nd.y += uy * flowSpeed * dt + pyNorm * sway * 0.6;
-      }
-      nd.lifeRatio = clamp(1 - nd.age / maxLife, 0, 1);
-    }
-
-    if (isMovingGait) {
-      stageTrailAccum += dt;
-      if (stageTrailAccum >= 0.016) {
-        stageTrailAccum = 0;
-        stageTrailNodes.push({ x: rearX, y: rearY, age: 0, lifeRatio: 1 });
-        if (Math.random() < (act === 'run' ? 0.65 : 0.35)) {
-          emitStageSpark(activeStyle.power, activeStyle.accent, rearX, rearY, ux * flowSpeed, uy * flowSpeed, scaleK, false);
-        }
-      }
-    }
-
-    for (let i = stageSparks.length - 1; i >= 0; i--) {
-      const sp = stageSparks[i];
-      sp.age += dt;
-      if (sp.age >= sp.life) { stageSparks.splice(i, 1); continue; }
-      sp.x += sp.vx * dt;
-      sp.y += sp.vy * dt;
-    }
-
-    if (ctx.save) drawFlowingRibbonTrail(ctx, stageTrailNodes, stageSparks, activeStyle);
+    stageTrail.step(rearX, rearY, dt, trailOptions(activeStyle, stageScale), pendingStageBurst ? [pawX, pawY] : null, ux * flowSpeed, uy * flowSpeed);
+    pendingStageBurst = false;
+    if (ctx.save) stageTrail.paint(ctx);
   }
 
   drawStyledCat(ctx, pose, {
@@ -2111,6 +1983,20 @@ function startStageLoop() {
 
 // ---------------------------------------------------------------- High-DPI PNG Thumbnail & Status Bar Head Renderer
 let thumbCanvas = null, thumbCtx = null;
+// where an animal stands in its picture and how large, measured so that horns, tails and wheels all fit: [x, y, scale]
+const FIT = {
+  crab: [0.5, 0.68, 0.94], dachshund: [0.42, 0.72, 0.84], corgi: [0.47, 0.75, 0.98], husky: [0.47, 0.77, 0.9], poodle: [0.5, 0.78, 0.94], sphynx: [0.51, 0.78, 0.94],
+  capybara: [0.57, 0.71, 1.1], hamster: [0.55, 0.69, 1.12], mouse: [0.41, 0.77, 1.02], buffalo: [0.48, 0.83, 1.05], cow: [0.48, 0.78, 1.08], dairycow: [0.48, 0.75, 1.08], gaur: [0.49, 0.78, 1.08], yak: [0.48, 0.79, 1.08],
+  tiger: [0.48, 0.86, 1.05], panther: [0.48, 0.86, 1.05], cheetah: [0.47, 0.86, 0.98], jaguar: [0.5, 0.82, 1.08], leopard: [0.47, 0.86, 0.98], lion: [0.47, 0.86, 1], eurodragon: [0.45, 0.86, 0.94],
+  horse: [0.48, 0.83, 1.06], unicorn: [0.51, 0.85, 1.02], goat: [0.55, 0.83, 1.1], sheep: [0.52, 0.75, 1.1], monkey: [0.52, 0.82, 1.1], chimp: [0.54, 0.78, 1.1], gorilla: [0.53, 0.78, 1.1], pig: [0.51, 0.72, 1.1], boar: [0.52, 0.75, 1.1],
+  chick: [0.51, 0.73, 1.12], rooster: [0.43, 0.82, 1.08], hen: [0.48, 0.76, 1.1], turkey: [0.4, 0.84, 1.08], peacock: [0.34, 0.88, 1.04], ostrich: [0.48, 0.87, 1.04], snake: [0.55, 0.68, 1.12], asiandragon: [0.5, 0.67, 0.99],
+};
+function portraitPose(style, critter) {
+  if (!critter) return turnPose(CatClips.clips.idle.pose(0.12), -0.76);
+  const kind = Kit.kindOf(style), show = critter === 'peacock' || critter === 'turkey', act = kind === 'crab' || kind === 'bird' && !show || critter === 'snake' ? 'idle' : show ? 'show' : critter === 'asiandragon' ? 'sit' : 'walk', pose = clipFor(style, act).pose(show ? 0.5 : act === 'walk' || kind === 'crab' ? 0.05 : 0.012);
+  if (show) pose.root.yaw = 0;
+  return turnPose(pose, kind === 'crab' ? -0.16 : -0.76);
+}
 function renderThumbnail(style, sidePx) {
   const px = Math.max(48, Math.min(256, Number(sidePx) || 136));
   if (!thumbCanvas && typeof document.createElement === 'function') {
@@ -2123,8 +2009,7 @@ function renderThumbnail(style, sidePx) {
   thumbCtx.setTransform(2, 0, 0, 2, 0, 0);
   thumbCtx.clearRect(0, 0, px, px);
 
-  const critter = critterOf(style), pose = turnPose(critter ? clipFor(style, critter === 'crab' ? 'idle' : 'walk').pose(0.05) : CatClips.clips.idle.pose(0.12), critter === 'crab' ? -0.16 : -0.76);
-  const fit = { crab: [0.5, 0.68, 0.94], dachshund: [0.42, 0.72, 0.84], corgi: [0.47, 0.75, 0.98], husky: [0.47, 0.77, 0.9], poodle: [0.5, 0.78, 0.94] }[critter] || (style && style.species === 'sphynx' ? [0.51, 0.78, 0.94] : [0.52, 0.77, 1]);
+  const critter = critterOf(style), pose = portraitPose(style, critter), fit = FIT[critter || (style && style.species)] || [0.52, 0.77, 1];
   const sc = px / 122 * fit[2];
   drawStyledCat(thumbCtx, pose, {
     x: px * fit[0],
@@ -2134,6 +2019,36 @@ function renderThumbnail(style, sidePx) {
   return thumbCanvas.toDataURL('image/png');
 }
 
+// one effect as the paws leave it, for the effect picker
+function renderPower(style, sidePx, power) {
+  const px = Math.max(44, Math.min(176, Number(sidePx) || 88));
+  if (!globalThis.CatTrails || typeof document.createElement !== 'function') return '';
+  if (!thumbCanvas) { thumbCanvas = document.createElement('canvas'); thumbCtx = thumbCanvas.getContext('2d'); }
+  thumbCanvas.width = px * 2; thumbCanvas.height = px * 2;
+  thumbCtx.setTransform(2, 0, 0, 2, 0, 0); thumbCtx.clearRect(0, 0, px, px);
+  const trail = globalThis.CatTrails.create(), o = Object.assign(trailOptions(style, 1), { power, width: 1, length: 1.6, opacity: 1, density: 1 });
+  for (let i = 0; i <= 26; i++) trail.step(-31 + i * 2.4, 0, 1 / 60, o);
+  const [x0, y0, x1, y1] = trail.box, k = px / Math.max(60, x1 - x0 + 5, y1 - y0 + 5);
+  thumbCtx.save(); thumbCtx.translate(px / 2, px / 2); thumbCtx.scale(k, k); thumbCtx.translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  trail.paint(thumbCtx); thumbCtx.restore();
+  return thumbCanvas.toDataURL('image/png');
+}
+
+// the ball or the treat of one kind of animal, for the toy picker
+function renderToy(style, sidePx, toy) {
+  const px = Math.max(44, Math.min(176, Number(sidePx) || 88));
+  if (!thumbCanvas && typeof document.createElement === 'function') { thumbCanvas = document.createElement('canvas'); thumbCtx = thumbCanvas.getContext('2d'); }
+  if (!thumbCanvas || !thumbCtx) return '';
+  thumbCanvas.width = px * 2; thumbCanvas.height = px * 2;
+  thumbCtx.setTransform(2, 0, 0, 2, 0, 0); thumbCtx.clearRect(0, 0, px, px);
+  const k = px / 34; thumbCtx.save(); thumbCtx.translate(px / 2, px / 2); thumbCtx.scale(k, k);
+  drawToyGraphic(thumbCtx, { root: { yaw: 0 } }, toy, { x: 0, y: 0, z: 0, rot: 0, held: true }, style.accent || '#C23A54', 1, critterOf(style));
+  thumbCtx.restore();
+  return thumbCanvas.toDataURL('image/png');
+}
+
+// menu bar heads: [size, height]; long ears and wide horns need room
+const HEAD = { poodle: [0.88, 0.6], mouse: [0.86, 0.66], hamster: [0.98, 0.58], capybara: [0.98, 0.52], buffalo: [0.74, 0.64], cow: [0.9, 0.58], dairycow: [0.9, 0.58], gaur: [0.8, 0.62], yak: [0.74, 0.64], lion: [0.82, 0.54], eurodragon: [0.86, 0.64], horse: [0.9, 0.62], unicorn: [0.8, 0.7], goat: [0.8, 0.68], sheep: [0.92, 0.56], monkey: [0.92, 0.55], chimp: [0.9, 0.53], gorilla: [1, 0.56] };
 function renderStatusHeadIcon(style, sidePx) {
   const px = Math.max(44, Math.min(176, Number(sidePx) || 88));
   if (!thumbCanvas && typeof document.createElement === 'function') {
@@ -2150,6 +2065,16 @@ function renderStatusHeadIcon(style, sidePx) {
     const crab = clipFor(style, 'meow').pose(0.4);
     crab.fx.meow = 0; crab.mouth.open = 0;
     drawStyledCat(thumbCtx, crab, { x: px * 0.5, y: px * 0.74, scale: px / 116, shadow: false, fx: false }, style);
+    return thumbCanvas.toDataURL('image/png');
+  }
+  const kind = critterOf(style) ? Kit.kindOf(style) : 'cat';
+  if (kind === 'serpent' || kind === 'bird') { // the long ones curled up whole, birds down to the shoulders
+    const long = kind === 'serpent', q = turnPose(clipFor(style, long ? 'sit' : 'idle').pose(0.012), long ? -0.3 : -0.5), hs = clamp(Number(style.head) || 1, 0.8, 1.25);
+    if (long) q.serp.cloud = 0; else { q.bird.hyaw = q.bird.hroll = q.bird.hpitch = 0; }
+    const k = long ? px / (style.species === 'snake' ? 84 : 92) : px * 0.4 / (Kit.specOf(style).skull[0] * 1.6 * hs), h = CatRig.project(Kit.solve(q, style).head), at = { rooster: 0.6, peacock: 0.62, chick: 0.52 }[style.species] || 0.5;
+    thumbCtx.save(); thumbCtx.beginPath(); thumbCtx.rect(0, 0, px, px * 0.96); thumbCtx.clip();
+    drawStyledCat(thumbCtx, q, { x: px * (long ? 0.5 : 0.46) - (long ? 0 : h.x * k), y: px * (long ? style.species === 'snake' ? 0.4 : 0.44 : at) - h.y * k, scale: k, shadow: false, fx: false }, style);
+    thumbCtx.restore();
     return thumbCanvas.toDataURL('image/png');
   }
   const pose = CatClips.clips.idle.pose(0.08);
@@ -2177,8 +2102,8 @@ function renderStatusHeadIcon(style, sidePx) {
   thumbCtx.rect(0, 0, px, cropBottom);
   thumbCtx.clip();
   if (critterOf(style)) { // centre a dog on its muzzle, whatever its build
-    const k = sc * 0.88, h = CatRig.project(Kit.solve(pose, style).head);
-    drawStyledCat(thumbCtx, pose, { x: px * 0.5 - h.x * k, y: px * (style.species === 'poodle' ? 0.6 : 0.58) - h.y * k, scale: k, shadow: false, fx: false, rim: false }, style);
+    const own = HEAD[style.species] || [0.88, 0.58], k = sc * own[0], h = CatRig.project(Kit.solve(pose, style).head);
+    drawStyledCat(thumbCtx, pose, { x: px * 0.5 - h.x * k, y: px * own[1] - h.y * k, scale: k, shadow: false, fx: false, rim: false }, style);
     thumbCtx.restore();
     return thumbCanvas.toDataURL('image/png');
   }

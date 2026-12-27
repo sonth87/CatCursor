@@ -13,6 +13,9 @@ enum CatSoundEffect: String, CaseIterable, Sendable {
   case bark, howl, pant, dig
   // The crab
   case snip, clack, bubbles, scuttle
+  // The rest of the zodiac
+  case squeak, whistle, moo, roar, dragonRoar, hiss, slither, neigh, bleat, baa, hoot, chest
+  case cheep, cluck, gobble, crow, peacock, boom, oink, munch, flap
 }
 
 /// Zero-dependency procedural WAV synthesizer & non-blocking audio player pool.
@@ -20,40 +23,49 @@ final class CatAudio: @unchecked Sendable {
   static let shared = CatAudio()
 
   private let queue = DispatchQueue(label: "io.github.0xlau.CatCursor.audio", qos: .userInteractive)
-  private var wavCache: [CatSoundEffect: Data] = [:]
-  private var players: [CatSoundEffect: [AVAudioPlayer]] = [:]
+  /// One recording: every animal has a voice of its own size, and calls differ a little from time to time.
+  private struct Take: Hashable {
+    var effect: CatSoundEffect
+    var size: CatVoiceSize
+    var number: Int
+  }
+  private var players: [Take: [AVAudioPlayer]] = [:]
+  private var takes: [CatSoundEffect: Int] = [:]
   private var lastPlayTime: [CatSoundEffect: TimeInterval] = [:]
 
-  func play(_ effect: CatSoundEffect, volume: Double) {
+  func play(_ effect: CatSoundEffect, volume: Double, size: CatVoiceSize = CatVoiceSize()) {
     let clamped = Float(max(0.0, min(1.0, volume)))
     guard clamped > 0.005 else { return }
     queue.async { [self] in
       let now = ProcessInfo.processInfo.systemUptime
       let minInterval: TimeInterval
       switch effect {
-      case .roll: minInterval = 0.24
+      case .roll: minInterval = 0.3
       case .meow: minInterval = 0.35
       case .purr, .fall, .pant, .bubbles: minInterval = 0.6
-      case .bark: minInterval = 0.4
-      case .howl: minInterval = 1.2
-      case .dig, .scuttle: minInterval = 0.22
-      case .clack: minInterval = 0.35
+      case .dig, .scuttle: minInterval = 0.3
+      case .clack, .squeak, .cheep, .slither: minInterval = 0.45
+      case .bark, .oink, .munch, .flap: minInterval = 0.7
+      case .whistle, .bleat, .baa, .cluck, .gobble, .hiss: minInterval = 1.0
+      case .moo, .roar, .dragonRoar, .neigh, .hoot, .chest, .crow, .peacock, .boom, .howl: minInterval = 1.6
       default: minInterval = 0.03
       }
       if let prev = lastPlayTime[effect], now - prev < minInterval { return }
       lastPlayTime[effect] = now
 
-      if players[effect] == nil {
-        let wav = wavCache[effect] ?? Self.synthesizeWAV(for: effect)
-        wavCache[effect] = wav
+      let number = takes[effect, default: 0]
+      takes[effect] = (number + 1) % 3
+      let take = Take(effect: effect, size: size, number: Self.drawn.contains(effect) ? 0 : number)
+      if players[take] == nil {
+        let wav = Self.synthesizeWAV(for: effect, size: size, take: take.number)
         let poolCount = (effect == .tapLeft || effect == .tapRight) ? 4 : 2
-        players[effect] = (0..<poolCount).compactMap { _ in
+        players[take] = (0..<poolCount).compactMap { _ in
           let p = try? AVAudioPlayer(data: wav)
           p?.prepareToPlay()
           return p
         }
       }
-      guard let pool = players[effect],
+      guard let pool = players[take],
         let player = pool.first(where: { !$0.isPlaying }) ?? pool.first
       else { return }
       if player.isPlaying { player.currentTime = 0 }
@@ -62,7 +74,12 @@ final class CatAudio: @unchecked Sendable {
     }
   }
 
-  private static func synthesizeWAV(for effect: CatSoundEffect) -> Data {
+  /// Sounds that are drawn sample by sample below rather than sung by CatVoices: always the same.
+  private static let drawn: Set<CatSoundEffect> = [
+    .tapLeft, .tapRight, .meow, .purr, .roll, .fall, .yarn, .snip, .clack, .bubbles, .scuttle,
+  ]
+
+  static func synthesizeWAV(for effect: CatSoundEffect, size: CatVoiceSize = CatVoiceSize(), take: Int = 0) -> Data {
     let sampleRate = 44100.0
     let duration: Double
     switch effect {
@@ -73,14 +90,13 @@ final class CatAudio: @unchecked Sendable {
     case .roll: duration = 0.19
     case .fall: duration = 0.52
     case .yarn: duration = 0.14
-    case .bark: duration = 0.46
-    case .howl: duration = 1.35
-    case .pant: duration = 0.9
-    case .dig: duration = 0.2
     case .snip: duration = 0.075
     case .clack: duration = 0.42
     case .bubbles: duration = 0.7
     case .scuttle: duration = 0.2
+    default:
+      let sung = CatVoices.samples(for: effect, size: size, take: take) ?? []
+      return encodeWAV(samples: sung.map { Int16(max(-1, min(1, $0)) * 32000) }, sampleRate: UInt32(sampleRate))
     }
 
     let count = Int(sampleRate * duration)
@@ -88,7 +104,6 @@ final class CatAudio: @unchecked Sendable {
     var phase = 0.0
     var phase2 = 0.0
     var seed: UInt32 = 0x9E37_79B9
-    var smooth = 0.0
     // White noise in -1...1, the same every time.
     func noise() -> Double {
       seed ^= seed << 13
@@ -152,36 +167,6 @@ final class CatAudio: @unchecked Sendable {
         let env = min(1.0, u / 0.08) * exp(-t * 22.0)
         sample = sin(phase) * env * 0.42
 
-      case .bark:
-        // "Woof-woof": a throaty burst whose pitch jumps up and falls away, twice
-        let b = t < 0.22 ? t : t - 0.24
-        if b >= 0, b < 0.2 {
-          let v = b / 0.2
-          let freq = (t < 0.22 ? 235.0 : 265.0) + 210.0 * sin(min(1.0, v / 0.3) * .pi) * (1.0 - v)
-          phase += 2.0 * .pi * freq / sampleRate
-          smooth += (noise() - smooth) * 0.22
-          let env = min(1.0, b / 0.008) * pow(1.0 - v, 1.5)
-          let voice = sin(phase) + 0.55 * sin(phase * 2.0) + 0.35 * sin(phase * 3.0) + 0.18 * sin(phase * 4.0)
-          sample = tanh(voice * 1.3 + smooth * 1.6) * env * 0.5
-        }
-
-      case .howl:
-        let rise = min(1.0, u / 0.28)
-        let fall = max(0.0, (u - 0.7) / 0.3)
-        let freq = 290.0 + 250.0 * sin(rise * .pi * 0.5) - 150.0 * fall * fall + 7.0 * sin(t * 34.0)
-        phase += 2.0 * .pi * freq / sampleRate
-        let env = sin(min(1.0, u / 0.12) * .pi * 0.5) * pow(max(0.0, 1.0 - fall), 1.2)
-        sample = (0.7 * sin(phase) + 0.22 * sin(phase * 2.0) + 0.08 * sin(phase * 3.0)) * env * 0.42
-
-      case .pant:
-        let breath = (t * 4.4).truncatingRemainder(dividingBy: 1.0)
-        smooth += (noise() - smooth) * (breath < 0.5 ? 0.42 : 0.24)
-        sample = smooth * pow(sin(breath * 2.0 * .pi), 2.0) * sin(u * .pi) * 0.5
-
-      case .dig:
-        smooth += (noise() - smooth) * 0.3
-        sample = smooth * pow(sin(u * 2.0 * .pi), 2.0) * (1.0 - 0.4 * u) * 0.6
-
       case .snip:
         sample = (click(t, 1750.0) + 0.7 * click(t - 0.028, 2300.0)) * 0.6
 
@@ -201,6 +186,8 @@ final class CatAudio: @unchecked Sendable {
         for k in 0..<5 {
           sample += click(t - Double(k) * 0.038, 2500.0 + 260.0 * Double(k % 3)) * 0.22
         }
+
+      default: break
       }
 
       let clampedVal = max(-1.0, min(1.0, sample))
