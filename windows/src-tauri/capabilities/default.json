@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The page may listen to the tray menu",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}

@@ -1,0 +1,2606 @@
+{
+  "animals" : [
+    {
+      "family" : "rat",
+      "id" : "mouse",
+      "name" : {
+        "en" : "Mouse",
+        "vi" : "Chuột",
+        "zh" : "小老鼠"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "squeak",
+        "purr" : "munch",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "1C1412",
+        "eyeRight" : "1C1412",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "9DA3AD",
+        "fur2" : "F1EFEF",
+        "head" : 1,
+        "id" : "mouse",
+        "inner" : "F2AEB4",
+        "name" : "Mouse",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.90000000000000002,
+        "species" : "mouse",
+        "tail" : 1,
+        "word" : "SQUEAK!"
+      },
+      "word" : {
+        "en" : "SQUEAK!",
+        "vi" : "CHÍT!",
+        "zh" : "吱！"
+      }
+    },
+    {
+      "family" : "rat",
+      "id" : "hamster",
+      "name" : {
+        "en" : "Hamster",
+        "vi" : "Hamster",
+        "zh" : "仓鼠"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "squeak-82-100",
+        "purr" : "munch-82-100",
+        "roll" : "scuttle",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "1C1412",
+        "eyeRight" : "1C1412",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "E3A35A",
+        "fur2" : "FFFAF0",
+        "head" : 1,
+        "id" : "hamster",
+        "inner" : "F4B7AE",
+        "name" : "Hamster",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.90000000000000002,
+        "species" : "hamster",
+        "tail" : 1,
+        "word" : "SQUEAK!"
+      },
+      "word" : {
+        "en" : "SQUEAK!",
+        "vi" : "CHÍT!",
+        "zh" : "吱！"
+      }
+    },
+    {
+      "family" : "rat",
+      "id" : "capybara",
+      "name" : {
+        "en" : "Capybara",
+        "vi" : "Capybara",
+        "zh" : "水豚"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "whistle",
+        "purr" : "bubbles",
+        "roll" : "bubbles",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "3A251A",
+        "eyeRight" : "3A251A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "A8764C",
+        "fur2" : "6E4A32",
+        "head" : 1,
+        "id" : "capybara",
+        "inner" : "5B3B2A",
+        "name" : "Capybara",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "capybara",
+        "tail" : 1,
+        "word" : "WHEEK!"
+      },
+      "word" : {
+        "en" : "WHEEK!",
+        "vi" : "UÝT!",
+        "zh" : "咕！"
+      }
+    },
+    {
+      "family" : "ox",
+      "id" : "buffalo",
+      "name" : {
+        "en" : "Water Buffalo",
+        "vi" : "Trâu Nhà",
+        "zh" : "水牛"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "moo-86-92",
+        "purr" : "munch-86-92",
+        "roll" : "dig-86-92",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "3A251A",
+        "eyeRight" : "3A251A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "5A5655",
+        "fur2" : "BDB4A9",
+        "head" : 1,
+        "id" : "buffalo",
+        "inner" : "B08A83",
+        "name" : "Water Buffalo",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "buffalo",
+        "tail" : 1,
+        "word" : "MOOO!"
+      },
+      "word" : {
+        "en" : "MOOO!",
+        "vi" : "ÙM BÒ!",
+        "zh" : "哞！"
+      }
+    },
+    {
+      "family" : "ox",
+      "id" : "cow",
+      "name" : {
+        "en" : "Cow",
+        "vi" : "Bò Nhà",
+        "zh" : "黄牛"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "moo",
+        "purr" : "munch",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "3A251A",
+        "eyeRight" : "3A251A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "D99A52",
+        "fur2" : "F6E2BF",
+        "head" : 1,
+        "id" : "cow",
+        "inner" : "EFC3A0",
+        "name" : "Cow",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "cow",
+        "tail" : 1,
+        "word" : "MOOO!"
+      },
+      "word" : {
+        "en" : "MOOO!",
+        "vi" : "ÙM BÒ!",
+        "zh" : "哞！"
+      }
+    },
+    {
+      "family" : "ox",
+      "id" : "dairycow",
+      "name" : {
+        "en" : "Dairy Cow",
+        "vi" : "Bò Sữa",
+        "zh" : "花奶牛"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "moo-106-100",
+        "purr" : "munch-106-100",
+        "roll" : "dig-106-100",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "3A251A",
+        "eyeRight" : "3A251A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "CB8A50",
+        "fur2" : "FFFDF8",
+        "head" : 1,
+        "id" : "dairycow",
+        "inner" : "F0B9A8",
+        "name" : "Dairy Cow",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "dairycow",
+        "tail" : 1,
+        "word" : "MOOO!"
+      },
+      "word" : {
+        "en" : "MOOO!",
+        "vi" : "ÙM BÒ!",
+        "zh" : "哞！"
+      }
+    },
+    {
+      "family" : "ox",
+      "id" : "holstein",
+      "name" : {
+        "en" : "Holstein",
+        "vi" : "Bò Sữa Hà Lan",
+        "zh" : "黑白奶牛"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "moo-106-100",
+        "purr" : "munch-106-100",
+        "roll" : "dig-106-100",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "3A251A",
+        "eyeRight" : "3A251A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "1E1C1C",
+        "fur2" : "FFFFFF",
+        "head" : 1,
+        "id" : "holstein",
+        "inner" : "F0B9A8",
+        "name" : "Holstein",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "dairycow",
+        "tail" : 1,
+        "word" : "MOOO!"
+      },
+      "word" : {
+        "en" : "MOOO!",
+        "vi" : "ÙM BÒ!",
+        "zh" : "哞！"
+      }
+    },
+    {
+      "family" : "ox",
+      "id" : "gaur",
+      "name" : {
+        "en" : "Gaur",
+        "vi" : "Bò Tót",
+        "zh" : "印度野牛"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "moo-78-86",
+        "purr" : "munch-78-86",
+        "roll" : "dig-78-86",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "6B4526",
+        "eyeRight" : "6B4526",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "4A3026",
+        "fur2" : "EADBBB",
+        "head" : 1,
+        "id" : "gaur",
+        "inner" : "A87A66",
+        "name" : "Gaur",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "gaur",
+        "tail" : 1,
+        "word" : "MOOO!"
+      },
+      "word" : {
+        "en" : "MOOO!",
+        "vi" : "ÙM BÒ!",
+        "zh" : "哞！"
+      }
+    },
+    {
+      "family" : "ox",
+      "id" : "yak",
+      "name" : {
+        "en" : "Yak",
+        "vi" : "Bò Tây Tạng",
+        "zh" : "牦牛"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "moo-72-88",
+        "purr" : "munch-72-88",
+        "roll" : "dig-72-88",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "33241B",
+        "eyeRight" : "33241B",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "DDD2BE",
+        "fur2" : "5C4B40",
+        "head" : 1,
+        "id" : "yak",
+        "inner" : "B0766A",
+        "name" : "Yak",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "yak",
+        "tail" : 1,
+        "word" : "MOOO!"
+      },
+      "word" : {
+        "en" : "MOOO!",
+        "vi" : "ÙM BÒ!",
+        "zh" : "哞！"
+      }
+    },
+    {
+      "family" : "tiger",
+      "id" : "tiger",
+      "name" : {
+        "en" : "Tiger",
+        "vi" : "Hổ",
+        "zh" : "老虎"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "roar-95-97",
+        "purr" : "purr",
+        "roll" : "dig-95-97",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "E8B93A",
+        "eyeRight" : "E8B93A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "F0912F",
+        "fur2" : "1E1512",
+        "head" : 1,
+        "id" : "tiger",
+        "inner" : "F7D9C4",
+        "name" : "Tiger",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.59999999999999998,
+        "species" : "tiger",
+        "tail" : 1,
+        "word" : "ROAR!"
+      },
+      "word" : {
+        "en" : "ROAR!",
+        "vi" : "GRÀO!",
+        "zh" : "嗷！"
+      }
+    },
+    {
+      "family" : "tiger",
+      "id" : "panther",
+      "name" : {
+        "en" : "Black Panther",
+        "vi" : "Báo Đen",
+        "zh" : "黑豹"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "roar",
+        "purr" : "purr",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "B9D24A",
+        "eyeRight" : "B9D24A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "1D1C22",
+        "fur2" : "34323D",
+        "head" : 1,
+        "id" : "panther",
+        "inner" : "3A343C",
+        "name" : "Black Panther",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.55000000000000004,
+        "species" : "panther",
+        "tail" : 1,
+        "word" : "ROAR!"
+      },
+      "word" : {
+        "en" : "ROAR!",
+        "vi" : "GRÀO!",
+        "zh" : "嗷！"
+      }
+    },
+    {
+      "family" : "tiger",
+      "id" : "leopard",
+      "name" : {
+        "en" : "Leopard",
+        "vi" : "Báo Hoa Mai",
+        "zh" : "花豹"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "roar-113-105",
+        "purr" : "purr",
+        "roll" : "dig-113-105",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "A9C25A",
+        "eyeRight" : "A9C25A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "F0C36E",
+        "fur2" : "33211A",
+        "head" : 1,
+        "id" : "leopard",
+        "inner" : "F6E0BE",
+        "name" : "Leopard",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.57999999999999996,
+        "species" : "leopard",
+        "tail" : 1,
+        "word" : "ROAR!"
+      },
+      "word" : {
+        "en" : "ROAR!",
+        "vi" : "GRÀO!",
+        "zh" : "嗷！"
+      }
+    },
+    {
+      "family" : "tiger",
+      "id" : "jaguar",
+      "name" : {
+        "en" : "Jaguar",
+        "vi" : "Báo Đốm",
+        "zh" : "美洲豹"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "roar",
+        "purr" : "purr",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "C9B23C",
+        "eyeRight" : "C9B23C",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "E3A047",
+        "fur2" : "2A1A12",
+        "head" : 1,
+        "id" : "jaguar",
+        "inner" : "F6E0BE",
+        "name" : "Jaguar",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.57999999999999996,
+        "species" : "jaguar",
+        "tail" : 1,
+        "word" : "ROAR!"
+      },
+      "word" : {
+        "en" : "ROAR!",
+        "vi" : "GRÀO!",
+        "zh" : "嗷！"
+      }
+    },
+    {
+      "family" : "tiger",
+      "id" : "cheetah",
+      "name" : {
+        "en" : "Cheetah",
+        "vi" : "Báo Săn",
+        "zh" : "猎豹"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "roar-150-115",
+        "purr" : "purr",
+        "roll" : "dig-150-115",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "D98A2B",
+        "eyeRight" : "D98A2B",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "EDBB62",
+        "fur2" : "2A1C14",
+        "head" : 1,
+        "id" : "cheetah",
+        "inner" : "F6E0BE",
+        "name" : "Cheetah",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.62,
+        "species" : "cheetah",
+        "tail" : 1,
+        "word" : "ROAR!"
+      },
+      "word" : {
+        "en" : "ROAR!",
+        "vi" : "GRÀO!",
+        "zh" : "嗷！"
+      }
+    },
+    {
+      "family" : "tiger",
+      "id" : "lion",
+      "name" : {
+        "en" : "Lion",
+        "vi" : "Sư Tử",
+        "zh" : "狮子"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "roar-86-93",
+        "purr" : "purr",
+        "roll" : "dig-86-93",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "C98425",
+        "eyeRight" : "C98425",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "E3AC58",
+        "fur2" : "8A4A22",
+        "head" : 1,
+        "id" : "lion",
+        "inner" : "F3D3AE",
+        "name" : "Lion",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.59999999999999998,
+        "species" : "lion",
+        "tail" : 1,
+        "word" : "ROAR!"
+      },
+      "word" : {
+        "en" : "ROAR!",
+        "vi" : "GRÀO!",
+        "zh" : "嗷！"
+      }
+    },
+    {
+      "family" : "cat",
+      "id" : "midnight",
+      "name" : {
+        "en" : "Midnight",
+        "vi" : "Midnight",
+        "zh" : "午夜黑猫"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "meow",
+        "purr" : "purr",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "EAB73C",
+        "eyeRight" : "EAB73C",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "050505",
+        "fur2" : "2A2A2A",
+        "head" : 1,
+        "id" : "midnight",
+        "inner" : "050505",
+        "name" : "Midnight",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "solid",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "050505",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "cat",
+        "tail" : 1,
+        "word" : "MEOW!"
+      },
+      "word" : {
+        "en" : "MEOW!",
+        "vi" : "MEO!",
+        "zh" : "喵！"
+      }
+    },
+    {
+      "family" : "cat",
+      "id" : "marmalade",
+      "name" : {
+        "en" : "Marmalade",
+        "vi" : "Marmalade",
+        "zh" : "橘色虎斑"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "meow",
+        "purr" : "purr",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFF3D6",
+        "eyeRight" : "FFF3D6",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "EE8E35",
+        "fur2" : "C55F14",
+        "head" : 1,
+        "id" : "marmalade",
+        "inner" : "EE8E35",
+        "name" : "Marmalade",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "tabby",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "1D0D04",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "cat",
+        "tail" : 1,
+        "word" : "MEOW!"
+      },
+      "word" : {
+        "en" : "MEOW!",
+        "vi" : "MEO!",
+        "zh" : "喵！"
+      }
+    },
+    {
+      "family" : "cat",
+      "id" : "siamese",
+      "name" : {
+        "en" : "Siamese",
+        "vi" : "Mèo Xiêm",
+        "zh" : "暹罗猫"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "meow",
+        "purr" : "purr",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "5AAAE6",
+        "eyeRight" : "5AAAE6",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "EFE2CC",
+        "fur2" : "4A382F",
+        "head" : 1,
+        "id" : "siamese",
+        "inner" : "4A382F",
+        "name" : "Siamese",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "points",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14202B",
+        "pupilSize" : 0.62,
+        "species" : "cat",
+        "tail" : 1,
+        "word" : "MEOW!"
+      },
+      "word" : {
+        "en" : "MEOW!",
+        "vi" : "MEO!",
+        "zh" : "喵！"
+      }
+    },
+    {
+      "family" : "cat",
+      "id" : "scottish",
+      "name" : {
+        "en" : "Scottish Fold",
+        "vi" : "Mèo Tai Cụp",
+        "zh" : "苏格兰折耳猫"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "meow",
+        "purr" : "purr",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 0.90000000000000002,
+        "earStyle" : "folded",
+        "eye" : "E8A33A",
+        "eyeRight" : "E8A33A",
+        "eyeSize" : 1.1200000000000001,
+        "fluff" : 1,
+        "fur" : "9AA0A8",
+        "fur2" : "6F757E",
+        "head" : 1.0600000000000001,
+        "id" : "scottish",
+        "inner" : "9AA0A8",
+        "name" : "Scottish Fold",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "solid",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14110D",
+        "pupilSize" : 0.76000000000000001,
+        "species" : "cat",
+        "tail" : 1,
+        "word" : "MEOW!"
+      },
+      "word" : {
+        "en" : "MEOW!",
+        "vi" : "MEO!",
+        "zh" : "喵！"
+      }
+    },
+    {
+      "family" : "cat",
+      "id" : "sphynx",
+      "name" : {
+        "en" : "Sphynx",
+        "vi" : "Mèo Sphynx",
+        "zh" : "斯芬克斯猫"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "meow",
+        "purr" : "purr",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "C9D46A",
+        "eyeRight" : "C9D46A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "F0C9BC",
+        "fur2" : "8C8FA0",
+        "head" : 1,
+        "id" : "sphynx",
+        "inner" : "E79A93",
+        "name" : "Sphynx",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "random",
+        "patternSeed" : 3,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "1A1512",
+        "pupilSize" : 0.62,
+        "species" : "sphynx",
+        "tail" : 1,
+        "word" : "MEOW!"
+      },
+      "word" : {
+        "en" : "MEOW!",
+        "vi" : "MEO!",
+        "zh" : "喵！"
+      }
+    },
+    {
+      "family" : "dragon",
+      "id" : "asiandragon",
+      "name" : {
+        "en" : "Asian Dragon",
+        "vi" : "Rồng Châu Á",
+        "zh" : "中国龙"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "dragonRoar",
+        "purr" : "flap",
+        "roll" : "flap",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "F6D23C",
+        "eyeRight" : "F6D23C",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "D93A2B",
+        "fur2" : "F6C343",
+        "head" : 1,
+        "id" : "asiandragon",
+        "inner" : "FBE7A8",
+        "name" : "Asian Dragon",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.5,
+        "species" : "asiandragon",
+        "tail" : 1,
+        "word" : "RAWR!"
+      },
+      "word" : {
+        "en" : "RAWR!",
+        "vi" : "GRÀO!",
+        "zh" : "吼！"
+      }
+    },
+    {
+      "family" : "dragon",
+      "id" : "eurodragon",
+      "name" : {
+        "en" : "European Dragon",
+        "vi" : "Rồng Châu Âu",
+        "zh" : "西方龙"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "dragonRoar-90-94",
+        "purr" : "flap-90-94",
+        "roll" : "flap-90-94",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "F2C12E",
+        "eyeRight" : "F2C12E",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "4FA35C",
+        "fur2" : "F5DC95",
+        "head" : 1,
+        "id" : "eurodragon",
+        "inner" : "E9824A",
+        "name" : "European Dragon",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.5,
+        "species" : "eurodragon",
+        "tail" : 1,
+        "word" : "RAWR!"
+      },
+      "word" : {
+        "en" : "RAWR!",
+        "vi" : "GRÀO!",
+        "zh" : "吼！"
+      }
+    },
+    {
+      "family" : "snake",
+      "id" : "snake",
+      "name" : {
+        "en" : "Snake",
+        "vi" : "Rắn",
+        "zh" : "蛇"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "hiss",
+        "purr" : "hiss",
+        "roll" : "slither",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "F0C330",
+        "eyeRight" : "F0C330",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "6FB04A",
+        "fur2" : "2F6B36",
+        "head" : 1,
+        "id" : "snake",
+        "inner" : "F6EFB6",
+        "name" : "Snake",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.5,
+        "species" : "snake",
+        "tail" : 1,
+        "word" : "HISS!"
+      },
+      "word" : {
+        "en" : "HISS!",
+        "vi" : "XÌ!",
+        "zh" : "嘶！"
+      }
+    },
+    {
+      "family" : "horse",
+      "id" : "horse",
+      "name" : {
+        "en" : "Horse",
+        "vi" : "Ngựa",
+        "zh" : "马"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "neigh",
+        "purr" : "munch",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "33211A",
+        "eyeRight" : "33211A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "A5622F",
+        "fur2" : "3B241A",
+        "head" : 1,
+        "id" : "horse",
+        "inner" : "D9A583",
+        "name" : "Horse",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "horse",
+        "tail" : 1,
+        "word" : "NEIGH!"
+      },
+      "word" : {
+        "en" : "NEIGH!",
+        "vi" : "HÍ HÍ!",
+        "zh" : "咴！"
+      }
+    },
+    {
+      "family" : "horse",
+      "id" : "unicorn",
+      "name" : {
+        "en" : "Unicorn",
+        "vi" : "Kỳ Lân",
+        "zh" : "独角兽"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "neigh-113-106",
+        "purr" : "munch-113-106",
+        "roll" : "dig-113-106",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "8E6BD8",
+        "eyeRight" : "8E6BD8",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "FFFDFE",
+        "fur2" : "E9A6E0",
+        "head" : 1,
+        "id" : "unicorn",
+        "inner" : "F9C6DA",
+        "name" : "Unicorn",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "unicorn",
+        "tail" : 1,
+        "word" : "NEIGH!"
+      },
+      "word" : {
+        "en" : "NEIGH!",
+        "vi" : "HÍ HÍ!",
+        "zh" : "咴！"
+      }
+    },
+    {
+      "family" : "goat",
+      "id" : "goat",
+      "name" : {
+        "en" : "Goat",
+        "vi" : "Dê",
+        "zh" : "山羊"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "bleat",
+        "purr" : "munch",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "E0A63C",
+        "eyeRight" : "E0A63C",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "F3EEE4",
+        "fur2" : "8B6A50",
+        "head" : 1,
+        "id" : "goat",
+        "inner" : "EDB9A8",
+        "name" : "Goat",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.59999999999999998,
+        "species" : "goat",
+        "tail" : 1,
+        "word" : "MEEEH!"
+      },
+      "word" : {
+        "en" : "MEEEH!",
+        "vi" : "BE BE!",
+        "zh" : "咩！"
+      }
+    },
+    {
+      "family" : "goat",
+      "id" : "sheep",
+      "name" : {
+        "en" : "Sheep",
+        "vi" : "Cừu",
+        "zh" : "绵羊"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "baa",
+        "purr" : "munch",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "E9D9B0",
+        "eyeRight" : "E9D9B0",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "FCF8EE",
+        "fur2" : "5A4A44",
+        "head" : 1,
+        "id" : "sheep",
+        "inner" : "C99A90",
+        "name" : "Sheep",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.75,
+        "species" : "sheep",
+        "tail" : 1,
+        "word" : "BAAA!"
+      },
+      "word" : {
+        "en" : "BAAA!",
+        "vi" : "BEEE!",
+        "zh" : "咩！"
+      }
+    },
+    {
+      "family" : "monkey",
+      "id" : "monkey",
+      "name" : {
+        "en" : "Monkey",
+        "vi" : "Khỉ",
+        "zh" : "猴子"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "hoot-125-112",
+        "purr" : "munch-125-112",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "4A2C1A",
+        "eyeRight" : "4A2C1A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "9C6238",
+        "fur2" : "F6D3AC",
+        "head" : 1,
+        "id" : "monkey",
+        "inner" : "EDB08E",
+        "name" : "Monkey",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "monkey",
+        "tail" : 1,
+        "word" : "OOH OOH!"
+      },
+      "word" : {
+        "en" : "OOH OOH!",
+        "vi" : "KHẸC!",
+        "zh" : "吱吱！"
+      }
+    },
+    {
+      "family" : "monkey",
+      "id" : "chimp",
+      "name" : {
+        "en" : "Chimpanzee",
+        "vi" : "Tinh Tinh",
+        "zh" : "黑猩猩"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "hoot",
+        "purr" : "munch",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "6B4224",
+        "eyeRight" : "6B4224",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "35292A",
+        "fur2" : "DDB18E",
+        "head" : 1,
+        "id" : "chimp",
+        "inner" : "D59A7C",
+        "name" : "Chimpanzee",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "chimp",
+        "tail" : 1,
+        "word" : "OOH OOH!"
+      },
+      "word" : {
+        "en" : "OOH OOH!",
+        "vi" : "KHẸC!",
+        "zh" : "吱吱！"
+      }
+    },
+    {
+      "family" : "monkey",
+      "id" : "gorilla",
+      "name" : {
+        "en" : "Gorilla",
+        "vi" : "Khỉ Đột",
+        "zh" : "大猩猩"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "chest",
+        "purr" : "munch",
+        "roll" : "roll",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "6B4224",
+        "eyeRight" : "6B4224",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "42424B",
+        "fur2" : "A3A7B0",
+        "head" : 1,
+        "id" : "gorilla",
+        "inner" : "5B545C",
+        "name" : "Gorilla",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "gorilla",
+        "tail" : 1,
+        "word" : "OOH OOH!"
+      },
+      "word" : {
+        "en" : "OOH OOH!",
+        "vi" : "KHẸC!",
+        "zh" : "吱吱！"
+      }
+    },
+    {
+      "family" : "bird",
+      "id" : "chick",
+      "name" : {
+        "en" : "Chick",
+        "vi" : "Gà Con",
+        "zh" : "小鸡"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "cheep",
+        "purr" : "cheep",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "1C1412",
+        "eyeRight" : "1C1412",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "FFD94F",
+        "fur2" : "FFF1A8",
+        "head" : 1,
+        "id" : "chick",
+        "inner" : "F08A24",
+        "name" : "Chick",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.90000000000000002,
+        "species" : "chick",
+        "tail" : 1,
+        "word" : "CHEEP!"
+      },
+      "word" : {
+        "en" : "CHEEP!",
+        "vi" : "CHIP CHIP!",
+        "zh" : "叽叽！"
+      }
+    },
+    {
+      "family" : "bird",
+      "id" : "rooster",
+      "name" : {
+        "en" : "Rooster",
+        "vi" : "Gà Trống",
+        "zh" : "公鸡"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "crow",
+        "purr" : "flap",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "F0A62E",
+        "eyeRight" : "F0A62E",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "B4471F",
+        "fur2" : "1F5A4C",
+        "head" : 1,
+        "id" : "rooster",
+        "inner" : "E0322B",
+        "name" : "Rooster",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "rooster",
+        "tail" : 1,
+        "word" : "COCK-A-DOODLE!"
+      },
+      "word" : {
+        "en" : "COCK-A-DOODLE!",
+        "vi" : "Ò Ó O!",
+        "zh" : "喔喔喔！"
+      }
+    },
+    {
+      "family" : "bird",
+      "id" : "hen",
+      "name" : {
+        "en" : "Hen",
+        "vi" : "Gà Mái",
+        "zh" : "母鸡"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "cluck",
+        "purr" : "flap",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "F0A62E",
+        "eyeRight" : "F0A62E",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "C77A42",
+        "fur2" : "8A4A26",
+        "head" : 1,
+        "id" : "hen",
+        "inner" : "E2473D",
+        "name" : "Hen",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "hen",
+        "tail" : 1,
+        "word" : "CLUCK!"
+      },
+      "word" : {
+        "en" : "CLUCK!",
+        "vi" : "CỤC TÁC!",
+        "zh" : "咯咯哒！"
+      }
+    },
+    {
+      "family" : "bird",
+      "id" : "turkey",
+      "name" : {
+        "en" : "Turkey",
+        "vi" : "Gà Tây",
+        "zh" : "火鸡"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "gobble",
+        "purr" : "flap",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "3A251A",
+        "eyeRight" : "3A251A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "5B3A2A",
+        "fur2" : "C98B4A",
+        "head" : 1,
+        "id" : "turkey",
+        "inner" : "D8403A",
+        "name" : "Turkey",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "turkey",
+        "tail" : 1,
+        "word" : "GOBBLE!"
+      },
+      "word" : {
+        "en" : "GOBBLE!",
+        "vi" : "GÙ GÙ!",
+        "zh" : "咕噜咕噜！"
+      }
+    },
+    {
+      "family" : "bird",
+      "id" : "peacock",
+      "name" : {
+        "en" : "Peacock",
+        "vi" : "Công",
+        "zh" : "孔雀"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "peacock",
+        "purr" : "flap",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "1C1412",
+        "eyeRight" : "1C1412",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "1F62C4",
+        "fur2" : "2E9E6B",
+        "head" : 1,
+        "id" : "peacock",
+        "inner" : "F0B93A",
+        "name" : "Peacock",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "peacock",
+        "tail" : 1,
+        "word" : "AOWW!"
+      },
+      "word" : {
+        "en" : "AOWW!",
+        "vi" : "TỐ HỘ!",
+        "zh" : "啊呜！"
+      }
+    },
+    {
+      "family" : "bird",
+      "id" : "ostrich",
+      "name" : {
+        "en" : "Ostrich",
+        "vi" : "Đà Điểu",
+        "zh" : "鸵鸟"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "boom",
+        "purr" : "flap",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "4A2C1A",
+        "eyeRight" : "4A2C1A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "2B2829",
+        "fur2" : "FBF8F2",
+        "head" : 1,
+        "id" : "ostrich",
+        "inner" : "EDB7A2",
+        "name" : "Ostrich",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "ostrich",
+        "tail" : 1,
+        "word" : "BOOM!"
+      },
+      "word" : {
+        "en" : "BOOM!",
+        "vi" : "BUM!",
+        "zh" : "咚！"
+      }
+    },
+    {
+      "family" : "dog",
+      "id" : "corgi",
+      "name" : {
+        "en" : "Corgi",
+        "vi" : "Corgi",
+        "zh" : "柯基"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "bark-112-105",
+        "purr" : "pant-112-105",
+        "roll" : "dig-112-105",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "5A3418",
+        "eyeRight" : "5A3418",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "E0944A",
+        "fur2" : "FFFAF2",
+        "head" : 1,
+        "id" : "corgi",
+        "inner" : "F3C3A8",
+        "name" : "Corgi",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "1A0F0A",
+        "pupilSize" : 0.80000000000000004,
+        "species" : "corgi",
+        "tail" : 1,
+        "word" : "WOOF!"
+      },
+      "word" : {
+        "en" : "WOOF!",
+        "vi" : "GÂU!",
+        "zh" : "汪！"
+      }
+    },
+    {
+      "family" : "dog",
+      "id" : "husky",
+      "name" : {
+        "en" : "Husky",
+        "vi" : "Husky",
+        "zh" : "哈士奇"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "howl",
+        "purr" : "pant",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "6EC1F0",
+        "eyeRight" : "6EC1F0",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "59616E",
+        "fur2" : "FBFBFA",
+        "head" : 1,
+        "id" : "husky",
+        "inner" : "E7C3BC",
+        "name" : "Husky",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "10161C",
+        "pupilSize" : 0.55000000000000004,
+        "species" : "husky",
+        "tail" : 1,
+        "word" : "AWOOO!"
+      },
+      "word" : {
+        "en" : "AWOOO!",
+        "vi" : "HÚUU!",
+        "zh" : "嗷呜！"
+      }
+    },
+    {
+      "family" : "dog",
+      "id" : "poodle",
+      "name" : {
+        "en" : "Poodle",
+        "vi" : "Poodle",
+        "zh" : "贵宾犬"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "bark-150-120",
+        "purr" : "pant-150-120",
+        "roll" : "dig-150-120",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "floppy",
+        "eye" : "4A2C1A",
+        "eyeRight" : "4A2C1A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "C98B5E",
+        "fur2" : "EBC7A2",
+        "head" : 1,
+        "id" : "poodle",
+        "inner" : "C98B5E",
+        "name" : "Poodle",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "1A0F0A",
+        "pupilSize" : 0.80000000000000004,
+        "species" : "poodle",
+        "tail" : 1,
+        "word" : "WOOF!"
+      },
+      "word" : {
+        "en" : "WOOF!",
+        "vi" : "GÂU!",
+        "zh" : "汪！"
+      }
+    },
+    {
+      "family" : "dog",
+      "id" : "dachshund",
+      "name" : {
+        "en" : "Dachshund",
+        "vi" : "Lạp Xưởng",
+        "zh" : "腊肠犬"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "bark-125-110",
+        "purr" : "pant-125-110",
+        "roll" : "dig-125-110",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "floppy",
+        "eye" : "7A4A24",
+        "eyeRight" : "7A4A24",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "4E2C1F",
+        "fur2" : "CB7F42",
+        "head" : 1,
+        "id" : "dachshund",
+        "inner" : "6B3E2C",
+        "name" : "Dachshund",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "120A07",
+        "pupilSize" : 0.80000000000000004,
+        "species" : "dachshund",
+        "tail" : 1,
+        "word" : "WOOF!"
+      },
+      "word" : {
+        "en" : "WOOF!",
+        "vi" : "GÂU!",
+        "zh" : "汪！"
+      }
+    },
+    {
+      "family" : "pig",
+      "id" : "pig",
+      "name" : {
+        "en" : "Pig",
+        "vi" : "Lợn",
+        "zh" : "小猪"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "oink",
+        "purr" : "munch",
+        "roll" : "dig",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "33211A",
+        "eyeRight" : "33211A",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "F7B7B4",
+        "fur2" : "FCD8D3",
+        "head" : 1,
+        "id" : "pig",
+        "inner" : "EE9A9C",
+        "name" : "Pig",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "pig",
+        "tail" : 1,
+        "word" : "OINK!"
+      },
+      "word" : {
+        "en" : "OINK!",
+        "vi" : "ỤT ỊT!",
+        "zh" : "哼哼！"
+      }
+    },
+    {
+      "family" : "pig",
+      "id" : "boar",
+      "name" : {
+        "en" : "Wild Boar",
+        "vi" : "Lợn Rừng",
+        "zh" : "野猪"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "oink-76-86",
+        "purr" : "munch-76-86",
+        "roll" : "dig-76-86",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "2A1A12",
+        "eyeRight" : "2A1A12",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "6E523E",
+        "fur2" : "B89B7C",
+        "head" : 1,
+        "id" : "boar",
+        "inner" : "8E6A5C",
+        "name" : "Wild Boar",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "14100E",
+        "pupilSize" : 0.78000000000000003,
+        "species" : "boar",
+        "tail" : 1,
+        "word" : "GRUNT!"
+      },
+      "word" : {
+        "en" : "GRUNT!",
+        "vi" : "HỪ!",
+        "zh" : "哼！"
+      }
+    },
+    {
+      "family" : "crab",
+      "id" : "crab",
+      "name" : {
+        "en" : "Crab",
+        "vi" : "Cua",
+        "zh" : "螃蟹"
+      },
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "clack",
+        "purr" : "bubbles",
+        "roll" : "scuttle",
+        "tapLeft" : "snip",
+        "tapRight" : "snip"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "3A2A22",
+        "eyeRight" : "3A2A22",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "E4572E",
+        "fur2" : "FBD9B5",
+        "head" : 1,
+        "id" : "crab",
+        "inner" : "FBD9B5",
+        "name" : "Crab",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "solid",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "16110F",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "crab",
+        "tail" : 1,
+        "word" : "CLACK!"
+      },
+      "word" : {
+        "en" : "CLACK!",
+        "vi" : "CẠCH!",
+        "zh" : "咔嚓！"
+      }
+    }
+  ],
+  "families" : [
+    {
+      "id" : "rat",
+      "name" : {
+        "en" : "Rat",
+        "vi" : "Tý",
+        "zh" : "鼠"
+      }
+    },
+    {
+      "id" : "ox",
+      "name" : {
+        "en" : "Ox",
+        "vi" : "Sửu",
+        "zh" : "牛"
+      }
+    },
+    {
+      "id" : "tiger",
+      "name" : {
+        "en" : "Tiger",
+        "vi" : "Dần",
+        "zh" : "虎"
+      }
+    },
+    {
+      "id" : "cat",
+      "name" : {
+        "en" : "Cat",
+        "vi" : "Mão",
+        "zh" : "猫"
+      }
+    },
+    {
+      "id" : "dragon",
+      "name" : {
+        "en" : "Dragon",
+        "vi" : "Thìn",
+        "zh" : "龙"
+      }
+    },
+    {
+      "id" : "snake",
+      "name" : {
+        "en" : "Snake",
+        "vi" : "Tỵ",
+        "zh" : "蛇"
+      }
+    },
+    {
+      "id" : "horse",
+      "name" : {
+        "en" : "Horse",
+        "vi" : "Ngọ",
+        "zh" : "马"
+      }
+    },
+    {
+      "id" : "goat",
+      "name" : {
+        "en" : "Goat",
+        "vi" : "Mùi",
+        "zh" : "羊"
+      }
+    },
+    {
+      "id" : "monkey",
+      "name" : {
+        "en" : "Monkey",
+        "vi" : "Thân",
+        "zh" : "猴"
+      }
+    },
+    {
+      "id" : "bird",
+      "name" : {
+        "en" : "Rooster",
+        "vi" : "Dậu",
+        "zh" : "鸡"
+      }
+    },
+    {
+      "id" : "dog",
+      "name" : {
+        "en" : "Dog",
+        "vi" : "Tuất",
+        "zh" : "狗"
+      }
+    },
+    {
+      "id" : "pig",
+      "name" : {
+        "en" : "Pig",
+        "vi" : "Hợi",
+        "zh" : "猪"
+      }
+    },
+    {
+      "id" : "crab",
+      "name" : {
+        "en" : "Crab",
+        "vi" : "Cua",
+        "zh" : "螃蟹"
+      }
+    }
+  ],
+  "powers" : [
+    {
+      "id" : "none",
+      "name" : {
+        "en" : "None",
+        "vi" : "Không",
+        "zh" : "无"
+      }
+    },
+    {
+      "id" : "light",
+      "name" : {
+        "en" : "Light ribbon",
+        "vi" : "Vệt sáng",
+        "zh" : "光带"
+      }
+    },
+    {
+      "id" : "lightning",
+      "name" : {
+        "en" : "Lightning",
+        "vi" : "Tia sét",
+        "zh" : "闪电"
+      }
+    },
+    {
+      "id" : "fire",
+      "name" : {
+        "en" : "Fire",
+        "vi" : "Lửa",
+        "zh" : "火焰"
+      }
+    },
+    {
+      "id" : "ice",
+      "name" : {
+        "en" : "Ice",
+        "vi" : "Băng tuyết",
+        "zh" : "冰雪"
+      }
+    },
+    {
+      "id" : "quake",
+      "name" : {
+        "en" : "Earthquake",
+        "vi" : "Địa chấn",
+        "zh" : "震波"
+      }
+    },
+    {
+      "id" : "shadow",
+      "name" : {
+        "en" : "Shadow",
+        "vi" : "Bóng tối",
+        "zh" : "暗影"
+      }
+    },
+    {
+      "id" : "stars",
+      "name" : {
+        "en" : "Stardust",
+        "vi" : "Bụi sao",
+        "zh" : "星尘"
+      }
+    }
+  ],
+  "text" : {
+    "edit.power" : {
+      "en" : "Trail power",
+      "vi" : "Hiệu ứng dưới chân",
+      "zh" : "拖尾特效"
+    },
+    "edit.powerDensity" : {
+      "en" : "Sparse or dense",
+      "vi" : "Thưa hay dày",
+      "zh" : "疏密程度"
+    },
+    "menu.quit" : {
+      "en" : "Quit Cat Cursor",
+      "vi" : "Thoát Cat Cursor",
+      "zh" : "退出 Cat Cursor"
+    },
+    "menu.sounds" : {
+      "en" : "Sound Effects",
+      "vi" : "Hiệu ứng âm thanh",
+      "zh" : "音效"
+    }
+  }
+}
