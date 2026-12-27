@@ -1,0 +1,757 @@
+import AppKit
+import Carbon.HIToolbox
+import Darwin
+import SwiftUI
+import WebKit
+
+/// Enables global cursor hiding from a background menu-bar (`LSUIElement` / `.accessory`) app on macOS.
+@MainActor
+enum CGSBackgroundCursor {
+  private typealias MainConnFn = @convention(c) () -> Int32
+  private typealias SetPropFn = @convention(c) (Int32, Int32, CFString, CFTypeRef) -> CGError
+  private typealias IsVisFn = @convention(c) () -> Int32
+
+  private static let mainConnSymbol: UnsafeMutableRawPointer? = {
+    let rtldDefault = UnsafeMutableRawPointer(bitPattern: -2)
+    return dlsym(rtldDefault, "CGSMainConnectionID")
+      ?? dlsym(rtldDefault, "_CGSDefaultConnection")
+  }()
+
+  private static let setPropSymbol: UnsafeMutableRawPointer? = {
+    dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGSSetConnectionProperty")
+  }()
+
+  private static let isVisSymbol: UnsafeMutableRawPointer? = {
+    dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGCursorIsVisible")
+  }()
+
+  @discardableResult
+  static func setAllowed(_ allowed: Bool) -> Bool {
+    guard let mainSym = mainConnSymbol, let propSym = setPropSymbol else { return false }
+    let mainConnFn = unsafeBitCast(mainSym, to: MainConnFn.self)
+    let setPropFn = unsafeBitCast(propSym, to: SetPropFn.self)
+    let cid = mainConnFn()
+    guard cid > 0 else { return false }
+    let val: CFTypeRef = allowed ? kCFBooleanTrue : kCFBooleanFalse
+    return setPropFn(cid, cid, "SetsCursorInBackground" as CFString, val) == .success
+  }
+
+  static var isSystemCursorVisible: Bool {
+    guard let visSym = isVisSymbol else { return false }
+    let isVisFn = unsafeBitCast(visSym, to: IsVisFn.self)
+    return isVisFn() != 0
+  }
+}
+
+@MainActor
+final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWindowDelegate {
+  let model = CatSharedModel.instance
+  let panel = NSPanel(
+    contentRect: NSRect(x: 0, y: 0, width: 480, height: 480),
+    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+  let web = WKWebView(frame: NSRect(x: 0, y: 0, width: 480, height: 480))
+  private let thumbWeb = WKWebView(frame: NSRect(x: 0, y: 0, width: 160, height: 160))
+  private var thumbReady = false
+  private var thumbQueue: [(CatStyle, Int, Bool, @MainActor (NSImage?) -> Void)] = []
+
+  let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+  let draggingLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.draggingWindow)) + 1)
+  lazy var clickDot = ClickDotOverlayController(
+    level: NSWindow.Level(rawValue: draggingLevel.rawValue + 1))
+  let powerTrail = PowerTrailOverlayController()
+  let yarnBall = ScreenYarnBallController()
+
+  var follower = CatFollower()
+  var wantsHiddenCursor: Bool { UserDefaults.standard.bool(forKey: CatPrefs.hideCursor) }
+  private var hideDepth = 0
+  private var lastCursorCheckTime = 0.0
+  private var backgroundCursorEnabled = false
+  private var termSignalSource: DispatchSourceSignal?
+  private var intSignalSource: DispatchSourceSignal?
+  var timer: Timer?
+  var ready = false, hiding = false, busy = false, menuOpen = false
+  var lastPaint = 0.0, buttons = 0, hit = 0
+  var now: Double { ProcessInfo.processInfo.systemUptime }
+
+  var settingsWindow: NSWindow?
+  var popoverPanel: CatMenuPopoverPanel?
+  var scrollTokens: [Any] = []
+  var scrollX = 0.0, scrollY = 0.0
+  var drag = DragGestureState()
+  var volume = OutputVolume()
+  var action = ""
+  private var lastAnimState = ""
+  private var catTrailOffset: CGPoint = .zero
+  private var catPawOffset: CGPoint = .zero
+  private var styleDirty = true
+  private var configDirty = true
+  private var lastKeyCounter: UInt32 = 0
+  private var typingHidden = false
+  private var typingFade: CGFloat = 1.0
+  private var lastPointerSample: CGPoint = .zero
+  private var idleSeconds = 0.0
+  private var hotKeyRef: EventHotKeyRef?
+  private var hotKeyHandler: EventHandlerRef?
+
+  var settingsVisible: Bool {
+    let mouse = NSEvent.mouseLocation
+    if popoverPanel?.isVisible == true && popoverPanel?.frame.contains(mouse) == true {
+      return true
+    }
+    guard settingsWindow != nil || popoverPanel != nil else { return false }
+    let topWinNum = NSWindow.windowNumber(at: mouse, belowWindowWithWindowNumber: 0)
+    if topWinNum > 0,
+      topWinNum != yarnBall.windowNumber,
+      let win = NSApp.window(withWindowNumber: topWinNum),
+      win.isVisible,
+      !win.ignoresMouseEvents
+    {
+      return true
+    }
+    return false
+  }
+
+  func makeMenu() {
+    refreshStatusIcon()
+    status.button?.toolTip = "Cat Cursor (⌃⌥⌘C)"
+    status.button?.target = self
+    status.button?.action = #selector(togglePopover)
+    status.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
+    buildApplicationMenu()
+  }
+
+  func refreshStatusIcon() {
+    if model.coloredMenuIcon {
+      status.button?.image = CatThumbStore.shared.statusBarIcon(for: model.currentStyle)
+    } else {
+      status.button?.image = CatThumbStore.menuBarCatFace(
+        style: model.currentStyle,
+        colored: false)
+    }
+  }
+
+  @objc func togglePopover() {
+    if let existing = popoverPanel {
+      existing.close()
+      return
+    }
+    guard let button = status.button else {
+      showSettings()
+      return
+    }
+    menuOpen = true
+    restoreCursor()
+
+    let view = CatMenuPopoverView(
+      model: model,
+      isYarnActive: yarnBall.isPresent,
+      onThrowYarn: { [weak self] in
+        guard let self else { return }
+        self.popoverPanel?.close()
+        self.toggleYarnBall()
+      },
+      onCustomize: { [weak self] in
+        guard let self else { return }
+        self.popoverPanel?.close()
+        self.showSettings()
+      },
+      onQuit: { [weak self] in
+        self?.quit()
+      }
+    )
+    let pop = CatMenuPopoverPanel(rootView: view, below: button) { [weak self] in
+      guard let self else { return }
+      self.popoverPanel = nil
+      self.menuOpen = false
+      self.status.button?.highlight(false)
+    }
+    popoverPanel = pop
+    pop.makeKeyAndOrderFront(nil)
+    DispatchQueue.main.async {
+      pop.makeFirstResponder(nil)
+      button.highlight(self.popoverPanel != nil)
+    }
+  }
+
+  func toggleYarnBall() {
+    if yarnBall.isPresent {
+      yarnBall.remove()
+    } else {
+      yarnBall.toss(
+        from: NSEvent.mouseLocation,
+        accentHex: model.look.accentHex,
+        onBounceSound: { [weak self] in self?.model.playSound(.yarn) })
+    }
+  }
+
+  @objc func showSettings() {
+    popoverPanel?.close()
+    if settingsWindow == nil {
+      let win = NSWindow(
+        contentRect: NSRect(x: 0, y: 0, width: 944, height: 710),
+        styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+        backing: .buffered,
+        defer: false)
+      win.title = "Cat Cursor"
+      win.titlebarAppearsTransparent = true
+      win.titleVisibility = .hidden
+      win.backgroundColor = NSColor(catHex: model.look.pageHex)
+      win.isReleasedWhenClosed = false
+      win.delegate = self
+      win.contentView = NSHostingView(rootView: CatSettings(model: model))
+      win.center()
+      settingsWindow = win
+    }
+    stop()
+    NSApp.setActivationPolicy(.regular)
+    NSApp.activate(ignoringOtherApps: true)
+    settingsWindow?.makeKeyAndOrderFront(nil)
+  }
+
+  func windowWillClose(_ notification: Notification) {
+    guard (notification.object as? NSWindow) === settingsWindow else { return }
+    settingsWindow?.contentView = nil
+    settingsWindow = nil
+    NSApp.setActivationPolicy(.accessory)
+    stop()
+  }
+
+  @objc func launched() {
+    if active && !drag.dragging && model.reactLaunch {
+      action = "loading"
+    }
+  }
+
+  func receiveScroll(_ event: NSEvent) {
+    guard active && !drag.dragging && !event.modifierFlags.contains(.control) else { return }
+    let k = event.hasPreciseScrollingDeltas ? 1.0 : 16.0
+    scrollX += event.scrollingDeltaX * k
+    scrollY += event.scrollingDeltaY * k
+  }
+
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    installTerminationSignalHandlers()
+    lastKeyCounter = CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)
+
+    model.onStateChange = { [weak self] in
+      guard let self else { return }
+      if !self.model.enabled {
+        self.yarnBall.remove()
+        self.stop()
+      }
+    }
+    model.onStyleChange = { [weak self] in
+      guard let self else { return }
+      self.styleDirty = true
+      self.refreshStatusIcon()
+    }
+    model.onConfigChange = { [weak self] in
+      guard let self else { return }
+      self.configDirty = true
+      self.lastCursorCheckTime = 0
+      self.syncCursor()
+    }
+    model.onLookChange = { [weak self] in
+      guard let self else { return }
+      self.settingsWindow?.backgroundColor = NSColor(catHex: self.model.look.pageHex)
+      self.yarnBall.updateAccent(self.model.look.accentHex)
+    }
+    model.onLanguageChange = { [weak self] in
+      self?.buildApplicationMenu()
+    }
+
+    CatThumbStore.shared.renderer = { [weak self] style, px, headOnly, completion in
+      self?.enqueueThumbnailRender(style: style, px: px, headOnly: headOnly, completion: completion)
+    }
+    CatThumbStore.shared.onHeadIconReady = { [weak self] renderedStyle, img in
+      guard let self, self.model.coloredMenuIcon else { return }
+      if renderedStyle.visualCacheKey == self.model.currentStyle.visualCacheKey {
+        self.status.button?.image = img
+      }
+    }
+
+    makeMenu()
+    registerGlobalHotKey()
+
+    if CommandLine.arguments.contains("--settings") {
+      showSettings()
+    }
+    if let token = NSEvent.addGlobalMonitorForEvents(
+      matching: .scrollWheel, handler: { [weak self] e in self?.receiveScroll(e) })
+    {
+      scrollTokens.append(token)
+    }
+    if let token = NSEvent.addLocalMonitorForEvents(
+      matching: .scrollWheel,
+      handler: { [weak self] e in
+        self?.receiveScroll(e)
+        return e
+      })
+    {
+      scrollTokens.append(token)
+    }
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(launched), name: NSWorkspace.didLaunchApplicationNotification,
+      object: nil)
+
+    panel.isOpaque = false
+    panel.backgroundColor = .clear
+    panel.hasShadow = false
+    panel.ignoresMouseEvents = true
+    panel.hidesOnDeactivate = false
+    panel.level = .statusBar
+    panel.collectionBehavior = [
+      .canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary,
+    ]
+    panel.animationBehavior = .none
+    web.setValue(false, forKey: "drawsBackground")
+    web.underPageBackgroundColor = .clear
+    panel.contentView = web
+
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(switched), name: NSWorkspace.didActivateApplicationNotification,
+      object: nil)
+
+    web.navigationDelegate = self
+    thumbWeb.navigationDelegate = self
+    thumbWeb.setValue(false, forKey: "drawsBackground")
+
+    guard let url = Bundle.main.url(forResource: "overlay", withExtension: "html") else {
+      NSLog("Missing animation resources")
+      return
+    }
+    web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+    thumbWeb.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(sleeping), name: NSWorkspace.willSleepNotification, object: nil)
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(sleeping), name: NSWorkspace.sessionDidResignActiveNotification,
+      object: nil)
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(waking), name: NSWorkspace.didWakeNotification, object: nil)
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(waking), name: NSWorkspace.sessionDidBecomeActiveNotification,
+      object: nil)
+  }
+
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    showSettings()
+    return true
+  }
+
+  var asleep = false
+
+  @objc func switched() {
+    guard active && panel.isVisible else { return }
+    restoreCursor()
+    syncCursor()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
+      guard let self, self.active, self.panel.isVisible else { return }
+      self.lastCursorCheckTime = 0
+      self.syncCursor()
+    }
+  }
+
+  @objc func sleeping() {
+    asleep = true
+    stop()
+  }
+
+  @objc func waking() {
+    asleep = false
+    stop()
+  }
+
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    if webView === thumbWeb {
+      thumbReady = true
+      drainThumbnailQueue()
+      CatThumbStore.shared.warmUp(styles: model.allDisplayStyles)
+      refreshStatusIcon()
+      return
+    }
+    ready = true
+    styleDirty = true
+    configDirty = true
+    stop()
+    timer?.invalidate()
+    let t = Timer(
+      timeInterval: 1 / 60.0, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
+    RunLoop.main.add(t, forMode: .common)
+    timer = t
+  }
+
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    if webView === thumbWeb {
+      thumbReady = false
+      webView.reload()
+      return
+    }
+    ready = false
+    stop()
+    webView.reload()
+  }
+
+  @objc func quit() {
+    yarnBall.remove()
+    popoverPanel?.close()
+    stop()
+    NSApp.terminate(nil)
+  }
+
+  func applicationWillTerminate(_ n: Notification) {
+    yarnBall.remove()
+    stop()
+  }
+
+  func stop() {
+    drag = DragGestureState()
+    hit = 0
+    scrollX = 0
+    scrollY = 0
+    typingHidden = false
+    typingFade = 1.0
+    clickDot.hide()
+    powerTrail.hide()
+    restoreCursor()
+    if panel.isVisible { panel.orderOut(nil) }
+    panel.level = .statusBar
+    follower = CatFollower()
+  }
+
+  func restoreCursor() {
+    lastCursorCheckTime = 0
+    guard hiding || hideDepth > 0 || backgroundCursorEnabled else { return }
+    while hideDepth > 0 {
+      _ = CGDisplayShowCursor(CGMainDisplayID())
+      hideDepth -= 1
+    }
+    if backgroundCursorEnabled {
+      _ = CGSBackgroundCursor.setAllowed(false)
+      backgroundCursorEnabled = false
+    }
+    hiding = false
+  }
+
+  func syncCursor() {
+    guard wantsHiddenCursor && panel.isVisible && !typingHidden && active else {
+      restoreCursor()
+      return
+    }
+    let t = now
+    if !hiding {
+      guard t - lastCursorCheckTime >= 0.04 else { return }
+      lastCursorCheckTime = t
+      backgroundCursorEnabled = CGSBackgroundCursor.setAllowed(true)
+      if CGDisplayHideCursor(CGMainDisplayID()) == .success {
+        hideDepth += 1
+        hiding = true
+      } else {
+        NSLog("The system declined to hide the cursor.")
+      }
+    } else if t - lastCursorCheckTime >= 0.25 {
+      lastCursorCheckTime = t
+      if CGSBackgroundCursor.isSystemCursorVisible {
+        backgroundCursorEnabled = CGSBackgroundCursor.setAllowed(true)
+        while hideDepth > 0 {
+          _ = CGDisplayShowCursor(CGMainDisplayID())
+          hideDepth -= 1
+        }
+        if CGDisplayHideCursor(CGMainDisplayID()) == .success {
+          hideDepth = 1
+          hiding = true
+        } else {
+          hiding = false
+        }
+      }
+    }
+  }
+
+  private func installTerminationSignalHandlers() {
+    signal(SIGTERM, SIG_IGN)
+    let term = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+    term.setEventHandler { [weak self] in
+      self?.restoreCursor()
+      exit(0)
+    }
+    term.resume()
+    termSignalSource = term
+
+    signal(SIGINT, SIG_IGN)
+    let intr = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
+    intr.setEventHandler { [weak self] in
+      self?.restoreCursor()
+      exit(0)
+    }
+    intr.resume()
+    intSignalSource = intr
+  }
+
+  var active: Bool {
+    ready && model.enabled && !settingsVisible && !menuOpen && !asleep
+  }
+
+  @objc func tick() {
+    let mouse = NSEvent.mouseLocation
+    let pressedButtons = NSEvent.pressedMouseButtons
+    yarnBall.step(
+      dt: 1.0 / 60.0,
+      pointer: mouse,
+      leftButtonDown: pressedButtons & 1 != 0,
+      onBump: { [weak self] in self?.model.playSound(.yarn) })
+
+    guard active else {
+      if hiding || panel.isVisible { stop() }
+      return
+    }
+    updateOverlay(at: mouse, buttons: pressedButtons, time: now)
+  }
+
+  func updateOverlay(at pointer: CGPoint, buttons b: Int, time: Double) {
+    model.syncFromUserDefaultsIfNeeded()
+
+    let movedDist = hypot(pointer.x - lastPointerSample.x, pointer.y - lastPointerSample.y)
+    lastPointerSample = pointer
+    if movedDist > 1.5 {
+      idleSeconds = 0
+      typingHidden = false
+    } else {
+      idleSeconds += 1.0 / 60.0
+    }
+
+    let keyCounter = CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)
+    if keyCounter != lastKeyCounter {
+      lastKeyCounter = keyCounter
+      if model.hideTyping && idleSeconds > 0.25 && (b & 7 == 0) {
+        typingHidden = true
+      }
+    }
+    typingFade += ((typingHidden ? 0.0 : 1.0) - typingFade) * 0.18
+    panel.alphaValue = typingFade * CGFloat(model.opacity)
+
+    let wasDragging = drag.dragging
+    let held = drag.sample(pointer, down: b & 1 != 0, at: time)
+    if held != wasDragging { panel.level = held ? draggingLevel : .statusBar }
+    let prefs = UserDefaults.standard
+    let p = follower.advance(
+      to: pointer, at: time, speed: prefs.double(forKey: CatPrefs.speed), dragging: held)
+    panel.setFrameOrigin(NSPoint(x: p.x - 240, y: p.y - 240))
+    if panel.isVisible { syncCursor() }
+
+    let pressed = b & ~buttons & 7
+    if pressed != 0 {
+      hit =
+        pressed & 4 != 0
+        ? 3 : (pressed & 2 != 0 || NSEvent.modifierFlags.contains(.control) ? 2 : 1)
+      if !asleep {
+        model.playSound(hit == 2 ? .tapRight : .tapLeft)
+      }
+    }
+
+    if model.reactVolume && volume.changed(at: now) && !held {
+      action = "meow"
+      if !asleep { model.playSound(.meow) }
+    }
+    buttons = b
+
+    clickDot.update(
+      at: pointer,
+      visible: wantsHiddenCursor && model.pointerStyle != .none && !typingHidden && !asleep,
+      clicked: pressed != 0,
+      accentHex: model.look.accentHex,
+      style: model.pointerStyle,
+      fillHex: model.pointerColor,
+      borderHex: model.pointerBorderColor,
+      pointerSize: model.pointerSize,
+      opacity: model.pointerOpacity,
+      clickPulse: model.pointerClickPulse)
+
+    if busy {
+      if now - lastPaint > 0.35 && panel.isVisible { stop() }
+      return
+    }
+    let reset = !panel.isVisible
+    busy = true
+
+    var prefixJS = ""
+    if styleDirty {
+      styleDirty = false
+      prefixJS += "setStyle(\(model.currentStyle.toJSONString()));"
+    }
+    if configDirty {
+      configDirty = false
+      prefixJS +=
+        "setConfig({allowNaps:\(model.allowNaps ? "true" : "false"),idleToy:'\(model.idleToy.rawValue)'});"
+    }
+
+    let scale = min(1.5, max(0.4, prefs.double(forKey: CatPrefs.size) / 100))
+    let gap = min(60, max(0, prefs.double(forKey: CatPrefs.gap)))
+    let orange = prefs.bool(forKey: CatPrefs.coat)
+
+    // Anchor trail power strictly to the CAT's rendered hind paws & striking front paws (never the mouse pointer!)
+    let catRearWorld = CGPoint(x: p.x + catTrailOffset.x, y: p.y - catTrailOffset.y)
+    let catPawWorld = CGPoint(x: p.x + catPawOffset.x, y: p.y - catPawOffset.y)
+    powerTrail.step(
+      at: catRearWorld,
+      pawPoint: catPawWorld,
+      time: time,
+      dt: 1.0 / 60.0,
+      clicked: pressed != 0,
+      catScale: CGFloat(scale),
+      masterAlpha: asleep ? 0 : panel.alphaValue,
+      style: model.currentStyle)
+    var edge = 0
+    if let screen = NSScreen.screens.first(where: { $0.frame.contains(p) }) {
+      if p.x - screen.frame.minX < 100 * scale { edge = -1 }
+      if screen.frame.maxX - p.x < 100 * scale { edge = 1 }
+    }
+    let script =
+      "\(prefixJS)[paint(\(p.x+100000),\(100000-p.y),\(hit),\(reset),\(orange),\(scale),\(gap),\(held),\(scrollX),\(scrollY),'\(action)',\(edge)),globalThis._catTrailX||0,globalThis._catTrailY||0,globalThis._catPawX||0,globalThis._catPawY||0]"
+    hit = 0
+    scrollX = 0
+    scrollY = 0
+    action = ""
+    web.evaluateJavaScript(script) { [self] result, error in
+      busy = false
+      let stateStr: String?
+      if let arr = result as? [Any], let st = arr.first as? String {
+        stateStr = st
+        if arr.count >= 5 {
+          let tx = (arr[1] as? NSNumber)?.doubleValue ?? 0
+          let ty = (arr[2] as? NSNumber)?.doubleValue ?? 0
+          let px2 = (arr[3] as? NSNumber)?.doubleValue ?? 0
+          let py2 = (arr[4] as? NSNumber)?.doubleValue ?? 0
+          catTrailOffset = CGPoint(x: tx, y: ty)
+          catPawOffset = CGPoint(x: px2, y: py2)
+        }
+      } else {
+        stateStr = result as? String
+      }
+      guard error == nil, let stateStr else {
+        stop()
+        ready = false
+        status.button?.toolTip = String(localized: "Animation stopped. Reopen Cat Cursor.")
+        NSLog("%@", String(describing: error))
+        return
+      }
+      if stateStr != lastAnimState {
+        if !asleep {
+          switch stateStr {
+          case "purr360": model.playSound(.purr)
+          case "spinFall": model.playSound(.fall)
+          case "roll": model.playSound(.roll)
+          default: break
+          }
+        }
+        lastAnimState = stateStr
+      } else if stateStr == "roll" && !asleep {
+        model.playSound(.roll)
+      }
+      guard active else {
+        stop()
+        return
+      }
+      lastPaint = now
+      if reset {
+        panel.orderFrontRegardless()
+        syncCursor()
+      }
+    }
+  }
+
+  // MARK: - Offscreen WebKit Thumbnail Generation
+
+  private func enqueueThumbnailRender(
+    style: CatStyle, px: Int, headOnly: Bool, completion: @escaping @MainActor (NSImage?) -> Void
+  ) {
+    thumbQueue.append((style, px, headOnly, completion))
+    drainThumbnailQueue()
+  }
+
+  private func drainThumbnailQueue() {
+    guard thumbReady, !thumbQueue.isEmpty else { return }
+    let batch = thumbQueue
+    thumbQueue.removeAll()
+    for (style, px, headOnly, completion) in batch {
+      let fn = headOnly ? "renderStatusHeadIcon" : "renderThumbnail"
+      let js = "\(fn)(\(style.toJSONString()), \(px))"
+      thumbWeb.evaluateJavaScript(js) { result, _ in
+        var decodedImage: NSImage?
+        if let dataURL = result as? String,
+          let comma = dataURL.firstIndex(of: ",")
+        {
+          let base64 = String(dataURL[dataURL.index(after: comma)...])
+          if let data = Data(base64Encoded: base64) {
+            decodedImage = NSImage(data: data)
+          }
+        }
+        completion(decodedImage)
+      }
+    }
+  }
+
+  // MARK: - Global HotKey (⌃⌥⌘C) & Edit Menu
+
+  private func registerGlobalHotKey() {
+    var eventType = EventTypeSpec(
+      eventClass: OSType(kEventClassKeyboard),
+      eventKind: UInt32(kEventHotKeyPressed))
+    let selfPtr = Unmanaged.passUnretained(self).toOpaque()
+    InstallEventHandler(
+      GetApplicationEventTarget(),
+      { _, _, userData in
+        guard let userData else { return noErr }
+        let agent = Unmanaged<CatAgent>.fromOpaque(userData).takeUnretainedValue()
+        Task { @MainActor in
+          agent.model.enabled.toggle()
+        }
+        return noErr
+      },
+      1, &eventType, selfPtr, &hotKeyHandler)
+
+    let hotKeyID = EventHotKeyID(signature: 0x4341_5443, id: 1)
+    RegisterEventHotKey(
+      UInt32(kVK_ANSI_C),
+      UInt32(controlKey | optionKey | cmdKey),
+      hotKeyID,
+      GetApplicationEventTarget(),
+      0,
+      &hotKeyRef)
+  }
+
+  private func buildApplicationMenu() {
+    let main = NSMenu()
+    let appItem = NSMenuItem()
+    let editItem = NSMenuItem()
+    let winItem = NSMenuItem()
+    main.items = [appItem, editItem, winItem]
+
+    let appMenu = NSMenu()
+    appMenu.addItem(
+      withTitle: CatLang.tr("menu.customize"), action: #selector(showSettings), keyEquivalent: ",")
+    appMenu.addItem(.separator())
+    appMenu.addItem(
+      withTitle: CatLang.tr("menu.quit"), action: #selector(quit), keyEquivalent: "q")
+    appItem.submenu = appMenu
+
+    let editMenu = NSMenu(title: "Edit")
+    editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+    editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+    editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+    editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+    editMenu.addItem(
+      withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+    editItem.submenu = editMenu
+
+    let winMenu = NSMenu(title: "Window")
+    winMenu.addItem(
+      withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+    winMenu.addItem(
+      withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)),
+      keyEquivalent: "m")
+    winItem.submenu = winMenu
+
+    NSApp.mainMenu = main
+  }
+}

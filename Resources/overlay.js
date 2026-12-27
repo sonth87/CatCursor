@@ -1,0 +1,2197 @@
+'use strict';
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+ctx.scale(2, 2);
+
+let cat, catFrame, last, px, py, dragging = false, pull = 0, facing = 0, gap = 0;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Exposed cat world-offset anchors (relative to hotspot 240,240) so Swift anchors trails to the CAT, never the mouse!
+globalThis._catTrailX = 0;
+globalThis._catTrailY = 0;
+globalThis._catPawX = 0;
+globalThis._catPawY = 0;
+
+// Default rig baselines captured once so sliders never drift cumulatively.
+const BASE_DIM = {
+  skull: [...CatRig.DIM.skull],
+  thigh: CatRig.DIM.thigh,
+  shin: CatRig.DIM.shin,
+  upper: CatRig.DIM.upper,
+  fore: CatRig.DIM.fore,
+  tailLen: CatRig.DIM.tailLen,
+  tailR0: CatRig.DIM.tailR0,
+  tailR1: CatRig.DIM.tailR1,
+  outline: CatRig.DIM.outline,
+  eyeR: CatRig.DIM.eyeR,
+  eyeW: CatRig.DIM.eyeW,
+  eyeAz: CatRig.DIM.eyeAz,
+  eyeEl: CatRig.DIM.eyeEl,
+};
+const BASE_COL = {
+  sticker: CatRig.COLORS.sticker,
+  amber: CatRig.COLORS.amber,
+};
+
+let activeStyle = null;
+let activeConfig = {
+  allowNaps: true,
+  idleToy: 'yarn', // 'none' | 'any' | 'yarn' | 'mouse' | 'feather' | 'fish'
+};
+
+// Idle toy timing: pause 2.0s after mouse stops, play for 60.0s (1 minute), then settle to sleep.
+const PLAY_START_SEC = 2.0;
+const PLAY_DURATION_SEC = 60.0;
+const PLAY_END_SEC = PLAY_START_SEC + PLAY_DURATION_SEC;
+
+let idleTimer = 0;
+let lastKeepAwakeAt = -10;
+let chosenRandomToy = 'yarn';
+let toyClock = 0;
+const REAL_TOYS = ['yarn', 'mouse', 'feather', 'fish'];
+
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function mix(a, b, t) { return a + (b - a) * t; }
+function smooth(v, a, b) { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+function smooth01(t) { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); }
+function normHex(h, fallback) {
+  if (typeof h !== 'string') return fallback;
+  const s = h.trim().replace(/^#/, '');
+  return /^[0-9a-fA-F]{6}$/.test(s) ? '#' + s.toUpperCase() : fallback;
+}
+function hexRgb(hex) {
+  const h = normHex(hex, '#050505').slice(1);
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function rgbHex(r, g, b) {
+  const c = (x) => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0');
+  return ('#' + c(r) + c(g) + c(b)).toUpperCase();
+}
+function mixHex(hexA, hexB, t) {
+  const u = clamp(t, 0, 1);
+  if (u <= 0.001) return normHex(hexA, '#050505');
+  if (u >= 0.999) return normHex(hexB, '#050505');
+  const [r1, g1, b1] = hexRgb(hexA), [r2, g2, b2] = hexRgb(hexB);
+  return rgbHex(mix(r1, r2, u), mix(g1, g2, u), mix(b1, b2, u));
+}
+function rgbaStr(hex, alpha) {
+  const [r, g, b] = hexRgb(hex);
+  return `rgba(${r},${g},${b},${clamp(alpha, 0, 1).toFixed(3)})`;
+}
+function luma(hex) {
+  const [r, g, b] = hexRgb(hex);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+function shadeHex(hex, delta) {
+  const [r, g, b] = hexRgb(hex);
+  if (delta >= 0) return rgbHex(mix(r, 255, delta), mix(g, 255, delta), mix(b, 255, delta));
+  const k = 1 + delta;
+  return rgbHex(r * k, g * k, b * k);
+}
+function rimForFur(furHex) {
+  if (furHex.toUpperCase() === '#EE8E35') return '#B4520F';
+  if (furHex.toUpperCase() === '#050505') return '#414141';
+  const L = luma(furHex);
+  return L < 0.18 ? shadeHex(furHex, 0.25) : shadeHex(furHex, -0.32);
+}
+function calicoThird(furHex, fur2Hex) {
+  return luma(furHex) > 0.55 && luma(fur2Hex) > 0.35 ? '#26201D' : '#FBF5EA';
+}
+
+// ---------------------------------------------------------------- Other animals, ear shapes and coats (critters.js, companions.js)
+const Kit = globalThis.CritterKit || null, Mind = globalThis.CompanionMind || null;
+let kitDepth = false;
+// 'corgi', 'husky', 'poodle', 'dachshund' or 'crab'; null for every cat, the Sphynx included
+function critterOf(style) {
+  if (!Kit || !Mind || !style) return null;
+  const kind = Kit.kindOf(style);
+  return kind === 'dog' || kind === 'crab' ? style.species : null;
+}
+function makeCompanion(x, y, scale, heading) {
+  const species = critterOf(activeStyle), o = { x, y, scale, reducedMotion: motion.matches };
+  if (heading != null) o.heading = heading;
+  return species ? Mind.create(Object.assign(o, { species })) : CatController.create(o);
+}
+function clipFor(style, act) {
+  const species = critterOf(style), set = species ? Mind.clips(species) : CatClips.clips;
+  return set[act] || set.idle;
+}
+function turnPose(pose, yaw) {
+  if (pose.crab) pose.crab = Object.assign({}, pose.crab, { yaw: (pose.crab.yaw || 0) + yaw });
+  else pose.root.yaw = (pose.root.yaw || 0) + yaw;
+  return pose;
+}
+const poseYaw = (pose) => (pose.crab ? pose.crab.yaw : pose.root && pose.root.yaw) || 0;
+const solveStyled = (pose, style) => (Kit && style && Kit.handles(style) ? Kit.solve(pose, style) : CatRig.solve(pose));
+
+// A crab has no neck: the bow and the bell sit under its chin, the cape hangs off the back of the shell
+function drawCrabWear(c, sk, pose, style, speed, pass) {
+  const F = sk.frame, col = normHex(style.accessoryColor, '#D8392F'), dark = shadeHex(col, -0.34), P = (x, y, z) => CatRig.project(F.at(x, y, z)), acc = style.accessory;
+  const facing = F.dir(V3(0, 0, 1)), front = facing.y * Math.sin(CatRig.ELEVATION) + facing.z * Math.cos(CatRig.ELEVATION);
+  c.save(); c.lineJoin = 'round'; c.strokeStyle = dark; c.lineWidth = 1.4; c.fillStyle = col;
+  if (acc === 'cape' && (pass === 'behind') === (front > 0)) {
+    const f = Math.sin(performance.now() / 190) * 3 + Math.min(9, speed / 60), pts = [P(-17, 9, -5), P(17, 9, -5), P(31, 13 + f, -31), P(11, 17 - f, -36), P(-11, 14 + f, -36), P(-31, 17 - f, -31)];
+    c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.closePath(); c.fill(); c.stroke();
+  }
+  if (acc !== 'cape' && pass === 'front' && front > 0.15) {
+    const o = P(0, -8.5, 17.5), w = 0.35 + 0.65 * front; c.globalAlpha *= clamp((front - 0.15) / 0.2, 0, 1); c.translate(o.x, o.y); c.scale(w, 1);
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * 6, -7.5, s * 11.5, -5.2); c.quadraticCurveTo(s * 9.6, 0, s * 11.5, 5.2); c.quadraticCurveTo(s * 6, 7, 0, 0); c.closePath(); c.fill(); c.stroke(); }
+    c.fillStyle = acc === 'collar' ? '#F5C842' : dark; c.strokeStyle = acc === 'collar' ? '#7A560C' : dark; c.beginPath(); c.arc(0, acc === 'collar' ? 1.6 : 0, acc === 'collar' ? 3.7 : 2.6, 0, Math.PI * 2); c.fill(); c.stroke();
+  }
+  c.restore();
+}
+
+let crabTrack = 1; // which flank trails behind
+function drawCritter(targetCtx, rawPose, opts, style, ex) {
+  const species = critterOf(style), pose = species === 'crab' ? clonePose(rawPose) : adjustPoseForStyle(rawPose, style);
+  if (rawPose.crab) pose.crab = rawPose.crab; // its lists stay as they are
+  if (rawPose.earL) { pose.earL = Object.assign({}, rawPose.earL); pose.earR = Object.assign({}, rawPose.earR); } // size is the kit's own business
+  const word = style.word ? String(style.word).trim() : '', says = (pose.fx && pose.fx.meow) || 0, loud = pose.fx && pose.fx.loud != null ? pose.fx.loud : 1;
+  const plain = !word || word === 'MEOW!' || word === 'MEOW', own = says > 0.01 && (species || !plain);
+  if (own) pose.fx = Object.assign({}, pose.fx, { meow: 0 });
+  const text = plain && species ? (species === 'crab' ? 'CLACK!' : species === 'husky' ? 'AWOOO!' : 'WOOF!') : word;
+  const wears = Boolean(style.accessory && style.accessory !== 'none'), dress = species === 'crab' && style.accessory !== 'santa' ? drawCrabWear : draw3DAccessory, speed = ex.speedMag || 0;
+  kitDepth = true;
+  try {
+    return Kit.draw(targetCtx, pose, opts, style, {
+      behind: wears ? (c, sk) => dress(c, sk, pose, style, speed, 'behind') : null,
+      front: (c, sk) => {
+        if (wears) dress(c, sk, pose, style, speed, 'front');
+        if (ex.toy && ex.toySpot) drawToyGraphic(c, pose, ex.toy, ex.toySpot, style.accent || '#C23A54', ex.toyAlpha == null ? 1 : ex.toyAlpha, species);
+        if (own) drawCustomSpeechBubble(c, sk, says, loud, text);
+      },
+    });
+  } finally { kitDepth = false; }
+}
+
+function setStyle(style) {
+  activeStyle = style ? Object.assign({}, style) : null;
+  return 'ok';
+}
+function setConfig(cfg) {
+  if (cfg && typeof cfg === 'object') {
+    const prevToy = activeConfig.idleToy;
+    Object.assign(activeConfig, cfg);
+    if (cfg.idleToy && cfg.idleToy !== prevToy) {
+      chosenRandomToy = REAL_TOYS[Math.floor(Math.random() * REAL_TOYS.length)];
+    }
+  }
+  return 'ok';
+}
+
+function paws(pose) {
+  const sk = CatRig.solve(pose);
+  const l = CatRig.project(sk.legFL.foot), r = CatRig.project(sk.legFR.foot);
+  return { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 };
+}
+
+function clonePose(pose) {
+  const o = {};
+  for (const k in pose) o[k] = Object.assign({}, pose[k]);
+  return o;
+}
+
+function isOriginalMarmaladePalette(fur, fur2, eyeL, eyeR, pupil, pattern, pupilSize) {
+  return pattern === 'tabby' &&
+    fur === '#EE8E35' &&
+    fur2 === '#C55F14' &&
+    eyeL === '#FFF3D6' &&
+    eyeR === '#FFF3D6' &&
+    pupil === '#1D0D04' &&
+    Math.abs(pupilSize - 0.78) < 0.03;
+}
+
+function isOriginalMidnightPalette(fur, eyeL, eyeR, pupil, pattern, pupilSize) {
+  return pattern === 'solid' &&
+    fur === '#050505' &&
+    eyeL === '#EAB73C' &&
+    eyeR === '#EAB73C' &&
+    pupil === '#050505' &&
+    Math.abs(pupilSize - 0.68) < 0.03;
+}
+
+// Exact replica of CatRig's decal(sk, az, el)(0,0).f visibility check so left & right eye colors never swap!
+function computeEyeFacing(sk, pose, side) {
+  if (!sk || !sk.headAxes) return 1;
+  const e = (pose && pose.eyes) || {};
+  const az = side * BASE_DIM.eyeAz + clamp(e.lookX || 0, -1, 1) * 0.09;
+  const el = BASE_DIM.eyeEl + clamp(e.lookY || 0, -1, 1) * 0.09;
+  const S = CatRig.DIM.skull, A = sk.headAxes;
+  const dx = Math.sin(az) * Math.cos(el), dy = Math.sin(el), dz = Math.cos(az) * Math.cos(el);
+  const k = 1 / Math.sqrt((dx / S[0]) ** 2 + (dy / S[1]) ** 2 + (dz / S[2]) ** 2);
+  const px2 = dx * k, py2 = dy * k, pz2 = dz * k;
+  const nx = px2 / (S[0] ** 2), ny = py2 / (S[1] ** 2), nz = pz2 / (S[2] ** 2);
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  const SE = Math.sin(CatRig.ELEVATION), CE = Math.cos(CatRig.ELEVATION);
+  const wy2 = A.x.y * nx + A.y.y * ny + A.z.y * nz;
+  const wz = A.x.z * nx + A.y.z * ny + A.z.z * nz;
+  return (wy2 * SE + wz * CE) / nl / 0.8;
+}
+
+// Configure CatRig.DIM, CatRig.COLORS, and CatRig.COATS for a style (using CatRig's native 3D skull eye rings for ALL cats!)
+function prepareRigForStyle(style, skForEyes, poseForEyes) {
+  if (!style) {
+    CatRig.DIM.skull = [...BASE_DIM.skull];
+    CatRig.DIM.tailLen = BASE_DIM.tailLen;
+    CatRig.DIM.tailR0 = BASE_DIM.tailR0;
+    CatRig.DIM.tailR1 = BASE_DIM.tailR1;
+    CatRig.DIM.outline = BASE_DIM.outline;
+    CatRig.DIM.eyeR = BASE_DIM.eyeR;
+    CatRig.DIM.eyeW = BASE_DIM.eyeW;
+    CatRig.COLORS.sticker = BASE_COL.sticker;
+    CatRig.COLORS.amber = BASE_COL.amber;
+    return null;
+  }
+  const head = clamp(Number(style.head) || 1, 0.75, 1.35);
+  const tail = clamp(Number(style.tail) || 1, 0.35, 1.45);
+  const fluff = clamp(Number(style.fluff) || 1, 0.65, 2.6);
+  const eyeSize = clamp(Number(style.eyeSize) || 1, 0.55, 1.5);
+  const pupilSize = clamp(style.pupilSize == null ? 0.68 : Number(style.pupilSize), 0.25, 0.96);
+  const edgeW = style.outlineWidth == null ? 1 : clamp(Number(style.outlineWidth), 0, 2.2);
+
+  CatRig.DIM.skull = [BASE_DIM.skull[0] * head, BASE_DIM.skull[1] * head, BASE_DIM.skull[2] * head];
+  CatRig.DIM.tailLen = BASE_DIM.tailLen * tail;
+  CatRig.DIM.tailR0 = BASE_DIM.tailR0 * Math.pow(fluff, 0.85);
+  CatRig.DIM.tailR1 = BASE_DIM.tailR1 * fluff;
+  CatRig.DIM.outline = Math.max(0.1, BASE_DIM.outline * edgeW);
+  CatRig.DIM.eyeR = BASE_DIM.eyeR * eyeSize;
+  // Authentic 3D iris ring width: smaller pupilSize -> thicker colored iris ring; larger pupilSize -> wider dark pupil center!
+  const pupilT = clamp((pupilSize - 0.30) / 0.65, 0, 1);
+  CatRig.DIM.eyeW = BASE_DIM.eyeW * Math.pow(eyeSize, 0.8) * mix(2.25, 0.85, pupilT);
+
+  const fur = normHex(style.fur, '#050505');
+  const fur2 = normHex(style.fur2, '#2A2A2A');
+  const eyeL = normHex(style.eye, '#EAB73C');
+  const eyeR = normHex(style.eyeRight || style.eye, eyeL);
+  const pupil = normHex(style.pupil, '#050505');
+  const outline = normHex(style.outline, '#F6F6F3');
+  const accent = normHex(style.accent, '#EAB73C');
+  const pattern = style.pattern || 'solid';
+
+  CatRig.COLORS.sticker = outline;
+  CatRig.COLORS.amber = accent;
+
+  if (isOriginalMarmaladePalette(fur, fur2, eyeL, eyeR, pupil, pattern, pupilSize) && Math.abs(eyeSize - 1) < 0.02) {
+    CatRig.DIM.eyeW = BASE_DIM.eyeW;
+    return 'orange';
+  }
+  if (isOriginalMidnightPalette(fur, eyeL, eyeR, pupil, pattern, pupilSize) && Math.abs(eyeSize - 1) < 0.02) {
+    CatRig.DIM.eyeW = BASE_DIM.eyeW;
+    return 'black';
+  }
+
+  // Queue per-eye colors in CatRig's exact drawFace loop order: side = +1 (Left eye), then side = -1 (Right eye)
+  const eyeQueue = [];
+  const lidQueue = [];
+  const darkCoat = luma(fur) < 0.22;
+  const lidL = darkCoat ? eyeL : shadeHex(fur, -0.48);
+  const lidR = darkCoat ? eyeR : shadeHex(fur, -0.48);
+  if (skForEyes) {
+    if (computeEyeFacing(skForEyes, poseForEyes, 1) > 0.08) { eyeQueue.push(eyeL); lidQueue.push(lidL); }
+    if (computeEyeFacing(skForEyes, poseForEyes, -1) > 0.08) { eyeQueue.push(eyeR); lidQueue.push(lidR); }
+  }
+  if (!eyeQueue.length) { eyeQueue.push(eyeL, eyeR); lidQueue.push(lidL, lidR); }
+
+  const hollowMatch = luma(fur) < 0.08 && luma(pupil) < 0.08 && pattern === 'solid';
+
+  CatRig.COATS.custom = {
+    label: style.name || 'Custom',
+    fur,
+    rim: rimForFur(fur),
+    get eye() { return eyeQueue.length > 1 ? eyeQueue.shift() : eyeQueue[0]; },
+    get lid() { return lidQueue.length > 1 ? lidQueue.shift() : lidQueue[0]; },
+    pupil: hollowMatch ? null : pupil,
+    spin: [[255, 255, 255], hexRgb(fur2)],
+    stripe: pattern === 'tabby' ? fur2 : null,
+    mouth: '#A32A38',
+  };
+  return 'custom';
+}
+
+function adjustPoseForStyle(pose, style) {
+  if (!style) return pose;
+  const p = clonePose(pose);
+  const chub = clamp(Number(style.chub) || 1, 0.78, 1.4);
+  if (Math.abs(chub - 1) > 0.01) {
+    const sq = clamp(1 / Math.pow(chub, 1.15), 0.55, 1.45);
+    p.root.squash = (p.root.squash == null ? 1 : p.root.squash) * sq;
+    const liftComp = 1 / sq;
+    p.pelvis.y *= mix(1, liftComp, 0.72);
+    p.chest.y *= mix(1, liftComp, 0.72);
+    p.head.y *= mix(1, liftComp, 0.68);
+  }
+  const ears = clamp(Number(style.ears) || 1, 0.5, 1.55);
+  if (Math.abs(ears - 1) > 0.01) {
+    const deltaSplay = (ears - 1) * 0.22;
+    p.earL.splay = (p.earL.splay || 0) + deltaSplay;
+    p.earR.splay = (p.earR.splay || 0) + deltaSplay;
+  }
+  return p;
+}
+
+function V3(x, y, z) { return { x, y, z }; }
+function add3(a, b, k = 1) { return { x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k }; }
+function sub3(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
+function dot3(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+function cross3(a, b) {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x,
+  };
+}
+function norm3(a, fb) {
+  const l = Math.hypot(a.x, a.y, a.z);
+  return l > 1e-6 ? { x: a.x / l, y: a.y / l, z: a.z / l } : (fb || V3(0, 1, 0));
+}
+function wrapAng(a) {
+  let x = a;
+  while (x > Math.PI) x -= Math.PI * 2;
+  while (x < -Math.PI) x += Math.PI * 2;
+  return x;
+}
+function lerp3(a, b, t) { return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z, b.z, t) }; }
+function bez3(a, b, c, t) {
+  const u = 1 - t, p = u * u, q = 2 * u * t, r = t * t;
+  return {
+    x: a.x * p + b.x * q + c.x * r,
+    y: a.y * p + b.y * q + c.y * r,
+    z: a.z * p + b.z * q + c.z * r,
+  };
+}
+function skullPt(sk, lx, ly, lz) {
+  const A = sk.headAxes;
+  return {
+    x: sk.head.x + A.x.x * lx + A.y.x * ly + A.z.x * lz,
+    y: sk.head.y + A.x.y * lx + A.y.y * ly + A.z.y * lz,
+    z: sk.head.z + A.x.z * lx + A.y.z * ly + A.z.z * lz,
+  };
+}
+function camDepth(p) {
+  const SE = Math.sin(CatRig.ELEVATION), CE = Math.cos(CatRig.ELEVATION);
+  return p.z * CE + p.y * SE;
+}
+function dirCamFacing(d) {
+  const SE = Math.sin(CatRig.ELEVATION), CE = Math.cos(CatRig.ELEVATION);
+  const l = Math.hypot(d.x, d.y, d.z) || 1;
+  return (d.y * SE + d.z * CE) / l;
+}
+function headForwardFacing(sk) {
+  return dirCamFacing(sk.headAxes.z);
+}
+function torsoForwardDir(sk) {
+  const d = sub3(sk.chest, sk.pelvis);
+  const h = Math.hypot(d.x, d.z);
+  return h > 0.01 ? V3(d.x / h, 0, d.z / h) : V3(0, 0, 1);
+}
+
+// ---------------------------------------------------------------- True Per-Pixel 3D Z-Buffered Coat Shader & Depth Field
+const COAT_N = 240;
+let coatCanvas = null, coatCtx = null, coatImg = null;
+const coatZBuf = new Float32Array(COAT_N * COAT_N);
+const coatMask = new Uint8Array(COAT_N * COAT_N);
+const coatDilateTmp = new Uint8ClampedArray(COAT_N * COAT_N * 4);
+const coatGrid = { u0: -90, v0: -115, gs: 1, ready: false };
+
+function ensureCoatBuffer() {
+  if (!coatCanvas && typeof document.createElement === 'function') {
+    coatCanvas = document.createElement('canvas');
+    coatCanvas.width = COAT_N;
+    coatCanvas.height = COAT_N;
+    coatCtx = coatCanvas.getContext('2d');
+    if (coatCtx && typeof coatCtx.createImageData === 'function') {
+      coatImg = coatCtx.createImageData(COAT_N, COAT_N);
+    }
+  }
+  return coatCtx && coatImg ? coatCtx : null;
+}
+
+function sampleCatDepth(u, v) {
+  if (kitDepth) return Kit.sampleDepth(u, v);
+  if (!coatGrid.ready) return -1e9;
+  const gx = Math.round((u - coatGrid.u0) / coatGrid.gs);
+  const gy = Math.round((v - coatGrid.v0) / coatGrid.gs);
+  let best = -1e9;
+  for (let dy = -1; dy <= 1; dy++) {
+    const y = gy + dy;
+    if (y < 0 || y >= COAT_N) continue;
+    const row = y * COAT_N;
+    for (let dx = -1; dx <= 1; dx++) {
+      const x = gx + dx;
+      if (x < 0 || x >= COAT_N) continue;
+      const z = coatZBuf[row + x];
+      if (z > best) best = z;
+    }
+  }
+  return best;
+}
+
+// Analytic per-pixel 3D Z-buffer & body-local surface texturing (0 banding, 360° surface-locked patterns like Tabby stripes!)
+function buildCat3DSurface(sk, pose, style, shadeColors) {
+  if (!sk) { coatGrid.ready = false; return false; }
+  const oc = shadeColors ? ensureCoatBuffer() : null;
+  const doPaint = Boolean(shadeColors && oc && coatImg);
+
+  const SE = Math.sin(CatRig.ELEVATION), CE = Math.cos(CatRig.ELEVATION);
+  const pat = style.pattern || 'solid';
+  const furHex = normHex(style.fur, '#050505');
+  const fur2Hex = normHex(style.fur2, '#4A382F');
+  const innerHex = normHex(style.inner, furHex);
+  const thirdHex = calicoThird(furHex, fur2Hex);
+  const furRgb = hexRgb(furHex);
+  const fur2Rgb = hexRgb(fur2Hex);
+  const innerRgb = hexRgb(innerHex);
+  const thirdRgb = hexRgb(thirdHex);
+  const hasCustomInner = innerHex.toLowerCase() !== furHex.toLowerCase()
+    && !(pat === 'points' && innerHex.toLowerCase() === fur2Hex.toLowerCase());
+
+  const headS = clamp(Number(style.head) || 1, 0.75, 1.35);
+  const earS = clamp(Number(style.ears) || 1, 0.5, 1.55);
+  const K = sk._;
+  const up = K ? K.up : 0;
+  const sl = K ? K.sl : 28;
+  const mid = K ? K.mid : lerp3(sk.pelvis, sk.chest, 0.5);
+  const neckCtl = K ? K.neckCtl : lerp3(sk.chest, sk.head, 0.5);
+  const sq = clamp((pose.root && pose.root.squash) == null ? 1 : pose.root.squash, 0.4, 2);
+  const kx = 1 / Math.sqrt(sq);
+  const fat = clamp(Math.pow(28 / Math.max(sl, 8), 0.25), 0.93, 1.13);
+  const rp = mix(14.8, 19, up) * fat, rm = mix(14.4, 19, up) * fat, rc = mix(14.6, 16.4, up) * fat, rn = mix(10.6, 12.6, up);
+
+  // Compute tight screen-space bounding box around the cat
+  let minU = 1e9, maxU = -1e9, minV = 1e9, maxV = -1e9;
+  const expand = (pt, pad) => {
+    const q = CatRig.project(pt);
+    if (q.x - pad < minU) minU = q.x - pad;
+    if (q.x + pad > maxU) maxU = q.x + pad;
+    if (q.y - pad < minV) minV = q.y - pad;
+    if (q.y + pad > maxV) maxV = q.y + pad;
+  };
+  expand(sk.head, 28 * headS * kx);
+  expand(sk.pelvis, 24 * kx);
+  expand(sk.chest, 24 * kx);
+  expand(sk.earL.tip, 14);
+  expand(sk.earR.tip, 14);
+  for (const nm of ['legFL', 'legFR', 'legBL', 'legBR']) {
+    expand(sk[nm].paw, 14);
+    expand(sk[nm].toe, 12);
+  }
+  for (let i = 0; i < sk.tail.length; i += 2) expand(sk.tail[i], 10);
+  expand(sk.tail[sk.tail.length - 1], 10);
+
+  const span = Math.max(76, maxU - minU, maxV - minV);
+  const gs = Math.max(0.52, span / (COAT_N - 4));
+  const u0 = (minU + maxU) * 0.5 - (COAT_N * 0.5) * gs;
+  const v0 = (minV + maxV) * 0.5 - (COAT_N * 0.5) * gs;
+  coatGrid.u0 = u0; coatGrid.v0 = v0; coatGrid.gs = gs; coatGrid.ready = true;
+
+  coatZBuf.fill(-1e9);
+  if (doPaint) coatMask.fill(0);
+  const pxData = doPaint ? coatImg.data : null;
+
+  const setPx = (idx, r, g, b) => {
+    coatMask[idx] = 1;
+    const o = idx << 2;
+    pxData[o] = r; pxData[o + 1] = g; pxData[o + 2] = b; pxData[o + 3] = 255;
+  };
+  const setMix = (idx, rgbA, rgbB, t) => {
+    const u = clamp(t, 0, 1);
+    setPx(idx,
+      rgbA[0] + (rgbB[0] - rgbA[0]) * u,
+      rgbA[1] + (rgbB[1] - rgbA[1]) * u,
+      rgbA[2] + (rgbB[2] - rgbA[2]) * u);
+  };
+
+  // Rasterize a 3D tapered capsule (A, rA) -> (B, rB) with exact continuous parameter t ∈ [t0, t1] and true 3D surface normal
+  const drawCapsule = (A, rA, B, rB, t0, t1, shadeFn) => {
+    const pA = CatRig.project(A), pB = CatRig.project(B);
+    const maxR = Math.max(rA, rB) + 0.5;
+    const x0 = Math.max(0, Math.floor((Math.min(pA.x, pB.x) - maxR - u0) / gs));
+    const x1 = Math.min(COAT_N - 1, Math.ceil((Math.max(pA.x, pB.x) + maxR - u0) / gs));
+    const y0 = Math.max(0, Math.floor((Math.min(pA.y, pB.y) - maxR - v0) / gs));
+    const y1 = Math.min(COAT_N - 1, Math.ceil((Math.max(pA.y, pB.y) + maxR - v0) / gs));
+    const duAB = pB.x - pA.x, dvAB = pB.y - pA.y, len2 = duAB * duAB + dvAB * dvAB;
+    const invLen2 = len2 > 1e-4 ? 1 / len2 : 0;
+    const dwAB = pB.depth - pA.depth;
+    const drAB = rB - rA;
+    const dAx = B.x - A.x, dAy = B.y - A.y, dAz = B.z - A.z;
+    const dt = t1 - t0;
+
+    for (let gy = y0; gy <= y1; gy++) {
+      const v = v0 + gy * gs;
+      const row = gy * COAT_N;
+      const dv = v - pA.y;
+      for (let gx = x0; gx <= x1; gx++) {
+        const u = u0 + gx * gs;
+        const du = u - pA.x;
+        let s = invLen2 ? (du * duAB + dv * dvAB) * invLen2 : 0;
+        if (s < 0) s = 0; else if (s > 1) s = 1;
+        const r = rA + drAB * s;
+        const dx = du - duAB * s, dy = dv - dvAB * s;
+        const d2 = dx * dx + dy * dy;
+        const r2 = r * r;
+        if (d2 >= r2) continue;
+        const w = pA.depth + dwAB * s + Math.sqrt(r2 - d2);
+        const idx = row + gx;
+        if (w <= coatZBuf[idx]) continue;
+        coatZBuf[idx] = w;
+        if (!doPaint) continue;
+        if (!shadeFn) {
+          setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+        } else {
+          const wx = u;
+          const wy = w * SE - v * CE;
+          const wz = w * CE + v * SE;
+          const cx = A.x + dAx * s, cy = A.y + dAy * s, cz = A.z + dAz * s;
+          const invR = 1 / (r || 1);
+          shadeFn(idx, t0 + dt * s, (wx - cx) * invR, (wy - cy) * invR, (wz - cz) * invR, wx - cx, wy - cy, wz - cz, r);
+        }
+      }
+    }
+  };
+
+  // Precompute body-local 3D spots (10 spots wrapped across spine, left flank, right flank, shoulders, rump)
+  const bodySpots = [
+    [0.14, 0.25, 0.14, 0.56],
+    [0.24, -1.25, 0.15, 0.58],
+    [0.34, 1.32, 0.15, 0.56],
+    [0.48, -0.35, 0.14, 0.54],
+    [0.56, 1.45, 0.15, 0.58],
+    [0.64, -1.42, 0.15, 0.58],
+    [0.74, 0.42, 0.13, 0.52],
+    [0.84, -0.95, 0.13, 0.52],
+    [0.28, 2.35, 0.15, 0.55],
+    [0.68, -2.30, 0.14, 0.55],
+  ];
+
+  // 1. Torso 3D tapered capsule chain (exact 3D cylindrical UV: tFull along spine, theta around spine!)
+  const torsoUpRef = K && K.back ? norm3(K.back, V3(0, 1, 0)) : V3(0, 1, 0);
+  const nBody = 10;
+  for (let i = 0; i < nBody; i++) {
+    const t0 = i / nBody, t1 = (i + 1) / nBody;
+    const A = bez3(sk.pelvis, mid, sk.chest, t0);
+    const B = bez3(sk.pelvis, mid, sk.chest, t1);
+    const rA = (((1 - t0) * (1 - t0) * rp + 2 * t0 * (1 - t0) * rm + t0 * t0 * rc) + 0.8) * kx;
+    const rB = (((1 - t1) * (1 - t1) * rp + 2 * t1 * (1 - t1) * rm + t1 * t1 * rc) + 0.8) * kx;
+    const fwdS = norm3(sub3(B, A), torsoForwardDir(sk));
+    const upS = norm3(add3(torsoUpRef, fwdS, -dot3(torsoUpRef, fwdS)), V3(0, 1, 0));
+    const leftS = norm3(cross3(upS, fwdS), V3(1, 0, 0));
+
+    let bodyShader = null;
+    if (doPaint && (pat === 'tuxedo' || pat === 'patches' || pat === 'spots')) {
+      bodyShader = (idx, t, nx, ny, nz) => {
+        const nUp = nx * upS.x + ny * upS.y + nz * upS.z;
+        const nLeft = nx * leftS.x + ny * leftS.y + nz * leftS.z;
+        const nFwd = nx * fwdS.x + ny * fwdS.y + nz * fwdS.z;
+        if (pat === 'tuxedo') {
+          const bib = Math.max(
+            smooth(-nUp, 0.12, 0.24),
+            smooth(t, 0.62, 0.74) * smooth(nFwd, 0.08, 0.24) * smooth(-nUp, -0.35, -0.18)
+          );
+          setMix(idx, furRgb, fur2Rgb, bib);
+          return;
+        }
+        const theta = Math.atan2(nLeft, nUp); // 0 = spine, +PI/2 = left flank, -PI/2 = right flank, ±PI = belly
+        if (pat === 'patches') {
+          const d1 = ((t - 0.68) / 0.34) ** 2 + (wrapAng(theta - 0.56) / 1.28) ** 2;
+          const d2 = ((t - 0.19) / 0.36) ** 2 + (wrapAng(theta + 0.76) / 1.38) ** 2;
+          const d3 = ((t - 0.82) / 0.26) ** 2 + (wrapAng(theta + 1.38) / 0.92) ** 2;
+          if (d2 < 1.0) {
+            setMix(idx, thirdRgb, furRgb, smooth(d2, 0.80, 1.0));
+          } else if (d1 < 1.0) {
+            setMix(idx, fur2Rgb, furRgb, smooth(d1, 0.80, 1.0));
+          } else if (d3 < 1.0) {
+            setMix(idx, fur2Rgb, furRgb, smooth(d3, 0.80, 1.0));
+          } else {
+            setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+          }
+          return;
+        }
+        // spots
+        let best = 2.0;
+        for (let k = 0; k < bodySpots.length; k++) {
+          const sp = bodySpots[k];
+          const dt2 = (t - sp[0]) / sp[2];
+          if (Math.abs(dt2) > 1.1) continue;
+          const da = wrapAng(theta - sp[1]) / sp[3];
+          const d2 = dt2 * dt2 + da * da;
+          if (d2 < best) best = d2;
+        }
+        if (best < 1.0) setMix(idx, fur2Rgb, furRgb, smooth(best, 0.80, 1.0));
+        else setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+      };
+    }
+    drawCapsule(A, rA, B, rB, t0, t1, bodyShader);
+  }
+
+  // 2. Neck 3D tapered capsule chain
+  const nNeck = 5;
+  const torsoFwd = torsoForwardDir(sk);
+  for (let i = 0; i < nNeck; i++) {
+    const t0 = i / nNeck, t1 = (i + 1) / nNeck;
+    const A = bez3(sk.chest, neckCtl, sk.head, t0);
+    const B = bez3(sk.chest, neckCtl, sk.head, t1);
+    const rA = (mix(rc, rn, Math.sqrt(t0)) + 0.6) * kx;
+    const rB = (mix(rc, rn, Math.sqrt(t1)) + 0.6) * kx;
+    const upN = norm3(sub3(B, A), V3(0, 1, 0));
+    const fwdN = norm3(add3(torsoFwd, upN, -dot3(torsoFwd, upN)), V3(0, 0, 1));
+    const leftN = norm3(cross3(upN, fwdN), V3(1, 0, 0));
+
+    let neckShader = null;
+    if (doPaint && (pat === 'tuxedo' || pat === 'patches')) {
+      neckShader = (idx, t, nx, ny, nz) => {
+        const nFwd = nx * fwdN.x + ny * fwdN.y + nz * fwdN.z;
+        const nLeft = nx * leftN.x + ny * leftN.y + nz * leftN.z;
+        if (pat === 'tuxedo') {
+          setMix(idx, furRgb, fur2Rgb, smooth(nFwd, 0.14, 0.30) * (1 - smooth(Math.abs(nLeft), 0.72, 0.88)));
+        } else {
+          // patches: continue shoulder patch naturally up left side of neck
+          const w = smooth(nLeft, 0.12, 0.28) * (1 - smooth(t, 0.45, 0.68));
+          setMix(idx, furRgb, fur2Rgb, w);
+        }
+      };
+    }
+    drawCapsule(A, rA, B, rB, t0, t1, neckShader);
+  }
+
+  // 3. Four legs + feet (continuous per-pixel tFull -> ZERO banding rings!)
+  for (const nm of ['legFL', 'legFR', 'legBL', 'legBR']) {
+    const L = sk[nm];
+    const top = lerp3(L.hip, L._front ? sk.chest : sk.pelvis, 0.22);
+    const ctl = V3(
+      L.knee.x * 1.7 - (L.hip.x + L.paw.x) * 0.35,
+      L.knee.y * 1.7 - (L.hip.y + L.paw.y) * 0.35,
+      L.knee.z * 1.7 - (L.hip.z + L.paw.z) * 0.35
+    );
+    const r0 = L._front ? 7.4 : mix(8.6, 12, up), r1 = L._front ? 6.4 : mix(7.2, 9.5, up), r2 = 5.5;
+    const segs = 6;
+    const legShader = doPaint ? (idx, t) => {
+      if (pat === 'points') {
+        setMix(idx, furRgb, fur2Rgb, smooth(t, 0.44, 0.90));
+      } else if (pat === 'tuxedo') {
+        setMix(idx, furRgb, fur2Rgb, smooth(t, 0.68, 0.76));
+      } else if (pat === 'patches') {
+        if (nm === 'legFL') setMix(idx, fur2Rgb, furRgb, smooth(t, 0.42, 0.54));
+        else if (nm === 'legBR') setMix(idx, thirdRgb, furRgb, smooth(t, 0.48, 0.60));
+        else setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+      } else if (pat === 'spots' && (nm === 'legFL' || nm === 'legBR')) {
+        const d = Math.abs(t - 0.42) / 0.14;
+        if (d < 1.0) setMix(idx, fur2Rgb, furRgb, smooth(d, 0.72, 1.0));
+        else setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+      } else {
+        setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+      }
+    } : null;
+
+    for (let i = 0; i < segs; i++) {
+      const t0 = i / segs, t1 = (i + 1) / segs;
+      const A = bez3(top, ctl, L.paw, t0);
+      const B = bez3(top, ctl, L.paw, t1);
+      const rA = (((1 - t0) * (1 - t0) * r0 + 2 * t0 * (1 - t0) * r1 + t0 * t0 * r2) + 0.6) * kx;
+      const rB = (((1 - t1) * (1 - t1) * r0 + 2 * t1 * (1 - t1) * r1 + t1 * t1 * r2) + 0.6) * kx;
+      drawCapsule(A, rA, B, rB, t0, t1, legShader);
+    }
+    const footRgb = (pat === 'points' || pat === 'tuxedo') ? fur2Rgb : furRgb;
+    drawCapsule(L.foot, 6.4 * kx, lerp3(L.foot, L.toe, 0.65), 5.8 * kx, 1, 1,
+      doPaint ? (idx) => setPx(idx, footRgb[0], footRgb[1], footRgb[2]) : null);
+  }
+
+  // 4. Tail (continuous 3D capsule chain -> ZERO rings, 360° wrapping bands!)
+  const tn = sk.tail.length - 1;
+  const tailShader = doPaint ? (idx, t) => {
+    if (pat === 'points') {
+      setMix(idx, furRgb, fur2Rgb, smooth(t, 0.02, 0.28));
+    } else if (pat === 'tuxedo') {
+      setMix(idx, furRgb, fur2Rgb, smooth(t, 0.78, 0.85));
+    } else if (pat === 'patches') {
+      if (t > 0.64) setMix(idx, fur2Rgb, thirdRgb, smooth(t, 0.64, 0.72));
+      else if (t > 0.26) setMix(idx, furRgb, fur2Rgb, smooth(t, 0.26, 0.34));
+      else setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+    } else if (pat === 'spots') {
+      const band = Math.min(Math.abs(t - 0.24), Math.abs(t - 0.52), Math.abs(t - 0.80)) / 0.085;
+      if (band < 1.0) setMix(idx, fur2Rgb, furRgb, smooth(band, 0.74, 1.0));
+      else setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+    } else {
+      setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+    }
+  } : null;
+
+  for (let i = 0; i < tn; i++) {
+    const t0 = i / tn, t1 = (i + 1) / tn;
+    const rA = (K ? K.tr(i) : mix(4.5, 1.7, t0)) + 0.8;
+    const rB = (K ? K.tr(i + 1) : mix(4.5, 1.7, t1)) + 0.8;
+    drawCapsule(sk.tail[i], rA, sk.tail[i + 1], rB, t0, t1, tailShader);
+  }
+
+  // 5. Skull: EXACT analytic ray-ellipsoid intersection in headAxes local 3D coordinates (lx, ly, lz)!
+  {
+    const S = CatRig.DIM.skull;
+    const A = sk.headAxes;
+    const ax = norm3(A.x, V3(1, 0, 0)), ay = norm3(A.y, V3(0, 1, 0)), az = norm3(A.z, V3(0, 0, 1));
+    const sx = (S[0] * 0.8 + 0.8) * kx, sy = S[1] * 0.8 + 0.8, sz = S[2] * 0.8 + 0.8;
+    const invSx = 1 / sx, invSy = 1 / sy, invSz = 1 / sz;
+    const dx = (SE * ax.y + CE * ax.z) * invSx;
+    const dy = (SE * ay.y + CE * ay.z) * invSy;
+    const dz = (SE * az.y + CE * az.z) * invSz;
+    const qa = dx * dx + dy * dy + dz * dz;
+    const invQa = 1 / (qa || 1);
+
+    const hP = CatRig.project(sk.head);
+    const rBound = Math.max(sx, sy, sz) + 1.5;
+    const x0 = Math.max(0, Math.floor((hP.x - rBound - u0) / gs));
+    const x1 = Math.min(COAT_N - 1, Math.ceil((hP.x + rBound - u0) / gs));
+    const y0 = Math.max(0, Math.floor((hP.y - rBound - v0) / gs));
+    const y1 = Math.min(COAT_N - 1, Math.ceil((hP.y + rBound - v0) / gs));
+
+    for (let gy = y0; gy <= y1; gy++) {
+      const v = v0 + gy * gs;
+      const row = gy * COAT_N;
+      const ry0 = -v * CE - sk.head.y;
+      const rz0 = v * SE - sk.head.z;
+      for (let gx = x0; gx <= x1; gx++) {
+        const u = u0 + gx * gs;
+        const rx0 = u - sk.head.x;
+        const ox = (rx0 * ax.x + ry0 * ax.y + rz0 * ax.z) * invSx;
+        const oy = (rx0 * ay.x + ry0 * ay.y + rz0 * ay.z) * invSy;
+        const oz = (rx0 * az.x + ry0 * az.y + rz0 * az.z) * invSz;
+        const qb = ox * dx + oy * dy + oz * dz;
+        const qc = ox * ox + oy * oy + oz * oz - 1;
+        const disc = qb * qb - qa * qc;
+        if (disc < 0) continue;
+        const w = (-qb + Math.sqrt(disc)) * invQa;
+        const idx = row + gx;
+        if (w <= coatZBuf[idx]) continue;
+        coatZBuf[idx] = w;
+        if (!doPaint) continue;
+
+        const lx = (ox + w * dx) * sx;
+        const ly = (oy + w * dy) * sy;
+        const lz = (oz + w * dz) * sz;
+
+        if (pat === 'points') {
+          const dm = Math.hypot(lx * 0.90, (ly + 2.2 * headS) * 1.06, (lz - sz * 0.96) * 0.80) / sx;
+          setMix(idx, furRgb, fur2Rgb, 1 - smooth(dm, 0.56, 1.04));
+        } else if (pat === 'tuxedo') {
+          // Crisp 3D tuxedo inverted-V white muzzle & chin
+          const noseBridge = Math.max(0, 1 - Math.abs(lx) / (7.5 * headS)) * 5.2 * headS;
+          const m = smooth(lz, 3.2 * headS, 6.2 * headS) * smooth(-ly + (-1.2 * headS + noseBridge), 0, 2.2 * headS);
+          setMix(idx, furRgb, fur2Rgb, m);
+        } else if (pat === 'patches') {
+          const pL = Math.hypot(lx - 11.5 * headS, ly - 10.5 * headS, lz - 1.0 * headS) / (16.8 * headS);
+          const pR = Math.hypot(lx + 12.5 * headS, ly - 6.5 * headS, lz + 6.5 * headS) / (15.8 * headS);
+          if (pL < 1.0) setMix(idx, fur2Rgb, furRgb, smooth(pL, 0.82, 1.0));
+          else if (pR < 1.0) setMix(idx, thirdRgb, furRgb, smooth(pR, 0.82, 1.0));
+          else setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+        } else if (pat === 'spots') {
+          const s1 = Math.hypot(lx - 7.5 * headS, ly - 11.5 * headS, lz - 9.0 * headS) / (5.2 * headS);
+          const s2 = Math.hypot(lx + 12.0 * headS, ly - 4.5 * headS, lz - 4.0 * headS) / (4.8 * headS);
+          const s3 = Math.hypot(lx - 2.0 * headS, ly - 7.5 * headS, lz + 14.0 * headS) / (5.6 * headS);
+          const best = Math.min(s1, s2, s3);
+          if (best < 1.0) setMix(idx, fur2Rgb, furRgb, smooth(best, 0.82, 1.0));
+          else setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+        } else {
+          setPx(idx, furRgb[0], furRgb[1], furRgb[2]);
+        }
+      }
+    }
+  }
+
+  // 6. Ears: continuous 3D tapered cones with true 3D front-facing inner ear shading (ZERO rings, hides cleanly from behind!)
+  const headFwd = norm3(sk.headAxes.z, V3(0, 0, 1));
+  const headLeft = norm3(sk.headAxes.x, V3(1, 0, 0));
+  for (const [side, ear] of [[1, sk.earL], [-1, sk.earR]]) {
+    const rBase = 9.8 * headS * mix(1, earS, 0.38);
+    const rTip = 1.7 * headS;
+    const earAxis = norm3(sub3(ear.tip, ear.base), V3(0, 1, 0));
+    const earSide = norm3(cross3(earAxis, headFwd), headLeft);
+    const earFront = norm3(cross3(earSide, earAxis), headFwd);
+    // Ensure earFront points along +headFwd
+    const fSign = dot3(earFront, headFwd) >= 0 ? 1 : -1;
+    const ef = V3(earFront.x * fSign, earFront.y * fSign, earFront.z * fSign);
+
+    const earShader = doPaint ? (idx, t, nx, ny, nz, dxC, dyC, dzC, rLocal) => {
+      let baseR = furRgb[0], baseG = furRgb[1], baseB = furRgb[2];
+      if (pat === 'points') {
+        const m = smooth(t, 0.04, 0.54);
+        baseR = furRgb[0] + (fur2Rgb[0] - furRgb[0]) * m;
+        baseG = furRgb[1] + (fur2Rgb[1] - furRgb[1]) * m;
+        baseB = furRgb[2] + (fur2Rgb[2] - furRgb[2]) * m;
+      } else if (pat === 'patches') {
+        const col = side > 0 ? fur2Rgb : thirdRgb;
+        baseR = col[0]; baseG = col[1]; baseB = col[2];
+      }
+      if (hasCustomInner && t > 0.14 && t < 0.78) {
+        const frontDot = nx * ef.x + ny * ef.y + nz * ef.z;
+        const latAbs = Math.abs(dxC * earSide.x + dyC * earSide.y + dzC * earSide.z);
+        const hollowW = smooth(frontDot, 0.36, 0.56) * (1 - smooth(latAbs, rLocal * 0.44, rLocal * 0.62))
+          * smooth(t, 0.14, 0.24) * (1 - smooth(t, 0.68, 0.78));
+        if (hollowW > 0.01) {
+          setPx(idx,
+            baseR + (innerRgb[0] - baseR) * hollowW,
+            baseG + (innerRgb[1] - baseG) * hollowW,
+            baseB + (innerRgb[2] - baseB) * hollowW);
+          return;
+        }
+      }
+      setPx(idx, baseR, baseG, baseB);
+    } : null;
+
+    drawCapsule(ear.base, rBase, ear.tip, rTip, 0, 1, earShader);
+  }
+
+  if (doPaint) {
+    // 3-pass nearest-neighbor edge dilation fills metaball joint margins cleanly so ZERO silhouette pixels ever leak!
+    let srcMask = coatMask;
+    for (let pass = 0; pass < 4; pass++) {
+      coatDilateTmp.set(pxData);
+      const nextMask = new Uint8Array(srcMask);
+      for (let y = 1; y < COAT_N - 1; y++) {
+        const row = y * COAT_N;
+        for (let x = 1; x < COAT_N - 1; x++) {
+          const idx = row + x;
+          if (srcMask[idx]) continue;
+          const nb = srcMask[idx - 1] ? idx - 1
+            : srcMask[idx + 1] ? idx + 1
+            : srcMask[idx - COAT_N] ? idx - COAT_N
+            : srcMask[idx + COAT_N] ? idx + COAT_N : -1;
+          if (nb >= 0) {
+            const dst = idx << 2, s = nb << 2;
+            coatDilateTmp[dst] = pxData[s];
+            coatDilateTmp[dst + 1] = pxData[s + 1];
+            coatDilateTmp[dst + 2] = pxData[s + 2];
+            coatDilateTmp[dst + 3] = 255;
+            nextMask[idx] = 1;
+          }
+        }
+      }
+      pxData.set(coatDilateTmp);
+      srcMask = nextMask;
+    }
+    // Fill any remaining outer pixels with base fur color
+    for (let idx = 0; idx < COAT_N * COAT_N; idx++) {
+      if (!srcMask[idx]) {
+        const o = idx << 2;
+        pxData[o] = furRgb[0]; pxData[o + 1] = furRgb[1]; pxData[o + 2] = furRgb[2]; pxData[o + 3] = 255;
+      }
+    }
+    oc.putImageData(coatImg, 0, 0);
+  }
+  return doPaint;
+}
+
+function blitCoatSurface(targetCtx) {
+  if (!coatCanvas || !coatGrid.ready) return;
+  const w = COAT_N * coatGrid.gs;
+  targetCtx.save();
+  targetCtx.imageSmoothingEnabled = true;
+  targetCtx.drawImage(coatCanvas, coatGrid.u0, coatGrid.v0, w, w);
+  targetCtx.restore();
+}
+
+// ---------------------------------------------------------------- True 3D Rotating Accessories (Santa Hat, Collar, Bow, Cape)
+function getNeck3DFrame(sk, pose) {
+  const K = sk._;
+  const neckCtl = K ? K.neckCtl : lerp3(sk.chest, sk.head, 0.5);
+  const sq = clamp((pose.root && pose.root.squash) == null ? 1 : pose.root.squash, 0.4, 2);
+  const kx = 1 / Math.sqrt(sq);
+  const C = bez3(sk.chest, neckCtl, sk.head, 0.34);
+  const T = norm3(sub3(sk.head, sk.chest), V3(0, 1, 0));
+  const fwdRaw = torsoForwardDir(sk);
+  const E_fwd = norm3(add3(fwdRaw, T, -dot3(fwdRaw, T)), V3(0, 0, 1));
+  const E_left = norm3(cross3(T, E_fwd), V3(1, 0, 0));
+  const R = 13.0 * kx;
+  return { C, T, E_fwd, E_left, R, kx };
+}
+
+function draw3DNeckBand(c, frame, colorHex, darkHex, lineW, pass) {
+  const N = 36;
+  const pts = [];
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const dir = add3(V3(frame.E_fwd.x * ca, frame.E_fwd.y * ca, frame.E_fwd.z * ca), frame.E_left, sa);
+    const p3 = add3(frame.C, dir, frame.R);
+    const q = CatRig.project(p3);
+    const catZ = sampleCatDepth(q.x, q.y);
+    const facing = dirCamFacing(dir);
+    const inFront = facing > -0.22 && q.depth >= catZ - 8.5;
+    pts.push({ x: q.x, y: q.y, draw: pass === 'front' ? inFront : !inFront });
+  }
+  const strokeRuns = (col, lw) => {
+    c.strokeStyle = col;
+    c.lineWidth = lw;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    let pen = false;
+    c.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const p = pts[i];
+      if (p.draw) {
+        if (!pen) { c.moveTo(p.x, p.y); pen = true; }
+        else c.lineTo(p.x, p.y);
+      } else {
+        pen = false;
+      }
+    }
+    c.stroke();
+  };
+  strokeRuns(darkHex, lineW + 2.0);
+  strokeRuns(colorHex, lineW);
+}
+
+// Draws any accessory ('santa' | 'collar' | 'bow' | 'cape') in TRUE 3D with 'behind' and 'front' Z-tested passes!
+function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
+  if (!style || !sk) return;
+  const acc = style.accessory || 'none';
+  if (acc === 'none') return;
+  const accCol = normHex(style.accessoryColor, '#D8392F');
+  const accDark = shadeHex(accCol, -0.34);
+  const accHi = shadeHex(accCol, 0.22);
+  const headS = clamp(Number(style.head) || 1, 0.75, 1.35);
+
+  c.save();
+
+  if (acc === 'santa') {
+    // True 3D Santa hat built in headAxes local space sitting cleanly ON TOP of the crown so brim, curved cone, and pom-pom rotate 360°!
+    const S = CatRig.DIM.skull;
+    const brimR = 15.2 * headS;
+    const brimY = S[1] * 0.90;
+    const parts = [];
+
+    // 1. 3D White Fluffy Fur Brim Ring sitting cleanly on top of the skull between the ears
+    const nBrim = 28;
+    for (let i = 0; i < nBrim; i++) {
+      const a = (i / nBrim) * Math.PI * 2;
+      const lx = Math.sin(a) * brimR;
+      const lz = Math.cos(a) * brimR * 0.92 - 0.5 * headS;
+      // Slight cozy tilt back over crown
+      const ly = brimY - Math.cos(a) * 1.8 * headS;
+      const q = CatRig.project(skullPt(sk, lx, ly, lz));
+      parts.push({ x: q.x, y: q.y, depth: q.depth, r: 4.1 * headS, fill: '#FFFFFF', stroke: '#C8C2BA', kind: 'brim' });
+    }
+
+    // 2. 3D Tall Curved Red Cone rising high above the crown and flopping to the cat's own right-back (-X, +Y, -Z)!
+    const p0 = V3(0, brimY + 2.5 * headS, -0.5 * headS);
+    const p1 = V3(-4.0 * headS, brimY + 34.0 * headS, -3.0 * headS);
+    const p2 = V3(-23.0 * headS, brimY + 13.5 * headS, -11.5 * headS);
+    const nCone = 22;
+    for (let i = 0; i <= nCone; i++) {
+      const t = i / nCone;
+      const pt = bez3(p0, p1, p2, t);
+      const q = CatRig.project(skullPt(sk, pt.x, pt.y, pt.z));
+      const rad = mix(13.2, 2.8, Math.pow(t, 0.72)) * headS;
+      parts.push({
+        x: q.x, y: q.y, depth: q.depth, r: rad,
+        fill: t > 0.65 ? accCol : mixHex(accCol, accHi, (1 - t) * 0.25),
+        stroke: accDark, kind: 'cone',
+      });
+    }
+
+    // 3. 3D Fluffy White Pom-Pom at exact 3D tip
+    const pom = CatRig.project(skullPt(sk, -24.8 * headS, brimY + 11.2 * headS, -12.6 * headS));
+    parts.push({ x: pom.x, y: pom.y, depth: pom.depth, r: 5.0 * headS, fill: '#FFFFFF', stroke: '#C2BBB2', kind: 'pom' });
+
+    // Filter strictly into behind-cat (e.g. flopping tail behind ear) vs front-of-cat using exact 3D Z-buffer!
+    const filtered = parts.filter((it) => {
+      const catZ = sampleCatDepth(it.x, it.y);
+      const tol = it.kind === 'pom' ? 2.0 : 5.5;
+      const isFront = it.depth >= catZ - tol;
+      return pass === 'front' ? isFront : !isFront;
+    });
+
+    if (filtered.length) {
+      filtered.sort((a, b) => a.depth - b.depth);
+      for (const it of filtered) {
+        c.fillStyle = it.stroke;
+        c.beginPath();
+        c.arc(it.x, it.y, it.r + 1.35, 0, Math.PI * 2);
+        c.fill();
+      }
+      for (const it of filtered) {
+        c.fillStyle = it.fill;
+        c.beginPath();
+        c.arc(it.x, it.y, it.r, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+  } else if (acc === 'collar') {
+    const frame = getNeck3DFrame(sk, pose);
+    draw3DNeckBand(c, frame, accCol, accDark, 4.0, pass);
+
+    // 3D Gold Bell hanging from front of collar (orbits cleanly around neck in 3D!)
+    const bell3 = add3(add3(frame.C, frame.E_fwd, frame.R + 2.4), frame.T, -3.8);
+    const qb = CatRig.project(bell3);
+    const catZ = sampleCatDepth(qb.x, qb.y);
+    const isFront = qb.depth >= catZ - 2.0;
+    if ((pass === 'front') === isFront) {
+      c.fillStyle = '#F5C842';
+      c.strokeStyle = '#7A560C';
+      c.lineWidth = 1.15;
+      c.beginPath();
+      c.arc(qb.x, qb.y, 4.4, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      // Keyhole rotates on the front of the 3D bell sphere
+      if (dirCamFacing(frame.E_fwd) > 0.05) {
+        const hole = CatRig.project(add3(bell3, frame.E_fwd, 3.6));
+        const slotBot = CatRig.project(add3(add3(bell3, frame.E_fwd, 3.4), frame.T, -2.5));
+        c.fillStyle = '#4A3205';
+        c.beginPath();
+        c.arc(hole.x, hole.y, 1.05, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#4A3205';
+        c.lineWidth = 1.0;
+        c.beginPath();
+        c.moveTo(hole.x, hole.y);
+        c.lineTo(slotBot.x, slotBot.y);
+        c.stroke();
+      }
+    }
+  } else if (acc === 'bow') {
+    const frame = getNeck3DFrame(sk, pose);
+    // Subtle matching 3D collar band around the whole neck so the bow looks worn in 360°!
+    draw3DNeckBand(c, frame, accCol, accDark, 2.6, pass);
+
+    // True 3D Bow Tie geometry curved around the front throat in (E_left, T, E_fwd)
+    const anchor = add3(frame.C, frame.E_fwd, frame.R + 1.5);
+    const bowPt = (lx, ly, lz) => add3(add3(add3(anchor, frame.E_left, lx), frame.T, ly), frame.E_fwd, lz);
+    const drawPoly = (pts3, fillCol) => {
+      const proj = pts3.map((p) => CatRig.project(p));
+      let avgX = 0, avgY = 0, avgD = 0;
+      for (const q of proj) { avgX += q.x; avgY += q.y; avgD += q.depth; }
+      avgX /= proj.length; avgY /= proj.length; avgD /= proj.length;
+      return {
+        depth: avgD,
+        avgX,
+        avgY,
+        draw() {
+          c.fillStyle = fillCol;
+          c.strokeStyle = accDark;
+          c.lineWidth = 1.25;
+          c.lineJoin = 'round';
+          c.beginPath();
+          c.moveTo(proj[0].x, proj[0].y);
+          for (let i = 1; i < proj.length; i++) c.lineTo(proj[i].x, proj[i].y);
+          c.closePath();
+          c.fill();
+          c.stroke();
+        },
+      };
+    };
+
+    const pieces = [];
+    for (const s of [-1, 1]) {
+      pieces.push(drawPoly([
+        bowPt(0, 1.2, 0.8),
+        bowPt(s * 10.2, 6.0, -2.8),
+        bowPt(s * 11.4, 0.0, -3.4),
+        bowPt(s * 10.2, -6.0, -2.8),
+        bowPt(0, -1.2, 0.8),
+      ], accCol));
+    }
+    const knotQ = CatRig.project(bowPt(0, 0, 1.8));
+    pieces.push({
+      depth: knotQ.depth + 0.5,
+      avgX: knotQ.x,
+      avgY: knotQ.y,
+      draw() {
+        c.fillStyle = accHi;
+        c.strokeStyle = accDark;
+        c.lineWidth = 1.25;
+        c.beginPath();
+        c.arc(knotQ.x, knotQ.y, 3.3, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+      },
+    });
+
+    const visible = pieces.filter((p) => {
+      const catZ = sampleCatDepth(p.avgX, p.avgY);
+      const isFront = p.depth >= catZ - 2.2;
+      return pass === 'front' ? isFront : !isFront;
+    });
+    visible.sort((a, b) => a.depth - b.depth);
+    for (const p of visible) p.draw();
+  } else if (acc === 'cape') {
+    const frame = getNeck3DFrame(sk, pose);
+    const K = sk._;
+    const mid = K ? K.mid : lerp3(sk.pelvis, sk.chest, 0.5);
+    const upDir = K && K.back ? norm3(K.back, V3(0, 1, 0)) : V3(0, 1, 0);
+    const fwd = torsoForwardDir(sk);
+    const left = norm3(cross3(upDir, fwd), V3(1, 0, 0));
+    const backDir = V3(-fwd.x, 0, -fwd.z);
+    const flutterPhase = performance.now() * 0.011;
+    const flutterAmp = 1.8 + Math.min(5.5, (speedMag || 0) * 0.035);
+
+    // 3D Collar strap + front gold clasp
+    draw3DNeckBand(c, frame, accCol, accDark, 2.8, pass);
+    if (pass === 'front') {
+      const clasp3 = add3(frame.C, frame.E_fwd, frame.R + 1.8);
+      const qc = CatRig.project(clasp3);
+      if (qc.depth >= sampleCatDepth(qc.x, qc.y) - 2.0) {
+        c.fillStyle = '#F5C842';
+        c.strokeStyle = '#7A560C';
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.arc(qc.x, qc.y, 3.3, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+      }
+    }
+
+    // True 3D Cape Cloth Mesh draped over neck -> spine -> flowing behind rump!
+    const rows = 7, cols = 6;
+    const grid = [];
+    for (let r = 0; r <= rows; r++) {
+      const u = r / rows; // 0 = neck collar, 1 = billowing tail hem
+      let spineC;
+      if (u <= 0.72) {
+        const s = u / 0.72;
+        spineC = bez3(sk.chest, mid, sk.pelvis, s);
+      } else {
+        const tailExt = (u - 0.72) / 0.28;
+        spineC = add3(add3(sk.pelvis, backDir, 18 * tailExt), upDir, -3 * tailExt);
+      }
+      const lift = mix(15.0, 17.5, Math.sin(u * Math.PI * 0.65)) - (u > 0.72 ? (u - 0.72) * 20 : 0);
+      const halfAngle = mix(1.05, 1.48, u);
+      const rad = mix(13.5, 22.0, u);
+      const rowPts = [];
+      for (let j = 0; j <= cols; j++) {
+        const v = (j / cols) * 2 - 1; // -1 (right) .. +1 (left)
+        const ang = v * halfAngle;
+        const wave = Math.sin(flutterPhase - u * 4.5 + v * 1.4) * flutterAmp * u * u;
+        const p3 = add3(
+          add3(
+            add3(spineC, upDir, Math.cos(ang) * lift + wave * 0.45),
+            left, Math.sin(ang) * rad + wave * 0.55
+          ),
+          backDir, u * 4.0 + Math.abs(v) * 2.0
+        );
+        const q = CatRig.project(p3);
+        rowPts.push({ p3, q });
+      }
+      grid.push(rowPts);
+    }
+
+    const quads = [];
+    for (let r = 0; r < rows; r++) {
+      for (let j = 0; j < cols; j++) {
+        const a = grid[r][j], b = grid[r][j + 1], d = grid[r + 1][j + 1], e = grid[r + 1][j];
+        const avgX = (a.q.x + b.q.x + d.q.x + e.q.x) * 0.25;
+        const avgY = (a.q.y + b.q.y + d.q.y + e.q.y) * 0.25;
+        const avgD = (a.q.depth + b.q.depth + d.q.depth + e.q.depth) * 0.25;
+        const catZ = sampleCatDepth(avgX, avgY);
+        const isFront = avgD >= catZ - 1.5;
+        if ((pass === 'front') !== isFront) continue;
+        // Subtle 3D shading across folds
+        const shadeT = (r / rows) * 0.22;
+        quads.push({
+          depth: avgD,
+          pts: [a.q, b.q, d.q, e.q],
+          fill: mixHex(accCol, accDark, shadeT),
+          isHem: r === rows - 1,
+          isEdgeL: j === 0,
+          isEdgeR: j === cols - 1,
+        });
+      }
+    }
+    quads.sort((a, b) => a.depth - b.depth);
+    for (const qd of quads) {
+      c.fillStyle = qd.fill;
+      c.strokeStyle = qd.fill;
+      c.lineWidth = 0.8;
+      c.beginPath();
+      c.moveTo(qd.pts[0].x, qd.pts[0].y);
+      c.lineTo(qd.pts[1].x, qd.pts[1].y);
+      c.lineTo(qd.pts[2].x, qd.pts[2].y);
+      c.lineTo(qd.pts[3].x, qd.pts[3].y);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      // Crisp dark hem border along outer cape edges
+      c.strokeStyle = accDark;
+      c.lineWidth = 1.4;
+      if (qd.isHem) {
+        c.beginPath(); c.moveTo(qd.pts[2].x, qd.pts[2].y); c.lineTo(qd.pts[3].x, qd.pts[3].y); c.stroke();
+      }
+      if (qd.isEdgeL) {
+        c.beginPath(); c.moveTo(qd.pts[0].x, qd.pts[0].y); c.lineTo(qd.pts[3].x, qd.pts[3].y); c.stroke();
+      }
+      if (qd.isEdgeR) {
+        c.beginPath(); c.moveTo(qd.pts[1].x, qd.pts[1].y); c.lineTo(qd.pts[2].x, qd.pts[2].y); c.stroke();
+      }
+    }
+  }
+
+  c.restore();
+}
+
+// Drawn after CatRig finishes face & rims: 3D-culled nose + front pass of 3D accessories
+function drawForegroundDetails(c, sk, pose, style, speedMag) {
+  if (!style || !sk) return;
+  const headS = clamp(Number(style.head) || 1, 0.75, 1.35);
+  const headFront = headForwardFacing(sk);
+  const fur = normHex(style.fur, '#050505');
+  const inner = normHex(style.inner, fur);
+
+  // Cute Nose (projected on exact front of 3D skull, strictly culled when turning away)
+  if (style.nose && headFront > 0.22 && ((pose.mouth && pose.mouth.open) || 0) < 0.2) {
+    const np = CatRig.project(skullPt(sk, 0, -2.4, 21.8));
+    const noseCol = (inner.toLowerCase() !== fur.toLowerCase() && luma(inner) > 0.35) ? inner : '#E88B9C';
+    c.save();
+    c.globalAlpha *= clamp((headFront - 0.22) / 0.22, 0, 1);
+    c.fillStyle = noseCol;
+    c.strokeStyle = 'rgba(0,0,0,0.28)';
+    c.lineWidth = 0.8;
+    const nw = 2.6 * headS * clamp(0.5 + 0.5 * headFront, 0.5, 1), nh = 1.9 * headS;
+    c.beginPath();
+    c.moveTo(np.x - nw, np.y - nh * 0.55);
+    c.quadraticCurveTo(np.x, np.y - nh * 0.9, np.x + nw, np.y - nh * 0.55);
+    c.quadraticCurveTo(np.x + nw * 0.4, np.y + nh, np.x, np.y + nh);
+    c.quadraticCurveTo(np.x - nw * 0.4, np.y + nh, np.x - nw, np.y - nh * 0.55);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+  }
+
+  draw3DAccessory(c, sk, pose, style, speedMag, 'front');
+}
+
+// Custom speech bubble supporting arbitrary Unicode words
+function drawCustomSpeechBubble(c, sk, meowStrength, loud, wordText) {
+  if (!sk || meowStrength <= 0.02) return;
+  const word = (wordText && String(wordText).trim()) || 'MEOW!';
+  const e = clamp(meowStrength, 0, 1);
+  const s = mix(0.76, 1, loud == null ? 1 : loud) * mix(0.45, 1, e);
+  const hd = CatRig.project(sk.head);
+  const fw = clamp(sk.headAxes.z.x * 1.6, -1, 1);
+
+  c.save();
+  c.globalAlpha *= clamp((e - 0.03) / 0.3, 0, 1);
+  c.font = `900 ${Math.round(14 * s)}px "SF Pro Rounded", ui-rounded, system-ui, sans-serif`;
+  const textW = Math.max(28 * s, c.measureText(word).width);
+  const w = textW / 2 + 11 * s, h = 13.5 * s;
+  const x = clamp(hd.x + fw * 24, -180 + w, 180 - w);
+  const y = hd.y - 54;
+
+  const drawPill = (cx, cy, rx, ry, lw) => {
+    c.fillStyle = '#FFFFFF';
+    c.strokeStyle = '#050505';
+    c.lineWidth = lw;
+    c.beginPath();
+    c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  };
+  const tx = hd.x + fw * 5;
+  const bx = x + clamp((tx - x) * 0.55, -w * 0.6, w * 0.6);
+  drawPill(bx + (tx - bx) * 0.35, y + h + 5 * s, 3.8 * s, 2.9 * s, 1.8 * s);
+  drawPill(bx + (tx - bx) * 0.85, y + h + 11 * s, 2.2 * s, 1.8 * s, 1.5 * s);
+  drawPill(x, y, w, h, 2.7 * s);
+
+  c.fillStyle = '#050505';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(word, x, y + 0.8 * s);
+  c.restore();
+}
+
+// Clean awake play poses built from IDLE stance (never from SLEEP, zero zzz!)
+function buildAwakePlayPoseAndSpot(yaw, toy, t) {
+  const p = CatClips.clips.idle.pose((t / 4.0) % 1);
+  p.root.yaw = yaw;
+  p.fx.zzz = 0;
+  p.spinner.alpha = 0;
+  p.eyes.open = 1 - (Math.abs(((t * 0.35) % 1) - 0.5) < 0.025 ? 0.9 : 0);
+  p.eyes.dizzy = 0;
+  p.eyes.happy = 0;
+
+  if (toy === 'mouse') {
+    const u = t % 5.2, g = (u / 2.6) * Math.PI * 2;
+    const ty = u < 2.6 ? 20 * Math.sin(g) : Math.sin(t * 34) * 1.2;
+    const tz = 42 + (u < 2.6 ? 6 * Math.sin(2 * g) : 0);
+    p.pelvis.y = 28.5; p.chest.y = 18.5; p.head.y = 36.5;
+    p.head.yaw = clamp(ty * 0.025, -0.5, 0.5);
+    p.head.pitch = 0.2;
+    p.pelvis.x = u < 2.6 ? Math.sin(t * 16) * 2.2 : 0;
+    p.tail.lift = 0.9; p.tail.side = Math.sin(t * 9) * 0.45;
+    if (u >= 2.6 && u < 4.1) {
+      p.legFL = { x: 6, y: 2, z: 36, curl: 0.2 };
+      p.legFR = { x: -6, y: 2, z: 36, curl: 0.2 };
+      p.eyes.happy = 1;
+    }
+    return { pose: p, spot: { x: ty, y: 4, z: tz, rot: u < 2.6 && Math.cos(g) < 0 ? Math.PI : 0 } };
+  }
+  if (toy === 'feather') {
+    const tx = 14 * Math.sin(t * 2.1), ty = 42 + 8 * Math.sin(t * 3.1);
+    const c = (t / 0.75) % 1, left = tx >= 0;
+    p.pelvis.y = 16; p.pelvis.z = -8;
+    p.chest.y = 35; p.chest.z = 5;
+    p.head.y = 60; p.head.z = 13;
+    p.head.yaw = tx * 0.028; p.head.pitch = -0.18;
+    p.legBL = { x: 14, y: 0, z: 6, curl: 0 };
+    p.legBR = { x: -14, y: 0, z: 6, curl: 0 };
+    const reach = c < 0.45
+      ? { x: tx * 0.5 + (left ? 5 : -5), y: 28 + 10 * Math.sin((c / 0.45) * Math.PI), z: 24, curl: 0.15 }
+      : { x: left ? 8 : -8, y: 12, z: 18, curl: 0.5 };
+    if (left) { p.legFL = reach; p.legFR = { x: -8, y: 0, z: 18, curl: 0 }; }
+    else { p.legFR = reach; p.legFL = { x: 8, y: 0, z: 18, curl: 0 }; }
+    return { pose: p, spot: { x: tx, y: ty, z: 34, rot: 0.35 * Math.sin(t * 2.1) } };
+  }
+  if (toy === 'fish') {
+    const u = (t / 0.8) % 1, left = Math.floor(t / 0.8) % 2 === 0;
+    const hop = Math.sin(u * Math.PI);
+    p.pelvis.y = 21; p.chest.y = 23; p.head.y = 43; p.head.pitch = 0.22 - hop * 0.14;
+    const swat = { x: left ? 4 : -4, y: 3 + 9 * hop, z: 34, curl: 0.2 };
+    if (left) p.legFL = swat; else p.legFR = swat;
+    if (u > 0.3 && u < 0.7) p.eyes.happy = 0.8;
+    return { pose: p, spot: { x: (left ? -5 : 5) * hop, y: 5 + 13 * hop, z: 38, rot: Math.sin(u * Math.PI * 2) * 0.45 } };
+  }
+  const cycle = t / 0.78, idx = Math.floor(cycle), q = cycle - idx;
+  const side = idx % 2 === 0 ? 1 : -1;
+  const high = idx % 5 === 4;
+  const arc = 4 * q * (1 - q);
+  const bx = side * 12 * (1 - 2 * q);
+  const by = 7 + (high ? 26 : 5) * arc;
+  p.pelvis.y = 21; p.chest.y = 23; p.head.y = 44;
+  p.head.yaw = bx * 0.03; p.head.pitch = 0.2 - by * 0.01;
+  p.tail.side = Math.sin(t * 5) * 0.45;
+  if (q < 0.38) {
+    const paw = { x: side * 5, y: 5, z: 34, curl: 0.15 };
+    if (side > 0) p.legFL = paw; else p.legFR = paw;
+  }
+  return { pose: p, spot: { x: bx, y: by, z: 38, rot: -bx * 0.15 } };
+}
+
+function drawToyGraphic(c, pose, toy, spot, accentHex, alpha, species) {
+  if (!spot || !toy || toy === 'none' || alpha <= 0.01) return;
+  // dogs get a tennis ball and a bone, the crab a beach ball
+  if (species === 'crab') toy = toy === 'yarn' ? 'beach' : toy;
+  else if (species) toy = toy === 'yarn' ? 'tennis' : toy === 'fish' ? 'bone' : toy;
+  const yaw = poseYaw(pose);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const wx = spot.x * cy + spot.z * sy;
+  const wz = -spot.x * sy + spot.z * cy;
+  const ground = CatRig.project({ x: wx, y: 0, z: wz });
+  const pos = CatRig.project({ x: wx, y: spot.y, z: wz });
+  const far = clamp(1 - spot.y / 95, 0.4, 1);
+
+  c.save();
+  c.globalAlpha *= clamp(alpha, 0, 1);
+  if (!spot.held) {
+    c.fillStyle = `rgba(0,0,0,${(0.15 * far).toFixed(3)})`;
+    c.beginPath();
+    c.ellipse(ground.x, ground.y + 1, 10 * far, 3.8 * far, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  if (toy === 'feather') {
+    c.strokeStyle = 'rgba(138,106,90,0.65)';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(pos.x, pos.y);
+    c.quadraticCurveTo(pos.x * 0.7, pos.y - 42, pos.x * 0.5, pos.y - 84);
+    c.stroke();
+  }
+
+  c.translate(pos.x, pos.y);
+  c.rotate(spot.rot || 0);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+
+  if (toy === 'tennis' || toy === 'beach') {
+    const r = toy === 'beach' ? 9.6 : 7.4;
+    c.strokeStyle = '#FAFAF7';
+    c.lineWidth = 2.6;
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+    if (toy === 'tennis') {
+      c.fillStyle = '#CBE24B'; c.fill();
+      c.strokeStyle = '#FFFFFF'; c.lineWidth = 1.5;
+      for (const k of [-1, 1]) { c.beginPath(); c.arc(k * 9.4, 0, 6.6, k > 0 ? Math.PI * 0.72 : -Math.PI * 0.28, k > 0 ? Math.PI * 1.28 : Math.PI * 0.28); c.stroke(); }
+    } else {
+      ['#E8504B', '#FFFFFF', '#3E9BD6', '#FFFFFF', '#F5C33B', '#FFFFFF'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, i * Math.PI / 3, (i + 1) * Math.PI / 3 + 0.02); c.closePath(); c.fill(); });
+      c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(0, 0, 2, 0, Math.PI * 2); c.fill();
+    }
+  } else if (toy === 'bone') {
+    c.fillStyle = '#FFF6E2'; c.strokeStyle = '#C9A878'; c.lineWidth = 2;
+    c.beginPath();
+    for (const [x, y] of [[-9, -3], [-9, 3], [9, -3], [9, 3]]) { c.moveTo(x + 3.6, y); c.arc(x, y, 3.6, 0, Math.PI * 2); }
+    c.rect(-9, -2.8, 18, 5.6);
+    c.stroke(); c.fill();
+  } else if (toy === 'mouse') {
+    c.strokeStyle = '#E58B98';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(-9, 2);
+    c.quadraticCurveTo(-16, -3, -20, 1);
+    c.stroke();
+    c.strokeStyle = '#D9A02B';
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.moveTo(-2, -6); c.lineTo(-2, -11);
+    c.stroke();
+    c.beginPath();
+    c.ellipse(-4.5, -12, 2.4, 1.8, 0, 0, Math.PI * 2);
+    c.ellipse(0.5, -12, 2.4, 1.8, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.fillStyle = '#9AA6B5';
+    c.strokeStyle = '#FAFAF7';
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.ellipse(0, 0, 11, 6.5, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.fill();
+    c.fillStyle = '#F0A9B4';
+    c.beginPath(); c.arc(4, -5.5, 3.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#1D1D1F';
+    c.beginPath(); c.arc(7, -1.2, 1.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#E58B98';
+    c.beginPath(); c.arc(11, 0.8, 1.5, 0, Math.PI * 2); c.fill();
+  } else if (toy === 'feather') {
+    const plumes = [[-0.52, 13, '#37A6A0'], [0.52, 13, '#F0A33A'], [0, 16, '#E0567A']];
+    for (const [ang, len, col] of plumes) {
+      c.save();
+      c.rotate(ang);
+      c.fillStyle = col;
+      c.strokeStyle = '#FAFAF7';
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.ellipse(0, len * 0.5, 4.2, len * 0.5, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.fill();
+      c.restore();
+    }
+    c.fillStyle = '#7A4B2E';
+    c.beginPath(); c.arc(0, 0, 2.6, 0, Math.PI * 2); c.fill();
+  } else if (toy === 'fish') {
+    c.fillStyle = '#F08A4B';
+    c.strokeStyle = '#FAFAF7';
+    c.lineWidth = 2.4;
+    c.beginPath();
+    c.moveTo(-8, 0); c.lineTo(-15, -5.5); c.lineTo(-15, 5.5); c.closePath();
+    c.stroke(); c.fill();
+    c.fillStyle = '#4FA9D8';
+    c.beginPath();
+    c.ellipse(1, 0, 11, 6.4, 0, 0, Math.PI * 2);
+    c.stroke(); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.8)';
+    c.lineWidth = 1.2;
+    for (const sx of [-3, 1, 5]) {
+      c.beginPath(); c.moveTo(sx, -3.5); c.quadraticCurveTo(sx + 1.8, 0, sx, 3.5); c.stroke();
+    }
+    c.fillStyle = '#1D1D1F';
+    c.beginPath(); c.arc(7.8, -1.2, 1.2, 0, Math.PI * 2); c.fill();
+  } else {
+    const col = normHex(accentHex, '#C23A54');
+    c.strokeStyle = '#FAFAF7';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(5, 5); c.quadraticCurveTo(11, 9, 15, 5);
+    c.stroke();
+    c.strokeStyle = col;
+    c.lineWidth = 1.6;
+    c.stroke();
+    c.fillStyle = col;
+    c.strokeStyle = '#FAFAF7';
+    c.lineWidth = 2.6;
+    c.beginPath(); c.arc(0, 0, 8.2, 0, Math.PI * 2); c.stroke(); c.fill();
+    c.save();
+    c.beginPath(); c.arc(0, 0, 8.0, 0, Math.PI * 2); c.clip();
+    c.strokeStyle = 'rgba(255,255,255,0.58)';
+    c.lineWidth = 1.2;
+    for (const yOff of [-3.5, 0.5, 4.2]) {
+      c.beginPath(); c.moveTo(-8, yOff); c.quadraticCurveTo(1, yOff - 4, 8, yOff + 1); c.stroke();
+    }
+    c.restore();
+  }
+  c.restore();
+}
+
+// Unified styled cat draw wrapper
+function drawStyledCat(targetCtx, rawPose, opts, style, extra) {
+  const ex = extra || {};
+  if (!style) {
+    return CatRig.draw(targetCtx, rawPose, opts);
+  }
+  if (Kit && Kit.handles(style)) {
+    prepareRigForStyle(null); // the kit sets its own proportions
+    return drawCritter(targetCtx, rawPose, opts, style, ex);
+  }
+  const pose = adjustPoseForStyle(rawPose, style);
+  const edgeW = style.outlineWidth == null ? 1 : clamp(Number(style.outlineWidth), 0, 2.2);
+
+  // Set DIM first so CatRig.solve(pose) uses the exact scaled skull/tail dimensions!
+  prepareRigForStyle(style, null, pose);
+  const skPreview = CatRig.solve(pose);
+  const coatKey = prepareRigForStyle(style, skPreview, pose);
+
+  if (!targetCtx.save) {
+    return CatRig.draw(targetCtx, pose, Object.assign({}, opts, {
+      coat: coatKey,
+      outline: edgeW > 0.03 && opts.outline !== false,
+    }));
+  }
+
+  const customWord = style.word ? String(style.word).trim() : '';
+  const hasCustomBubble = customWord && customWord !== 'MEOW!' && customWord !== 'MEOW' && ((pose.fx && pose.fx.meow) || 0) > 0.01;
+  const savedMeow = hasCustomBubble ? pose.fx.meow : 0;
+  const savedLoud = hasCustomBubble ? (pose.fx.loud == null ? 1 : pose.fx.loud) : 1;
+  if (hasCustomBubble) pose.fx.meow = 0;
+
+  const pat = style.pattern || 'solid';
+  const fur = normHex(style.fur, '#050505');
+  const inner = normHex(style.inner, fur);
+  const hasCustomInner = inner.toLowerCase() !== fur.toLowerCase();
+  const has3DAccessory = Boolean(style.accessory && style.accessory !== 'none');
+  // Use true 3D Z-buffered surface shader for non-tabby patterns or custom inner ears
+  const needDepthCoat = (pat === 'points' || pat === 'tuxedo' || pat === 'patches' || pat === 'spots') || (pat === 'solid' && hasCustomInner);
+  const paintedCoat = (needDepthCoat || has3DAccessory) ? buildCat3DSurface(skPreview, pose, style, needDepthCoat) : false;
+
+  // Behind-cat pass of 3D accessories (e.g. flopped Santa hat tail, back of cape, far bow wing)
+  if (has3DAccessory) {
+    targetCtx.save();
+    targetCtx.translate(opts.x || 0, opts.y || 0);
+    targetCtx.scale(opts.scale || 1, opts.scale || 1);
+    draw3DAccessory(targetCtx, skPreview, pose, style, ex.speedMag || 0, 'behind');
+    targetCtx.restore();
+  }
+
+  const furHexLower = (CatRig.COATS[coatKey] || CatRig.COATS.black).fur.toLowerCase();
+  const origFill = targetCtx.fill;
+  let hookedOnce = false;
+  if (paintedCoat) {
+    targetCtx.fill = function (...args) {
+      origFill.apply(this, args);
+      if (!hookedOnce && typeof this.fillStyle === 'string' && this.fillStyle.toLowerCase() === furHexLower) {
+        hookedOnce = true;
+        this.save();
+        this.clip();
+        blitCoatSurface(this);
+        this.restore();
+      }
+    };
+  }
+
+  let sk;
+  try {
+    sk = CatRig.draw(targetCtx, pose, Object.assign({}, opts, {
+      coat: coatKey,
+      outline: edgeW > 0.03 && opts.outline !== false,
+    }));
+  } finally {
+    if (paintedCoat) targetCtx.fill = origFill;
+  }
+
+  if (sk) {
+    targetCtx.save();
+    targetCtx.translate(opts.x || 0, opts.y || 0);
+    targetCtx.scale(opts.scale || 1, opts.scale || 1);
+    // For tabby with custom inner ears, draw depth-culled inner ears cleanly on top without breaking tabby stripe clip
+    if (pat === 'tabby' && hasCustomInner && headForwardFacing(sk) > 0.16) {
+      const earS = clamp(Number(style.ears) || 1, 0.5, 1.55);
+      targetCtx.fillStyle = inner;
+      for (const [side, ear] of [[1, sk.earL], [-1, sk.earR]]) {
+        const tip = CatRig.project(lerp3(ear.base, ear.tip, 0.78));
+        const bIn = CatRig.project(skullPt(sk, side * 10.5, 15, 3.8));
+        const bOut = CatRig.project(skullPt(sk, side * (17.2 + 2.0 * (earS - 1)), 12.2, 2.8));
+        targetCtx.beginPath();
+        targetCtx.moveTo(tip.x, tip.y);
+        targetCtx.lineTo(bIn.x, bIn.y);
+        targetCtx.lineTo(bOut.x, bOut.y);
+        targetCtx.closePath();
+        targetCtx.fill();
+      }
+    }
+    drawForegroundDetails(targetCtx, sk, pose, style, ex.speedMag || 0);
+    if (ex.toy && ex.toySpot) {
+      drawToyGraphic(targetCtx, pose, ex.toy, ex.toySpot, style.accent || '#C23A54', ex.toyAlpha == null ? 1 : ex.toyAlpha);
+    }
+    if (hasCustomBubble) {
+      drawCustomSpeechBubble(targetCtx, sk, savedMeow, savedLoud, customWord);
+    }
+    targetCtx.restore();
+  }
+  return sk || skPreview;
+}
+
+function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY, action, edge) {
+  const now = performance.now();
+  const jump = Math.hypot(x - px, y - py) > 145;
+  const species = critterOf(activeStyle);
+  if (reset || !cat || (jump && !dragging) || (cat.species || null) !== species) {
+    cat = makeCompanion(x, y, scale);
+    catFrame = null; last = now - 16; dragging = false; pull = 0; gap = distance;
+    idleTimer = 0; lastKeepAwakeAt = -10;
+  }
+  cat.setScale(scale);
+  const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+  last = now;
+  if (drag && !dragging) {
+    if (!pull) facing = catFrame ? poseYaw(catFrame.pose) : -Math.PI / 4;
+    if (!cat.grab({ height: 2, dy: 0 })) {
+      cat = makeCompanion(x, y, scale, facing);
+      cat.grab({ height: 2, dy: 0 });
+    }
+  }
+  if (!drag && dragging) cat.drop();
+  dragging = drag;
+
+  const moved = x !== px || y !== py;
+  const moveDist = Number.isFinite(px) ? Math.hypot(x - px, y - py) : 0;
+  if (moved) {
+    cat.pointerMove(x, y, now);
+    if (moveDist > 2) {
+      if (idleTimer >= PLAY_START_SEC) {
+        chosenRandomToy = REAL_TOYS[Math.floor(Math.random() * REAL_TOYS.length)];
+      }
+      idleTimer = 0;
+      lastKeepAwakeAt = -10;
+    }
+  } else if (!drag && !hit && !scrollX && !scrollY && !action) {
+    idleTimer += dt;
+  }
+  px = x; py = y;
+
+  if (!drag) {
+    if (hit) { cat.press(['', 'left', 'right', 'both'][hit], x, y, now); idleTimer = 0; lastKeepAwakeAt = -10; }
+    if (scrollX || scrollY) { cat.scroll(scrollX, scrollY, now); idleTimer = 0; lastKeepAwakeAt = -10; }
+    if (action) { cat.trigger(action); if (action !== 'meow') { idleTimer = 0; lastKeepAwakeAt = -10; } }
+  }
+
+  const cfgToy = activeStyle ? (activeConfig.idleToy || 'none') : 'none';
+  const prevState = catFrame ? catFrame.state : 'idle';
+  const busyReaction = prevState.startsWith('paw') || prevState === 'roll' || prevState === 'spinFall' || prevState === 'purr360' || prevState === 'loading' || prevState === 'meow';
+
+  if (species) {
+    cat.setNaps(activeConfig.allowNaps !== false);
+    cat.setAwake(cfgToy !== 'none' && idleTimer > 0.7 && idleTimer <= PLAY_END_SEC);
+  } else if (activeStyle && !drag && !busyReaction) {
+    if (cfgToy !== 'none' && idleTimer > 0.7 && idleTimer <= PLAY_END_SEC) {
+      if (idleTimer - lastKeepAwakeAt >= 0.9 || prevState === 'sit' || prevState === 'lieDown' || prevState === 'sleep') {
+        cat.trigger('idle');
+        lastKeepAwakeAt = idleTimer;
+      }
+    } else if (!activeConfig.allowNaps && idleTimer > 1.4) {
+      if (idleTimer - lastKeepAwakeAt >= 1.2 || prevState === 'lieDown' || prevState === 'sleep') {
+        cat.trigger('idle');
+        lastKeepAwakeAt = idleTimer;
+      }
+    }
+  }
+
+  const c = catFrame = cat.update(dt, now);
+  pull = motion.matches ? +drag : Math.max(0, Math.min(1, pull + dt * (drag ? 12 : -6)));
+  const w = pull * pull * (3 - 2 * pull);
+  const interaction = hit || c.state.startsWith('paw');
+  gap += ((interaction ? 0 : distance) - gap) * (1 - Math.exp(-dt / 0.065));
+  const length = Math.hypot(c.x - x, c.y - y);
+  let dx = c.x - x + gap * (length > 2 ? (c.x - x) / length : 1);
+  let dy = c.y - y + gap * (length > 2 ? (c.y - y) / length : 0);
+  let pose = c.pose;
+
+  if (w > 0 && species) { // a dog carries it in its mouth, the crab hangs on by a claw
+    pose = clonePose(pose); if (c.pose.crab) pose.crab = c.pose.crab;
+    if (species !== 'crab') {
+      const yaw = pose.root.yaw, target = edge && edge * Math.sin(yaw) < 0.35 ? edge * 0.88 : yaw;
+      facing += Math.max(-dt * 15, Math.min(dt * 15, CatPose.wrap(target - facing)));
+      pose.root.yaw = yaw + CatPose.wrap(facing - yaw) * w;
+    }
+    const sk = Kit.solve(pose, activeStyle), l = CatRig.project(sk.legFL.foot), rr = CatRig.project(sk.legFR.foot);
+    const hold = species === 'crab' ? (l.y < rr.y ? l : rr) : CatRig.project(sk.mouthAt);
+    dx = dx * (1 - w) - hold.x * scale * w;
+    dy = dy * (1 - w) - hold.y * scale * w;
+  } else if (w > 0) {
+    const reach = CatClips.stretchAt(0, 2);
+    const yaw = pose.root.yaw;
+    const target = edge && edge * Math.sin(yaw) < 0.35 ? edge * 0.88 : yaw;
+    const turn = CatPose.wrap(target - facing);
+    facing += Math.max(-dt * 17, Math.min(dt * 17, turn));
+    pose = { ...pose, root: { ...pose.root, yaw: yaw + CatPose.wrap(facing - yaw) * w } };
+    for (const key of ['legFL', 'legFR']) {
+      const leg = { ...pose[key] };
+      for (const axis of ['x', 'y', 'z', 'curl']) leg[axis] += (reach[key][axis] - leg[axis]) * w;
+      pose[key] = leg;
+    }
+    const anchor = paws(pose);
+    dx = dx * (1 - w) - anchor.x * scale * w;
+    dy = dy * (1 - w) - anchor.y * scale * w;
+  }
+
+  let activeToy = null, toySpot = null, toyAlpha = 0;
+  if (activeStyle && cfgToy !== 'none' && !drag && !busyReaction && idleTimer >= PLAY_START_SEC && idleTimer <= PLAY_END_SEC + 0.5) {
+    toyClock += dt;
+    const fadeIn = smooth01((idleTimer - PLAY_START_SEC) / 0.4);
+    const fadeOut = smooth01((PLAY_END_SEC + 0.5 - idleTimer) / 0.5);
+    const weight = Math.min(fadeIn, fadeOut);
+    if (weight > 0.01) {
+      activeToy = cfgToy === 'any' ? chosenRandomToy : cfgToy;
+      const played = species ? Mind.play(species, poseYaw(pose), activeToy, toyClock) : buildAwakePlayPoseAndSpot(pose.root.yaw, activeToy, toyClock);
+      pose = weight >= 0.99 ? played.pose : (species ? Mind.blend : CatPose.lerp)(pose, played.pose, weight);
+      pose.fx = Object.assign({}, pose.fx, { zzz: 0 });
+      toySpot = played.spot;
+      toyAlpha = weight;
+    }
+  }
+
+  ctx.clearRect(0, 0, 480, 480);
+
+  let skRendered = null;
+  if (!activeStyle) {
+    prepareRigForStyle(null);
+    skRendered = CatRig.draw(ctx, pose, { x: 240 + dx, y: 240 + dy, scale, coat: orange ? 'orange' : 'black' });
+  } else {
+    skRendered = drawStyledCat(ctx, pose, {
+      x: 240 + dx,
+      y: 240 + dy,
+      scale,
+      view: [12, 12, 468, 468],
+    }, activeStyle, {
+      speedMag: moveDist / dt,
+      toy: activeToy,
+      toySpot,
+      toyAlpha,
+    });
+  }
+
+  // Record exact rendered CAT hind-paws & front-paws offsets (relative to 240,240) so trails attach to the CAT!
+  const skAnchor = skRendered || solveStyled(pose, activeStyle);
+  const bl = CatRig.project(skAnchor.legBL.foot), br = CatRig.project(skAnchor.legBR.foot);
+  const fl = CatRig.project(skAnchor.legFL.foot), fr = CatRig.project(skAnchor.legFR.foot);
+  if (Math.abs(c.x - (paint.lastX ?? c.x)) > 0.4) crabTrack = c.x > paint.lastX ? 1 : -1;
+  paint.lastX = c.x;
+  const back = species === 'crab' ? (crabTrack > 0 ? (bl.x < br.x ? bl : br) : (bl.x < br.x ? br : bl)) : { x: (bl.x + br.x) * 0.5, y: (bl.y + br.y) * 0.5 };
+  globalThis._catTrailX = dx + back.x * scale;
+  globalThis._catTrailY = dy + back.y * scale;
+  globalThis._catPawX = dx + ((fl.x + fr.x) * 0.5) * scale;
+  globalThis._catPawY = dy + ((fl.y + fr.y) * 0.5) * scale;
+
+  return drag ? 'stretch' : (activeToy && toyAlpha > 0.25 ? 'play' : c.state);
+}
+
+function preview(orange, scale, distance, hideCursor = false) {
+  const width = innerWidth, height = innerHeight;
+  canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+  canvas.width = width * 2; canvas.height = height * 2; ctx.scale(2, 2);
+  const pose = CatClips.clips.idle.pose(0.12);
+  pose.root.yaw = -0.8;
+  const x = width / 2 - 30 * scale - distance / 2, y = height / 2 + 38 * scale;
+  if (activeStyle) {
+    drawStyledCat(ctx, pose, { x: x + distance + 30 * scale, y: y - 10 * scale, scale }, activeStyle);
+  } else {
+    prepareRigForStyle(null);
+    CatRig.draw(ctx, pose, { x: x + distance + 30 * scale, y: y - 10 * scale, scale, coat: orange ? 'orange' : 'black' });
+  }
+  if (hideCursor) return;
+  ctx.translate(x, y); ctx.beginPath();
+  for (const [a, b] of [[0, 0], [1, 21], [6, 16], [10, 24], [14, 22], [10, 14], [18, 14]]) ctx.lineTo(a, b);
+  ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'white'; ctx.stroke(); ctx.fillStyle = '#171717'; ctx.fill();
+}
+
+// ---------------------------------------------------------------- Interactive Customize Studio Stage & Cat-Anchored Trail
+let stageState = { act: 'idle', t: 0, heading: -0.78, bones: false, toy: 'yarn', lastMs: 0 };
+const stageTrailNodes = [];
+const stageSparks = [];
+let stageTrailAccum = 0;
+
+function emitStageSpark(power, accentHex, x, y, driftVx, driftVy, scaleK, burst) {
+  const count = burst ? 9 : 1;
+  for (let i = 0; i < count; i++) {
+    if (stageSparks.length > 72) stageSparks.shift();
+    const ang = Math.random() * Math.PI * 2;
+    const spread = burst ? (35 + Math.random() * 70) : (10 + Math.random() * 24);
+    stageSparks.push({
+      kind: power,
+      color: normHex(accentHex, '#FFC933'),
+      x: x + (Math.random() - 0.5) * 14 * scaleK,
+      y: y + (Math.random() - 0.5) * 10 * scaleK,
+      vx: driftVx * (0.7 + Math.random() * 0.45) + Math.cos(ang) * spread,
+      vy: driftVy * (0.7 + Math.random() * 0.45) + (power === 'fire' ? -28 - Math.random() * 32 : Math.sin(ang) * spread * 0.55),
+      age: 0,
+      life: (burst ? 0.55 : 0.48) + Math.random() * 0.25,
+      size: (burst ? 4.8 : 3.6) * scaleK * (0.75 + Math.random() * 0.5),
+    });
+  }
+}
+
+function drawFlowingRibbonTrail(c, nodes, sparks, style) {
+  if (!style || !style.power || style.power === 'none') return;
+  const power = style.power;
+  const accent = normHex(style.accent, '#FFC933');
+  const opacity = clamp(style.powerOpacity == null ? 0.85 : Number(style.powerOpacity), 0.08, 1.0);
+  const widthScale = clamp(style.powerScale == null ? 1.0 : Number(style.powerScale), 0.4, 2.0);
+
+  if (nodes.length >= 2) {
+    const n = nodes.length;
+    const buildRibbon = (baseHalfW) => {
+      const L = [], R = [];
+      for (let i = 0; i < n; i++) {
+        const prev = nodes[Math.max(0, i - 1)], next = nodes[Math.min(n - 1, i + 1)];
+        const dx = next.x - prev.x, dy = next.y - prev.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const u = i / (n - 1);
+        const w = baseHalfW * widthScale * Math.pow(u, 0.78) * nodes[i].lifeRatio;
+        L.push({ x: nodes[i].x + nx * w, y: nodes[i].y + ny * w });
+        R.push({ x: nodes[i].x - nx * w, y: nodes[i].y - ny * w });
+      }
+      c.beginPath();
+      c.moveTo(L[0].x, L[0].y);
+      for (let i = 1; i < n; i++) {
+        const mx = (L[i - 1].x + L[i].x) / 2, my = (L[i - 1].y + L[i].y) / 2;
+        c.quadraticCurveTo(L[i - 1].x, L[i - 1].y, mx, my);
+      }
+      c.lineTo(L[n - 1].x, L[n - 1].y);
+      for (let i = n - 1; i >= 1; i--) {
+        const mx = (R[i].x + R[i - 1].x) / 2, my = (R[i].y + R[i - 1].y) / 2;
+        c.quadraticCurveTo(R[i].x, R[i].y, mx, my);
+      }
+      c.lineTo(R[0].x, R[0].y);
+      c.closePath();
+    };
+
+    c.save();
+    const head = nodes[n - 1], tail = nodes[0];
+    const makeGrad = (colHex, headA, midA) => {
+      const g = c.createLinearGradient(tail.x, tail.y, head.x, head.y);
+      g.addColorStop(0, rgbaStr(colHex, 0));
+      g.addColorStop(0.45, rgbaStr(colHex, midA * opacity));
+      g.addColorStop(1, rgbaStr(colHex, headA * opacity));
+      return g;
+    };
+
+    if (power === 'shadow') {
+      buildRibbon(16); c.fillStyle = makeGrad('#1F182E', 0.62, 0.34); c.fill();
+      buildRibbon(8.5); c.fillStyle = makeGrad(accent, 0.45, 0.22); c.fill();
+    } else if (power === 'fire') {
+      buildRibbon(16); c.fillStyle = makeGrad(shadeHex(accent, -0.25), 0.48, 0.22); c.fill();
+      buildRibbon(10); c.fillStyle = makeGrad(accent, 0.78, 0.42); c.fill();
+      buildRibbon(4.5); c.fillStyle = makeGrad('#FFF4B8', 0.9, 0.45); c.fill();
+    } else {
+      buildRibbon(15); c.fillStyle = makeGrad(accent, 0.38, 0.18); c.fill();
+      buildRibbon(8); c.fillStyle = makeGrad(shadeHex(accent, 0.35), 0.74, 0.38); c.fill();
+      buildRibbon(3.2); c.fillStyle = makeGrad('#FFFFFF', 0.85, 0.35); c.fill();
+    }
+
+    if (power === 'lightning') {
+      c.strokeStyle = rgbaStr('#FFFFFF', 0.92 * opacity);
+      c.lineWidth = 2.1 * widthScale;
+      c.lineJoin = 'round';
+      c.beginPath();
+      for (let i = 0; i < n; i++) {
+        const u = i / (n - 1);
+        const jag = (i === 0 || i === n - 1) ? 0 : Math.sin(i * 3.7 + performance.now() * 0.045) * 7.5 * widthScale * u;
+        const prev = nodes[Math.max(0, i - 1)], next = nodes[Math.min(n - 1, i + 1)];
+        const dx = next.x - prev.x, dy = next.y - prev.y, l = Math.hypot(dx, dy) || 1;
+        const px2 = nodes[i].x + (-dy / l) * jag, py2 = nodes[i].y + (dx / l) * jag;
+        if (i === 0) c.moveTo(px2, py2); else c.lineTo(px2, py2);
+      }
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  if (sparks.length) {
+    c.save();
+    for (const p of sparks) {
+      const u = clamp(1 - p.age / p.life, 0, 1);
+      c.globalAlpha = u * opacity * 0.92;
+      c.fillStyle = p.kind === 'shadow' ? '#2B2140' : p.color;
+      c.strokeStyle = p.color;
+      const r = p.size * (0.4 + 0.6 * u);
+      if (p.kind === 'lightning') {
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(p.x - r, p.y - r);
+        c.lineTo(p.x + 1.5, p.y - 0.5);
+        c.lineTo(p.x - 1.5, p.y + 1);
+        c.lineTo(p.x + r, p.y + r);
+        c.stroke();
+      } else if (p.kind === 'ice' || p.kind === 'stars') {
+        c.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2, m = k % 2 ? r * 0.38 : r * 1.3;
+          if (k) c.lineTo(p.x + Math.cos(a) * m, p.y + Math.sin(a) * m);
+          else c.moveTo(p.x + Math.cos(a) * m, p.y + Math.sin(a) * m);
+        }
+        c.closePath();
+        c.fill();
+      } else if (p.kind === 'quake') {
+        c.lineWidth = 1.7;
+        c.beginPath();
+        c.ellipse(p.x, p.y + 4, r * (2.4 - u), r * 0.85, 0, 0, Math.PI * 2);
+        c.stroke();
+      } else {
+        c.beginPath();
+        c.arc(p.x, p.y, r, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+    c.restore();
+  }
+}
+
+let pendingStageBurst = false;
+function stageConfigure(opts) {
+  if (!opts) return 'ok';
+  if (opts.style !== undefined) {
+    const prevPower = activeStyle && activeStyle.power;
+    activeStyle = opts.style;
+    if (!activeStyle || !activeStyle.power || activeStyle.power === 'none') {
+      stageTrailNodes.length = 0;
+      stageSparks.length = 0;
+    } else if (activeStyle.power !== prevPower) {
+      stageTrailNodes.length = 0;
+    }
+  }
+  if (opts.heading !== undefined) stageState.heading = Number(opts.heading);
+  if (opts.bones !== undefined) stageState.bones = Boolean(opts.bones);
+  if (opts.toy !== undefined) stageState.toy = opts.toy === 'any' ? 'yarn' : (opts.toy || 'yarn');
+  if (opts.act && opts.act !== stageState.act) {
+    stageState.act = opts.act;
+    stageState.t = 0;
+    if (['pawLeft', 'pawRight', 'pawBoth', 'spinFall', 'purr360'].includes(opts.act)) {
+      pendingStageBurst = true;
+    }
+  } else if (opts.restart) {
+    stageState.t = 0;
+    if (['pawLeft', 'pawRight', 'pawBoth', 'spinFall', 'purr360'].includes(stageState.act)) {
+      pendingStageBurst = true;
+    }
+  }
+  return 'ok';
+}
+
+function stageStep(forcedDt) {
+  const width = (typeof innerWidth !== 'undefined' && innerWidth) || 420;
+  const height = (typeof innerHeight !== 'undefined' && innerHeight) || 320;
+  if (canvas.width !== width * 2 || canvas.height !== height * 2) {
+    if (canvas.style) {
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+    }
+    canvas.width = width * 2;
+    canvas.height = height * 2;
+    if (ctx.setTransform) ctx.setTransform(2, 0, 0, 2, 0, 0);
+  }
+  const now = performance.now();
+  const dt = forcedDt ? Number(forcedDt) : (stageState.lastMs ? Math.min(0.05, Math.max(0.001, (now - stageState.lastMs) / 1000)) : 1 / 60);
+  stageState.lastMs = now;
+  stageState.t += dt;
+
+  const act = stageState.act, critter = critterOf(activeStyle);
+  const heading = stageState.heading + (critter === 'crab' ? 0.6 : 0); // the crab is at its best seen from the front
+  let pose, toyName = null, toySpot = null;
+  if (act === 'play') {
+    toyName = stageState.toy === 'none' ? 'yarn' : stageState.toy;
+    const played = critter ? Mind.play(critter, heading, toyName, stageState.t) : buildAwakePlayPoseAndSpot(heading, toyName, stageState.t);
+    pose = played.pose;
+    toySpot = played.spot;
+  } else if (act === 'drag' && critter) {
+    const clip = clipFor(activeStyle, critter === 'crab' ? 'stretch' : 'haul');
+    pose = turnPose(clip.pose((stageState.t / clip.duration) % 1), heading);
+  } else if (act === 'drag') {
+    const walkP = CatClips.clips.walk.pose((stageState.t / 0.72) % 1);
+    const reach = CatClips.stretchAt((stageState.t / 2.8) % 1, 2);
+    pose = clonePose(walkP);
+    pose.pelvis = Object.assign({}, reach.pelvis, { y: walkP.pelvis.y + 3 });
+    pose.chest = Object.assign({}, reach.chest);
+    pose.head = Object.assign({}, reach.head);
+    pose.legFL = Object.assign({}, reach.legFL);
+    pose.legFR = Object.assign({}, reach.legFR);
+    pose.root.yaw = stageState.heading;
+  } else {
+    const clip = clipFor(activeStyle, act);
+    const u = stageState.t / clip.duration;
+    const phase = clip.loop ? (u % 1) : Math.min(1, u);
+    pose = turnPose(clip.pose(phase, heading), heading);
+    if (!clip.loop && u >= 1.15) {
+      stageState.act = clip.next || 'idle';
+      stageState.t = 0;
+    }
+  }
+
+  ctx.clearRect(0, 0, width, height);
+  const cx = width / 2, cy = height * 0.68;
+  const stageScale = 1.75;
+  if (ctx.save) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.055)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 8, 128, 48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Trail ONLY emits when the cat is actually moving (Walk, Run, Drag, Roll) and anchors directly to the cat's hind paws!
+  if (activeStyle && activeStyle.power && activeStyle.power !== 'none') {
+    const skStage = critter ? Kit.solve(pose, activeStyle) : solveStyled(adjustPoseForStyle(pose, activeStyle), activeStyle);
+    const bl = CatRig.project(skStage.legBL.foot), br = CatRig.project(skStage.legBR.foot);
+    const fl = CatRig.project(skStage.legFL.foot), fr = CatRig.project(skStage.legFR.foot);
+    const rear = critter === 'crab' ? br : { x: (bl.x + br.x) * 0.5, y: (bl.y + br.y) * 0.5 };
+    const rearX = cx + rear.x * stageScale;
+    const rearY = cy + rear.y * stageScale;
+    const pawX = cx + ((act === 'pawRight' ? fr.x : (act === 'pawLeft' ? fl.x : (fl.x + fr.x) * 0.5))) * stageScale;
+    const pawY = cy + ((act === 'pawRight' ? fr.y : (act === 'pawLeft' ? fl.y : (fl.y + fr.y) * 0.5))) * stageScale;
+
+    const SE = Math.sin(CatRig.ELEVATION);
+    const backX = critter === 'crab' ? -Math.cos(heading) : -Math.sin(heading); // crabs leave their tracks sideways
+    const backY = (critter === 'crab' ? Math.sin(heading) : -Math.cos(heading)) * SE;
+    const bLen = Math.hypot(backX, backY) || 1;
+    const ux = backX / bLen, uy = backY / bLen;
+    const pxNorm = -uy, pyNorm = ux;
+    const isMovingGait = act === 'run' || act === 'walk' || act === 'drag' || act === 'roll';
+    const flowSpeed = act === 'run' ? 285 : (act === 'roll' ? 220 : (isMovingGait ? 155 : 0));
+    const maxLife = 0.52 * clamp(Number(activeStyle.powerLength) || 1.0, 0.35, 2.2);
+    const scaleK = clamp(Number(activeStyle.powerScale) || 1.0, 0.4, 2.0);
+
+    if (pendingStageBurst) {
+      pendingStageBurst = false;
+      emitStageSpark(activeStyle.power, activeStyle.accent, pawX, pawY, 0, 0, scaleK, true);
+    }
+
+    for (let i = stageTrailNodes.length - 1; i >= 0; i--) {
+      const nd = stageTrailNodes[i];
+      nd.age += dt;
+      if (nd.age >= maxLife) { stageTrailNodes.splice(i, 1); continue; }
+      if (flowSpeed > 0) {
+        const sway = Math.sin(stageState.t * 9 - nd.age * 11) * 22 * dt;
+        nd.x += ux * flowSpeed * dt + pxNorm * sway;
+        nd.y += uy * flowSpeed * dt + pyNorm * sway * 0.6;
+      }
+      nd.lifeRatio = clamp(1 - nd.age / maxLife, 0, 1);
+    }
+
+    if (isMovingGait) {
+      stageTrailAccum += dt;
+      if (stageTrailAccum >= 0.016) {
+        stageTrailAccum = 0;
+        stageTrailNodes.push({ x: rearX, y: rearY, age: 0, lifeRatio: 1 });
+        if (Math.random() < (act === 'run' ? 0.65 : 0.35)) {
+          emitStageSpark(activeStyle.power, activeStyle.accent, rearX, rearY, ux * flowSpeed, uy * flowSpeed, scaleK, false);
+        }
+      }
+    }
+
+    for (let i = stageSparks.length - 1; i >= 0; i--) {
+      const sp = stageSparks[i];
+      sp.age += dt;
+      if (sp.age >= sp.life) { stageSparks.splice(i, 1); continue; }
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+    }
+
+    if (ctx.save) drawFlowingRibbonTrail(ctx, stageTrailNodes, stageSparks, activeStyle);
+  }
+
+  drawStyledCat(ctx, pose, {
+    x: cx,
+    y: cy,
+    scale: stageScale,
+    debug: stageState.bones,
+    view: [10, 10, width - 10, height - 10],
+  }, activeStyle, {
+    speedMag: act === 'run' ? 420 : (act === 'walk' ? 120 : 0),
+    toy: toyName,
+    toySpot,
+    toyAlpha: 1,
+  });
+  return stageState.act;
+}
+
+let stageLoopId = 0;
+function startStageLoop() {
+  if (stageLoopId) return 'running';
+  const step = () => {
+    stageStep();
+    stageLoopId = requestAnimationFrame(step);
+  };
+  stageLoopId = requestAnimationFrame(step);
+  return 'started';
+}
+
+// ---------------------------------------------------------------- High-DPI PNG Thumbnail & Status Bar Head Renderer
+let thumbCanvas = null, thumbCtx = null;
+function renderThumbnail(style, sidePx) {
+  const px = Math.max(48, Math.min(256, Number(sidePx) || 136));
+  if (!thumbCanvas && typeof document.createElement === 'function') {
+    thumbCanvas = document.createElement('canvas');
+    thumbCtx = thumbCanvas.getContext('2d');
+  }
+  if (!thumbCanvas || !thumbCtx) return '';
+  thumbCanvas.width = px * 2;
+  thumbCanvas.height = px * 2;
+  thumbCtx.setTransform(2, 0, 0, 2, 0, 0);
+  thumbCtx.clearRect(0, 0, px, px);
+
+  const critter = critterOf(style), pose = turnPose(critter ? clipFor(style, critter === 'crab' ? 'idle' : 'walk').pose(0.05) : CatClips.clips.idle.pose(0.12), critter === 'crab' ? -0.16 : -0.76);
+  const fit = { crab: [0.5, 0.68, 0.94], dachshund: [0.42, 0.72, 0.84], corgi: [0.47, 0.75, 0.98], husky: [0.47, 0.77, 0.9], poodle: [0.5, 0.78, 0.94] }[critter] || (style && style.species === 'sphynx' ? [0.51, 0.78, 0.94] : [0.52, 0.77, 1]);
+  const sc = px / 122 * fit[2];
+  drawStyledCat(thumbCtx, pose, {
+    x: px * fit[0],
+    y: px * fit[1],
+    scale: sc,
+  }, style);
+  return thumbCanvas.toDataURL('image/png');
+}
+
+function renderStatusHeadIcon(style, sidePx) {
+  const px = Math.max(44, Math.min(176, Number(sidePx) || 88));
+  if (!thumbCanvas && typeof document.createElement === 'function') {
+    thumbCanvas = document.createElement('canvas');
+    thumbCtx = thumbCanvas.getContext('2d');
+  }
+  if (!thumbCanvas || !thumbCtx) return '';
+  thumbCanvas.width = px * 2;
+  thumbCanvas.height = px * 2;
+  thumbCtx.setTransform(2, 0, 0, 2, 0, 0);
+  thumbCtx.clearRect(0, 0, px, px);
+
+  if (critterOf(style) === 'crab') { // no head to speak of: the whole crab, claws up
+    const crab = clipFor(style, 'meow').pose(0.4);
+    crab.fx.meow = 0; crab.mouth.open = 0;
+    drawStyledCat(thumbCtx, crab, { x: px * 0.5, y: px * 0.74, scale: px / 116, shadow: false, fx: false }, style);
+    return thumbCanvas.toDataURL('image/png');
+  }
+  const pose = CatClips.clips.idle.pose(0.08);
+  pose.root.yaw = -0.10;
+  pose.head.yaw = 0.03;
+  pose.head.roll = 0.05;
+  pose.head.pitch = -0.04;
+  pose.pelvis.y = 4;
+  pose.pelvis.z = -28;
+  pose.chest.y = 14;
+  pose.legFL.y = -24; pose.legFR.y = -24;
+  pose.legBL.y = -24; pose.legBR.y = -24;
+  pose.tail.lift = -0.35;
+  pose.tail.curlUp = 0;
+  pose.tail.side = 0;
+  pose.tail.curlSide = 0;
+  pose.tail.ground = 0;
+
+  const headScale = clamp(Number(style && style.head) || 1, 0.8, 1.25);
+  const sc = (px * 0.66) / (56 * headScale);
+  const cropBottom = px * 0.92;
+
+  thumbCtx.save();
+  thumbCtx.beginPath();
+  thumbCtx.rect(0, 0, px, cropBottom);
+  thumbCtx.clip();
+  if (critterOf(style)) { // centre a dog on its muzzle, whatever its build
+    const k = sc * 0.88, h = CatRig.project(Kit.solve(pose, style).head);
+    drawStyledCat(thumbCtx, pose, { x: px * 0.5 - h.x * k, y: px * (style.species === 'poodle' ? 0.6 : 0.58) - h.y * k, scale: k, shadow: false, fx: false, rim: false }, style);
+    thumbCtx.restore();
+    return thumbCanvas.toDataURL('image/png');
+  }
+
+  drawStyledCat(thumbCtx, pose, {
+    x: px * 0.50,
+    y: cropBottom + 21 * sc,
+    scale: sc,
+    shadow: false,
+    fx: false,
+    rim: false,
+  }, style);
+
+  thumbCtx.restore();
+  return thumbCanvas.toDataURL('image/png');
+}
