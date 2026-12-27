@@ -1,8 +1,8 @@
-**Housekeeping after 1.1.0: the Mac app has a new identifier. The animals and effects are unchanged.**
+**Round and round makes dizzy.** Circle the pointer three or four times and your animal loses its balance, each kind in its own way: cats spin and fall, dogs chase their tails, snakes tie themselves in a knot. Until now only quick shaking did that.
 
-**On a Mac, quit the previous version before you open this one.** macOS sees it as a different app, so settings and saved coats start afresh, and opening at login has to be switched on again. The Windows beta keeps its settings.
+**Coming from 1.1.0 or older on a Mac?** Quit the previous version first. The app has had a new identifier since 1.1.1, so settings and saved coats start afresh. From 1.1.1 everything is kept.
 
-What is in it since 1.1.0:
+What else is in it:
 
 - **43 looks**: rats, oxen, big cats, dragons, a snake, horses, goats, apes, birds, dogs, pigs, new cats and a crab. Each has its own way of moving and its own voice.
 - **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
