@@ -1665,6 +1665,40 @@ function drawStyledCat(targetCtx, rawPose, opts, style, extra) {
   return sk || skPreview;
 }
 
+/* Round and round makes dizzy. The original recogniser only knows straight back-and-forth strokes, so circles are
+ * counted here: how far the direction of travel has turned, one way, over the last seconds. */
+const Whirl = {
+  turns: 3.1, within: 4400, pause: 260, step: 12, oneWay: 0.8, radius: [12, 700], rest: 1200,
+  marks: [], hand: null, at: null, dir: null, until: 0,
+  clear() { this.marks = []; this.hand = this.at = this.dir = null; },
+  add(x, y, t) {
+    if (this.hand && t - this.hand.t > this.pause) this.clear();
+    if (!this.at) { this.hand = { x, y, t }; this.at = { x, y }; return false; }
+    // the tremor of a hand would drown the slow turn of a wide circle
+    const h = this.hand, l = this.at, ease = 1 - Math.exp((h.t - t) / 40);
+    x = h.x += (x - h.x) * ease; y = h.y += (y - h.y) * ease; h.t = t;
+    const far = Math.hypot(x - l.x, y - l.y);
+    if (far < this.step) return false;
+    const dir = Math.atan2(y - l.y, x - l.x), turn = this.dir === null ? 0 : CatPose.wrap(dir - this.dir);
+    this.at = { x, y }; this.dir = dir;
+    this.marks.push({ t, far, turn });
+    while (t - this.marks[0].t > this.within) this.marks.shift();
+    // only the latest stretch that keeps turning the same way counts, so an earlier wander does not dilute it
+    let net = 0, all = 0, path = 0, sharp = 0;
+    for (let i = this.marks.length - 1; i >= 0; i--) {
+      const m = this.marks[i];
+      net += m.turn; all += Math.abs(m.turn); path += m.far; sharp = Math.max(sharp, Math.abs(m.turn));
+      const n = Math.abs(net);
+      if (n >= this.turns * 2 * Math.PI) {
+        const r = path / n;
+        return t >= this.until && n >= this.oneWay * all && r >= this.radius[0] && r <= this.radius[1]
+          && (sharp < 1.1 || r < 50); // corners in a wide path are errands from place to place, not a circle
+      }
+    }
+    return false;
+  },
+};
+
 function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY, action, edge) {
   const now = performance.now();
   const jump = Math.hypot(x - px, y - py) > 145;
@@ -1691,6 +1725,9 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
   const moveDist = Number.isFinite(px) ? Math.hypot(x - px, y - py) : 0;
   if (moved) {
     cat.pointerMove(x, y, now);
+    if (drag || reset || (catFrame && catFrame.state === 'spinFall')) {
+      Whirl.clear(); Whirl.until = drag || reset ? 0 : now + Whirl.rest;
+    } else if (Whirl.add(x, y, now)) { cat.trigger('spinFall'); Whirl.clear(); }
     if (moveDist > 2) {
       if (idleTimer >= PLAY_START_SEC) {
         chosenRandomToy = REAL_TOYS[Math.floor(Math.random() * REAL_TOYS.length)];

@@ -129,3 +129,33 @@ console.log('The peacock opens its wheel when it stops or strolls');
   }
   console.log('Dogs keep their tails off their heads');
 }
+
+{ // round and round makes every kind of animal dizzy, whatever the size, pace and direction; ordinary movement does not
+  box.drawStyledCat = () => {}; // only what they do matters here
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+  const run = (species, path, seconds, o = {}) => {
+    const hz = o.hz || 60, cap = o.speed || Infinity; let q = path(0), when = null; box.setStyle({ ...base, species });
+    for (let i = 0; i < seconds * hz; i++) {
+      const w = path(i / hz), d = Math.hypot(w[0] - q[0], w[1] - q[1]), k = Math.min(1, cap / hz / (d || 1)); q = [q[0] + (w[0] - q[0]) * k, q[1] + (w[1] - q[1]) * k];
+      if (step(q[0], q[1], { reset: i === 0, ms: 1000 / hz, drag: o.drag && i > 1 }) === 'spinFall' && when === null) when = i / hz;
+    }
+    return when;
+  };
+  const circle = (r, turns, flat = 1, way = 1) => (s) => [900 + r * Math.cos(way * s * turns * 2 * Math.PI) + rnd() * 3 + s * 12, 600 + flat * r * Math.sin(way * s * turns * 2 * Math.PI) + rnd() * 3];
+  let slowest = 0, soonest = 9, n = 0;
+  for (const species of ['cat', 'husky', 'crab', 'tiger', 'snake', 'asiandragon', 'peacock']) for (const [r, turns] of [[25, 2.5], [60, 1.2], [60, 2], [120, 1], [120, 2.5], [250, 1], [250, 2]])
+    for (const flat of [1, 0.5]) for (const way of [1, -1]) for (const o of [{}, { hz: 120 }, { speed: 2000 }]) {
+      const at = run(species, circle(r, turns, flat, way), 5, o); assert(at !== null, `${species}: ${turns} turns a second at ${r} px, ${flat} high ${JSON.stringify(o)} should make it dizzy`); slowest = Math.max(slowest, at * turns); if (flat === 1) soonest = Math.min(soonest, at * turns); /* a flat one is also a shake, which takes less */ n++;
+    }
+  assert(soonest > 2.9 && slowest < 4.1, `it took ${soonest.toFixed(1)} to ${slowest.toFixed(1)} turns`);
+  const calm = {
+    'two and a half turns': (s) => circle(100, 1.25)(Math.min(s, 2)), 'a lazy circle': circle(150, 0.4), 'a figure of eight': (s) => [900 + 200 * Math.sin(s * 5), 600 + 100 * Math.sin(s * 10)],
+    'a wave': (s) => [300 + s * 300, 600 + 60 * Math.sin(s * 8)], 'reading': (s) => [300 + (s % 2) * 300, 600 + Math.floor(s / 2) * 20], 'still with noise': () => [900 + rnd() * 6, 600 + rnd() * 6],
+  };
+  for (const species of ['cat', 'husky', 'snake']) for (const [name, path] of Object.entries(calm)) assert.equal(run(species, path, 5), null, `${species}: ${name} should not make it dizzy`);
+  let spots = [[900, 600]]; for (let i = 0; i < 400; i++) spots.push([900 + rnd() * 1400, 600 + rnd() * 900]); // point, rest, point
+  const wander = (s) => { const i = Math.floor(s / 0.5), u = Math.min(1, (s % 0.5) / 0.35), e = u * u * (3 - 2 * u), a = spots[i], b = spots[i + 1]; return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + 30 * Math.sin(Math.PI * u)]; };
+  assert.equal(run('husky', wander, 180), null, 'pointing here and there should not make it dizzy');
+  assert.equal(run('cat', circle(100, 2), 4, { drag: true }), null, 'nor should being carried');
+  console.log(`Circles make them dizzy after ${soonest.toFixed(1)} to ${slowest.toFixed(1)} turns (${n} ways), ordinary movement does not`);
+}
