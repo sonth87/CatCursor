@@ -15,5 +15,5 @@ for (const f of ['pose', 'rig', 'clips', 'controller']) {
   if (createHash('sha256').update(code).digest('hex') !== sums[f + '.js']) throw new Error(f + '.js is not the original');
   writeFileSync(join(dist, f + '.js'), code);
 }
-for (const f of ['critters', 'menagerie', 'companions', 'habits', 'trails', 'overlay']) cpSync(join(root, 'Resources', f + '.js'), join(dist, f + '.js'));
+for (const f of ['critters', 'menagerie', 'companions', 'octopus', 'habits', 'wardrobe', 'vehicles', 'drive', 'trails', 'overlay']) cpSync(join(root, 'Resources', f + '.js'), join(dist, f + '.js'));
 console.log('windows/dist is ready');

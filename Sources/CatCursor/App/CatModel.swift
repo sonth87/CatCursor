@@ -72,11 +72,13 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
   case corgi, husky, poodle, dachshund
   case pig, boar
   case crab
+  case octopus
+  case pickup, vf3, phantom, motorbike, truck, plane, helicopter, boat, submarine
   var id: String { rawValue }
 
   /// The twelve signs in their order, the cat being the fourth as in Vietnam, and whoever is not one of them.
   enum Family: String, CaseIterable, Identifiable, Sendable {
-    case rat, ox, tiger, cat, dragon, snake, horse, goat, monkey, bird, dog, pig, crab
+    case rat, ox, tiger, cat, dragon, snake, horse, goat, monkey, bird, dog, pig, crab, octopus, vehicle
     var id: String { rawValue }
     var label: String { CatLang.tr("sign.\(rawValue)") }
     var order: Int { Self.allCases.firstIndex(of: self) ?? 0 }
@@ -96,6 +98,8 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
     case .corgi, .husky, .poodle, .dachshund: return .dog
     case .pig, .boar: return .pig
     case .crab: return .crab
+    case .octopus: return .octopus
+    case .pickup, .vf3, .phantom, .motorbike, .truck, .plane, .helicopter, .boat, .submarine: return .vehicle
     }
   }
 
@@ -104,6 +108,8 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
     case .cat: return [.solid, .tabby, .tuxedo, .patches, .points, .spots, .random]
     case .dog: return [.breed, .solid, .tuxedo, .patches, .points, .spots, .random]
     case .crab: return [.solid, .tabby, .spots, .random]
+    case .octopus: return [.breed, .solid, .tuxedo, .patches, .spots, .random]
+    case .vehicle: return [.breed, .solid, .tabby, .tuxedo, .points, .patches, .spots, .random]
     case .bird, .snake, .dragon: return [.breed, .solid, .tuxedo, .patches, .spots, .random]
     default: return [.breed, .solid, .tabby, .tuxedo, .patches, .points, .spots, .random]
     }
@@ -119,9 +125,9 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
   }
 
   /// What the sliders of the Shape tab can change on this animal.
-  var hasTail: Bool { ![.capybara, .chimp, .gorilla, .chick, .snake, .asiandragon, .crab].contains(self) }
+  var hasTail: Bool { ![.plane, .helicopter, .submarine, .capybara, .chimp, .gorilla, .chick, .snake, .asiandragon, .crab].contains(self) }
 
-  var hasFluff: Bool { ![.capybara, .chimp, .gorilla, .pig, .snake, .crab].contains(self) }
+  var hasFluff: Bool { ![.capybara, .chimp, .gorilla, .pig, .snake, .crab, .octopus].contains(self) }
 
   /// The word in its speech bubble: a key of the language packs.
   private var wordKey: String {
@@ -131,6 +137,7 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
     case .asiandragon, .eurodragon: return "word.dragon"
     case .goat, .sheep, .chick, .rooster, .hen, .turkey, .peacock, .ostrich, .pig, .boar, .husky:
       return "word.\(rawValue)"
+    case _ where family == .vehicle: return "word.\(rawValue)"
     default: return family == .cat ? "word.meow" : "word.\(family.rawValue)"
     }
   }
@@ -148,6 +155,27 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
     case (.crab, .meow): return .clack
     case (.crab, .purr): return .bubbles
     case (.crab, .roll): return .scuttle
+    case (.octopus, .meow), (.octopus, .purr): return .bubbles
+    case (.octopus, .roll): return .slither
+    case (.vehicle, .tapLeft), (.vehicle, .tapRight): return .blinker
+    case (.vehicle, .meow):
+      switch self {
+      case .motorbike: return .engine
+      case .truck: return .airhorn
+      case .plane: return .propeller
+      case .helicopter: return .chopper
+      case .boat: return .shiphorn
+      case .submarine: return .sonar
+      default: return .horn
+      }
+    case (.vehicle, .purr), (.vehicle, .roll), (.vehicle, .fall):
+      switch self {
+      case .plane: return effect == .fall ? .fall : .propeller
+      case .helicopter: return effect == .fall ? .fall : .chopper
+      case .boat: return effect == .purr ? .engine : .splash
+      case .submarine: return effect == .fall ? .splash : .bubbles
+      default: return effect == .purr ? .engine : .skid
+      }
     case (.rat, .meow): return self == .capybara ? .whistle : .squeak
     case (.ox, .meow): return .moo
     case (.tiger, .meow): return .roar
@@ -196,6 +224,11 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
     case .unicorn: return CatVoiceSize(pitch: 1.14, body: 1.06)
     case .monkey: return CatVoiceSize(pitch: 1.25, body: 1.12)
     case .boar: return CatVoiceSize(pitch: 0.76, body: 0.86)
+    case .motorbike: return CatVoiceSize(pitch: 1.5)
+    case .vf3: return CatVoiceSize(pitch: 1.3)
+    case .phantom: return CatVoiceSize(pitch: 0.75)
+    case .truck: return CatVoiceSize(pitch: 0.8)
+    case .boat: return CatVoiceSize(pitch: 1.1)
     default: return CatVoiceSize()
     }
   }
@@ -220,8 +253,28 @@ struct CatSavedPattern: Codable, Identifiable, Equatable {
 
 enum CatAccessory: String, CaseIterable, Identifiable, Codable {
   case none, collar, bow, santa, cape
+  case tangerine, duckling, frog, snail, butterfly
+  case sprout, flower, wreath, mushroom, strawberry, egg
+  case strawhat, cap, beanie, party, tophat, wizard, chef, crown, halo
+  case headphones, glasses, sunglasses, scarf
+  case flag, siren, taxi, luggage, surfboard
   var id: String { rawValue }
   var label: String { CatLang.tr("wear.\(rawValue)") }
+
+  /// A tangerine is orange and a duckling yellow: these keep the colours they have in nature.
+  var hasColour: Bool { ![.none, .tangerine, .duckling, .frog, .sprout, .egg, .strawberry, .chef, .halo, .taxi].contains(self) }
+
+  /// What there is to choose from: nothing round the neck of a truck, no taxi sign on a cat.
+  static func choices(for species: CatSpecies) -> [CatAccessory] {
+    allCases.filter { acc in
+      switch acc {
+      case .siren, .taxi, .luggage, .surfboard: return species.family == .vehicle
+      case .collar, .bow, .cape, .scarf, .headphones, .flower, .wreath: return species.family != .vehicle
+      case .glasses, .sunglasses: return species.family != .vehicle && species != .crab
+      default: return true
+      }
+    }
+  }
 }
 
 enum CatPower: String, CaseIterable, Identifiable, Codable {
@@ -259,6 +312,8 @@ enum CatPreviewAct: String, CaseIterable, Identifiable {
   case pawLeft, pawRight, pawBoth, drag, spinFall, purr360, stretch, meow, roll, play
 
   var id: String { rawValue }
+  /// Vehicles have no toys.
+  static func choices(for species: CatSpecies) -> [CatPreviewAct] { allCases.filter { $0 != .play || species.family != .vehicle } }
   func label(for species: CatSpecies) -> String { CatLang.tr("move.\(rawValue)", for: species) }
   var soundEffect: CatSoundEffect? {
     switch self {
@@ -473,6 +528,56 @@ struct CatStyle: Codable, Identifiable, Equatable {
       id: "crab", name: "Crab", species: .crab, pattern: .solid,
       fur: "E4572E", fur2: "FBD9B5", inner: "FBD9B5",
       eye: "3A2A22", pupil: "16110F"
+    ),
+    CatStyle(
+      id: "octopus", name: "Octopus", species: .octopus, pattern: .breed,
+      fur: "E8735A", fur2: "FFD9C2", inner: "F2A0A0",
+      eye: "FFF3DC", pupil: "2A1518", pupilSize: 0.8
+    ),
+    CatStyle(
+      id: "pickup", name: "Pickup", species: .pickup, pattern: .breed,
+      fur: "E3C9A0", fur2: "8C6B4A", inner: "C9CCD2",
+      eye: "FFE9A8", pupil: "6FA3BF"
+    ),
+    CatStyle(
+      id: "vf3", name: "VF3", species: .vf3, pattern: .breed,
+      fur: "ECECE8", fur2: "2F6B62", inner: "A9AEB6",
+      eye: "FFF6DC", pupil: "7C96A6"
+    ),
+    CatStyle(
+      id: "phantom", name: "Phantom VIII", species: .phantom, pattern: .breed,
+      fur: "F0EFEA", fur2: "4B4139", inner: "C6C3C0",
+      eye: "FFF6DC", pupil: "7C93A4"
+    ),
+    CatStyle(
+      id: "motorbike", name: "Motorbike", species: .motorbike, pattern: .breed,
+      fur: "E8622C", fur2: "2E2C34", inner: "C9CCD2",
+      eye: "FFE9A8", pupil: "8FC4DA"
+    ),
+    CatStyle(
+      id: "truck", name: "Truck", species: .truck, pattern: .breed,
+      fur: "3F78B8", fur2: "F2EEE4", inner: "D9503F",
+      eye: "FFE9A8", pupil: "8CC0D8"
+    ),
+    CatStyle(
+      id: "plane", name: "Plane", species: .plane, pattern: .breed,
+      fur: "F7F5F0", fur2: "2FA39B", inner: "C9CCD2",
+      eye: "FFE9A8", pupil: "6FB0CC"
+    ),
+    CatStyle(
+      id: "helicopter", name: "Helicopter", species: .helicopter, pattern: .breed,
+      fur: "DE3B33", fur2: "F8F4EC", inner: "C9CCD2",
+      eye: "FFE9A8", pupil: "76B4D0"
+    ),
+    CatStyle(
+      id: "boat", name: "Motorboat", species: .boat, pattern: .breed,
+      fur: "F8F6F0", fur2: "2C6FA8", inner: "E9DCC4",
+      eye: "FFE9A8", pupil: "83C2DA"
+    ),
+    CatStyle(
+      id: "submarine", name: "Submarine", species: .submarine, pattern: .breed,
+      fur: "F8C62C", fur2: "E8622C", inner: "C9CCD2",
+      eye: "FFE9A8", pupil: "5FA8C8"
     ),
     CatStyle(
       id: "mouse", name: "Mouse", species: .mouse, pattern: .breed,
@@ -728,7 +833,16 @@ struct CatStyle: Codable, Identifiable, Equatable {
     s.ears = Double.random(in: 0.85...1.25)
     s.tail = Double.random(in: 0.75...1.22)
     s.fluff = Double.random(in: 0.9...1.75)
-    s.accessory = [.none, .none, .collar, .bow, .cape].randomElement() ?? .none
+    if species.family == .vehicle {  // clear glass, warm lamps, bright paint
+      s.fur = randHex(h: h, s: .random(in: 0.45...0.85), b: .random(in: 0.72...0.96))
+      s.fur2 = Bool.random() ? "F6F2EA" : "34323A"
+      s.inner = randHex(h: h + 0.5, s: 0.5, b: 0.8)
+      s.eye = "FFE9A8"
+      s.eyeRight = s.eye
+      s.pupil = "7FB4CC"
+    }
+    let things = CatAccessory.choices(for: species)
+    s.accessory = Bool.random() ? .none : things.randomElement() ?? .none
     s.accessoryColor = randHex(h: h + 0.33, s: 0.76, b: 0.88)
     s.accent = s.eye
     s.ensureContrast()

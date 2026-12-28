@@ -58,7 +58,7 @@ func checkInput() {
     ]))
   // Every animal has a style, every sign of the zodiac an animal, and the gallery shows each style once
   precondition(Set(CatStyle.builtins.map(\.species)) == Set(CatSpecies.allCases))
-  precondition(Set(CatStyle.builtins.map(\.species.family)).count == 13)
+  precondition(Set(CatStyle.builtins.map(\.species.family)).count == CatSpecies.Family.allCases.count)
   precondition(Set(CatStyle.builtins.map(\.id)).count == CatStyle.builtins.count)
   precondition(CatStyle.zodiac.map(\.id).sorted() == CatStyle.builtins.map(\.id).sorted())
   m.selectedStyleId = "marmalade"
@@ -255,7 +255,8 @@ func checkInput() {
   let shots: [(String, Int, String)] = [
     ("midnight", 2, "classic"), ("marmalade", 0, "coat-random"), ("scottish", 2, "ears-scottish"),
     ("sphynx", 0, "sphynx"), ("corgi", 0, "corgi"), ("husky", 2, "husky"),
-    ("poodle", 0, "poodle"), ("dachshund", 6, "dachshund"), ("crab", 2, "crab"),
+    ("poodle", 0, "poodle"), ("dachshund", 6, "dachshund"), ("crab", 2, "crab"), ("octopus", 0, "octopus"),
+    ("pickup", 0, "pickup"), ("vf3", 0, "vf3"), ("phantom", 2, "phantom"), ("motorbike", 1, "motorbike-lights"), ("truck", 2, "truck"), ("boat", 3, "boat"), ("capybara", 3, "capybara"),
     ("hamster", 0, "hamster"), ("tiger", 6, "tiger"), ("asiandragon", 2, "asiandragon"), ("peacock", 0, "peacock"),
   ]
   for (id, tab, name) in shots {

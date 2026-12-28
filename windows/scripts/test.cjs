@@ -36,7 +36,7 @@ async function run(ratio) {
   assert.equal(JSON.parse(store.settings).shown, false);
 }
 (async () => {
-  const data = JSON.parse(read('data/animals.json')); assert.equal(data.animals.length, 43);
+  const data = JSON.parse(read('data/animals.json')); assert.equal(data.animals.length, 53);
   for (const a of data.animals) for (const s of Object.values(a.sounds)) assert(read('data/voices/' + s + '.wav').length > 1000, s);
   await run(1); await run(1.5);
   console.log('The Windows page: ' + data.animals.length + ' animals follow the pointer at 100% and 150%'); process.exit(0);

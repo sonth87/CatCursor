@@ -41,7 +41,8 @@ Cat Cursor lives in your menu bar, or in the tray on Windows. Move slowly to tak
 
 <img src="docs/images/animals.png" width="880" alt="Fifteen of the animals, among them a hamster, a buffalo, a tiger, a cat, a dragon, a snake, a unicorn and a crab.">
 
-- **43 looks**: the twelve animals of the zodiac with their relatives, cats, dogs and a crab. Each moves and sounds in its own way.
+- **53 looks**: the twelve animals of the zodiac with their relatives, cats, dogs, a crab, an octopus and nine vehicles. Each moves and sounds in its own way.
+- **Things to wear**: a tangerine, a duckling, hats, glasses, a siren for the roof and more.
 - **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
 - **A studio on the Mac**: change the coat, eyes, ears, tail, accessories and speech bubble, throw a random coat and keep the ones you like.
 

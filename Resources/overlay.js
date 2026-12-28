@@ -98,7 +98,7 @@ function calicoThird(furHex, fur2Hex) {
 }
 
 // ---------------------------------------------------------------- Other animals, ear shapes and coats (critters.js, menagerie.js, companions.js, habits.js)
-const Kit = globalThis.CritterKit || null, Mind = globalThis.CompanionMind || null;
+const Kit = globalThis.CritterKit || null, Mind = globalThis.CompanionMind || null, Wardrobe = globalThis.CatWardrobe || null;
 let kitDepth = false;
 // the species name of every animal with a mind of its own; null for every cat, the Sphynx included
 function critterOf(style) {
@@ -149,16 +149,22 @@ for (const [names, word, ball, food] of [
   ['horse unicorn', 'NEIGH!', 'beach', 'carrot'], ['goat', 'MEEEH!', 'beach', 'grass'], ['sheep', 'BAAA!', 'beach', 'grass'],
   ['monkey chimp', 'OOH OOH!', 'beach', 'banana'], ['gorilla', 'OOH OOH!', 'beach', 'banana'],
   ['chick', 'CHEEP!', 'beach', 'corn'], ['rooster', 'COCK-A-DOODLE!', 'beach', 'corn'], ['hen', 'CLUCK!', 'beach', 'corn'], ['turkey', 'GOBBLE!', 'beach', 'corn'], ['peacock', 'AOWW!', 'beach', 'corn'], ['ostrich', 'BOOM!', 'beach', 'corn'],
+  ['octopus', 'BLOOP!', 'beach', 'fish'],
+  ['pickup', 'BEEP BEEP!', 'beach', 'fish'], ['vf3', 'BEEP!', 'beach', 'fish'], ['phantom', 'TOOOT!', 'beach', 'fish'], ['motorbike', 'VROOM!', 'beach', 'fish'], ['truck', 'HOOONK!', 'beach', 'fish'],
+ ['plane', 'NYOOM!', 'beach', 'fish'], ['helicopter', 'CHOP CHOP!', 'beach', 'fish'], ['boat', 'TOOT!', 'beach', 'fish'], ['submarine', 'PING!', 'beach', 'fish'],
   ['pig', 'OINK!', 'beach', 'apple'], ['boar', 'GRUNT!', 'beach', 'apple'], ['crab', 'CLACK!', 'beach', 'fish'], ['husky', 'AWOOO!', 'tennis', 'bone'],
 ]) for (const n of names.split(' ')) FOLK[n] = { word, ball, food };
+const isVehicle = (species) => Boolean(species && Kit && (Kit.SPECIES[species] || {}).kind === 'vehicle');
 const folkOf = (species) => FOLK[species] || { word: 'WOOF!', ball: 'tennis', food: 'bone' };
 
 // How big a collar, hat and cape have to be, and where they go. null: as for the cat
-let wearing = null;
+let wearing = null, activeWear = null; // activeWear: what the animal being drawn has on its head
 function wearOf(style, sk) {
   const B = Kit.specOf(style); if (B.kind === 'dog' || B.kind === 'cat' || B.kind === 'crab') return null;
   const w = { hat: B.skull[0] / 26, crown: B.skull[1] * clamp(Number(style.head) || 1, 0.75, 1.35), chub: clamp(Number(style.chub) || 1, 0.6, 1.4) };
+  if (B.kind === 'vehicle') return { hat: 0.86 / clamp(Number(style.head) || 1, 0.75, 1.35), crown: 1, chub: 1 }; // it stands on the roof
   if (B.kind === 'bird') Object.assign(w, { at: 0.72, R: B.neck[1] * 1.18 + 1.6, cape: B.body[0] / 15 });
+  else if (B.kind === 'soft') Object.assign(w, { at: 0.12, R: B.skull[0] * 0.62, cape: 0.8 });
   else if (B.kind === 'serpent') Object.assign(w, { nodes: sk.nodes, R: B.thick * w.chub * 1.1, cape: 0.62 });
   else Object.assign(w, { at: 0.42, R: 13 * Math.max(0.86, (B.neck || 1) * 1.02) * (B.wool ? 1.2 : 1), cape: (B.body || 1) * (B.wool ? 1.42 : 1.05) });
   return w;
@@ -173,8 +179,8 @@ function drawCritter(targetCtx, rawPose, opts, style, ex) {
   const plain = !word || word === 'MEOW!' || word === 'MEOW', own = says > 0.01 && (species || !plain);
   if (own) pose.fx = Object.assign({}, pose.fx, { meow: 0 });
   const text = plain && species ? folkOf(species).word : word;
-  const wears = Boolean(style.accessory && style.accessory !== 'none'), dress = species === 'crab' && style.accessory !== 'santa' ? drawCrabWear : draw3DAccessory, speed = ex.speedMag || 0;
-  kitDepth = true;
+  const wears = Boolean(style.accessory && style.accessory !== 'none'), dress = species === 'crab' && ['collar', 'bow', 'cape', 'scarf'].includes(style.accessory) ? drawCrabWear : draw3DAccessory, speed = ex.speedMag || 0;
+  kitDepth = true; activeWear = style.accessory;
   const fitted = (c, sk, pass) => { wearing = wearOf(style, sk); try { dress(c, sk, pose, style, speed, pass); } finally { wearing = null; } };
   try {
     return Kit.draw(targetCtx, pose, opts, style, {
@@ -185,7 +191,7 @@ function drawCritter(targetCtx, rawPose, opts, style, ex) {
         if (own) drawCustomSpeechBubble(c, sk, says, loud, text);
       },
     });
-  } finally { kitDepth = false; }
+  } finally { kitDepth = false; activeWear = null; }
 }
 
 function setStyle(style) {
@@ -967,11 +973,36 @@ function draw3DNeckBand(c, frame, colorHex, darkHex, lineW, pass) {
   strokeRuns(colorHex, lineW);
 }
 
+// Fruit, friends, hats and glasses come from wardrobe.js; it only has to know the head they go on
+function drawFromWardrobe(c, sk, pose, style, speedMag, pass) {
+  const B = Kit && Kit.handles(style) ? Kit.specOf(style) : null, h = clamp(Number(style.head) || 1, 0.75, 1.35), D = CatRig.DIM, A = sk.headAxes;
+  const car = B && B.kind === 'vehicle', skull = car ? [22, 0, 18] : wearing ? B.skull.map((v) => v * h) : B && B.kind === 'crab' ? [22, D.skull[1], 18] : D.skull;
+  const eye = B && B.eye ? { az: B.eye.az, el: B.eye.el, r: B.eye.r * (Number(style.eyeSize) || 1) } : { az: D.eyeAz || BASE_DIM.eyeAz, el: D.eyeEl || BASE_DIM.eyeEl, r: (D.eyeR || 5.6) };
+  Wardrobe.draw(c, style.accessory, { O: sk.head, X: A.x, Y: A.y, Z: A.z, skull, eye, col: normHex(style.accessoryColor, '#D8392F'), t: performance.now() / 1000, speed: speedMag, depth: sampleCatDepth,
+    edge: { colour: normHex(style.outline, '#F6F6F3'), width: style.outlineWidth == null ? 1 : clamp(Number(style.outlineWidth), 0, 2.2) } }, pass);
+}
+
+// A scarf: a thick band round the neck and two ends that swing
+function drawScarf(c, sk, pose, style, speedMag, pass) {
+  const f = getNeck3DFrame(sk, pose), col = normHex(style.accessoryColor, '#D8392F'), dark = shadeHex(col, -0.34), pale = mixHex(col, '#FFFFFF', 0.55), t = performance.now() / 1000, lively = Math.min(1, (speedMag || 0) / 260), k = f.k;
+  const away = V3(-f.E_fwd.x, 0, -f.E_fwd.z), from = add3(add3(f.C, f.E_fwd, f.R * 0.8), f.E_left, f.R * 0.62);
+  for (const [i, long] of [[0, 21], [1, 16]].map(([i, l]) => [i, Math.min(l, Math.max(6, (from.y - 6) / k))])) {
+    const pts = []; for (let n = 0; n <= 6; n++) { const u = n / 6; pts.push(add3(add3(add3(from, V3(0, -1, 0), long * k * u * (1 - 0.55 * lively)), away, 26 * k * u * lively), f.E_left, (3 * i + 2.2 * u + Math.sin(t * (2 + 9 * lively) - u * 3 + i) * (0.8 + 3 * lively) * u) * k)); }
+    const q = pts.map((p) => CatRig.project(p)), m = q[3]; if ((m.depth >= sampleCatDepth(m.x, m.y) - 3) !== (pass === 'front')) continue;
+    c.lineCap = 'butt'; c.lineJoin = 'round';
+    for (const [w, ink] of [[9.4 * k, dark], [7.4 * k, col]]) { c.strokeStyle = ink; c.lineWidth = w; c.beginPath(); q.forEach((p, n) => (n ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke(); }
+    c.strokeStyle = pale; for (const n of [4, 5]) { const a = q[n], b = q[n + 1]; c.lineWidth = 7.4 * k; c.beginPath(); c.moveTo(mix(a.x, b.x, 0.25), mix(a.y, b.y, 0.25)); c.lineTo(mix(a.x, b.x, 0.62), mix(a.y, b.y, 0.62)); c.stroke(); }
+  }
+  c.lineCap = 'round'; draw3DNeckBand(c, f, col, dark, 8.4 * k, pass);
+}
+
 // Draws any accessory ('santa' | 'collar' | 'bow' | 'cape') in TRUE 3D with 'behind' and 'front' Z-tested passes!
 function draw3DAccessory(c, sk, pose, style, speedMag, pass) {
   if (!style || !sk) return;
   const acc = style.accessory || 'none';
   if (acc === 'none') return;
+  if (Wardrobe && Wardrobe.has(acc)) { drawFromWardrobe(c, sk, pose, style, speedMag, pass); return; }
+  if (acc === 'scarf') { c.save(); drawScarf(c, sk, pose, style, speedMag, pass); c.restore(); return; }
   const accCol = normHex(style.accessoryColor, '#D8392F');
   const accDark = shadeHex(accCol, -0.34);
   const accHi = shadeHex(accCol, 0.22);
@@ -1303,7 +1334,7 @@ function drawCustomSpeechBubble(c, sk, meowStrength, loud, wordText) {
   const textW = Math.max(28 * s, c.measureText(word).width);
   const w = textW / 2 + 11 * s, h = 13.5 * s;
   const x = clamp(hd.x + fw * 24, -180 + w, 180 - w);
-  const y = hd.y - 54;
+  const y = hd.y - 54 - (Wardrobe && activeWear ? Wardrobe.tall(activeWear) : 0);
 
   const drawPill = (cx, cy, rx, ry, lw) => {
     c.fillStyle = '#FFFFFF';
@@ -1746,7 +1777,7 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     if (action) { cat.trigger(action); if (action !== 'meow') { idleTimer = 0; lastKeepAwakeAt = -10; } }
   }
 
-  const cfgToy = activeStyle ? (activeConfig.idleToy || 'none') : 'none';
+  const cfgToy = activeStyle && !isVehicle(species) ? (activeConfig.idleToy || 'none') : 'none'; // engines do not play
   const prevState = catFrame ? catFrame.state : 'idle';
   const busyReaction = prevState.startsWith('paw') || prevState === 'roll' || prevState === 'spinFall' || prevState === 'purr360' || prevState === 'loading' || prevState === 'meow';
 
@@ -1927,7 +1958,7 @@ function stageStep(forcedDt) {
   const act = stageState.act, critter = critterOf(activeStyle);
   const heading = stageState.heading + (critter === 'crab' ? 0.6 : 0); // the crab is at its best seen from the front
   let pose, toyName = null, toySpot = null;
-  if (act === 'play') {
+  if (act === 'play' && !isVehicle(critter)) {
     toyName = stageState.toy === 'none' ? 'yarn' : stageState.toy;
     const played = critter ? Mind.play(critter, heading, toyName, stageState.t) : buildAwakePlayPoseAndSpot(heading, toyName, stageState.t);
     pose = played.pose;
@@ -2022,6 +2053,7 @@ function startStageLoop() {
 let thumbCanvas = null, thumbCtx = null;
 // where an animal stands in its picture and how large, measured so that horns, tails and wheels all fit: [x, y, scale]
 const FIT = {
+  pickup: [0.5, 0.69, 0.94], vf3: [0.5, 0.71, 1.06], phantom: [0.5, 0.66, 0.78], motorbike: [0.5, 0.69, 1.02], truck: [0.51, 0.7, 0.84], plane: [0.52, 0.65, 0.8], helicopter: [0.5, 0.76, 0.82], boat: [0.5, 0.64, 0.84], submarine: [0.53, 0.78, 0.88], octopus: [0.5, 0.7, 0.86],
   crab: [0.5, 0.68, 0.94], dachshund: [0.42, 0.72, 0.84], corgi: [0.47, 0.75, 0.98], husky: [0.47, 0.77, 0.9], poodle: [0.5, 0.78, 0.94], sphynx: [0.51, 0.78, 0.94],
   capybara: [0.57, 0.71, 1.1], hamster: [0.55, 0.69, 1.12], mouse: [0.41, 0.77, 1.02], buffalo: [0.48, 0.83, 1.05], cow: [0.48, 0.78, 1.08], dairycow: [0.48, 0.75, 1.08], gaur: [0.49, 0.78, 1.08], yak: [0.48, 0.79, 1.08],
   tiger: [0.48, 0.86, 1.05], panther: [0.48, 0.86, 1.05], cheetah: [0.47, 0.86, 0.98], jaguar: [0.5, 0.82, 1.08], leopard: [0.47, 0.86, 0.98], lion: [0.47, 0.86, 1], eurodragon: [0.45, 0.86, 0.94],
@@ -2030,9 +2062,9 @@ const FIT = {
 };
 function portraitPose(style, critter) {
   if (!critter) return turnPose(CatClips.clips.idle.pose(0.12), -0.76);
-  const kind = Kit.kindOf(style), show = critter === 'peacock' || critter === 'turkey', act = kind === 'crab' || kind === 'bird' && !show || critter === 'snake' ? 'idle' : show ? 'show' : critter === 'asiandragon' ? 'sit' : 'walk', pose = clipFor(style, act).pose(show ? 0.5 : act === 'walk' || kind === 'crab' ? 0.05 : 0.012);
+  const kind = Kit.kindOf(style), show = critter === 'peacock' || critter === 'turkey', act = kind === 'crab' || kind === 'soft' || kind === 'vehicle' || kind === 'bird' && !show || critter === 'snake' ? 'idle' : show ? 'show' : critter === 'asiandragon' ? 'sit' : 'walk', pose = clipFor(style, act).pose(show ? 0.5 : act === 'walk' || kind === 'crab' ? 0.05 : 0.012);
   if (show) pose.root.yaw = 0;
-  return turnPose(pose, kind === 'crab' ? -0.16 : -0.76);
+  return turnPose(pose, kind === 'crab' ? -0.16 : kind === 'soft' ? -0.5 : kind === 'vehicle' ? -0.86 : -0.76);
 }
 function renderThumbnail(style, sidePx) {
   const px = Math.max(48, Math.min(256, Number(sidePx) || 136));
@@ -2105,6 +2137,16 @@ function renderStatusHeadIcon(style, sidePx) {
     return thumbCanvas.toDataURL('image/png');
   }
   const kind = critterOf(style) ? Kit.kindOf(style) : 'cat';
+  if (kind === 'vehicle') { // the whole of it
+    const q = turnPose(clipFor(style, 'idle').pose(0.012), -0.86), k = px / 128; q.veh.smoke = q.veh.lamp = 0;
+    drawStyledCat(thumbCtx, q, { x: px * 0.5, y: px * 0.72, scale: k, shadow: false, fx: false }, style);
+    return thumbCanvas.toDataURL('image/png');
+  }
+  if (kind === 'soft') { // all head already
+    const q = turnPose(clipFor(style, 'idle').pose(0.012), -0.3), k = px / 88, h = CatRig.project(Kit.solve(q, style).head);
+    drawStyledCat(thumbCtx, q, { x: px * 0.5 - h.x * k, y: px * 0.5 - h.y * k, scale: k, shadow: false, fx: false }, style);
+    return thumbCanvas.toDataURL('image/png');
+  }
   if (kind === 'serpent' || kind === 'bird') { // the long ones curled up whole, birds down to the shoulders
     const long = kind === 'serpent', q = turnPose(clipFor(style, long ? 'sit' : 'idle').pose(0.012), long ? -0.3 : -0.5), hs = clamp(Number(style.head) || 1, 0.8, 1.25);
     if (long) q.serp.cloud = 0; else { q.bird.hyaw = q.bird.hroll = q.bird.hpitch = 0; }

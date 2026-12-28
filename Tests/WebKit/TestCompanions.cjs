@@ -1,7 +1,7 @@
 // Every animal but the classic cat, ear shapes and random coats: node Tests/WebKit/TestCompanions.cjs
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('node:assert/strict');
 for (const f of ['pose', 'rig', 'clips', 'controller']) require(path.resolve('ThirdParty/CatCursor', f + '.js'));
-for (const f of ['critters', 'menagerie', 'companions', 'habits']) require(path.resolve('Resources', f + '.js'));
+for (const f of ['critters', 'menagerie', 'companions', 'octopus', 'habits', 'wardrobe', 'vehicles', 'drive']) require(path.resolve('Resources', f + '.js'));
 
 let t = 0;
 const ctx = { scale() {}, clearRect() {} };
@@ -12,7 +12,7 @@ vm.runInNewContext(fs.readFileSync('Resources/overlay.js', 'utf8') + ';Object.as
 
 const base = { pattern: 'solid', fur: 'E0944A', fur2: 'FFFAF2', inner: 'F3C3A8', eye: '5A3418', pupil: '1A0F0A', chub: 1, head: 1, ears: 1, tail: 1, fluff: 1, accessory: 'none', power: 'none' };
 const all = Object.keys(CritterKit.SPECIES).filter((s) => CritterKit.kindOf({ species: s }) !== 'cat');
-assert.equal(all.length, 5 + 32);
+assert.equal(all.length, 5 + 32 + 1 + 9);
 const finite = (o, at) => { for (const k in o) { if (typeof o[k] === 'number') assert(Number.isFinite(o[k]), `${at}.${k} is ${o[k]}`); else if (o[k] && typeof o[k] === 'object') finite(o[k], at + '.' + k); } };
 const step = (x, y, o = {}) => { t += o.ms || 1000 / 60; return box.paint(x, y, o.hit || 0, !!o.reset, false, o.scale || 1, 0, !!o.drag, 0, o.scroll || 0, o.action || '', o.edge || 0); };
 
@@ -45,7 +45,7 @@ for (const species of all) {
   // toys, no naps
   box.setConfig({ allowNaps: false, idleToy: 'yarn' }); let played = 0; const seen = new Set();
   for (let i = 0; i < 90 * 30; i++) { const s = step(700, 700, { ms: 1000 / 30, reset: i === 0 }); finite(frame.pose, species); if (s === 'play') played++; else if (i > 66 * 30) seen.add(s); }
-  assert(played > 1700, species + ' should play for a minute'); assert(!seen.has('sleep') && !seen.has('lieDown'), species + ' must not nap when naps are off');
+  if (CritterKit.SPECIES[species] && CritterKit.SPECIES[species].kind === 'vehicle') assert.equal(played, 0, species + ' has no toys'); else assert(played > 1700, species + ' should play for a minute'); assert(!seen.has('sleep') && !seen.has('lieDown'), species + ' must not nap when naps are off');
 }
 console.log('Every act, reaction, carry and toy of', all.join(', '), 'passed');
 
@@ -159,3 +159,23 @@ console.log('The peacock opens its wheel when it stops or strolls');
   assert.equal(run('cat', circle(100, 2), 4, { drag: true }), null, 'nor should being carried');
   console.log(`Circles make them dizzy after ${soonest.toFixed(1)} to ${slowest.toFixed(1)} turns (${n} ways), ordinary movement does not`);
 }
+
+// Vehicles roll the way they point: with the pointer going up and down beside them, the axle that does not steer never moves sideways, and they still get there
+for (const [species, back] of [['pickup', 0.6], ['vf3', 0.66], ['phantom', 0.57], ['motorbike', 0.6], ['truck', 0.65], ['plane', 0.3], ['boat', 0.5], ['helicopter', -0.1], ['submarine', 0.1]]) {
+  const m = CompanionMind.create({ species, x: 0, y: 0, scale: 1, heading: -Math.PI / 2 }), D = CritterKit.SPECIES[species].D, S = Math.sin(CatRig.ELEVATION); m.setNaps(false); let was = null, slip = 0, rolled = 0, f;
+  for (let i = 0; i < 600; i++) {
+    m.pointerMove(0, i < 420 ? -90 * Math.sin(i / 30) * S : -90 * Math.sin(14) * S, i * 1000 / 60); f = m.update(1 / 60, i * 1000 / 60);
+    const x = f.x - back * D * Math.sin(f.yaw), z = f.y / S - back * D * Math.cos(f.yaw); if (was) { const dx = x - was.x, dz = z - was.z, a = was.yaw + CompanionMind.tools.wrap(f.yaw - was.yaw) / 2; slip += Math.abs(dx * Math.cos(a) - dz * Math.sin(a)); rolled += Math.abs(dx * Math.sin(a) + dz * Math.cos(a)); } was = { x, z, yaw: f.yaw };
+  }
+  assert(rolled > 200 && slip < rolled * 0.03, `${species} slides sideways: ${slip.toFixed(0)} of ${rolled.toFixed(0)}`);
+  assert(Math.hypot(f.x + D * Math.sin(f.yaw), f.y / S + D * Math.cos(f.yaw) + 90 * Math.sin(14)) < 32, species + ' does not reach the pointer');
+}
+console.log('Vehicles steer and never slide sideways');
+
+// ... and evenly: no jerks when the pointer runs off, however unevenly the hand moves
+for (const species of CatVehicles.names) {
+  const m = CompanionMind.create({ species, x: 0, y: 0, scale: 1, heading: Math.PI / 2 }); m.setNaps(false); let seed = 7, x = 0, p = null, was = null, sum = 0, n = 0; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 400; i++) { x += 1300 / 60 * (0.6 + 0.8 * rnd()); m.pointerMove(Math.round(x), Math.round(60 * Math.sin(x / 260)), i * 1000 / 60); const f = m.update(1 / 60, i * 1000 / 60); if (p && i > 80) { const v = [f.x - p[0], f.y - p[1]]; if (was) { sum += Math.hypot(v[0] - was[0], v[1] - was[1]); n++; } was = v; } p = [f.x, f.y]; }
+  assert(sum / n < 2.4, `${species} jerks: ${(sum / n).toFixed(2)} px from frame to frame`);
+}
+console.log('Vehicles run evenly behind a fast pointer');
