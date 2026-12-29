@@ -25,6 +25,6 @@ That makes **54 looks**, with **7 paw effects**, random coats you can keep and a
 
 The Windows version was built and its page tested automatically, but it has hardly been tried on real computers. Please [report what goes wrong](https://github.com/sonth87/CatCursor/issues).
 
-[Installation](https://github.com/sonth87/CatCursor#getting-started) · [中文安装指南](https://github.com/sonth87/CatCursor/blob/main/README.zh-CN.md#安装) · [Hướng dẫn tiếng Việt](https://github.com/sonth87/CatCursor/blob/main/README.vi.md#cài-đặt)
+[Installation](https://github.com/sonth87/CatCursor#getting-started) · [Hướng dẫn tiếng Việt](https://github.com/sonth87/CatCursor/blob/main/README.vi.md#cài-đặt) · [中文安装指南](https://github.com/sonth87/CatCursor/blob/main/README.zh-CN.md#安装)
 
 The idea, the original cats and their animation engine are by [@bitan_builds](https://x.com/bitan_builds). The cats and the engine are not covered by the MIT license: [credits and notices](https://github.com/sonth87/CatCursor/blob/main/THIRD_PARTY_NOTICES.md).
