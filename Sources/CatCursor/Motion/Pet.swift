@@ -152,7 +152,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
   }
 
   /// One tick. `inFront`: no other animal lies over it where the pointer is. `others`: what the pages of the others have told.
-  func update(_ scene: RoamScene, inFront: Bool, others: [String]) {
+  func update(_ scene: RoamScene, inFront: Bool, others: [String], temper: CatTemper? = nil) {
     guard ready else { return }
     pointer = scene.pointer
     mayBeHeld = !scene.near
@@ -190,7 +190,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
     let struck = hit
     let script =
       "\(pendingSetup(naps: scene.naps, toy: scene.toy))CatRoam.step(\(p.x),\(p.y),\(touch),\(corner.x),\(corner.y),\(far.x),\(far.y),\(scene.scale),'\(action)',"
-      + "{id:\(number),near:\(scene.near),hit:\(hit)\(scene.things),others:[\(others.joined(separator: ","))]})"
+      + "{id:\(number),temper:'\(temper?.rawValue ?? "")',near:\(scene.near),hit:\(hit)\(scene.things),others:[\(others.joined(separator: ","))]})"
     patted = false
     hit = 0
     action = ""

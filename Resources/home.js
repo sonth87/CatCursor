@@ -1,14 +1,16 @@
 'use strict';
-/* CatHome: what stands about on the desktop for an animal that lives there: a house to sleep in and a post to scratch.
- *   CatHome.draw(ctx, kind, accent)       in cat units; 0, 0 is where it stands: the middle of the doorstep, the foot of the pole
+/* CatHome: what stands about on the desktop for an animal that lives there: a house to sleep in, a box to hide in and a post to scratch.
+ *   CatHome.draw(ctx, kind, accent)       in cat units; 0, 0 is where it stands: the middle of the doorstep, of the front of the box, the foot of the pole
  *   CatHome.door(ctx, x, y, scale)        the way in, as a path: whoever is inside is seen through it
+ *   CatHome.mouth(ctx, x, y, scale)       the same for the box: everything above its front edge
  *   renderHome(kind, scale, accent)       a picture for the desktop and where in it the foot is: [png, width, height, x, y] in px */
 (function (g) {
   const E = g.CatRig.ELEVATION, SE = Math.sin(E), TAU = Math.PI * 2;
   /* box: left, top, right, bottom of the picture. floor: how far it takes up the floor, to the sides, to the back and to the
-     front of its foot: nobody walks through it. bed: where to lie, behind the doorstep and above the floor. reach: how far from the pole to stand */
+     front of its foot: nobody walks through it. bed: where to lie, behind the doorstep and above the floor. rim: how high the box is. reach: how far from the pole to stand */
   const KINDS = {
     house: { box: [-92, -160, 92, 18], floor: [74, 96, 0], bed: { z: -46, y: 5 } },
+    carton: { box: [-86, -92, 86, 14], floor: [46, 62, 0], bed: { z: -29, y: 3 }, rim: 27 },
     post: { box: [-52, -132, 52, 22], floor: [38, 30, 26], reach: 40 },
   };
   const FELT = '#E8DAC4', SEAM = '#B79D7C', ROPE = '#E6CB98', TWINE = '#B9925C', PALE = '#FAFAF7';
@@ -61,8 +63,28 @@
     cut(c, top, dark, shadeHex(accent, -0.45)); oval(c, 0, -116, 27, 9.5); c.fillStyle = accent; c.fill(); oval(c, 0, -117, 18, 5.4); c.fillStyle = pale; c.globalAlpha = 0.5; c.fill(); c.globalAlpha = 1;
   }
 
-  const draw = (c, kind, accent) => { c.save(); (kind === 'house' ? house : post)(c, normHex(accent, '#C23A54')); c.restore(); };
-  g.CatHome = { KINDS, SE, draw, door };
+  // An open cardboard box. px on the screen: y up is height * CE, further back is depth * SE
+  const CE = Math.cos(E), CARD = '#C99A62', W = 47, H = KINDS.carton.rim, D = 58, at = (x, h, z) => [x, z * SE - h * CE];
+  function carton(c, accent) {
+    const poly = (...p) => () => { c.beginPath(); p.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.closePath(); }, edge = '#8A6236';
+    const wall = poly(at(-W, 0, 0), at(W, 0, 0), at(W, H, 0), at(-W, H, 0)), back = poly(at(-W, H, -D), at(W, H, -D), at(W, 0, -D), at(-W, 0, -D));
+    const left = poly(at(-W, H, 0), at(-W, H, -D), at(-W, 0, -D), at(-W, 0, 0)), right = poly(at(W, H, 0), at(W, H, -D), at(W, 0, -D), at(W, 0, 0)), floor = poly(at(-W, 0, 0), at(W, 0, 0), at(W, 0, -D), at(-W, 0, -D));
+    // the four flaps, bent outwards; the front one hangs down
+    const flapB = poly(at(-W + 1, H, -D), at(W - 1, H, -D), at(W - 6, H + 20, -D - 9), at(-W + 7, H + 21, -D - 9)), flapL = poly(at(-W, H, -1), at(-W, H, -D + 1), at(-W - 27, H + 4, -D + 7), at(-W - 28, H + 1, -7)), flapR = poly(at(W, H, -1), at(W, H, -D + 1), at(W + 25, H + 8, -D + 5), at(W + 27, H + 5, -8)), flapF = poly(at(-W + 1, H, 0), at(W - 1, H, 0), at(W - 5, H - 15, 7), at(-W + 6, H - 14, 7));
+    c.fillStyle = 'rgba(0,0,0,0.17)'; oval(c, 4, -D * SE / 2 + 3, 60, 17); c.fill();
+    for (const f of [flapB, flapL, flapR, back, left, right, wall, flapF]) halo(c, f);
+    cut(c, flapB, shadeHex(CARD, 0.1), edge); cut(c, back, shadeHex(CARD, -0.22), edge); cut(c, left, shadeHex(CARD, -0.32), edge); cut(c, right, shadeHex(CARD, -0.14), edge);
+    c.save(); floor(); c.clip(); c.fillStyle = shadeHex(CARD, -0.42); c.fill(); oval(c, 0, at(0, 2, -D / 2)[1], 43, 10); c.fillStyle = shadeHex(accent, -0.3); c.fill(); oval(c, 0, at(0, 4, -D / 2)[1], 42, 9.4); c.fillStyle = accent; c.fill(); c.restore();
+    cut(c, flapL, shadeHex(CARD, 0.05), edge); cut(c, flapR, shadeHex(CARD, 0.14), edge);
+    cut(c, wall, CARD, edge); // the front, taped up, and a paw print on the flap
+    c.save(); wall(); c.clip(); c.fillStyle = 'rgba(90,56,20,0.10)'; c.fillRect(20, -40, 40, 60); c.fillStyle = 'rgba(255,240,205,0.55)'; c.fillRect(-7, -30, 14, 40); c.restore();
+    cut(c, flapF, shadeHex(CARD, 0.18), edge); c.fillStyle = shadeHex(CARD, -0.3);
+    const px = 25, py = -16.4; oval(c, px, py + 1.5, 3.7, 2.7); c.fill(); for (const [x, y] of [[-4.5, -1.1], [-1.6, -3.4], [1.7, -3.4], [4.6, -1.1]]) { oval(c, px + x, py + y, 1.3, 1.5); c.fill(); }
+  }
+  function mouth(c, x, y, k) { const [l, b] = at(-W, H, 0), [r] = at(W, H, 0); c.beginPath(); c.rect(x + (l - 90) * k, y + (b - 190) * k, (r - l + 180) * k, 190 * k); }
+
+  const draw = (c, kind, accent) => { c.save(); ({ house, carton, post })[kind](c, normHex(accent, '#C23A54')); c.restore(); };
+  g.CatHome = { KINDS, SE, draw, door, mouth };
   // for a button: the whole of it, square
   g.renderHomeIcon = (px, kind, accent) => {
     const [l, t, r, b] = KINDS[kind].box, k = px * 2 / Math.max(r - l, b - t), out = document.createElement('canvas'), c = out.getContext('2d');

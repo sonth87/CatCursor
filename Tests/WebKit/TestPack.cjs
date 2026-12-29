@@ -15,16 +15,16 @@ function page(id, number) { // one animal
 }
 const task = (p) => (p.S.task ? p.S.task.name : ''), gap = (a, b) => Math.hypot(a.at[0] - b.at[0], (a.at[1] - b.at[1]) / 0.3746);
 /* A frame of all of them. more: ball, house, post, near as for one; hold: { page: [x, y] } who is in the hand; skip: whose page is late */
-function frame(pack, { pointer = [20, 20], more = {}, hold = null, skip = null } = {}) {
+function frame(pack, { pointer = [20, 20], more = {}, hold = null, skip = null, temper = () => '' } = {}) {
   clock += 1000 / 60;
   for (const p of pack) {
     p.ticks = (p.ticks || 0) + 1; const mine = hold && hold.page === p; // drawn as often as it has asked for, as the app does
     if (skip && skip(p) || !mine && p.ticks % (p.pace || 1)) { p.late = (p.late || 0) + 1; continue; } const gone = Math.min(3, 1 + (p.late || 0)); p.late = 0; const others = pack.filter((q) => q !== p && q.card).map((q) => JSON.parse(q.card)), held = hold && hold.page === p, [x, y] = held ? hold.at : pointer;
-    const r = p.box.CatRoam.step(L + x, T + y, held ? 1 : 0, L, T, L + W, T + H, 1, '', { ...more, id: p.number, others }); assert.equal(r.length, 21); for (const v of r) assert(typeof v === 'string' || Number.isFinite(v), 'a number got lost: ' + r);
+    const r = p.box.CatRoam.step(L + x, T + y, held ? 1 : 0, L, T, L + W, T + H, 1, '', { ...more, id: p.number, temper: temper(p), others }); assert.equal(r.length, 21); for (const v of r) assert(typeof v === 'string' || Number.isFinite(v), 'a number got lost: ' + r);
     const d = p.run('shown'), mid = r[7] ? [x + r[1], y + r[2]] : [r[1] - L, r[2] - T], at = [mid[0] + d.dx, mid[1] + d.dy]; p.moved = p.at ? Math.hypot(at[0] - p.at[0], at[1] - p.at[1]) / gone : 0; Object.assign(p, { at, pace: r[8], card: r[20], state: r[0], kick: [r[18], r[19]], mode: p.S.mode });
     p.story = [...(p.story || []).slice(-11), `${p.S.task ? p.S.task.name + ' ' + (p.S.task.k || '') : '-'} + ${p.S.plan.map((q) => q.name)} | ${p.state} at ${at.map(Math.round)} lure ${Math.round(p.S.H.x - L)},${Math.round(p.S.H.y - T)} pace ${Math.round(p.S.pace)} yaw ${p.S.yaw.toFixed(2)} off ${p.S.o.x.toFixed(1)},${p.S.o.y.toFixed(1)} moved ${p.moved.toFixed(1)}`];
-    // it may dart off, but not from one frame to the next
-    if (p.mode === 'foot') { assert(at[0] > -2 && at[0] < W + 2 && at[1] > -2 && at[1] < H + 2, `${p.id} left the screen: ${at}`); assert(p.moved < 20 && p.moved - (p.went || 0) < 11.5, `${p.id} jumped ${p.moved.toFixed(1)} while busy with ${task(p)}\n${p.story.join('\n')}\n`); }
+    // it may dart off, but not from one frame to the next, and swing a few px wide of the edge in a turn
+    if (p.mode === 'foot') { assert(at[0] > -8 && at[0] < W + 8 && at[1] > -8 && at[1] < H + 8, `${p.id} left the screen: ${at}`); assert(p.moved < 20 && p.moved - (p.went || 0) < 11.5, `${p.id} jumped ${p.moved.toFixed(1)} while busy with ${task(p)}\n${p.story.join('\n')}\n`); }
     p.went = p.mode === 'foot' ? p.moved : 99;
   }
 }
@@ -89,6 +89,32 @@ if (MINUTES) {
     const at = pack.filter((p) => task(p) === 'scratch'); for (const p of at) clawed[p.id] = 1; if (at.length > 1 && Math.sign(at[0].at[0] - 1000) === Math.sign(at[1].at[0] - 1000)) crowd++;
   }
   console.log('slept in the house', Object.keys(slept).join(), '| at the post', Object.keys(clawed).join(), `| two in the house ${two}, on one side of the post ${crowd}`); assert(Object.keys(slept).length > 0 && Object.keys(clawed).length > 1); assert(two < 5, 'two in one house'); assert(crowd < 30, 'both on one side of the post');
+}
+
+// ---- one box for all: over its front and out again, one at a time, whoever is in it
+{
+  const pack = ['marmalade', 'siamese', 'husky'].map(page), more = { carton: [L + 700, T + 500] }, seen = new Set(), used = {}; let two = 0;
+  for (let i = 0; i < 12 * 3600; i++) {
+    if (i % 5400 === 0) for (const p of pack) p.S.energy = 0.15; frame(pack, { more, temper: (p) => ['shy', 'curious', 'shy'][p.number] });
+    const inside = pack.filter((p) => task(p) === 'den' && !['in', 'off'].includes(p.S.task.k)); if (inside.length > 1) two++;
+    for (const p of inside) { used[p.id] = 1; seen.add(p.S.task.k); if (p.S.task.k === 'stay' && p.S.task.t > 1) { assert(Math.abs(p.at[0] - 700) < 3 && p.at[1] < 500, 'not in the box: ' + p.at); assert(p.run('lens.clip !== null'), 'seen through its front'); } }
+    for (const p of pack) if (task(p) !== 'den') assert(!p.run('lens.clip'), 'still cut off by the box');
+  }
+  assert.deepEqual([...seen].sort(), ['hop', 'stay', 'turn', 'up']); assert(!used.husky, 'a box is for cats'); assert(two < 5, 'two in one box'); console.log('in and out of the box', Object.keys(used).join());
+}
+
+// ---- six tempers: each lives as it is like, among others and with everything there is, and the temper may change at any moment
+{
+  const names = ['lazy', 'playful', 'curious', 'shy', 'sweet', 'grumpy'], more = { carton: [L + 1180, T + 700], house: [L + 300, T + 760] }, life = Object.fromEntries(names.map((n) => [n, { asleep: 0, walked: 0, game: 0, hid: 0, blink: 0, flat: 0 }]));
+  for (let round = 0; round < 2; round++) for (const n of names) {
+    const pack = ['marmalade', 'siamese', 'husky'].map(page), [p] = pack, mine = life[n];
+    for (let i = 0; i < 8 * 3600; i++) { frame(pack, { more, temper: (q) => (q === p ? n : '') }); const k = task(p); mine.asleep += /^sleep/.test(p.state); mine.walked += p.moved; mine.game += ['tag', 'spar', 'stalk', 'pounce'].includes(k); mine.hid += k === 'den' && p.state !== 'sleep'; mine.blink += p.S.wink !== null; mine.flat += p.S.M.ears > 0.5; }
+  }
+  const by = (k) => names.slice().sort((a, b) => life[b][k] - life[a][k]), order = Object.fromEntries(['asleep', 'walked', 'game', 'hid', 'blink', 'flat'].map((k) => [k, by(k)]));
+  console.log('tempers', Object.entries(order).map(([k, v]) => `${k}: ${v.map((n) => `${n} ${Math.round(life[n][k] / (k === 'walked' ? 1000 : 60))}`).join(' ')}`).join('\n        '));
+  assert(order.asleep.indexOf('lazy') < 2, 'the lazy one is up all day'); assert(life.lazy.walked < life.playful.walked * 0.6 && life.lazy.walked < life.curious.walked * 0.7, 'the lazy one is all over the place');
+  assert(order.game.indexOf('playful') < 2, 'the playful one does not play'); assert(life.playful.game > 2 * life.grumpy.game, 'the grumpy one plays along'); assert.equal(order.flat[0], 'grumpy'); assert.equal(life.grumpy.blink, 0); assert(order.blink.indexOf('sweet') < 2, 'the sweet one does not blink');
+  const pack = ['marmalade', 'husky', 'snake', 'crab', 'truck', 'siamese'].map(page); let held = null; for (let i = 0; i < 10 * 3600; i++) { if (i % 900 === 0) held = pack[(i / 900) % pack.length]; const at = i % 900 < 240 && held.at ? [Math.min(W - 80, Math.max(80, held.at[0] + (i % 900 ? 3 : 0))), Math.min(H - 80, Math.max(170, held.at[1] - 60))] : null; frame(pack, { more: { ...more, near: !at && i % 7200 > 3600 }, pointer: [700 + 500 * Math.sin(i / 90), 480 + 300 * Math.sin(i / 47)], hold: at && i % 900 > 5 ? { page: held, at } : null, temper: (p) => names[(p.number + Math.floor(i / 1200)) % 6] }); }
 }
 
 // ---- near the pointer all of them run after it, and do not end up in a heap

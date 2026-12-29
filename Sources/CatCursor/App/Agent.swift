@@ -621,7 +621,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     let touched = all.filter { $0.panel.isVisible && $0.frame.touches(pointer) }.min { $0.frame.front < $1.frame.front }
     for pet in all {
       let others = all.filter { $0 !== pet && $0.panel.isVisible && !$0.frame.card.isEmpty }.map(\.frame.card)
-      pet.update(scene, inFront: pet === touched, others: others)
+      pet.update(scene, inFront: pet === touched, others: others, temper: model.tempers[pet.style.id])
     }
     stack()
   }

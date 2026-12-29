@@ -653,6 +653,60 @@ struct PackRow: View {
   }
 }
 
+/// What everybody who is out is like, one line each.
+struct TemperList: View {
+  @ObservedObject var model: CatModel
+  var tile = Color.black.opacity(0.06)
+  @ObservedObject var thumbs = CatThumbStore.shared
+
+  var body: some View {
+    VStack(spacing: 5) {
+      ForEach(model.company) { animal in
+        let temper = model.tempers[animal.id]
+        HStack(spacing: 8) {
+          Image(nsImage: thumbs.image(for: animal, side: 72))
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 32, height: 32)
+          VStack(alignment: .leading, spacing: 1) {
+            Text(animal.displayTitle)
+              .font(.system(size: 11.5, weight: .bold))
+              .lineLimit(1)
+            Text(temper?.note ?? "")
+              .font(.system(size: 10.5))
+              .foregroundStyle(.black.opacity(0.62))
+              .lineLimit(2)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          Spacer(minLength: 4)
+          Menu {
+            ForEach(CatTemper.allCases) { one in
+              Button {
+                model.setTemper(one, of: animal.id)
+              } label: {
+                if one == temper { Label(one.label, systemImage: "checkmark") } else { Text(one.label) }
+              }
+            }
+            Divider()
+            Button(CatLang.tr("temper.random")) { model.setTemper(nil, of: animal.id) }
+          } label: {
+            Text(temper?.label ?? CatLang.tr("temper.random"))
+              .font(.system(size: 11.5, weight: .semibold))
+          }
+          .menuStyle(.borderlessButton)
+          .fixedSize()
+          .accessibilityLabel("\(animal.displayTitle), \(CatLang.tr("temper.title"))")
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(RoundedRectangle(cornerRadius: 12).fill(tile))
+      }
+    }
+  }
+}
+
 /// Capsule pill button style used for stage action clips & gallery header actions.
 struct PlayfulPillButtonStyle: ButtonStyle {
   let look: ThemeLook

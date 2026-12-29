@@ -226,7 +226,9 @@ extension CatAgent {
 
   // the furniture: drawn, on the screen, behind whoever stands in front of it, and it can be moved and put away
   model.manner = .roam
-  model.furniture = [.house, .post]
+  model.furniture = [.house, .carton, .post]
+  model.setTemper(.lazy, of: model.selectedStyleId)
+  _ = try await js("CatRoam.TEMPERS.lazy.bed = { house: 1, carton: 0, open: 0 }")  // the one it is to sleep in
   _ = try await js("CatRoam.state.energy = 0.3")
   var standing = false
   for _ in 0..<200 where !standing {
@@ -234,7 +236,7 @@ extension CatAgent {
     standing = agent.furniture.allSatisfy(\.isPresent)
   }
   precondition(standing, "No furniture")
-  let house = agent.furniture.first { $0.kind == .house }!, post = agent.furniture.first { $0.kind == .post }!
+  let house = agent.furniture.first { $0.kind == .house }!, post = agent.furniture.first { $0.kind == .post }!, carton = agent.furniture.first { $0.kind == .carton }!
   precondition(screen.contains(house.panel.frame) && screen.contains(post.panel.frame) && house.panel.frame.width == 184, "\(house.panel.frame) \(post.panel.frame)")
   precondition(!house.panel.ignoresMouseEvents && house.panel.contentView!.hitTest(NSPoint(x: 90, y: 60)) != nil)
   var slept = 0
@@ -250,10 +252,13 @@ extension CatAgent {
   try await frame(away)
   precondition(ahead(agent.yarnBall.window!, of: house.panel) && ahead(agent.yarnBall.window!, of: agent.panel), "The ball lies in front")
   agent.yarnBall.remove()
+  let temper = try await js("CatRoam.state.temper") as? String
+  precondition(temper == "lazy", "The page does not know what it is like")
   house.onDismiss?()
+  carton.onDismiss?()
   post.onDismiss?()
   try await frame(away)
-  precondition(model.furniture.isEmpty && !house.isPresent && !post.isPresent)
+  precondition(model.furniture.isEmpty && !house.isPresent && !post.isPresent && !carton.isPresent)
   model.furniture = [.post]
   try await frame(away)
   precondition(post.isPresent)

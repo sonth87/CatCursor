@@ -146,16 +146,51 @@ final class InputTests: XCTestCase {
   }
 
   @MainActor
+  func testEveryAnimalThatIsOutHasATemperAndKeepsIt() {
+    let suiteName = "io.github.sonth87.CatCursorTests.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    let model = CatModel(defaults: defaults)
+    XCTAssertTrue(model.tempers.isEmpty, "of no use beside the pointer")
+    model.manner = .roam
+    model.invite("husky", true)
+    model.invite("siamese", true)
+    let first = model.tempers
+    XCTAssertEqual(Set(first.keys), Set(model.company.map(\.id)))
+    XCTAssertEqual(Set(first.values).count, 3, "no two alike while there are enough")
+    XCTAssertEqual(CatModel(defaults: defaults).tempers, first)
+
+    model.setTemper(.grumpy, of: "husky")
+    XCTAssertEqual(CatModel(defaults: defaults).tempers["husky"], .grumpy)
+    for _ in 0..<20 {
+      let before = model.tempers["husky"]
+      model.setTemper(nil, of: "husky")
+      XCTAssertNotEqual(model.tempers["husky"], before)
+      XCTAssertEqual(Set(model.tempers.values).count, 3)
+    }
+    let kept = model.tempers["husky"]
+    model.invite("husky", false)
+    model.invite("husky", true)
+    XCTAssertEqual(model.tempers["husky"], kept, "it is still the same dog")
+    model.resetCursorToDefault()
+    XCTAssertTrue(CatModel(defaults: defaults).tempers.isEmpty)
+  }
+
+  @MainActor
   func testMannersAndFurnitureHaveWordsInEveryLanguage() {
     defer { CatLang.setLanguage("en") }
     CatLang.setLanguage("en")
     let english = CatManner.allCases.flatMap { [$0.label, $0.note] }
+    let tempers = CatTemper.allCases.flatMap { [$0.label, $0.note] }, title = CatLang.tr("temper.title")
+    XCTAssertTrue(tempers.allSatisfy { !$0.hasPrefix("temper.") } && title == "Personality")
     for id in ["vi", "zh-Hans", "ja", "fr", "es"] {
       CatLang.setLanguage(id)
       let own = CatManner.allCases.flatMap { [$0.label, $0.note] }
       XCTAssertTrue(zip(own, english).allSatisfy { $0 != $1 }, id)
       for kind in CatFurniture.allCases { XCTAssertFalse(kind.label(for: .cat).hasPrefix("menu."), id) }
       XCTAssertFalse(CatLang.tr("furniture.note").hasPrefix("furniture"), id)
+      XCTAssertTrue(zip(CatTemper.allCases.flatMap { [$0.label, $0.note] }, tempers).allSatisfy { $0 != $1 }, id)
+      XCTAssertFalse(CatLang.tr("temper.title") == title || CatLang.tr("temper.random") == "Random", id)
       for key in ["title", "hint", "note", "add", "home"] {
         let text = CatLang.tr("pack.\(key)", ["name": "Mun"])
         XCTAssertFalse(text.hasPrefix("pack.") || text.contains("{"), "\(id) \(key)")
@@ -166,6 +201,7 @@ final class InputTests: XCTestCase {
     XCTAssertEqual(CatFurniture.house.label(for: .cat), "Cat House")
     XCTAssertEqual(CatFurniture.house.label(for: .husky), "House")
     XCTAssertTrue(CatFurniture.house.suits(.husky) && CatFurniture.post.suits(.sphynx))
+    XCTAssertTrue(CatFurniture.carton.suits(.sphynx) && !CatFurniture.carton.suits(.husky) && !CatFurniture.offered.contains(.post))
     XCTAssertFalse(CatFurniture.post.suits(.husky) || CatFurniture.house.suits(.truck) || CatFurniture.house.suits(.snake))
   }
 

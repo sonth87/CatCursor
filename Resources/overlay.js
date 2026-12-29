@@ -281,8 +281,8 @@ function prepareRigForStyle(style, skForEyes, poseForEyes) {
 
   CatRig.DIM.skull = [BASE_DIM.skull[0] * head, BASE_DIM.skull[1] * head, BASE_DIM.skull[2] * head];
   CatRig.DIM.tailLen = BASE_DIM.tailLen * tail;
-  CatRig.DIM.tailR0 = BASE_DIM.tailR0 * Math.pow(fluff, 0.85);
-  CatRig.DIM.tailR1 = BASE_DIM.tailR1 * fluff;
+  CatRig.DIM.tailR0 = BASE_DIM.tailR0 * Math.pow(fluff, 0.85) * (1 + 0.35 * lens.puff);
+  CatRig.DIM.tailR1 = BASE_DIM.tailR1 * fluff * (1 + 1.9 * lens.puff);
   CatRig.DIM.outline = Math.max(0.1, BASE_DIM.outline * edgeW);
   CatRig.DIM.eyeR = BASE_DIM.eyeR * eyeSize;
   // Authentic 3D iris ring width: smaller pupilSize -> thicker colored iris ring; larger pupilSize -> wider dark pupil center!
@@ -1732,8 +1732,8 @@ const Whirl = {
 
 /* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
  * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
- * clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
-const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, clip: null, over: null, mark: null };
+ * puff: how far a cat's fur stands on end. clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
+const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null };
 let shown = null; // the last pose drawn and where, from the middle of the canvas
 
 // A fresh animal at x, y. heading null: the way it always starts
@@ -1745,6 +1745,30 @@ function putDown(x, y, scale, heading, distance) {
 }
 
 // Draws one pose, dx, dy from the middle, and notes where its paws came to be: the trail starts there
+// Fur on end, all along the back and round the tail. The white edge goes in behind the cat, the hair on top, so that both join up
+function bristle(sk, dx, dy, scale) {
+  const style = activeStyle || {}, k = lens.puff, fur = normHex(style.fur, '#050505'), tail = style.pattern === 'points' ? normHex(style.fur2, fur) : fur, hairs = [];
+  const on = (p) => CatRig.project(p), h = on(sk.head), P = on(sk.pelvis), C = on(sk.chest), M = on(sk.spine), long = Math.hypot(C.x - P.x, C.y - P.y);
+  const hair = (x, y, nx, ny, r, out, lean, half, col, depth) => { // behind the head it is not to be seen
+    if (depth < h.depth && Math.hypot(x + nx * r - h.x, (y + ny * r - h.y) * 1.15) < 21) return;
+    const l = [x + nx * r * 0.8 - ny * half, y + ny * r * 0.8 + nx * half], m = [x + nx * r * 0.8 + ny * half, y + ny * r * 0.8 - nx * half]; hairs.push([col, l, [x + nx * (r + out) + lean[0], y + ny * (r + out) + lean[1]], m]);
+  };
+  for (let i = 1; i <= 6; i++) {
+    const t = i / 6, u = 1 - t, x = u * u * P.x + 2 * u * t * M.x + t * t * C.x, y = u * u * P.y + 2 * u * t * M.y + t * t * C.y, tx = 2 * u * (M.x - P.x) + 2 * t * (C.x - M.x), ty = 2 * u * (M.y - P.y) + 2 * t * (C.y - M.y), s = tx < 0 ? -1 : 1;
+    const a = (i - 3) * 0.35; let nx = ty * s + Math.sin(a) * 9, ny = -Math.abs(tx) - Math.cos(a) * 9; const l = Math.hypot(nx, ny); nx /= l; ny /= l; // seen from the end they fan out
+    hair(x, y, nx, ny, 15.4, (i % 2 ? 7 : 10) * k, [(P.x - C.x) / (long || 1) * 4 * k, 0], 3.7, fur, u * P.depth + t * C.depth + 8);
+  }
+  for (let i = 3; i < sk.tail.length; i++) {
+    const a = on(sk.tail[i - 1]), b = on(sk.tail[i]), l = Math.hypot(b.x - a.x, b.y - a.y); if (l < 1) continue; const dx2 = (b.x - a.x) / l, dy2 = (b.y - a.y) / l, f = i / (sk.tail.length - 1), r = mix(CatRig.DIM.tailR0, CatRig.DIM.tailR1, Math.pow(f, 0.9));
+    for (const s of [-1, 1]) hair(b.x, b.y, -dy2 * s, dx2 * s, r, 4.6 * k, [dx2 * 3 * k, dy2 * 3 * k], 2.4, tail, b.depth);
+  }
+  ctx.save(); ctx.translate(240 + dx, 240 + dy); ctx.scale(scale, scale); ctx.lineJoin = 'round';
+  const path = (q) => { ctx.beginPath(); ctx.moveTo(...q[1]); ctx.lineTo(...q[2]); ctx.lineTo(...q[3]); ctx.closePath(); };
+  ctx.globalCompositeOperation = 'destination-over'; ctx.strokeStyle = ctx.fillStyle = normHex(style.outline, '#F6F6F3'); ctx.lineWidth = 2 * CatRig.DIM.outline; for (const q of hairs) { path(q); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over'; for (const q of hairs) { ctx.fillStyle = q[0]; path(q); ctx.fill(); }
+  ctx.restore();
+}
+
 function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   const species = critterOf(activeStyle);
   ctx.clearRect(0, 0, 480, 480);
@@ -1756,6 +1780,7 @@ function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   } else {
     sk = drawStyledCat(ctx, pose, { x: 240 + dx, y: 240 + dy, scale, view: [12, 12, 468, 468] }, activeStyle, extra);
   }
+  if (lens.puff > 0.02 && !species && sk) bristle(sk, dx, dy, scale);
   if (lens.clip) ctx.restore();
   sk = sk || solveStyled(pose, activeStyle);
   if (lens.over || lens.mark) {

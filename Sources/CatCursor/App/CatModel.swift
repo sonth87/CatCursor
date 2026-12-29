@@ -33,6 +33,7 @@ enum CatPrefs {
   static let manner = "cat.manner"
   static let furniture = "cat.furniture"
   static let pack = "cat.pack"
+  static let tempers = "cat.tempers"
 }
 
 enum ThemeLook: String, CaseIterable, Identifiable, Codable {
@@ -319,6 +320,14 @@ enum CatManner: String, CaseIterable, Identifiable, Codable {
     case .roam: "pawprint.fill"
     }
   }
+}
+
+/// What an animal is like while it goes its own way. What each of them does and leaves is in TEMPERS of roam.js.
+enum CatTemper: String, CaseIterable, Identifiable, Codable {
+  case lazy, playful, curious, shy, sweet, grumpy
+  var id: String { rawValue }
+  var label: String { CatLang.tr("temper.\(rawValue)") }
+  var note: String { CatLang.tr("temper.\(rawValue).note") }
 }
 
 enum CatPointerStyle: String, CaseIterable, Identifiable, Codable {
@@ -1151,6 +1160,7 @@ final class CatModel: ObservableObject {
       if let i = pack.firstIndex(of: selectedStyleId) {  // the two change places: the same animals stay out
         if style(oldValue) == nil { pack.remove(at: i) } else { pack[i] = oldValue }
       }
+      settleTempers()
       onStyleChange?()
     }
   }
@@ -1330,6 +1340,7 @@ final class CatModel: ObservableObject {
     didSet {
       guard !syncingDefaults, manner != oldValue else { return }
       defaults.set(manner.rawValue, forKey: CatPrefs.manner)
+      settleTempers()
       onMannerChange?()
     }
   }
@@ -1345,6 +1356,14 @@ final class CatModel: ObservableObject {
     didSet {
       guard !syncingDefaults, pack != oldValue else { return }
       defaults.set(pack, forKey: CatPrefs.pack)
+      settleTempers()
+    }
+  }
+  /// By the id of the style. An animal gets one by chance the first time it is out, and keeps it.
+  @Published private(set) var tempers: [String: CatTemper] {
+    didSet {
+      guard tempers != oldValue else { return }
+      defaults.set(tempers.mapValues(\.rawValue), forKey: CatPrefs.tempers)
     }
   }
   @Published var loginError: String?
@@ -1444,6 +1463,8 @@ final class CatModel: ObservableObject {
     self.manner = CatManner(rawValue: defaults.string(forKey: CatPrefs.manner) ?? "") ?? .follow
     self.pack = defaults.stringArray(forKey: CatPrefs.pack) ?? []
     self.furniture = Set((defaults.stringArray(forKey: CatPrefs.furniture) ?? []).compactMap { CatFurniture(rawValue: $0) })
+    self.tempers = (defaults.dictionary(forKey: CatPrefs.tempers) ?? [:]).compactMapValues { ($0 as? String).flatMap(CatTemper.init) }
+    settleTempers()
   }
 
   /// Syncs external UserDefaults writes (e.g. from automated tests or CLI defaults) back into CatModel.
@@ -1486,6 +1507,21 @@ final class CatModel: ObservableObject {
   func invite(_ id: String, _ out: Bool) {
     let rest = friends.map(\.id).filter { $0 != id }
     pack = out && id != selectedStyleId && rest.count < Self.packLimit ? rest + [id] : rest
+  }
+
+  /// Everybody who is out, the chosen one first.
+  var company: [CatStyle] { [currentStyle] + friends }
+
+  private func settleTempers() {
+    guard manner != .follow else { return }
+    for animal in company where tempers[animal.id] == nil { setTemper(nil, of: animal.id) }
+  }
+
+  /// `nil` leaves it to chance: another one than before, and if there is any left, one that nobody else out there has.
+  func setTemper(_ temper: CatTemper?, of id: String) {
+    let others = Set(company.filter { $0.id != id }.compactMap { tempers[$0.id] })
+    let fresh = CatTemper.allCases.filter { $0 != tempers[id] }
+    tempers[id] = temper ?? fresh.filter { !others.contains($0) }.randomElement() ?? fresh.randomElement()
   }
 
   /// Editing any built-in style automatically creates "My <Style>" so built-in presets stay intact.
@@ -1561,6 +1597,7 @@ final class CatModel: ObservableObject {
   func deleteStyle(_ s: CatStyle) {
     customStyles.removeAll { $0.id == s.id }
     pack.removeAll { $0 == s.id }
+    tempers[s.id] = nil
     if selectedStyleId == s.id {
       selectedStyleId = "midnight"
     }
@@ -1659,6 +1696,7 @@ final class CatModel: ObservableObject {
     manner = .follow
     furniture = []
     pack = []
+    tempers = [:]
     size = 100.0
     opacity = 1.0
     gap = 0.0
