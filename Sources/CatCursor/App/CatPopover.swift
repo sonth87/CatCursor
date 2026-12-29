@@ -162,7 +162,7 @@ struct CatMenuPopoverView: View {
             iconKind: .size,
             look: look,
             style: style,
-            range: 40...150,
+            range: 20...150,
             value: $model.size
           )
 

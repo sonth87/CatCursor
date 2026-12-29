@@ -585,7 +585,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
         "setConfig({allowNaps:\(model.allowNaps ? "true" : "false"),idleToy:'\(model.idleToy.rawValue)'});"
     }
 
-    let scale = min(1.5, max(0.4, prefs.double(forKey: CatPrefs.size) / 100))
+    let scale = min(1.5, max(0.2, prefs.double(forKey: CatPrefs.size) / 100))
     let gap = min(60, max(0, prefs.double(forKey: CatPrefs.gap)))
     let orange = prefs.bool(forKey: CatPrefs.coat)
 

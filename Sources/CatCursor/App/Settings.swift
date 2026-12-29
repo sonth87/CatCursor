@@ -1251,7 +1251,7 @@ private struct CatCursorTabView: View {
       PlayfulSlider(
         label: CatLang.tr("cursor.size"),
         iconKind: .size, look: look, style: style,
-        range: 40...150, value: $model.size)
+        range: 20...150, value: $model.size)
 
       PlayfulSlider(
         label: CatLang.tr("cursor.opacity"),
