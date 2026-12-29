@@ -58,7 +58,7 @@ func checkInput() {
     ]))
   // Every animal has a style, every sign of the zodiac an animal, and the gallery shows each style once
   precondition(Set(CatStyle.builtins.map(\.species)) == Set(CatSpecies.allCases))
-  precondition(Set(CatStyle.builtins.map(\.species.family)).count == 13)
+  precondition(Set(CatStyle.builtins.map(\.species.family)).count == CatSpecies.Family.allCases.count)
   precondition(Set(CatStyle.builtins.map(\.id)).count == CatStyle.builtins.count)
   precondition(CatStyle.zodiac.map(\.id).sorted() == CatStyle.builtins.map(\.id).sorted())
   m.selectedStyleId = "marmalade"
@@ -244,6 +244,36 @@ func checkInput() {
   print("Random coats persist, saved patterns and old styles passed")
 }
 
+/// An ordinary mouse wheel, which only turns up and down, moves the lists that run sideways.
+@MainActor func checkWheel(_ window: NSWindow, lists: Int) async throws {
+  func find(_ view: NSView) -> [WheelAcrossView] {
+    (view as? WheelAcrossView).map { [$0] } ?? view.subviews.flatMap(find)
+  }
+  let found = find(window.contentView!)
+  precondition(found.count == lists, "\(found.count) sideways lists listen to the wheel, not \(lists)")
+  for view in found {
+    guard let scroll = view.enclosingScrollView else { preconditionFailure("The list does not scroll") }
+    let clip = scroll.contentView
+    guard scroll.documentView!.frame.width > clip.bounds.width + 1 else { continue }
+    let middle = scroll.convert(NSPoint(x: scroll.bounds.midX, y: scroll.bounds.midY), to: nil)
+    clip.scroll(to: .zero)
+    func notch(_ lines: Int32, _ point: NSPoint) -> Bool {
+      let raw = CGEvent(
+        scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines, wheel2: 0, wheel3: 0)!
+      return view.turn(NSEvent(cgEvent: raw)!, at: point)
+    }
+    precondition(notch(-3, middle), "The wheel is not used")
+    try await Task.sleep(for: .milliseconds(500))
+    let there = clip.bounds.origin.x
+    precondition(there > 20, "The wheel does not move the list: \(there)")
+    precondition(notch(40, middle))
+    try await Task.sleep(for: .milliseconds(500))
+    precondition(clip.bounds.origin.x < 1, "The wheel does not bring the list back")
+    precondition(!notch(-3, NSPoint(x: middle.x, y: middle.y + 4000)), "The wheel is taken elsewhere")
+    print("wheel moved a list by \(Int(there)) of \(Int(scroll.documentView!.frame.width - clip.bounds.width))")
+  }
+}
+
 /// Every new animal on the live panel and in the studio.
 @MainActor func checkCompanionStudio() async throws {
   let window = NSWindow(
@@ -255,7 +285,8 @@ func checkInput() {
   let shots: [(String, Int, String)] = [
     ("midnight", 2, "classic"), ("marmalade", 0, "coat-random"), ("scottish", 2, "ears-scottish"),
     ("sphynx", 0, "sphynx"), ("corgi", 0, "corgi"), ("husky", 2, "husky"),
-    ("poodle", 0, "poodle"), ("dachshund", 6, "dachshund"), ("crab", 2, "crab"),
+    ("poodle", 0, "poodle"), ("dachshund", 6, "dachshund"), ("crab", 2, "crab"), ("octopus", 0, "octopus"),
+    ("pickup", 0, "pickup"), ("vf3", 0, "vf3"), ("phantom", 2, "phantom"), ("motorbike", 1, "motorbike-lights"), ("truck", 2, "truck"), ("boat", 3, "boat"), ("capybara", 3, "capybara"),
     ("hamster", 0, "hamster"), ("tiger", 6, "tiger"), ("asiandragon", 2, "asiandragon"), ("peacock", 0, "peacock"),
   ]
   for (id, tab, name) in shots {
@@ -309,6 +340,21 @@ func checkInput() {
     print("\(b.id) \(String(format: "%.1f", ms))", terminator: ", ")
   }
   print("ms per frame")
+  try await checkWheel(window, lists: 2)
+  // The Titanic: her whole story to the bottom of the sea on a clock of its own, then the pointer calls her up again
+  let ship = CatStyle.builtins.first { $0.id == "titanic" }!
+  for still in [48.0, 57.0, 63.0, 131.0] {
+    let ink = try await agent.web.evaluateJavaScript(
+      """
+      setStyle(\(ship.toJSONString()));
+      (()=>{ const real=performance.now; let now=real.call(performance), x=9000; performance.now=()=>now;
+        const step=(ms,first)=>{ now+=ms; paint(x,9000,0,first,false,1,42,false,0,0,'',0); };
+        try { step(16,true); for(let i=0;i<\(still)*20;i++) step(50,false); for(let i=0;i<260;i++) { x+=2; step(16.7,false); } } finally { delete performance.now; }
+        const d=ctx.getImageData(0,0,canvas.width,canvas.height).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>200) n++; return n; })()
+      """) as? Double ?? 0
+    precondition(ink > 5000, "The Titanic does not come back after \(still) s: \(ink)")
+  }
+  print("The Titanic goes down and comes up again")
   let popHost = NSHostingView(
     rootView: CatMenuPopoverView(
       model: agent.model, isYarnActive: false, onThrowYarn: {}, onCustomize: {}, onQuit: {}))
@@ -318,6 +364,7 @@ func checkInput() {
   window.contentView = popHost
   try await Task.sleep(for: .milliseconds(900))
   try captureView(popHost, suffix: "-new-popover")
+  try await checkWheel(window, lists: 1)
   window.orderOut(nil)
   print("New animals on the panel, in the studio and in the popover passed")
 }

@@ -121,6 +121,7 @@ struct CatMenuPopoverView: View {
               }
             }
             .padding(.horizontal, 16)
+            .background(WheelAcross())
           }
           .onAppear {
             DispatchQueue.main.async {

@@ -48,7 +48,7 @@
   const over = (c, t) => { if (t <= 0) return; if (t > 1) t = 1; px[0] += (c[0] - px[0]) * t; px[1] += (c[1] - px[1]) * t; px[2] += (c[2] - px[2]) * t; };
 
   // ---------------------------------------------------------------- volumes
-  const CONE = 0, BALL = 1, BLADE = 2, FAR = 30;
+  const CONE = 0, BALL = 1, BLADE = 2, MESH = 3, FAR = 30;
   let PAD = 5;                                          // how far outside a part its distance is kept: just past the sticker edge
   let prims = [], parts = [];
   function begin() { prims = []; parts = []; }
@@ -77,9 +77,27 @@
     prims.push({ kind: BLADE, p, q, r, ox: o.x, oy: o.y, ow: o.depth, ww: e.depth - o.depth, dw: f.depth - o.depth, wx, wy, dx, dy, det, h0, h1, front: N.y * SE + N.z * CE, shade, t0, t1, c0, c1, flat: abs(det) < 0.09 * hypot(c1.x - c0.x, c1.y - c0.y, c1.z - c0.z) + 1e-4 }); // measured against its own length: short pieces are not flat ones
   }
 
+  /* A convex solid with flat sides: corners C in the world, faces as lists of corners. Its near surface is the lowest of the planes that face the
+     camera, so nothing has to be filled triangle by triangle. local(p) gives a point its place in the solid's own axes; shade(x, y, z, face) */
+  const LIGHT = unit(V(-0.42, 0.74, 0.52));
+  function mesh(p, C, faces, local, shade, foot, glow) {
+    const mid = mul(C.reduce((a, b) => add(a, b), V(0, 0, 0)), 1 / C.length), planes = [];
+    faces.forEach((f, i) => {
+      let N = V(0, 0, 0); for (let k = 0; k < f.length; k++) { const a = C[f[k]], b = C[f[(k + 1) % f.length]]; N = V(N.x + (a.y - b.y) * (a.z + b.z), N.y + (a.z - b.z) * (a.x + b.x), N.z + (a.x - b.x) * (a.y + b.y)); }
+      const m = mul(f.reduce((a, k) => add(a, C[k]), V(0, 0, 0)), 1 / f.length); N = unit(N); if (dot(N, sub(m, mid)) < 0) N = mul(N, -1);
+      const nd = N.y * SE + N.z * CE; if (nd < 0.004) return;
+      const o = project(m), l = dot(N, LIGHT); planes.push([o.depth + (N.x * o.x + (N.z * SE - N.y * CE) * o.y) / nd, -N.x / nd, -(N.z * SE - N.y * CE) / nd, i, glow ? 0 : l > 0.45 ? (l - 0.45) * 0.34 : (l - 0.45) * 0.36]);
+    });
+    if (!planes.length) return;
+    // the outline: the hull of the corners as the camera sees them
+    const P = C.map(project).sort((a, b) => a.x - b.x || a.y - b.y), turn = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), half = (L) => { const h = []; for (const v of L) { while (h.length > 1 && turn(h[h.length - 2], h[h.length - 1], v) <= 1e-9) h.pop(); h.push(v); } h.pop(); return h; };
+    const H = half(P).concat(half(P.reverse())); if (H.length < 3) return;
+    prims.push({ kind: MESH, p, q: H, r: 0, planes, local, shade, foot });
+  }
+
   // ---------------------------------------------------------------- the grid
   let gw = 0, gh = 0, gx = 0, gy = 0, gs = 1, cap = 0;
-  let fields = [], sum = null, tmp = null, zb = null, id = null, link = null;
+  let fields = [], sum = null, tmp = null, zb = null, id = null, link = null, facet = null;
   let sheet = null, sheetCtx = null, img = null;
   function grid(res) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -89,13 +107,14 @@
       else { q.x0 = min(...q.q.map((v) => v.x)) - q.r; q.x1 = max(...q.q.map((v) => v.x)) + q.r; q.y0 = min(...q.q.map((v) => v.y)) - q.r; q.y1 = max(...q.q.map((v) => v.y)) + q.r; }
       x0 = min(x0, q.x0); x1 = max(x1, q.x1); y0 = min(y0, q.y0); y1 = max(y1, q.y1);
     }
+    if (!(x1 >= x0 && y1 >= y0)) { x0 = y0 = -1; x1 = y1 = 1; } // nothing to draw: a ship under water
     gs = max(res, (x1 - x0 + PAD * 2 + 4) / 620, (y1 - y0 + PAD * 2 + 4) / 620);
     gx = floor((x0 - PAD - 2) / gs) * gs; gy = floor((y0 - PAD - 2) / gs) * gs;
     gw = ceil((x1 + PAD + 2 - gx) / gs) + 1; gh = ceil((y1 + PAD + 2 - gy) / gs) + 1;
     const n = gw * gh;
-    if (n > cap) { cap = ceil(n * 1.25); fields = []; sum = new Float32Array(cap); tmp = new Float32Array(cap); zb = new Float32Array(cap); id = new Int16Array(cap); link = new Int32Array(cap * 2); }
+    if (n > cap) { cap = ceil(n * 1.25); fields = []; sum = new Float32Array(cap); tmp = new Float32Array(cap); zb = new Float32Array(cap); id = new Int16Array(cap); facet = new Uint8Array(cap); link = new Int32Array(cap * 2); }
     while (fields.length < parts.length) fields.push(new Float32Array(cap));
-    for (let i = 0; i < parts.length; i++) { fields[i].fill(FAR, 0, n); parts[i].box = [gw, gh, 0, 0]; }
+    for (let i = 0; i < parts.length; i++) { fields[i].fill(FAR, 0, n); parts[i].box = [gw, gh, 0, 0]; parts[i].in = [gw, gh, 0, 0]; }
     zb.fill(-1e9, 0, n); id.fill(-1, 0, n);
   }
   // The inner loops read everything from locals: WebKit is several times faster that way.
@@ -105,7 +124,8 @@
       const q = prims[k], P = parts[q.p], bx = P.box;
       const X0 = max(0, floor((q.x0 - PAD - OX) / G)), X1 = min(W - 1, ceil((q.x1 + PAD - OX) / G)), Y0 = max(0, floor((q.y0 - PAD - OY) / G)), Y1 = min(H - 1, ceil((q.y1 + PAD - OY) / G));
       if (X0 < bx[0]) bx[0] = X0; if (Y0 < bx[1]) bx[1] = Y0; if (X1 > bx[2]) bx[2] = X1; if (Y1 > bx[3]) bx[3] = Y1;
-      (q.kind === CONE ? splatCone : q.kind === BALL ? splatBall : splatBlade)(q, k, fields[q.p], P.melt, X0, X1, Y0, Y1, G, OX, OY, W, FARTHEST, Z, ID);
+      const t = P.in, a = 1.5 + (P.melt || 0) / 4, x0 = max(0, floor((q.x0 - a - OX) / G) - 1), x1 = min(W - 1, ceil((q.x1 + a - OX) / G) + 1), y0 = max(0, floor((q.y0 - a - OY) / G) - 1), y1 = min(H - 1, ceil((q.y1 + a - OY) / G) + 1); if (x0 < t[0]) t[0] = x0; if (y0 < t[1]) t[1] = y0; if (x1 > t[2]) t[2] = x1; if (y1 > t[3]) t[3] = y1;
+      (q.kind === CONE ? splatCone : q.kind === BALL ? splatBall : q.kind === MESH ? splatMesh : splatBlade)(q, k, fields[q.p], P.melt, X0, X1, Y0, Y1, G, OX, OY, W, FARTHEST, Z, ID);
     }
   }
   function splatCone(q, k, f, mk, X0, X1, Y0, Y1, G, OX, OY, W, far, Z, ID) {
@@ -169,6 +189,30 @@
       }
     }
   }
+  function splatMesh(q, k, f, mk, X0, X1, Y0, Y1, G, OX, OY, W, far, Z, ID) {
+    const v = q.q, n = v.length, vx = new Float64Array(n), vy = new Float64Array(n), ex = new Float64Array(n), ey = new Float64Array(n), len = new Float64Array(n), pl = q.planes, m = pl.length, w0 = new Float64Array(m), wx = new Float64Array(m), wy = new Float64Array(m);
+    for (let i = 0; i < n; i++) { const a = v[i], b = v[(i + 1) % n], l = hypot(b.x - a.x, b.y - a.y) || 1; vx[i] = a.x; vy[i] = a.y; ex[i] = (b.x - a.x) / l; ey[i] = (b.y - a.y) / l; len[i] = l; }
+    for (let i = 0; i < m; i++) { w0[i] = pl[i][0]; wx[i] = pl[i][1]; wy[i] = pl[i][2]; }
+    const row = new Float64Array(n), wr = new Float64Array(m), FACE = facet;
+    for (let y = Y0; y <= Y1; y++) {
+      // each edge cuts the row at one point: only what lies between them is looked at
+      const Y = OY + y * G; let lo = X0, hi = X1, off = false;
+      for (let i = 0; i < n; i++) {
+        const a = ey[i], b = -vx[i] * a - (Y - vy[i]) * ex[i]; row[i] = b;
+        if (a > 1e-9) { const e = floor(((far - b) / a - OX) / G); if (e < hi) hi = e; } else if (a < -1e-9) { const e = ceil(((far - b) / a - OX) / G); if (e > lo) lo = e; } else if (b > far) { off = true; break; }
+      }
+      if (off || lo > hi) continue;
+      for (let i = 0; i < m; i++) wr[i] = w0[i] + wy[i] * Y;
+      for (let x = lo, c = y * W + lo; x <= hi; x++, c++) {
+        const X = OX + x * G; let d = -1e9, at = 0;
+        for (let i = 0; i < n; i++) { const e = X * ey[i] + row[i]; if (e > d) { d = e; at = i; } }
+        if (d > 0) { let dd = 1e9; for (let j = -1; j < 2; j++) { const i = at + j < 0 ? n - 1 : at + j >= n ? 0 : at + j, a = X - vx[i], b = Y - vy[i]; let t = a * ex[i] + b * ey[i]; t = t < 0 ? 0 : t > len[i] ? len[i] : t; const ox = a - ex[i] * t, oy = b - ey[i] * t, e = ox * ox + oy * oy; if (e < dd) dd = e; } d = sqrt(dd); if (d > far) continue; }
+        const o = f[c];
+        if (mk > 0) { const h = mk - (o > d ? o - d : d - o); f[c] = (o < d ? o : d) - (h > 0 ? h * h / mk / 4 : 0); } else if (d < o) f[c] = d;
+        if (d < 0.2) { let w = 1e9, z = 0; for (let i = 0; i < m; i++) { const e = wr[i] + wx[i] * X; if (e < w) { w = e; z = i; } } if (w > Z[c] + 0.05) { Z[c] = w; ID[c] = k; FACE[c] = z; } }
+      }
+    }
+  }
   function soften(f, times, T, W, H) {
     const tmp = T, gw = W, gh = H;
     for (; times > 0; times--) {
@@ -204,7 +248,7 @@
         const nx = link[e]; link[e] = -1; e = nx;
       }
       if (p.length < 12) continue;
-      for (let k = 0; k < passes; k++) { const m = p.length, r = new Array(m); for (let i = 0; i < m; i++) r[i] = (p[(i - 2 + m) % m] + 2 * p[i] + p[(i + 2) % m]) / 4; p = r; }
+      p = Float64Array.from(p); for (let k = 0, m = p.length; k < passes; k++) { const r = new Float64Array(m); for (let i = 2; i < m - 2; i++) r[i] = (p[i - 2] + 2 * p[i] + p[i + 2]) / 4; for (const i of [0, 1, m - 2, m - 1]) r[i] = (p[(i - 2 + m) % m] + 2 * p[i] + p[(i + 2) % m]) / 4; p = r; }
       loops.push(p);
     }
     return loops;
@@ -221,12 +265,16 @@
   const depthAt = (u, v) => { const c = cell(u, v); return c < 0 ? -1e9 : zb[c]; };
 
   // ---------------------------------------------------------------- colour every visible cell
-  function tint(q, u, v, w) {
+  function tint(q, u, v, w, side) {
     if (q.kind === BLADE) {
       const X = u - q.ox, Y = v - q.oy, s = q.flat ? 0 : (X * q.dy - Y * q.dx) / q.det, t = q.flat ? 0.5 : clamp((q.wx * Y - q.wy * X) / q.det, -0.8, 1.8);
       q.shade(s / max(0.3, mix(q.h0, q.h1, t)), clamp(mix(q.t0, q.t1, t), 0, 1), q.front); return; // pieces overlap: each goes on counting past its end, so that no step shows at the joint
     }
     const Wx = u, Wy = w * SE - v * CE, Wz = w * CE + v * SE;        // back to the world
+    if (q.kind === MESH) {
+      const pl = q.planes; let P = pl[side]; if (!P) { let best = 1e9; for (let i = 0; i < pl.length; i++) { const a = pl[i], e = a[0] + a[1] * u + a[2] * v; if (e < best) { best = e; P = a; } } }
+      const l = q.local(Wx, Wy, Wz); q.shade(l[0], l[1], l[2], P[3]); const k = P[4], to = k > 0 ? 255 : 0, a = abs(k); px[0] += (to - px[0]) * a; px[1] += (to - px[1]) * a; px[2] += (to - px[2]) * a; return;
+    }
     if (q.kind === CONE) {
       const A = q.A, B = q.B; let e = 0;
       if (parts[q.p].chain) { // rings go round the solid, and each piece goes on counting past its end: no step at the joints
@@ -236,16 +284,16 @@
       q.shade(e === s ? t : clamp(t, 0, 1), (Wx - mix(A.x, B.x, s)) / r, (Wy - mix(A.y, B.y, s)) / r, (Wz - mix(A.z, B.z, s)) / r);
     } else { const a = Wx - q.C.x, b = Wy - q.C.y, d = Wz - q.C.z; q.shade((a * q.X.x + b * q.X.y + d * q.X.z) / q.rx, (a * q.Y.x + b * q.Y.y + d * q.Y.z) / q.ry, (a * q.Z.x + b * q.Z.y + d * q.Z.z) / q.rz); }
   }
-  function paintCells() {
+  function paintCells(fine, quick) {
     if (!sheet) { if (typeof document === 'undefined' || !document.createElement) return false; sheet = document.createElement('canvas'); sheetCtx = sheet.getContext('2d'); }
     if (sheet.width < gw || sheet.height < gh) { sheet.width = max(sheet.width, gw + 24); sheet.height = max(sheet.height, gh + 24); img = null; }
     if (!img || img.width < gw || img.height < gh) img = sheetCtx.createImageData(sheet.width, sheet.height);
-    const D = img.data, iw = img.width, todo = [], S = sum, ID = id, Z = zb, Q = prims, W = gw, H = gh, OX = gx, OY = gy, G = gs, ink = px; D.fill(0);
+    const D = img.data, iw = img.width, todo = [], S = sum, ID = id, Z = zb, Q = prims, W = gw, H = gh, OX = gx, OY = gy, G = gs, ink = px, FACE = facet; D.fill(0, 0, gh * iw * 4);
     // Every cell is worked out: guessing one from its neighbours lets thin stripes come and go as the animal moves.
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const c = y * W + x; if (S[c] > 1.6) continue;
       const k = ID[c]; if (k < 0) { todo.push(c); continue; }
-      const o = (y * iw + x) * 4; tint(Q[k], OX + x * G, OY + y * G, Z[c]);
+      const o = (y * iw + x) * 4; tint(Q[k], OX + x * G, OY + y * G, Z[c], FACE[c]);
       D[o] = ink[0]; D[o + 1] = ink[1]; D[o + 2] = ink[2]; D[o + 3] = 255;
     }
     for (let pass = 0, L = todo; pass < 7 && L.length; pass++) { // melted corners take the colour next to them
@@ -265,13 +313,27 @@
       const q = Q[k], P = q.p, l = lum(o), side = (n, a) => ID[n] >= 0 && D[a + 3] && Q[ID[n]].p === P; // inside one part only: where two parts meet there is nothing to soften
       const L = side(c - 1, o - 4), R = side(c + 1, o + 4), U = side(c - W, o - up), V = side(c + W, o + up), a = L ? lum(o - 4) - l : 0, b = R ? lum(o + 4) - l : 0, d = U ? lum(o - up) - l : 0, e = V ? lum(o + up) - l : 0;
       if (abs(a) < 48 && abs(b) < 48 && abs(d) < 48 && abs(e) < 48) continue;
+      if (quick) { // in full flight: just half of what is round it
+        let r = 0, g2 = 0, bl = 0, n = 0; if (L) { r += D[o - 4]; g2 += D[o - 3]; bl += D[o - 2]; n++; } if (R) { r += D[o + 4]; g2 += D[o + 5]; bl += D[o + 6]; n++; } if (U) { r += D[o - up]; g2 += D[o - up + 1]; bl += D[o - up + 2]; n++; } if (V) { r += D[o + up]; g2 += D[o + up + 1]; bl += D[o + up + 2]; n++; }
+        E.push(o, (D[o] + r / n) / 2, (D[o + 1] + g2 / n) / 2, (D[o + 2] + bl / n) / 2); continue;
+      }
       let vx = b - a, vy = e - d; if (abs(vx) + abs(vy) < 40) { vx = abs(a) + abs(b); vy = abs(d) + abs(e); if (vx > vy) vy = 0; else vx = 0; } // a line one cell wide has no slope: go across it
       const m = 0.66 / (hypot(vx, vy) || 1); vx *= m; vy *= m; const w = (L && R ? (Z[c + 1] - Z[c - 1]) / 2 : 0) * vx + (U && V ? (Z[c + W] - Z[c - W]) / 2 : 0) * vy, X = OX + x * G, Y = OY + y * G;
       tint(q, X + vx * G, Y + vy * G, Z[c] + w); const r = ink[0], g2 = ink[1], bl = ink[2]; tint(q, X - vx * G, Y - vy * G, Z[c] - w);
       E.push(o, D[o] * 0.36 + (r + ink[0]) * 0.32, D[o + 1] * 0.36 + (g2 + ink[1]) * 0.32, D[o + 2] * 0.36 + (bl + ink[2]) * 0.32);
     }
     for (let i = 0; i < E.length; i += 4) { const o = E[i]; D[o] = E[i + 1]; D[o + 1] = E[i + 2]; D[o + 2] = E[i + 3]; }
-    sheetCtx.putImageData(img, 0, 0);
+    // Flat sides meet in straight lines, and there steps would show: where two parts touch, every cell takes half of what is round it
+    if (fine) {
+      const F = [];
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const c = y * W + x, k = ID[c], o = (y * iw + x) * 4; if (k < 0 || !D[o + 3]) continue; const P = Q[k].p; let n = 0, a = 0, b = 0, d = 0, m = 0;
+        for (const [i, j] of [[c - 1, o - 4], [c + 1, o + 4], [c - W, o - up], [c + W, o + up]]) { if (!D[j + 3]) continue; if (ID[i] >= 0 && Q[ID[i]].p !== P) n++; a += D[j]; b += D[j + 1]; d += D[j + 2]; m++; }
+        if (n) F.push(o, (D[o] + a / m) / 2, (D[o + 1] + b / m) / 2, (D[o + 2] + d / m) / 2);
+      }
+      for (let i = 0; i < F.length; i += 4) { const o = F[i]; D[o] = F[i + 1]; D[o + 1] = F[i + 2]; D[o + 2] = F[i + 3]; }
+    }
+    sheetCtx.putImageData(img, 0, 0, 0, 0, gw, gh);
     return true;
   }
   function rims(ctx, scale, colour) {
@@ -279,7 +341,7 @@
     parts.forEach((P, i) => {
       if (!P.rim) return;
       const [g0, g1] = P.rim;
-      for (const p of trace(fields[i], 0, 3, P.box)) {
+      for (const p of trace(fields[i], 0, 3, P.in)) {
         const m = p.length / 2; let r = new Float32Array(m), any = false; const nx = new Float32Array(m), ny = new Float32Array(m);
         for (let k = 0; k < m; k++) {
           const a = (k - 2 + m) % m, b = (k + 2) % m, dx = p[b * 2] - p[a * 2], dy = p[b * 2 + 1] - p[a * 2 + 1], l = hypot(dx, dy) || 1, u = p[k * 2], v = p[k * 2 + 1];
@@ -291,10 +353,10 @@
         }
         if (!any) continue;
         const span = max(1, round(2.2 / gs));
-        const run = (f) => { const o = new Float32Array(m); for (let k = 0; k < m; k++) o[k] = f(k); r = o; };
-        const best = (pick) => run((k) => { let z = r[k]; for (let j = -span; j <= span; j++) z = pick(z, r[(k + j + m * 4) % m]); return z; });
-        best(max); best(min); best(min); best(max);
-        for (let z = 0; z < 2; z++) run((k) => { let s = 0; for (let j = -span; j <= span; j++) s += r[(k + j + m * 4) % m]; return s / (2 * span + 1); });
+        const wide = 2 * span + 1; let pad = new Float32Array(m + 2 * span);
+        const wrapped = () => { for (let k = 0; k < span; k++) { pad[k] = r[(k - span + m * 4) % m]; pad[m + span + k] = r[k % m]; } pad.set(r, span); };
+        for (const up of [true, false, false, true]) { wrapped(); for (let k = 0; k < m; k++) { let z = pad[k]; for (let j = k + 1, e = k + wide; j < e; j++) { const v = pad[j]; if (up ? v > z : v < z) z = v; } r[k] = z; } }
+        for (let z = 0; z < 2; z++) { wrapped(); for (let k = 0; k < m; k++) { let a = 0; for (let j = k, e = k + wide; j < e; j++) a += pad[j]; r[k] = a / wide; } }
         let s0 = 0; while (s0 < m && r[s0] > 0.05) s0++; if (s0 === m) s0 = 0;
         for (let k = 0; k < m;) {
           if (r[(s0 + k) % m] <= 0.05) { k++; continue; }
@@ -318,6 +380,7 @@
     for (const q of prims) if (!q.noShadow) {
       if (q.kind === CONE) { const a = end === q.A && last ? last : drop(q.A, q.sh || q.ra), b = q.A === q.B ? a : drop(q.B, q.rb); flat.push([a, b, a === last]); end = q.B; last = b; }
       else if (q.kind === BALL) { const d = drop(q.C, min(hypot(q.X.x * q.rx, q.Y.x * q.ry, q.Z.x * q.rz), hypot(q.X.z * q.rx, q.Y.z * q.ry, q.Z.z * q.rz))); flat.push([d, d]); }
+      else if (q.kind === MESH) { if (q.foot) flat.push([drop(q.foot[0], q.foot[2]), drop(q.foot[1], q.foot[2])]); }
       else flat.push([drop(q.c0, q.h0 * 0.5), drop(q.c1, q.h1 * 0.5)]);
     }
     for (let l = 0; l < L; l++) {
@@ -839,9 +902,9 @@
     const run = () => {
       const kind = KINDS[B.kind], q = kind ? kind.build(pose, style, B) : B.kind === 'crab' ? crab(pose, style) : quadruped(pose, style, B, hooks), sk = q.sk, edge = style.outlineWidth == null ? 1 : num(style.outlineWidth, 1, 0, 2.2), root = pose.root || {};
       const clipY = q.c && q.c.sand > 0.02;
-      PAD = max(4.6, 3.1 * edge + 1.2); grid(clamp((B.curly ? 2.1 : 1.85) / res, res > 3.2 ? 0.42 : 0.64, 0.85)); splat(); fuse(B.curly ? 0.55 : B.kind === 'crab' ? 0.65 : B.soft || 1.0); paintCells();
+      PAD = max(4.6, 3.1 * edge + 1.2); grid(clamp((B.curly ? 2.1 : B.fine ? round(28 + 10 * (q.blur || 0)) / 20 : 1.85) / res, res > 3.2 ? 0.42 : 0.64, 0.85)); splat(); fuse(B.curly ? 0.55 : B.kind === 'crab' ? 0.65 : B.soft || 1.0); paintCells(B.fine, q.blur > 0.6);
       ctx.save(); ctx.translate(o.x || 0, o.y || 0); ctx.scale(scale, scale);
-      const sh = pose.shadow || {}; if (o.shadow !== false && !clipY) shadow(ctx, sh.alpha == null ? 1 : sh.alpha, sk.root.x, sk.root.z, sh.scale == null ? 1 : sh.scale);
+      const sh = pose.shadow || {}; if (o.shadow !== false && !clipY && !B.wet) shadow(ctx, sh.alpha == null ? 1 : sh.alpha, sk.root.x, sk.root.z, sh.scale == null ? 1 : sh.scale);
       if (clipY) sand(ctx, q, false);
       if (o.fx !== false) Rig.drawFx(ctx, pose, { layer: 'back' }, sk);
       if (B.under) B.under(ctx, q, res);
@@ -851,7 +914,7 @@
       if (o.outline !== false && edge > 0.03) { ctx.fillStyle = '#' + String(style.outline || 'F6F6F3').replace('#', ''); curves(ctx, trace(sum, 3.1 * edge, 5)); ctx.fill(); }
       ctx.save(); curves(ctx, trace(sum, 0, 2)); ctx.clip(); ctx.imageSmoothingEnabled = true; if (sheet) ctx.drawImage(sheet, 0, 0, gw, gh, gx - gs / 2, gy - gs / 2, gw * gs, gh * gs); ctx.restore();
       if (kind) kind.face(ctx, q, style, res); else if (q.isCrab) crabFace(ctx, q, style, res); else face(ctx, q, style, res);
-      if (o.rim !== false) rims(ctx, res, css(rimOf(q.K.fur)));
+      if (o.rim !== false) rims(ctx, res, B.fine ? 'rgba(38,34,42,.6)' : css(rimOf(q.K.fur)));
       if (B.wrinkle) folds(ctx, q, res);
       ctx.restore();
       if (clipY) sand(ctx, q, true);
@@ -874,6 +937,6 @@
   }
 
   g.CritterKit = { handles, draw, solve, sampleDepth: (u, v) => { let b = -1e9; for (const [a, c] of [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]]) b = max(b, depthAt(u + a, v + c)); return b; }, kindOf: (style) => specOf(style).kind, specOf, SPECIES, crabRest, crabHome, rollCoat, wrap,
-    kit: { KINDS, V, add, sub, mul, dot, cross, unit, lerp, bez, spin, mix, clamp, ss, project, rgb, css, blendRgb, lum, tone, rimOf, px, put, over, begin, part, cone, sphere, ball, blade, puff, depthAt, rng, makeCoat, num, decal, poly, openLine, minLine, spinner, face } };
+    kit: { KINDS, V, add, sub, mul, dot, cross, unit, lerp, bez, spin, mix, clamp, ss, project, rgb, css, blendRgb, lum, tone, rimOf, px, put, over, begin, part, cone, sphere, ball, blade, mesh, puff, depthAt, rng, makeCoat, num, decal, poly, openLine, minLine, spinner, face } };
   if (typeof module !== 'undefined') module.exports = g.CritterKit;
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -673,7 +673,7 @@ enum CatVoices {
         v.puff(at: 0, long: 0.42, loud: [(0, 0), (0.4, 1), (1, 0)], mouth: [([(0, 2300), (0.5, 3100), (1, 2400)], 1500, 1.0)], grain: 0.35)
       }
 
-    default: return nil
+    default: return CatEngines.samples(for: effect, size: size)
     }
   }
 }

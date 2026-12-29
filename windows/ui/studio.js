@@ -17,7 +17,7 @@
     e.append(...inside.flat().filter((x) => x != null && x !== false)); return e;
   }
   const mark = (e, on) => { e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); };
-  const kinds = () => [S.animal().style.species, S.animal().family], word = (key) => text(key, ...kinds());
+  const kinds = () => [S.animal().style.species, S.animal().family], word = (key) => text(key, ...kinds()), car = () => S.animal().family === 'vehicle'; // vehicles have lamps for eyes and no toys
 
   // ---------------------------------------------------------------- pictures, a few at a time; only the newest wish of each image counts
   const drawn = new Map(), wishes = new Map(); let drawing = false;
@@ -52,14 +52,15 @@
   }
   const patterned = (pattern) => { const s = S.style(), next = { ...s, pattern, patternSeed: pattern === 'random' ? seed(s.patternSeed) : s.patternSeed }; return pattern === 'solid' ? next : contrast(next); };
   function surprise() {
-    const a = S.animal(), hue = Math.random(), dark = Math.random() < 0.5, eye = colour(hue + 0.48, 0.65, 0.95), kind = a.style.species;
+    const a = S.animal(), hue = Math.random(), dark = Math.random() < 0.5, eye = car() ? 'FFE9A8' : colour(hue + 0.48, 0.65, 0.95), kind = a.style.species;
     S.add(contrast({
       ...S.dressed(a), from: a.id, name: one(text('surprise.names').split(/[,，、]/).map((n) => n.trim()).filter(Boolean)),
       pattern: one([...a.patterns, 'random', 'random']), patternSeed: seed(), earStyle: kind === 'poodle' || kind === 'dachshund' ? 'floppy' : one([...a.earStyles, 'upright', 'upright']),
       fur: colour(hue, between(0.15, 0.68), dark ? between(0.1, 0.34) : between(0.76, 0.98)), fur2: colour(hue + between(0, 0.12), between(0.22, 0.72), dark ? between(0.65, 0.96) : between(0.25, 0.55)),
-      inner: colour(0.97, 0.32, 0.92), eye, eyeRight: Math.random() < 0.5 ? eye : colour(hue + 0.18, 0.7, 0.95), pupil: '121214', eyeSize: between(0.88, 1.22), pupilSize: between(0.58, 0.84),
+      inner: colour(0.97, 0.32, 0.92), eye, eyeRight: car() || Math.random() < 0.5 ? eye : colour(hue + 0.18, 0.7, 0.95), pupil: '121214', eyeSize: between(0.88, 1.22), pupilSize: between(0.58, 0.84),
       nose: Math.random() < 0.5, chub: between(0.88, 1.22), head: between(0.92, 1.15), ears: between(0.85, 1.25), tail: between(0.75, 1.22), fluff: between(0.9, 1.75),
-      accessory: one(['none', 'none', 'collar', 'bow', 'cape']), accessoryColor: colour(hue + 0.33, 0.76, 0.88), accent: eye,
+      accessory: Math.random() < 0.5 ? 'none' : one(a.accessories), accessoryColor: colour(hue + 0.33, 0.76, 0.88), accent: eye,
+      ...(car() && { fur: colour(hue, between(0.45, 0.85), between(0.72, 0.96)), fur2: Math.random() < 0.5 ? 'F6F2EA' : '34323A', inner: colour(hue + 0.5, 0.5, 0.8), pupil: '7FB4CC' }), // clear glass, warm lamps, bright paint
     }));
   }
 
@@ -121,7 +122,7 @@
       live(() => { const kept = settings.patterns.some(sameCoat); save.className = 'pill' + (kept ? '' : ' on'); save.disabled = kept; save.textContent = text(kept ? 'pattern.isSaved' : 'pattern.save'); });
       return [
         h('div', {}, h('div', { className: 'label', textContent: text('edit.name') }), field(text('edit.name'), () => S.style().name, (name) => S.edit({ name }), 40), note),
-        h('div', {}, grid(word('edit.pattern'), a.patterns.map((p) => tile(text('pattern.' + p), () => S.style().pattern === p, () => S.edit(patterned(p)), (img) => picture(img, 'body', contrast({ ...S.style(), pattern: p }))))),
+        h('div', {}, grid(word('edit.pattern'), a.patterns.map((p) => tile(word('pattern.' + p), () => S.style().pattern === p, () => S.edit(patterned(p)), (img) => picture(img, 'body', contrast({ ...S.style(), pattern: p }))))),
           s.pattern === 'random' && h('div', { className: 'row' }, h('button', { className: 'pill', textContent: text('pattern.reroll'), on: { click: () => S.edit(patterned('random')) } }), save),
           s.pattern === 'random' && h('p', { className: 'note', textContent: text('pattern.randomNote') })),
         settings.patterns.length > 0 && grid(text('pattern.savedTitle'), settings.patterns.map((p) => {
@@ -135,8 +136,8 @@
       ];
     },
     face: () => [
-      slider(word('edit.eyeSize'), part('eyeSize'), 0.6, 1.4), slider(word('edit.pupilSize'), part('pupilSize'), 0.3, 0.95),
-      swatch(word('edit.eyeLeft'), part('eye')), swatch(word('edit.eyeRight'), part('eyeRight')), swatch(word('edit.pupils'), part('pupil')),
+      slider(word('edit.eyeSize'), part('eyeSize'), 0.6, 1.4), !car() && slider(word('edit.pupilSize'), part('pupilSize'), 0.3, 0.95),
+      swatch(word('edit.eyeLeft'), part('eye')), !car() && swatch(word('edit.eyeRight'), part('eyeRight')), swatch(word('edit.pupils'), part('pupil')),
       S.style().species === 'cat' && toggle(text('edit.nose'), part('nose')),
     ],
     shape() {
@@ -151,8 +152,8 @@
       ];
     },
     extras: () => [
-      grid(text('edit.wearing'), data.accessories.map((x) => tile(text('wear.' + x), () => S.style().accessory === x, () => S.edit({ accessory: x }), (img) => picture(img, 'body', { ...S.style(), accessory: x })))),
-      S.style().accessory !== 'none' && swatch(text('edit.itsColour'), part('accessoryColor')),
+      grid(word('edit.wearing'), S.animal().accessories.map((x) => tile(text('wear.' + x), () => S.style().accessory === x, () => S.edit({ accessory: x }), (img) => picture(img, 'body', { ...S.style(), accessory: x })))),
+      !data.uncoloured.includes(S.style().accessory) && swatch(text('edit.itsColour'), part('accessoryColor')),
       grid(text('edit.power'), data.powers.map((p) => tile(p.name[S.lang], () => settings.power === p.id, () => { S.change({ power: p.id }); if (p.id !== 'none') showRun(); },
         (img) => picture(img, 'power', { powerColor: settings.powerColor }, p.id), p.id === 'none' && '∅')), true),
       ...(settings.power === 'none' ? [] : [
@@ -175,7 +176,7 @@
       slider(text('cursor.size'), global('size'), 20, 150, (v) => Math.round(v) + '%', null, 1), slider(text('cursor.opacity'), global('opacity'), 0.3, 1, percent, null, 0.01),
       slider(text('cursor.gap'), global('gap'), 0, 60, (v) => Math.round(v) + ' px', null, 1),
       h('div', {}, slider(text('cursor.speed'), global('speed'), 300, S.INSTANT, (v) => (v >= S.INSTANT ? say('Instant', 'Tức thì', '即时') : Math.round(v) + ' px/s'), null, 10), h('p', { className: 'note', textContent: text('cursor.speedHelp') })),
-      h('div', {}, grid(word('toy.title'), data.toys.map((x) => tile(word('toy.' + x), () => settings.toy === x, () => { S.change({ toy: x }); if (x !== 'none') perform('play'); },
+      !car() && h('div', {}, grid(word('toy.title'), data.toys.map((x) => tile(word('toy.' + x), () => settings.toy === x, () => { S.change({ toy: x }); if (x !== 'none') perform('play'); },
         (img) => picture(img, 'toy', { species: S.style().species, accent: S.style().accent }, x), { none: '∅', any: '?' }[x]))), h('p', { className: 'note', textContent: word('toy.note') })),
       toggle(text('cursor.naps'), global('naps')),
       toggle(text('cursor.sounds'), [() => settings.sounds, (v) => { S.change({ sounds: v }); play('meow'); }]),
@@ -199,7 +200,7 @@
   $('no').addEventListener('click', () => $('ask').close()); $('yes').addEventListener('click', () => { $('ask').close(); if (S.own()) S.remove(settings.animal); });
   $('galleryhead').append(h('b', { textContent: text('gallery.title') }), h('button', { className: 'pill', textContent: text('gallery.surprise'), on: { click: surprise } }),
     h('button', { className: 'pill', textContent: text('gallery.copy'), on: { click: () => S.add({ ...S.style(), from: S.animal().id, name: S.own() ? S.style().name : text('edit.copyName').replace('{name}', S.style().name) }) } }), removal);
-  $('gallery').addEventListener('wheel', (e) => { if (!e.deltaX && !e.shiftKey) { $('gallery').scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  for (const id of ['signs', 'gallery']) $(id).addEventListener('wheel', (e) => { if (!e.deltaX && !e.shiftKey) { $(id).scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 
   // ---------------------------------------------------------------- after every change: rebuild what has other controls now, refresh the rest
   let builtPanel = '', builtMoves = '', builtGallery = '', chosen = '', cards = new Map();
@@ -224,8 +225,8 @@
     picture($('face'), 'head', s); removal.hidden = !S.own();
     tabs.forEach((b, i) => { b.textContent = word('tab.' + TABS[i]); mark(b, TABS[i] === tab); }); $('title').textContent = word('tab.' + tab);
     const moves = a.style.species;
-    if (moves !== builtMoves) { builtMoves = moves; $('moves').replaceChildren(...data.moves.map((m) => { const b = h('button', { className: 'pill', textContent: word('move.' + m), on: { click: () => { perform(m); if (VOICE[m]) play(VOICE[m]); } } }); b.dataset.act = m; mark(b, m === act); return b; })); }
-    const panel = [tab, s.species, s.pattern === 'solid', s.pattern === 'random', s.accessory === 'none', settings.power === 'none', settings.patterns.map((p) => p.name).join()].join('|');
+    if (moves !== builtMoves) { builtMoves = moves; $('moves').replaceChildren(...a.moves.map((m) => { const b = h('button', { className: 'pill', textContent: word('move.' + m), on: { click: () => { perform(m); if (VOICE[m]) play(VOICE[m]); } } }); b.dataset.act = m; mark(b, m === act); return b; })); }
+    const panel = [tab, s.species, s.pattern === 'solid', s.pattern === 'random', data.uncoloured.includes(s.accessory), settings.power === 'none', settings.patterns.map((p) => p.name).join()].join('|');
     if (panel !== builtPanel) { builtPanel = panel; fresh = []; const at = $('panel').scrollTop; $('panel').replaceChildren(...PANELS[tab]().filter(Boolean)); $('panel').scrollTop = at; }
     for (const f of fresh) f(); // once more after building: pictures are only drawn for images that are in the page
     gallery();

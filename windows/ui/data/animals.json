@@ -1,13 +1,38 @@
 {
-  "accessories" : [
-    "none",
-    "collar",
-    "bow",
-    "santa",
-    "cape"
-  ],
   "animals" : [
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -15,6 +40,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "mouse",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Mouse",
         "vi" : "Chuột",
@@ -79,6 +123,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -86,6 +162,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "hamster",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Hamster",
         "vi" : "Hamster",
@@ -150,6 +245,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -157,6 +284,25 @@
       "hasFluff" : false,
       "hasTail" : false,
       "id" : "capybara",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Capybara",
         "vi" : "Capybara",
@@ -221,6 +367,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -228,6 +406,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "buffalo",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Water Buffalo",
         "vi" : "Trâu Nhà",
@@ -292,6 +489,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -299,6 +528,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "cow",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Cow",
         "vi" : "Bò Nhà",
@@ -363,6 +611,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -370,6 +650,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "dairycow",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Dairy Cow",
         "vi" : "Bò Sữa",
@@ -434,6 +733,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -441,6 +772,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "holstein",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Holstein",
         "vi" : "Bò Sữa Hà Lan",
@@ -505,6 +855,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -512,6 +894,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "gaur",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Gaur",
         "vi" : "Bò Tót",
@@ -576,6 +977,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -583,6 +1016,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "yak",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Yak",
         "vi" : "Bò Tây Tạng",
@@ -647,6 +1099,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -654,6 +1138,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "tiger",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Tiger",
         "vi" : "Hổ",
@@ -718,6 +1221,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -725,6 +1260,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "panther",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Black Panther",
         "vi" : "Báo Đen",
@@ -789,6 +1343,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -796,6 +1382,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "leopard",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Leopard",
         "vi" : "Báo Hoa Mai",
@@ -860,6 +1465,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -867,6 +1504,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "jaguar",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Jaguar",
         "vi" : "Báo Đốm",
@@ -931,6 +1587,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -938,6 +1626,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "cheetah",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Cheetah",
         "vi" : "Báo Săn",
@@ -1002,6 +1709,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -1009,6 +1748,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "lion",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Lion",
         "vi" : "Sư Tử",
@@ -1073,6 +1831,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
         "upright",
         "folded",
@@ -1085,6 +1875,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "midnight",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Midnight",
         "vi" : "Midnight",
@@ -1148,6 +1957,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
         "upright",
         "folded",
@@ -1160,6 +2001,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "marmalade",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Marmalade",
         "vi" : "Marmalade",
@@ -1223,6 +2083,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
         "upright",
         "folded",
@@ -1235,6 +2127,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "siamese",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Siamese",
         "vi" : "Mèo Xiêm",
@@ -1298,6 +2209,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
         "upright",
         "folded",
@@ -1310,6 +2253,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "scottish",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Scottish Fold",
         "vi" : "Mèo Tai Cụp",
@@ -1373,6 +2335,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
         "upright",
         "folded",
@@ -1385,6 +2379,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "sphynx",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Sphynx",
         "vi" : "Mèo Sphynx",
@@ -1448,6 +2461,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -1455,6 +2500,25 @@
       "hasFluff" : true,
       "hasTail" : false,
       "id" : "asiandragon",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Asian Dragon",
         "vi" : "Rồng Châu Á",
@@ -1517,6 +2581,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -1524,6 +2620,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "eurodragon",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "European Dragon",
         "vi" : "Rồng Châu Âu",
@@ -1586,6 +2701,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -1593,6 +2740,25 @@
       "hasFluff" : false,
       "hasTail" : false,
       "id" : "snake",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Snake",
         "vi" : "Rắn",
@@ -1655,6 +2821,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -1662,6 +2860,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "horse",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Horse",
         "vi" : "Ngựa",
@@ -1726,6 +2943,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -1733,6 +2982,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "unicorn",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Unicorn",
         "vi" : "Kỳ Lân",
@@ -1797,6 +3065,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -1804,6 +3104,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "goat",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Goat",
         "vi" : "Dê",
@@ -1868,6 +3187,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -1875,6 +3226,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "sheep",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Sheep",
         "vi" : "Cừu",
@@ -1939,6 +3309,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -1946,6 +3348,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "monkey",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Monkey",
         "vi" : "Khỉ",
@@ -2010,6 +3431,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2017,6 +3470,25 @@
       "hasFluff" : false,
       "hasTail" : false,
       "id" : "chimp",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Chimpanzee",
         "vi" : "Tinh Tinh",
@@ -2081,6 +3553,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2088,6 +3592,25 @@
       "hasFluff" : false,
       "hasTail" : false,
       "id" : "gorilla",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Gorilla",
         "vi" : "Khỉ Đột",
@@ -2152,6 +3675,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2159,6 +3714,25 @@
       "hasFluff" : true,
       "hasTail" : false,
       "id" : "chick",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Chick",
         "vi" : "Gà Con",
@@ -2221,6 +3795,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2228,6 +3834,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "rooster",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Rooster",
         "vi" : "Gà Trống",
@@ -2290,6 +3915,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2297,6 +3954,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "hen",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Hen",
         "vi" : "Gà Mái",
@@ -2359,6 +4035,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2366,6 +4074,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "turkey",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Turkey",
         "vi" : "Gà Tây",
@@ -2428,6 +4155,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2435,6 +4194,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "peacock",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Peacock",
         "vi" : "Công",
@@ -2497,6 +4275,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2504,6 +4314,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "ostrich",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Ostrich",
         "vi" : "Đà Điểu",
@@ -2566,6 +4395,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
         "upright",
         "floppy",
@@ -2577,6 +4438,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "corgi",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Corgi",
         "vi" : "Corgi",
@@ -2640,6 +4520,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
         "upright",
         "floppy",
@@ -2651,6 +4563,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "husky",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Husky",
         "vi" : "Husky",
@@ -2714,6 +4645,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
         "upright",
         "floppy",
@@ -2725,6 +4688,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "poodle",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Poodle",
         "vi" : "Poodle",
@@ -2788,6 +4770,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
         "upright",
         "floppy",
@@ -2799,6 +4813,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "dachshund",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Dachshund",
         "vi" : "Lạp Xưởng",
@@ -2862,6 +4895,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2869,6 +4934,25 @@
       "hasFluff" : false,
       "hasTail" : true,
       "id" : "pig",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Pig",
         "vi" : "Lợn",
@@ -2933,6 +5017,38 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -2940,6 +5056,25 @@
       "hasFluff" : true,
       "hasTail" : true,
       "id" : "boar",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Wild Boar",
         "vi" : "Lợn Rừng",
@@ -3004,6 +5139,36 @@
       }
     },
     {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "scarf",
+        "flag"
+      ],
       "earStyles" : [
 
       ],
@@ -3011,6 +5176,25 @@
       "hasFluff" : false,
       "hasTail" : false,
       "id" : "crab",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
       "name" : {
         "en" : "Crab",
         "vi" : "Cua",
@@ -3068,6 +5252,1286 @@
         "en" : "CLACK!",
         "vi" : "CẠCH!",
         "zh" : "咔嚓！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "collar",
+        "bow",
+        "santa",
+        "cape",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "flower",
+        "wreath",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "headphones",
+        "glasses",
+        "sunglasses",
+        "scarf",
+        "flag"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "octopus",
+      "hasFluff" : false,
+      "hasTail" : true,
+      "id" : "octopus",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll",
+        "play"
+      ],
+      "name" : {
+        "en" : "Octopus",
+        "vi" : "Bạch tuộc",
+        "zh" : "章鱼"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "bubbles",
+        "purr" : "bubbles",
+        "roll" : "slither",
+        "tapLeft" : "tapLeft",
+        "tapRight" : "tapRight"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFF3DC",
+        "eyeRight" : "FFF3DC",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "E8735A",
+        "fur2" : "FFD9C2",
+        "head" : 1,
+        "id" : "octopus",
+        "inner" : "F2A0A0",
+        "name" : "Octopus",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "2A1518",
+        "pupilSize" : 0.80000000000000004,
+        "species" : "octopus",
+        "tail" : 1,
+        "word" : "BLOOP!"
+      },
+      "word" : {
+        "en" : "BLOOP!",
+        "vi" : "BÚP!",
+        "zh" : "咕噜！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : true,
+      "id" : "pickup",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "Pickup",
+        "vi" : "Xe bán tải",
+        "zh" : "皮卡"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "skid",
+        "meow" : "horn",
+        "purr" : "engine",
+        "roll" : "skid",
+        "tapLeft" : "blinker",
+        "tapRight" : "blinker"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFE9A8",
+        "eyeRight" : "FFE9A8",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "E3C9A0",
+        "fur2" : "8C6B4A",
+        "head" : 1,
+        "id" : "pickup",
+        "inner" : "C9CCD2",
+        "name" : "Pickup",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "6FA3BF",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "pickup",
+        "tail" : 1,
+        "word" : "BEEP BEEP!"
+      },
+      "word" : {
+        "en" : "BEEP BEEP!",
+        "vi" : "BÍP BÍP!",
+        "zh" : "嘀嘀！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : true,
+      "id" : "vf3",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "VF3",
+        "vi" : "VF3",
+        "zh" : "VF3"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "skid-130-100",
+        "meow" : "horn-130-100",
+        "purr" : "engine-130-100",
+        "roll" : "skid-130-100",
+        "tapLeft" : "blinker-130-100",
+        "tapRight" : "blinker-130-100"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFF6DC",
+        "eyeRight" : "FFF6DC",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "ECECE8",
+        "fur2" : "2F6B62",
+        "head" : 1,
+        "id" : "vf3",
+        "inner" : "A9AEB6",
+        "name" : "VF3",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "7C96A6",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "vf3",
+        "tail" : 1,
+        "word" : "BEEP!"
+      },
+      "word" : {
+        "en" : "BEEP!",
+        "vi" : "BÍP!",
+        "zh" : "嘀！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : true,
+      "id" : "phantom",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "Phantom VIII",
+        "vi" : "Phantom VIII",
+        "zh" : "Phantom VIII"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "skid-75-100",
+        "meow" : "horn-75-100",
+        "purr" : "engine-75-100",
+        "roll" : "skid-75-100",
+        "tapLeft" : "blinker-75-100",
+        "tapRight" : "blinker-75-100"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFF6DC",
+        "eyeRight" : "FFF6DC",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "F0EFEA",
+        "fur2" : "4B4139",
+        "head" : 1,
+        "id" : "phantom",
+        "inner" : "C6C3C0",
+        "name" : "Phantom VIII",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "7C93A4",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "phantom",
+        "tail" : 1,
+        "word" : "TOOOT!"
+      },
+      "word" : {
+        "en" : "TOOOT!",
+        "vi" : "TIN TIN!",
+        "zh" : "叭叭！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : true,
+      "id" : "motorbike",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "Motorbike",
+        "vi" : "Xe máy",
+        "zh" : "摩托车"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "skid-150-100",
+        "meow" : "engine-150-100",
+        "purr" : "engine-150-100",
+        "roll" : "skid-150-100",
+        "tapLeft" : "blinker-150-100",
+        "tapRight" : "blinker-150-100"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFE9A8",
+        "eyeRight" : "FFE9A8",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "E8622C",
+        "fur2" : "2E2C34",
+        "head" : 1,
+        "id" : "motorbike",
+        "inner" : "C9CCD2",
+        "name" : "Motorbike",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "8FC4DA",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "motorbike",
+        "tail" : 1,
+        "word" : "VROOM!"
+      },
+      "word" : {
+        "en" : "VROOM!",
+        "vi" : "BRỪM BRỪM!",
+        "zh" : "轰轰！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : true,
+      "id" : "truck",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "Truck",
+        "vi" : "Xe tải",
+        "zh" : "卡车"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "skid-80-100",
+        "meow" : "airhorn-80-100",
+        "purr" : "engine-80-100",
+        "roll" : "skid-80-100",
+        "tapLeft" : "blinker-80-100",
+        "tapRight" : "blinker-80-100"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFE9A8",
+        "eyeRight" : "FFE9A8",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "3F78B8",
+        "fur2" : "F2EEE4",
+        "head" : 1,
+        "id" : "truck",
+        "inner" : "D9503F",
+        "name" : "Truck",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "8CC0D8",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "truck",
+        "tail" : 1,
+        "word" : "HOOONK!"
+      },
+      "word" : {
+        "en" : "HOOONK!",
+        "vi" : "BIN BIN!",
+        "zh" : "叭——！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : false,
+      "id" : "plane",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "Plane",
+        "vi" : "Máy bay",
+        "zh" : "飞机"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "propeller",
+        "purr" : "propeller",
+        "roll" : "propeller",
+        "tapLeft" : "blinker",
+        "tapRight" : "blinker"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFE9A8",
+        "eyeRight" : "FFE9A8",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "F7F5F0",
+        "fur2" : "2FA39B",
+        "head" : 1,
+        "id" : "plane",
+        "inner" : "C9CCD2",
+        "name" : "Plane",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "6FB0CC",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "plane",
+        "tail" : 1,
+        "word" : "NYOOM!"
+      },
+      "word" : {
+        "en" : "NYOOM!",
+        "vi" : "VÙUU!",
+        "zh" : "嗖！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : false,
+      "id" : "helicopter",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "Helicopter",
+        "vi" : "Trực thăng",
+        "zh" : "直升机"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "fall",
+        "meow" : "chopper",
+        "purr" : "chopper",
+        "roll" : "chopper",
+        "tapLeft" : "blinker",
+        "tapRight" : "blinker"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFE9A8",
+        "eyeRight" : "FFE9A8",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "DE3B33",
+        "fur2" : "F8F4EC",
+        "head" : 1,
+        "id" : "helicopter",
+        "inner" : "C9CCD2",
+        "name" : "Helicopter",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "76B4D0",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "helicopter",
+        "tail" : 1,
+        "word" : "CHOP CHOP!"
+      },
+      "word" : {
+        "en" : "CHOP CHOP!",
+        "vi" : "PHẠCH PHẠCH!",
+        "zh" : "哒哒哒！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : true,
+      "id" : "boat",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "Motorboat",
+        "vi" : "Ca nô",
+        "zh" : "快艇"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "splash-110-100",
+        "meow" : "shiphorn-110-100",
+        "purr" : "engine-110-100",
+        "roll" : "splash-110-100",
+        "tapLeft" : "blinker-110-100",
+        "tapRight" : "blinker-110-100"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFE9A8",
+        "eyeRight" : "FFE9A8",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "F8F6F0",
+        "fur2" : "2C6FA8",
+        "head" : 1,
+        "id" : "boat",
+        "inner" : "E9DCC4",
+        "name" : "Motorboat",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "83C2DA",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "boat",
+        "tail" : 1,
+        "word" : "TOOT!"
+      },
+      "word" : {
+        "en" : "TOOT!",
+        "vi" : "TU TU!",
+        "zh" : "呜——！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : false,
+      "id" : "submarine",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "Submarine",
+        "vi" : "Tàu ngầm",
+        "zh" : "潜水艇"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "splash",
+        "meow" : "sonar",
+        "purr" : "bubbles",
+        "roll" : "bubbles",
+        "tapLeft" : "blinker",
+        "tapRight" : "blinker"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFE9A8",
+        "eyeRight" : "FFE9A8",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "F8C62C",
+        "fur2" : "E8622C",
+        "head" : 1,
+        "id" : "submarine",
+        "inner" : "C9CCD2",
+        "name" : "Submarine",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "5FA8C8",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "submarine",
+        "tail" : 1,
+        "word" : "PING!"
+      },
+      "word" : {
+        "en" : "PING!",
+        "vi" : "BÍNG!",
+        "zh" : "叮！"
+      }
+    },
+    {
+      "accessories" : [
+        "none",
+        "santa",
+        "tangerine",
+        "duckling",
+        "frog",
+        "snail",
+        "butterfly",
+        "sprout",
+        "mushroom",
+        "strawberry",
+        "egg",
+        "strawhat",
+        "cap",
+        "beanie",
+        "party",
+        "tophat",
+        "wizard",
+        "chef",
+        "crown",
+        "halo",
+        "flag",
+        "siren",
+        "taxi",
+        "luggage",
+        "surfboard"
+      ],
+      "earStyles" : [
+
+      ],
+      "family" : "vehicle",
+      "hasFluff" : true,
+      "hasTail" : false,
+      "id" : "titanic",
+      "moves" : [
+        "idle",
+        "walk",
+        "run",
+        "sit",
+        "loading",
+        "sleep",
+        "wake",
+        "pawLeft",
+        "pawRight",
+        "pawBoth",
+        "drag",
+        "spinFall",
+        "purr360",
+        "stretch",
+        "meow",
+        "roll"
+      ],
+      "name" : {
+        "en" : "Titanic",
+        "vi" : "Titanic",
+        "zh" : "泰坦尼克号"
+      },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "points",
+        "patches",
+        "spots",
+        "random"
+      ],
+      "sounds" : {
+        "fall" : "splash-62-100",
+        "meow" : "shiphorn-62-100",
+        "purr" : "engine-62-100",
+        "roll" : "splash-62-100",
+        "tapLeft" : "blinker-62-100",
+        "tapRight" : "blinker-62-100"
+      },
+      "style" : {
+        "accent" : "EAB73C",
+        "accessory" : "none",
+        "accessoryColor" : "D8392F",
+        "chub" : 1,
+        "ears" : 1,
+        "earStyle" : "upright",
+        "eye" : "FFE9A8",
+        "eyeRight" : "FFE9A8",
+        "eyeSize" : 1,
+        "fluff" : 1,
+        "fur" : "25272F",
+        "fur2" : "F6F3EA",
+        "head" : 1,
+        "id" : "titanic",
+        "inner" : "E2A04C",
+        "name" : "Titanic",
+        "nose" : false,
+        "outline" : "F6F6F3",
+        "outlineWidth" : 1,
+        "pattern" : "breed",
+        "patternSeed" : 1,
+        "power" : "none",
+        "powerColor" : "",
+        "powerDensity" : 1,
+        "powerLength" : 1,
+        "powerOpacity" : 0.84999999999999998,
+        "powerScale" : 1,
+        "pupil" : "6F9DB4",
+        "pupilSize" : 0.68000000000000005,
+        "species" : "titanic",
+        "tail" : 1,
+        "word" : "TOOOOT!"
+      },
+      "word" : {
+        "en" : "TOOOOT!",
+        "vi" : "TUUUUT!",
+        "zh" : "呜——！"
       }
     }
   ],
@@ -3175,26 +6639,23 @@
         "vi" : "Cua",
         "zh" : "螃蟹"
       }
+    },
+    {
+      "id" : "octopus",
+      "name" : {
+        "en" : "Octopus",
+        "vi" : "Bạch tuộc",
+        "zh" : "章鱼"
+      }
+    },
+    {
+      "id" : "vehicle",
+      "name" : {
+        "en" : "Vehicles",
+        "vi" : "Phương tiện",
+        "zh" : "交通工具"
+      }
     }
-  ],
-  "moves" : [
-    "idle",
-    "walk",
-    "run",
-    "sit",
-    "loading",
-    "sleep",
-    "wake",
-    "pawLeft",
-    "pawRight",
-    "pawBoth",
-    "drag",
-    "spinFall",
-    "purr360",
-    "stretch",
-    "meow",
-    "roll",
-    "play"
   ],
   "powers" : [
     {
@@ -3368,6 +6829,16 @@
       "vi" : "Độ mũm mĩm",
       "zh" : "身材圆润度"
     },
+    "edit.body.titanic" : {
+      "en" : "Ship size",
+      "vi" : "Cỡ tàu",
+      "zh" : "船身大小"
+    },
+    "edit.body.vehicle" : {
+      "en" : "Vehicle size",
+      "vi" : "Cỡ xe",
+      "zh" : "车辆大小"
+    },
     "edit.copyName" : {
       "en" : "My {name}",
       "vi" : "{name} của tôi",
@@ -3408,6 +6879,36 @@
       "vi" : "Mào và cánh",
       "zh" : "冠和翅膀"
     },
+    "edit.ears.boat" : {
+      "en" : "Rocking on the waves",
+      "vi" : "Độ bập bềnh",
+      "zh" : "随波起伏"
+    },
+    "edit.ears.helicopter" : {
+      "en" : "Sway in the air",
+      "vi" : "Độ chao lượn",
+      "zh" : "空中摇摆"
+    },
+    "edit.ears.plane" : {
+      "en" : "Sway in the air",
+      "vi" : "Độ chao lượn",
+      "zh" : "空中摇摆"
+    },
+    "edit.ears.submarine" : {
+      "en" : "Rocking",
+      "vi" : "Độ bập bềnh",
+      "zh" : "起伏"
+    },
+    "edit.ears.titanic" : {
+      "en" : "Rocking",
+      "vi" : "Độ bập bềnh",
+      "zh" : "起伏"
+    },
+    "edit.ears.vehicle" : {
+      "en" : "Spring bounce",
+      "vi" : "Độ nhún giảm xóc",
+      "zh" : "悬挂弹性"
+    },
     "edit.earStyle" : {
       "en" : "Ear style",
       "vi" : "Kiểu tai",
@@ -3428,6 +6929,16 @@
       "vi" : "Màu mắt trái",
       "zh" : "左眼颜色"
     },
+    "edit.eyeLeft.titanic" : {
+      "en" : "Cabin lights",
+      "vi" : "Đèn khoang tàu",
+      "zh" : "船舱灯光"
+    },
+    "edit.eyeLeft.vehicle" : {
+      "en" : "Headlight colour",
+      "vi" : "Màu đèn pha",
+      "zh" : "车灯颜色"
+    },
     "edit.eyeRight" : {
       "en" : "Right eye colour",
       "vi" : "Màu mắt phải",
@@ -3442,6 +6953,11 @@
       "en" : "Eye size",
       "vi" : "Độ to mắt",
       "zh" : "眼睛大小"
+    },
+    "edit.eyeSize.vehicle" : {
+      "en" : "Headlight size",
+      "vi" : "Cỡ đèn pha",
+      "zh" : "车灯大小"
     },
     "edit.fluff" : {
       "en" : "Tail fluff",
@@ -3463,6 +6979,11 @@
       "vi" : "Lông bờm",
       "zh" : "鬃毛"
     },
+    "edit.fluff.boat" : {
+      "en" : "Wake and spray",
+      "vi" : "Sóng và bọt nước",
+      "zh" : "浪花"
+    },
     "edit.fluff.horse" : {
       "en" : "Mane and tail",
       "vi" : "Bờm và đuôi",
@@ -3473,10 +6994,30 @@
       "vi" : "Bờm",
       "zh" : "鬃毛"
     },
+    "edit.fluff.plane" : {
+      "en" : "Vapour trails",
+      "vi" : "Vệt khói trắng",
+      "zh" : "尾迹"
+    },
     "edit.fluff.sheep" : {
       "en" : "Wool",
       "vi" : "Độ bông của lông",
       "zh" : "羊毛"
+    },
+    "edit.fluff.submarine" : {
+      "en" : "Bubbles",
+      "vi" : "Bong bóng",
+      "zh" : "气泡"
+    },
+    "edit.fluff.titanic" : {
+      "en" : "Smoke and spray",
+      "vi" : "Khói và bọt nước",
+      "zh" : "烟雾和浪花"
+    },
+    "edit.fluff.vehicle" : {
+      "en" : "Dust and smoke",
+      "vi" : "Khói bụi",
+      "zh" : "尘土和烟"
     },
     "edit.fluff.yak" : {
       "en" : "Long hair",
@@ -3487,6 +7028,16 @@
       "en" : "Head",
       "vi" : "Kích thước đầu",
       "zh" : "头部大小"
+    },
+    "edit.head.titanic" : {
+      "en" : "Funnel height",
+      "vi" : "Chiều cao ống khói",
+      "zh" : "烟囱高度"
+    },
+    "edit.head.vehicle" : {
+      "en" : "Wheel size",
+      "vi" : "Cỡ bánh xe",
+      "zh" : "车轮大小"
     },
     "edit.hearts" : {
       "en" : "Hearts and stars",
@@ -3508,15 +7059,35 @@
       "vi" : "Mào và da trần",
       "zh" : "冠和裸露皮肤"
     },
+    "edit.insideEars.boat" : {
+      "en" : "Seats",
+      "vi" : "Ghế ngồi",
+      "zh" : "座椅"
+    },
     "edit.insideEars.eurodragon" : {
       "en" : "Wing skin",
       "vi" : "Màng cánh",
       "zh" : "翼膜"
     },
+    "edit.insideEars.motorbike" : {
+      "en" : "Rims and bag",
+      "vi" : "Vành bánh và túi",
+      "zh" : "轮毂和背包"
+    },
     "edit.insideEars.snake" : {
       "en" : "Belly",
       "vi" : "Màu bụng",
       "zh" : "腹部"
+    },
+    "edit.insideEars.titanic" : {
+      "en" : "Funnels",
+      "vi" : "Màu ống khói",
+      "zh" : "烟囱颜色"
+    },
+    "edit.insideEars.vehicle" : {
+      "en" : "Wheel rims and load",
+      "vi" : "Vành bánh và hàng",
+      "zh" : "轮毂和货物"
     },
     "edit.itsColour" : {
       "en" : "Accessory colour",
@@ -3527,6 +7098,16 @@
       "en" : "Main colour",
       "vi" : "Màu lông chính",
       "zh" : "主色"
+    },
+    "edit.mainColour.titanic" : {
+      "en" : "Hull",
+      "vi" : "Màu thân tàu",
+      "zh" : "船体颜色"
+    },
+    "edit.mainColour.vehicle" : {
+      "en" : "Body paint",
+      "vi" : "Màu sơn chính",
+      "zh" : "车身颜色"
     },
     "edit.name" : {
       "en" : "Name",
@@ -3542,6 +7123,11 @@
       "en" : "Pattern",
       "vi" : "Họa tiết lông",
       "zh" : "花纹"
+    },
+    "edit.pattern.vehicle" : {
+      "en" : "Paintwork",
+      "vi" : "Kiểu sơn",
+      "zh" : "涂装"
     },
     "edit.power" : {
       "en" : "Trail power",
@@ -3583,6 +7169,11 @@
       "vi" : "Màu đồng tử",
       "zh" : "瞳孔颜色"
     },
+    "edit.pupils.vehicle" : {
+      "en" : "Window glass",
+      "vi" : "Màu kính",
+      "zh" : "车窗颜色"
+    },
     "edit.pupilSize" : {
       "en" : "Pupil size",
       "vi" : "Độ to đồng tử",
@@ -3598,15 +7189,40 @@
       "vi" : "Màu phụ \/ Họa tiết",
       "zh" : "副色"
     },
+    "edit.secondColour.titanic" : {
+      "en" : "Upper decks",
+      "vi" : "Màu tầng trên",
+      "zh" : "上层颜色"
+    },
+    "edit.secondColour.vehicle" : {
+      "en" : "Trim",
+      "vi" : "Màu sơn phụ",
+      "zh" : "饰条颜色"
+    },
     "edit.tail" : {
       "en" : "Tail",
       "vi" : "Độ dài đuôi",
       "zh" : "尾巴长度"
     },
+    "edit.tail.vehicle" : {
+      "en" : "Amount of cargo",
+      "vi" : "Lượng hàng chở",
+      "zh" : "货物数量"
+    },
     "edit.wearing" : {
       "en" : "Wearing",
       "vi" : "Đang đeo",
       "zh" : "穿戴配饰"
+    },
+    "edit.wearing.titanic" : {
+      "en" : "On the bridge",
+      "vi" : "Đồ trên đài chỉ huy",
+      "zh" : "驾驶台装饰"
+    },
+    "edit.wearing.vehicle" : {
+      "en" : "On the roof",
+      "vi" : "Đồ trên nóc",
+      "zh" : "车顶装饰"
     },
     "gallery.copy" : {
       "en" : "Copy this style",
@@ -3683,6 +7299,11 @@
       "vi" : "Đu một tay",
       "zh" : "单手吊着"
     },
+    "move.drag.octopus" : {
+      "en" : "Hold with an arm",
+      "vi" : "Giơ tay giữ",
+      "zh" : "举手抓住"
+    },
     "move.drag.ox" : {
       "en" : "Carry",
       "vi" : "Tha đi",
@@ -3708,15 +7329,30 @@
       "vi" : "Tha đi",
       "zh" : "叼着走"
     },
+    "move.drag.vehicle" : {
+      "en" : "Hang from the hook",
+      "vi" : "Móc cẩu nhấc lên",
+      "zh" : "吊起"
+    },
     "move.idle" : {
       "en" : "Idle",
       "vi" : "Đứng nghỉ",
       "zh" : "待机"
     },
+    "move.idle.vehicle" : {
+      "en" : "Engine running",
+      "vi" : "Nổ máy chờ",
+      "zh" : "怠速"
+    },
     "move.loading" : {
       "en" : "Loading",
       "vi" : "Đang chờ",
       "zh" : "等待"
+    },
+    "move.loading.vehicle" : {
+      "en" : "Work, hazards on",
+      "vi" : "Làm việc, nháy đèn",
+      "zh" : "作业，双闪"
     },
     "move.meow" : {
       "en" : "Talk",
@@ -3768,6 +7404,11 @@
       "vi" : "Hú",
       "zh" : "叫唤"
     },
+    "move.meow.octopus" : {
+      "en" : "Blow bubbles",
+      "vi" : "Thổi bong bóng",
+      "zh" : "吐泡泡"
+    },
     "move.meow.ostrich" : {
       "en" : "Boom",
       "vi" : "Kêu ùm",
@@ -3803,15 +7444,30 @@
       "vi" : "Khè",
       "zh" : "嘶嘶"
     },
+    "move.meow.submarine" : {
+      "en" : "Sonar",
+      "vi" : "Sóng âm",
+      "zh" : "声呐"
+    },
     "move.meow.tiger" : {
       "en" : "Roar",
       "vi" : "Gầm",
       "zh" : "咆哮"
     },
+    "move.meow.titanic" : {
+      "en" : "Ship’s horn",
+      "vi" : "Kéo còi tàu",
+      "zh" : "鸣汽笛"
+    },
     "move.meow.turkey" : {
       "en" : "Gobble",
       "vi" : "Kêu gù gù",
       "zh" : "咕噜叫"
+    },
+    "move.meow.vehicle" : {
+      "en" : "Honk",
+      "vi" : "Bấm còi",
+      "zh" : "鸣笛"
     },
     "move.pawBoth" : {
       "en" : "Both paws",
@@ -3858,6 +7514,11 @@
       "vi" : "Vỗ tay",
       "zh" : "拍手"
     },
+    "move.pawBoth.octopus" : {
+      "en" : "Hop, arms up",
+      "vi" : "Nhảy giơ tay",
+      "zh" : "举手跳"
+    },
     "move.pawBoth.ox" : {
       "en" : "Butt",
       "vi" : "Húc mạnh",
@@ -3882,6 +7543,16 @@
       "en" : "Pounce",
       "vi" : "Vồ mồi",
       "zh" : "扑"
+    },
+    "move.pawBoth.titanic" : {
+      "en" : "Jump on the waves",
+      "vi" : "Nhảy sóng",
+      "zh" : "跃上浪尖"
+    },
+    "move.pawBoth.vehicle" : {
+      "en" : "Jump on the springs",
+      "vi" : "Nhún nhảy",
+      "zh" : "弹跳"
     },
     "move.pawLeft" : {
       "en" : "Left paw",
@@ -3923,6 +7594,11 @@
       "vi" : "Vỗ trái",
       "zh" : "左掌"
     },
+    "move.pawLeft.octopus" : {
+      "en" : "Left arm",
+      "vi" : "Tay trái",
+      "zh" : "左触手"
+    },
     "move.pawLeft.ox" : {
       "en" : "Horn left",
       "vi" : "Húc trái",
@@ -3947,6 +7623,11 @@
       "en" : "Left claw",
       "vi" : "Vuốt trái",
       "zh" : "左爪"
+    },
+    "move.pawLeft.vehicle" : {
+      "en" : "Blink left",
+      "vi" : "Xi nhan trái",
+      "zh" : "左转灯"
     },
     "move.pawRight" : {
       "en" : "Right paw",
@@ -3988,6 +7669,11 @@
       "vi" : "Vỗ phải",
       "zh" : "右掌"
     },
+    "move.pawRight.octopus" : {
+      "en" : "Right arm",
+      "vi" : "Tay phải",
+      "zh" : "右触手"
+    },
     "move.pawRight.ox" : {
       "en" : "Horn right",
       "vi" : "Húc phải",
@@ -4012,6 +7698,11 @@
       "en" : "Right claw",
       "vi" : "Vuốt phải",
       "zh" : "右爪"
+    },
+    "move.pawRight.vehicle" : {
+      "en" : "Blink right",
+      "vi" : "Xi nhan phải",
+      "zh" : "右转灯"
     },
     "move.play" : {
       "en" : "Play",
@@ -4063,6 +7754,16 @@
       "vi" : "Lăn ra cười",
       "zh" : "笑翻"
     },
+    "move.purr360.motorbike" : {
+      "en" : "Wheelie",
+      "vi" : "Bốc đầu",
+      "zh" : "翘头"
+    },
+    "move.purr360.octopus" : {
+      "en" : "Wavy dance",
+      "vi" : "Múa tay",
+      "zh" : "挥手舞"
+    },
     "move.purr360.ox" : {
       "en" : "Nod for joy",
       "vi" : "Lắc đầu vui",
@@ -4098,6 +7799,11 @@
       "vi" : "Xòe đuôi",
       "zh" : "开屏"
     },
+    "move.purr360.vehicle" : {
+      "en" : "Show off",
+      "vi" : "Biểu diễn",
+      "zh" : "炫技"
+    },
     "move.roll" : {
       "en" : "Roll",
       "vi" : "Lăn tròn",
@@ -4112,6 +7818,11 @@
       "en" : "Scratch and peck",
       "vi" : "Bới đất",
       "zh" : "刨食"
+    },
+    "move.roll.boat" : {
+      "en" : "Full throttle",
+      "vi" : "Rồ ga",
+      "zh" : "全速运转"
     },
     "move.roll.capybara" : {
       "en" : "Splash about",
@@ -4143,6 +7854,11 @@
       "vi" : "Chạy vòng quay",
       "zh" : "跑轮"
     },
+    "move.roll.helicopter" : {
+      "en" : "Full throttle",
+      "vi" : "Rồ ga",
+      "zh" : "全速运转"
+    },
     "move.roll.horse" : {
       "en" : "Paw the ground",
       "vi" : "Cào đất",
@@ -4152,6 +7868,11 @@
       "en" : "Somersault",
       "vi" : "Lộn nhào",
       "zh" : "翻跟头"
+    },
+    "move.roll.octopus" : {
+      "en" : "Twirl",
+      "vi" : "Xoay tròn",
+      "zh" : "转圈"
     },
     "move.roll.ox" : {
       "en" : "Paw the ground",
@@ -4163,6 +7884,11 @@
       "vi" : "Ủi đất",
       "zh" : "拱土"
     },
+    "move.roll.plane" : {
+      "en" : "Full throttle",
+      "vi" : "Rồ ga",
+      "zh" : "全速运转"
+    },
     "move.roll.rat" : {
       "en" : "Dig",
       "vi" : "Đào bới",
@@ -4173,10 +7899,25 @@
       "vi" : "Trườn ngang",
       "zh" : "侧行"
     },
+    "move.roll.submarine" : {
+      "en" : "Full throttle",
+      "vi" : "Rồ ga",
+      "zh" : "全速运转"
+    },
     "move.roll.tiger" : {
       "en" : "Sharpen claws",
       "vi" : "Mài vuốt",
       "zh" : "磨爪子"
+    },
+    "move.roll.titanic" : {
+      "en" : "Full throttle",
+      "vi" : "Rồ máy",
+      "zh" : "全速运转"
+    },
+    "move.roll.vehicle" : {
+      "en" : "Burnout",
+      "vi" : "Rồ ga tại chỗ",
+      "zh" : "烧胎"
     },
     "move.run" : {
       "en" : "Run",
@@ -4193,15 +7934,45 @@
       "vi" : "Bay",
       "zh" : "飞"
     },
+    "move.run.helicopter" : {
+      "en" : "Fly fast",
+      "vi" : "Bay nhanh",
+      "zh" : "快速飞行"
+    },
     "move.run.horse" : {
       "en" : "Gallop",
       "vi" : "Phi nước đại",
       "zh" : "飞奔"
     },
+    "move.run.octopus" : {
+      "en" : "Swim",
+      "vi" : "Bơi",
+      "zh" : "游动"
+    },
+    "move.run.plane" : {
+      "en" : "Fly fast",
+      "vi" : "Bay nhanh",
+      "zh" : "快速飞行"
+    },
     "move.run.snake" : {
       "en" : "Slither fast",
       "vi" : "Trườn nhanh",
       "zh" : "快速滑行"
+    },
+    "move.run.submarine" : {
+      "en" : "Dive fast",
+      "vi" : "Lặn nhanh",
+      "zh" : "快速潜行"
+    },
+    "move.run.titanic" : {
+      "en" : "Full steam ahead",
+      "vi" : "Hết tốc lực",
+      "zh" : "全速前进"
+    },
+    "move.run.vehicle" : {
+      "en" : "Full speed",
+      "vi" : "Phóng nhanh",
+      "zh" : "全速"
     },
     "move.sit" : {
       "en" : "Sit",
@@ -4233,6 +8004,11 @@
       "vi" : "Ăn chuối",
       "zh" : "吃香蕉"
     },
+    "move.sit.octopus" : {
+      "en" : "Settle down",
+      "vi" : "Ngồi nghỉ",
+      "zh" : "歇着"
+    },
     "move.sit.ox" : {
       "en" : "Chew the cud",
       "vi" : "Nằm nhai lại",
@@ -4248,6 +8024,16 @@
       "vi" : "Cuộn mình",
       "zh" : "盘起"
     },
+    "move.sit.titanic" : {
+      "en" : "At anchor",
+      "vi" : "Neo đậu",
+      "zh" : "抛锚"
+    },
+    "move.sit.vehicle" : {
+      "en" : "Park",
+      "vi" : "Đỗ xe",
+      "zh" : "停车"
+    },
     "move.sleep" : {
       "en" : "Sleep",
       "vi" : "Ngủ",
@@ -4262,6 +8048,16 @@
       "en" : "Sleep standing up",
       "vi" : "Ngủ đứng",
       "zh" : "站着睡"
+    },
+    "move.sleep.titanic" : {
+      "en" : "Meet the iceberg",
+      "vi" : "Gặp tảng băng",
+      "zh" : "遇上冰山"
+    },
+    "move.sleep.vehicle" : {
+      "en" : "Engine off",
+      "vi" : "Tắt máy",
+      "zh" : "熄火"
     },
     "move.spinFall" : {
       "en" : "Spin and fall",
@@ -4313,6 +8109,11 @@
       "vi" : "Lộn choáng",
       "zh" : "翻晕"
     },
+    "move.spinFall.octopus" : {
+      "en" : "Spin dizzy",
+      "vi" : "Xoay chóng mặt",
+      "zh" : "转晕"
+    },
     "move.spinFall.ox" : {
       "en" : "Buck",
       "vi" : "Nhảy cẫng",
@@ -4342,6 +8143,16 @@
       "en" : "Chase its tail",
       "vi" : "Đuổi đuôi",
       "zh" : "追尾巴"
+    },
+    "move.spinFall.titanic" : {
+      "en" : "Turn in circles",
+      "vi" : "Quay vòng",
+      "zh" : "原地打转"
+    },
+    "move.spinFall.vehicle" : {
+      "en" : "Donuts",
+      "vi" : "Xoay vòng drift",
+      "zh" : "原地漂移"
     },
     "move.stretch" : {
       "en" : "Stretch",
@@ -4383,6 +8194,11 @@
       "vi" : "Treo lủng lẳng",
       "zh" : "吊着"
     },
+    "move.stretch.octopus" : {
+      "en" : "Hold on",
+      "vi" : "Bám giữ",
+      "zh" : "抓住"
+    },
     "move.stretch.ox" : {
       "en" : "Hold on",
       "vi" : "Ngậm giữ",
@@ -4408,6 +8224,11 @@
       "vi" : "Ngậm giữ",
       "zh" : "咬住"
     },
+    "move.stretch.vehicle" : {
+      "en" : "Hang on",
+      "vi" : "Treo giữ",
+      "zh" : "挂住"
+    },
     "move.wake" : {
       "en" : "Wake up",
       "vi" : "Thức dậy",
@@ -4417,6 +8238,11 @@
       "en" : "Dig itself out",
       "vi" : "Chui lên",
       "zh" : "钻出来"
+    },
+    "move.wake.vehicle" : {
+      "en" : "Start up",
+      "vi" : "Khởi động",
+      "zh" : "启动"
     },
     "move.walk" : {
       "en" : "Walk",
@@ -4428,20 +8254,55 @@
       "vi" : "Bò ngang",
       "zh" : "横着走"
     },
+    "move.walk.helicopter" : {
+      "en" : "Fly",
+      "vi" : "Bay",
+      "zh" : "飞行"
+    },
     "move.walk.horse" : {
       "en" : "Trot",
       "vi" : "Đi nước kiệu",
       "zh" : "小跑"
+    },
+    "move.walk.octopus" : {
+      "en" : "Crawl",
+      "vi" : "Bò",
+      "zh" : "爬行"
+    },
+    "move.walk.plane" : {
+      "en" : "Fly",
+      "vi" : "Bay",
+      "zh" : "飞行"
     },
     "move.walk.snake" : {
       "en" : "Slither",
       "vi" : "Trườn",
       "zh" : "滑行"
     },
+    "move.walk.submarine" : {
+      "en" : "Dive",
+      "vi" : "Lặn",
+      "zh" : "潜行"
+    },
+    "move.walk.titanic" : {
+      "en" : "Steam slowly",
+      "vi" : "Chạy chậm",
+      "zh" : "缓慢航行"
+    },
+    "move.walk.vehicle" : {
+      "en" : "Drive slowly",
+      "vi" : "Chạy chậm",
+      "zh" : "慢行"
+    },
     "pattern.breed" : {
       "en" : "Breed colours",
       "vi" : "Màu đặc trưng",
       "zh" : "品种花色"
+    },
+    "pattern.breed.vehicle" : {
+      "en" : "Original paint",
+      "vi" : "Sơn gốc",
+      "zh" : "原厂涂装"
     },
     "pattern.forget" : {
       "en" : "Delete this pattern",
@@ -4458,10 +8319,20 @@
       "vi" : "Tam thể",
       "zh" : "三花斑块"
     },
+    "pattern.patches.vehicle" : {
+      "en" : "Camouflage",
+      "vi" : "Rằn ri",
+      "zh" : "迷彩"
+    },
     "pattern.points" : {
       "en" : "Dark points",
       "vi" : "Xiêm",
       "zh" : "暹罗重点色"
+    },
+    "pattern.points.vehicle" : {
+      "en" : "Slanted two-tone",
+      "vi" : "Hai màu xéo",
+      "zh" : "斜拼双色"
     },
     "pattern.random" : {
       "en" : "Random",
@@ -4503,20 +8374,40 @@
       "vi" : "Đơn sắc",
       "zh" : "纯色"
     },
+    "pattern.solid.vehicle" : {
+      "en" : "One colour",
+      "vi" : "Một màu",
+      "zh" : "单色"
+    },
     "pattern.spots" : {
       "en" : "Spots",
       "vi" : "Đốm",
       "zh" : "斑点"
+    },
+    "pattern.spots.vehicle" : {
+      "en" : "Polka dots",
+      "vi" : "Chấm bi",
+      "zh" : "圆点"
     },
     "pattern.tabby" : {
       "en" : "Tabby stripes",
       "vi" : "Vằn mướp",
       "zh" : "虎斑条纹"
     },
+    "pattern.tabby.vehicle" : {
+      "en" : "Racing stripes",
+      "vi" : "Sọc đua",
+      "zh" : "赛车条纹"
+    },
     "pattern.tuxedo" : {
       "en" : "Tuxedo",
       "vi" : "Tuxedo",
       "zh" : "燕尾服"
+    },
+    "pattern.tuxedo.vehicle" : {
+      "en" : "Two-tone",
+      "vi" : "Hai màu",
+      "zh" : "双色"
     },
     "sign.mine" : {
       "en" : "Mine",
@@ -4568,10 +8459,20 @@
       "vi" : "Vảy",
       "zh" : "鳞片"
     },
+    "tab.coat.octopus" : {
+      "en" : "Skin",
+      "vi" : "Da",
+      "zh" : "皮肤"
+    },
     "tab.coat.snake" : {
       "en" : "Scales",
       "vi" : "Vảy",
       "zh" : "鳞片"
+    },
+    "tab.coat.vehicle" : {
+      "en" : "Paint",
+      "vi" : "Sơn xe",
+      "zh" : "车漆"
     },
     "tab.cursor" : {
       "en" : "Cursor",
@@ -4588,6 +8489,11 @@
       "vi" : "Khuôn mặt",
       "zh" : "五官"
     },
+    "tab.face.vehicle" : {
+      "en" : "Lights",
+      "vi" : "Đèn & kính",
+      "zh" : "车灯"
+    },
     "tab.pointer" : {
       "en" : "Pointer",
       "vi" : "Đầu chuột",
@@ -4597,6 +8503,11 @@
       "en" : "Shape",
       "vi" : "Hình dáng",
       "zh" : "体型"
+    },
+    "tab.shape.vehicle" : {
+      "en" : "Build",
+      "vi" : "Thân xe",
+      "zh" : "车身"
     },
     "tab.sticker" : {
       "en" : "Sticker",
@@ -4658,6 +8569,11 @@
       "vi" : "Chuối",
       "zh" : "香蕉"
     },
+    "toy.fish.octopus" : {
+      "en" : "Fish",
+      "vi" : "Cá",
+      "zh" : "鱼"
+    },
     "toy.fish.ox" : {
       "en" : "Fresh grass",
       "vi" : "Cỏ tươi",
@@ -4698,10 +8614,20 @@
       "vi" : "Sau vài giây đứng yên. Mèo sẽ dừng chơi ngay khi bạn di chuột hoặc gõ phím.",
       "zh" : "静置几秒后开始玩耍，移动鼠标或打字会立即停止。"
     },
+    "toy.note.octopus" : {
+      "en" : "After a few seconds of rest. It stops as soon as you move the pointer or type.",
+      "vi" : "Sau vài giây đứng yên. Bé sẽ dừng chơi ngay khi bạn di chuột hoặc gõ phím.",
+      "zh" : "静止几秒后开始。一移动鼠标或打字就会停下。"
+    },
     "toy.title" : {
       "en" : "When you are away, it plays with",
       "vi" : "Khi bạn rời chuột, mèo chơi với",
       "zh" : "当你离开时，它会玩"
+    },
+    "toy.title.octopus" : {
+      "en" : "When you leave the mouse alone, it plays with",
+      "vi" : "Khi bạn rời chuột, bé chơi với",
+      "zh" : "你离开鼠标时，它会玩"
     },
     "toy.yarn" : {
       "en" : "Yarn ball",
@@ -4753,6 +8679,11 @@
       "vi" : "Bóng bãi biển",
       "zh" : "沙滩球"
     },
+    "toy.yarn.octopus" : {
+      "en" : "Beach ball",
+      "vi" : "Bóng bãi biển",
+      "zh" : "沙滩球"
+    },
     "toy.yarn.ox" : {
       "en" : "Beach ball",
       "vi" : "Bóng bãi biển",
@@ -4763,30 +8694,175 @@
       "vi" : "Bóng bãi biển",
       "zh" : "沙滩球"
     },
+    "wear.beanie" : {
+      "en" : "Woolly hat",
+      "vi" : "Mũ len",
+      "zh" : "毛线帽"
+    },
     "wear.bow" : {
       "en" : "Bow",
       "vi" : "Nơ cổ",
       "zh" : "蝴蝶结"
+    },
+    "wear.butterfly" : {
+      "en" : "Butterfly",
+      "vi" : "Bướm",
+      "zh" : "蝴蝶"
+    },
+    "wear.cap" : {
+      "en" : "Cap",
+      "vi" : "Mũ lưỡi trai",
+      "zh" : "鸭舌帽"
     },
     "wear.cape" : {
       "en" : "Cape",
       "vi" : "Áo choàng",
       "zh" : "披风"
     },
+    "wear.chef" : {
+      "en" : "Chef's hat",
+      "vi" : "Mũ đầu bếp",
+      "zh" : "厨师帽"
+    },
     "wear.collar" : {
       "en" : "Collar & bell",
       "vi" : "Vòng cổ & chuông",
       "zh" : "项圈铃铛"
+    },
+    "wear.crown" : {
+      "en" : "Crown",
+      "vi" : "Vương miện",
+      "zh" : "皇冠"
+    },
+    "wear.duckling" : {
+      "en" : "Duckling",
+      "vi" : "Vịt con",
+      "zh" : "小鸭子"
+    },
+    "wear.egg" : {
+      "en" : "Fried egg",
+      "vi" : "Trứng ốp la",
+      "zh" : "煎蛋"
+    },
+    "wear.flag" : {
+      "en" : "Flag",
+      "vi" : "Lá cờ",
+      "zh" : "小旗"
+    },
+    "wear.flower" : {
+      "en" : "Flower",
+      "vi" : "Bông hoa",
+      "zh" : "小花"
+    },
+    "wear.frog" : {
+      "en" : "Frog",
+      "vi" : "Ếch con",
+      "zh" : "小青蛙"
+    },
+    "wear.glasses" : {
+      "en" : "Glasses",
+      "vi" : "Kính cận",
+      "zh" : "眼镜"
+    },
+    "wear.halo" : {
+      "en" : "Halo",
+      "vi" : "Hào quang",
+      "zh" : "光环"
+    },
+    "wear.headphones" : {
+      "en" : "Headphones",
+      "vi" : "Tai nghe",
+      "zh" : "耳机"
+    },
+    "wear.luggage" : {
+      "en" : "Suitcases",
+      "vi" : "Va li",
+      "zh" : "行李箱"
+    },
+    "wear.mushroom" : {
+      "en" : "Mushroom",
+      "vi" : "Nấm",
+      "zh" : "蘑菇"
     },
     "wear.none" : {
       "en" : "None",
       "vi" : "Không đeo",
       "zh" : "无"
     },
+    "wear.party" : {
+      "en" : "Party hat",
+      "vi" : "Mũ sinh nhật",
+      "zh" : "派对帽"
+    },
     "wear.santa" : {
       "en" : "Santa hat",
       "vi" : "Mũ Noel",
       "zh" : "圣诞帽"
+    },
+    "wear.scarf" : {
+      "en" : "Scarf",
+      "vi" : "Khăn quàng",
+      "zh" : "围巾"
+    },
+    "wear.siren" : {
+      "en" : "Siren light",
+      "vi" : "Đèn hụ",
+      "zh" : "警灯"
+    },
+    "wear.snail" : {
+      "en" : "Snail",
+      "vi" : "Ốc sên",
+      "zh" : "蜗牛"
+    },
+    "wear.sprout" : {
+      "en" : "Sprout",
+      "vi" : "Mầm cây",
+      "zh" : "小芽"
+    },
+    "wear.strawberry" : {
+      "en" : "Strawberry",
+      "vi" : "Dâu tây",
+      "zh" : "草莓"
+    },
+    "wear.strawhat" : {
+      "en" : "Straw hat",
+      "vi" : "Mũ rơm",
+      "zh" : "草帽"
+    },
+    "wear.sunglasses" : {
+      "en" : "Sunglasses",
+      "vi" : "Kính râm",
+      "zh" : "墨镜"
+    },
+    "wear.surfboard" : {
+      "en" : "Surfboard",
+      "vi" : "Ván lướt sóng",
+      "zh" : "冲浪板"
+    },
+    "wear.tangerine" : {
+      "en" : "Tangerine",
+      "vi" : "Quả quýt",
+      "zh" : "橘子"
+    },
+    "wear.taxi" : {
+      "en" : "Taxi sign",
+      "vi" : "Biển taxi",
+      "zh" : "出租车灯"
+    },
+    "wear.tophat" : {
+      "en" : "Top hat",
+      "vi" : "Mũ chóp cao",
+      "zh" : "高礼帽"
+    },
+    "wear.wizard" : {
+      "en" : "Wizard hat",
+      "vi" : "Mũ phù thủy",
+      "zh" : "巫师帽"
+    },
+    "wear.wreath" : {
+      "en" : "Flower crown",
+      "vi" : "Vòng hoa",
+      "zh" : "花环"
     }
   },
   "toys" : [
@@ -4796,5 +8872,17 @@
     "mouse",
     "feather",
     "fish"
+  ],
+  "uncoloured" : [
+    "none",
+    "tangerine",
+    "duckling",
+    "frog",
+    "sprout",
+    "strawberry",
+    "egg",
+    "chef",
+    "halo",
+    "taxi"
   ]
 }

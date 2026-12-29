@@ -50,7 +50,7 @@ async function run(ratio) {
   assert.equal(JSON.parse(store.settings).shown, false);
 }
 (async () => {
-  const data = JSON.parse(read('data/animals.json')); assert.equal(data.animals.length, 43);
+  const data = JSON.parse(read('data/animals.json')); assert.equal(data.animals.length, 54);
   for (const a of data.animals) for (const s of Object.values(a.sounds)) assert(read('data/voices/' + s + '.wav').length > 1000, s);
   for (const page of ['studio.html', 'stage.html', 'index.html']) for (const [, f] of String(read(page)).matchAll(/(?:src|href)="([^"]+)"/g)) assert(read(f).length, f);
   for (const [, k] of String(read('studio.js')).matchAll(/(?:text|word)\('([a-zA-Z.]+[a-zA-Z])'\)/g)) assert(data.text[k], k);

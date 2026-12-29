@@ -58,6 +58,7 @@ for style in CatStyle.zodiac {
     "word": words { style.species.localizedWord }, "style": look, "sounds": sounds,
     "patterns": style.species.patterns.map(\.rawValue), "earStyles": style.species.earStyles.map(\.rawValue),
     "hasTail": style.species.hasTail, "hasFluff": style.species.hasFluff,
+    "accessories": CatAccessory.choices(for: style.species).map(\.rawValue), "moves": CatPreviewAct.choices(for: style.species).map(\.rawValue),
   ])
 }
 // The words of the tray menu and the studio. What only the Mac can do is left out.
@@ -68,7 +69,7 @@ let data: [String: Any] = [
   "animals": animals,
   "families": CatSpecies.Family.allCases.map { f in ["id": f.rawValue, "name": words { f.label }] as [String: Any] },
   "powers": CatPower.allCases.map { p in ["id": p.rawValue, "name": words { p.label }] as [String: Any] },
-  "accessories": CatAccessory.allCases.map(\.rawValue), "toys": CatIdleToy.allCases.map(\.rawValue), "moves": CatPreviewAct.allCases.map(\.rawValue),
+  "uncoloured": CatAccessory.allCases.filter { !$0.hasColour }.map(\.rawValue), "toys": CatIdleToy.allCases.map(\.rawValue),
   "text": Dictionary(uniqueKeysWithValues: keys.map { k in (k, words { CatLang.tr(k) }) }),
 ]
 try JSONSerialization.data(withJSONObject: data, options: [.sortedKeys, .prettyPrinted]).write(to: out.appendingPathComponent("animals.json"))

@@ -16,6 +16,8 @@ enum CatSoundEffect: String, CaseIterable, Sendable {
   // The rest of the zodiac
   case squeak, whistle, moo, roar, dragonRoar, hiss, slither, neigh, bleat, baa, hoot, chest
   case cheep, cluck, gobble, crow, peacock, boom, oink, munch, flap
+  // Vehicles
+  case blinker, horn, airhorn, shiphorn, sonar, engine, propeller, chopper, skid, splash
 }
 
 /// Zero-dependency procedural WAV synthesizer & non-blocking audio player pool.
@@ -45,9 +47,10 @@ final class CatAudio: @unchecked Sendable {
       case .purr, .fall, .pant, .bubbles: minInterval = 0.6
       case .dig, .scuttle: minInterval = 0.3
       case .clack, .squeak, .cheep, .slither: minInterval = 0.45
-      case .bark, .oink, .munch, .flap: minInterval = 0.7
+      case .bark, .oink, .munch, .flap, .horn, .skid, .splash: minInterval = 0.7
+      case .engine, .propeller, .chopper, .airhorn: minInterval = 1.0
       case .whistle, .bleat, .baa, .cluck, .gobble, .hiss: minInterval = 1.0
-      case .moo, .roar, .dragonRoar, .neigh, .hoot, .chest, .crow, .peacock, .boom, .howl: minInterval = 1.6
+      case .moo, .roar, .dragonRoar, .neigh, .hoot, .chest, .crow, .peacock, .boom, .howl, .shiphorn, .sonar: minInterval = 1.6
       default: minInterval = 0.03
       }
       if let prev = lastPlayTime[effect], now - prev < minInterval { return }

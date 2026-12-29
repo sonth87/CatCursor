@@ -327,7 +327,7 @@ struct CatSettings: View {
           }
 
           WrappingFlowLayout(spacing: 6) {
-            ForEach(CatPreviewAct.allCases) { clip in
+            ForEach(CatPreviewAct.choices(for: style.species)) { clip in
               Button(clip.label(for: style.species)) {
                 stageAct = clip
                 actTrigger += 1
@@ -560,6 +560,7 @@ struct CatSettings: View {
             }
           }
           .padding(.horizontal, 20)
+          .background(WheelAcross())
         }
 
         ScrollView(.horizontal, showsIndicators: false) {
@@ -597,6 +598,7 @@ struct CatSettings: View {
           }
           .padding(.horizontal, 20)
           .padding(.bottom, 16)
+          .background(WheelAcross())
         }
         .onAppear {
           DispatchQueue.main.async {
@@ -796,7 +798,7 @@ private struct CatStyleEditorTabView: View {
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(width: 48, height: 48)
-                  Text(pat.label)
+                  Text(CatLang.tr("pattern.\(pat.rawValue)", for: s.species))
                     .font(.system(size: 10.5, weight: active ? .bold : .medium))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -860,9 +862,9 @@ private struct CatStyleEditorTabView: View {
 
       case 1:  // Face
         slider("edit.eyeSize", .eyeSize, \.eyeSize, 0.6...1.4)
-        slider("edit.pupilSize", .pupilSize, \.pupilSize, 0.3...0.95)
+        if s.species.family != .vehicle { slider("edit.pupilSize", .pupilSize, \.pupilSize, 0.3...0.95) }
         swatch("edit.eyeLeft", \.eye)
-        swatch("edit.eyeRight", \.eyeRight)
+        if s.species.family != .vehicle { swatch("edit.eyeRight", \.eyeRight) }
         swatch("edit.pupils", \.pupil)
         if s.species == .cat {
           Toggle(isOn: styleBinding(\.nose)) {
@@ -903,10 +905,10 @@ private struct CatStyleEditorTabView: View {
 
       case 3:  // Extras (Accessories & Trail Powers)
         VStack(alignment: .leading, spacing: 6) {
-          Text(CatLang.tr("edit.wearing"))
+          Text(CatLang.tr("edit.wearing", for: s.species))
             .font(.system(size: 12.5, weight: .semibold))
           LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
-            ForEach(CatAccessory.allCases) { acc in
+            ForEach(CatAccessory.choices(for: s.species)) { acc in
               let active = s.accessory == acc
               var previewStyle = s
               let _ = { previewStyle.accessory = acc }()
@@ -935,7 +937,7 @@ private struct CatStyleEditorTabView: View {
           }
         }
 
-        if s.accessory != .none {
+        if s.accessory.hasColour {
           swatch("edit.itsColour", \.accessoryColor)
         }
 
@@ -1272,46 +1274,48 @@ private struct CatCursorTabView: View {
 
       Divider()
 
-      // Idle Toys 6-tile visual picker
-      VStack(alignment: .leading, spacing: 6) {
-        Text(CatLang.tr("toy.title", for: model.currentStyle.species))
-          .font(.system(size: 12.5, weight: .semibold))
+      if model.currentStyle.species.family != .vehicle {
+        // Idle Toys 6-tile visual picker
+        VStack(alignment: .leading, spacing: 6) {
+          Text(CatLang.tr("toy.title", for: model.currentStyle.species))
+            .font(.system(size: 12.5, weight: .semibold))
 
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
-          ForEach(CatIdleToy.allCases) { item in
-            let active = model.idleToy == item
-            Button {
-              model.idleToy = item
-              if item != .none { onPreviewToy() }
-            } label: {
-              VStack(spacing: 2) {
-                Image(nsImage: thumbs.toyImage(item, for: model.currentStyle, accentHex: look.accentHex))
-                  .resizable()
-                  .interpolation(.high)
-                  .frame(width: 44, height: 44)
-                Text(item.label(for: model.currentStyle.species))
-                  .font(.system(size: 10.5, weight: active ? .bold : .medium))
-                  .lineLimit(2)
-                  .multilineTextAlignment(.center)
-                  .minimumScaleFactor(0.8)
-                  .foregroundStyle(active ? look.onAccentInk : .black)
+          LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+            ForEach(CatIdleToy.allCases) { item in
+              let active = model.idleToy == item
+              Button {
+                model.idleToy = item
+                if item != .none { onPreviewToy() }
+              } label: {
+                VStack(spacing: 2) {
+                  Image(nsImage: thumbs.toyImage(item, for: model.currentStyle, accentHex: look.accentHex))
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 44, height: 44)
+                  Text(item.label(for: model.currentStyle.species))
+                    .font(.system(size: 10.5, weight: active ? .bold : .medium))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.8)
+                    .foregroundStyle(active ? look.onAccentInk : .black)
+                }
+                .padding(5)
+                .frame(maxWidth: .infinity, minHeight: 74)
+                .background(RoundedRectangle(cornerRadius: 10).fill(active ? look.accent : look.tile))
+                .contentShape(Rectangle())
               }
-              .padding(5)
-              .frame(maxWidth: .infinity, minHeight: 74)
-              .background(RoundedRectangle(cornerRadius: 10).fill(active ? look.accent : look.tile))
-              .contentShape(Rectangle())
+              .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
           }
+
+          Text(CatLang.tr("toy.note", for: model.currentStyle.species))
+            .font(.system(size: 11.5))
+            .foregroundStyle(.black.opacity(0.62))
+            .fixedSize(horizontal: false, vertical: true)
         }
 
-        Text(CatLang.tr("toy.note", for: model.currentStyle.species))
-          .font(.system(size: 11.5))
-          .foregroundStyle(.black.opacity(0.62))
-          .fixedSize(horizontal: false, vertical: true)
+        Divider()
       }
-
-      Divider()
 
       toggle("cursor.hideArrow", $model.hideCursor)
       toggle("cursor.dot", $model.showDot)
