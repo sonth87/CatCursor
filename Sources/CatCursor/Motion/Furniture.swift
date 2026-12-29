@@ -5,6 +5,9 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
   case house, post
   var id: String { rawValue }
 
+  /// What the picker shows. The post is out of it until it has been drawn anew; one that already stands on a desktop stays.
+  static let offered: [CatFurniture] = [.house]
+
   func label(for species: CatSpecies) -> String { CatLang.tr("menu.\(rawValue)", for: species) }
 
   /// Who knows what to do with it, see `roomy` and `clawed` in roam.js.

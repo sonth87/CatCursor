@@ -521,7 +521,7 @@ struct MannerPicker: View {
   }
 }
 
-/// A house and a scratching post to put on the desktop. Of no use while the animal is tied to the pointer.
+/// Furniture to put on the desktop. Of no use while the animal is tied to the pointer.
 struct FurnitureButtons: View {
   @ObservedObject var model: CatModel
   var tile = Color.black.opacity(0.06)
@@ -530,7 +530,7 @@ struct FurnitureButtons: View {
   var body: some View {
     let look = model.look, species = model.currentStyle.species
     HStack(spacing: 6) {
-      ForEach(CatFurniture.allCases) { kind in
+      ForEach(CatFurniture.offered) { kind in
         let there = model.furniture.contains(kind)
         let wanted = ([model.currentStyle] + model.friends).contains { kind.suits($0.species) }
         let useful = model.enabled && model.manner != .follow && (there || wanted)
