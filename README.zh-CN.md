@@ -14,6 +14,7 @@
     <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-macOS-universal.dmg">下载 Mac 版 ↓</a></strong>
     · <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe">Windows 测试版 ↓</a></strong>
     · <a href="README.md">English</a>
+    · <a href="README.vi.md">Tiếng Việt</a>
     · <a href="https://github.com/sonth87/CatCursor/issues/new?template=bug.yml">反馈问题</a>
     · <a href="https://github.com/sonth87/CatCursor/issues/new?template=idea.yml">提出建议</a>
   </p>

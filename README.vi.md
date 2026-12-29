@@ -1,0 +1,161 @@
+<a id="readme-top"></a>
+<div align="center">
+  <img src="docs/images/icon.png" alt="Biểu tượng Cat Cursor" width="96" height="96">
+  <h1>Cat Cursor</h1>
+  <p>Bạn nhỏ chạy theo con trỏ chuột, bám lấy thứ bạn đang kéo và lăn ra ngủ khi bạn dừng tay. Dành cho macOS, có thêm bản thử nghiệm cho Windows.</p>
+  <p>
+    <a href="https://github.com/sonth87/CatCursor/releases/latest"><img alt="Bản mới nhất" src="https://img.shields.io/github/v/release/sonth87/CatCursor?color=21564d&amp;label=download"></a>
+    <a href="https://github.com/sonth87/CatCursor/actions/workflows/macos.yml"><img alt="Tình trạng bản dựng macOS" src="https://github.com/sonth87/CatCursor/actions/workflows/macos.yml/badge.svg?branch=main"></a>
+    <img alt="macOS 14 trở lên" src="https://img.shields.io/badge/macOS-14%2B-353535?logo=apple">
+    <img alt="Windows 10 trở lên, bản thử nghiệm" src="https://img.shields.io/badge/Windows-beta-0078d4">
+    <a href="#giấy-phép"><img alt="Mã nguồn ứng dụng theo giấy phép MIT" src="https://img.shields.io/badge/app_code-MIT-d79626"></a>
+  </p>
+  <p>
+    <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-macOS-universal.dmg">Tải cho Mac ↓</a></strong>
+    · <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe">Bản thử nghiệm cho Windows ↓</a></strong>
+    · <a href="README.md">English</a>
+    · <a href="README.zh-CN.md">简体中文</a>
+    · <a href="https://github.com/sonth87/CatCursor/issues/new?template=bug.yml">Báo lỗi</a>
+    · <a href="https://github.com/sonth87/CatCursor/issues/new?template=idea.yml">Góp ý tính năng</a>
+  </p>
+  <img src="docs/images/demo.gif" width="880" alt="Mèo mướp cam kêu meo, mèo đen đuổi theo con trỏ và vồ khi bạn bấm chuột.">
+</div>
+
+<details>
+  <summary>Mục lục</summary>
+  <ol>
+    <li><a href="#giới-thiệu">Giới thiệu</a></li>
+    <li><a href="#cài-đặt">Cài đặt</a></li>
+    <li><a href="#cách-dùng">Cách dùng</a></li>
+    <li><a href="#tự-dựng-từ-mã-nguồn">Tự dựng từ mã nguồn</a></li>
+    <li><a href="#kế-hoạch">Kế hoạch</a></li>
+    <li><a href="#đóng-góp">Đóng góp</a></li>
+    <li><a href="#giấy-phép">Giấy phép</a></li>
+    <li><a href="#liên-hệ">Liên hệ</a></li>
+    <li><a href="#lời-cảm-ơn">Lời cảm ơn</a></li>
+  </ol>
+</details>
+
+## Giới thiệu
+
+Cat Cursor nằm trên thanh menu của Mac, hoặc ở khay hệ thống trên Windows. Di chuột chậm thì bạn nhỏ đi dạo, vẩy chuột thật nhanh thì nó đuổi theo, còn kéo cửa sổ thì nó giơ chân bám lấy. Lớp hiển thị trong suốt nên bạn vẫn bấm và thả vào ứng dụng bên dưới như thường.
+
+<img src="docs/images/animals.png" width="880" alt="Mười lăm bạn nhỏ, trong đó có chuột hamster, trâu, hổ, mèo, rồng, rắn, kỳ lân và cua.">
+
+- **54 mẫu**: mười hai con giáp cùng họ hàng, mèo, chó, cua, bạch tuộc và mười phương tiện, trong đó có tàu Titanic. Cứ để yên một lúc là tàu sẽ gặp tảng băng trôi. Mỗi mẫu có dáng đi và tiếng riêng.
+- **Phụ kiện**: quả quýt, chú vịt con, mũ, kính, đèn hú trên nóc xe và nhiều món khác.
+- **7 hiệu ứng dưới chân**: dải sáng, sấm sét, lửa, băng, động đất, bóng tối và bụi sao, chỉnh được từ thưa đến dày.
+- **Xưởng tùy chỉnh**: đổi bộ lông, mắt, tai, đuôi, phụ kiện và bong bóng thoại, hoặc tạo bộ lông ngẫu nhiên rồi giữ lại những bộ bạn thích.
+
+Ý tưởng, những chú mèo gốc và bộ máy chuyển động là của [@bitan_builds](https://x.com/bitan_builds) và trang [Cat cursor playground](https://cat-cursor-xi.vercel.app/#play).
+
+**Công nghệ**: Swift, AppKit, SwiftUI và WebKit trên Mac, Rust và Tauri trên Windows, cả hai cùng dùng Canvas.
+
+## Cài đặt
+
+### macOS
+
+Một bản tải dùng được cho cả **máy Mac chip Apple và chip Intel, chạy macOS Sonoma 14 trở lên**.
+
+1. Tải file [DMG](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-macOS-universal.dmg) hoặc [ZIP](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-macOS-universal.zip).
+2. Mở file DMG hoặc giải nén file ZIP, rồi kéo **Cat Cursor.app** vào thư mục **Applications** (Ứng dụng).
+3. Mở **Cat Cursor** và tìm khuôn mặt bạn nhỏ trên thanh menu. Ứng dụng không hiện cửa sổ ở Dock.
+
+> Bản tải này **chưa được ký bằng Developer ID và chưa được Apple công chứng**, nên macOS sẽ chặn lần mở đầu tiên. Nếu bạn tin tưởng bản tải, hãy vào **System Settings → Privacy & Security** (Cài đặt hệ thống → Quyền riêng tư & Bảo mật), kéo xuống và chọn **Open Anyway** (Vẫn mở).
+
+### Windows (thử nghiệm)
+
+Dành cho **Windows 10 và 11** 64-bit.
+
+1. Tải [bộ cài](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe) rồi chạy.
+2. Tìm biểu tượng Cat Cursor ở khay hệ thống, có thể nằm sau mũi tên **^**. Bấm vào đó và chọn **Tùy chỉnh...** để mở xưởng, hoặc chọn ngay mẫu, hiệu ứng và kích cỡ trong menu.
+
+> Bộ cài **chưa được ký**, nên SmartScreen có thể cảnh báo. Nếu bạn tin tưởng bản tải, hãy chọn **More info → Run anyway**. Bản Windows còn mới và gần như chưa được thử trên máy thật. Bản này cũng chưa ẩn được con trỏ của hệ thống. Gặp lỗi thì [báo cho chúng tôi](https://github.com/sonth87/CatCursor/issues) nhé.
+
+<details>
+<summary>Kiểm tra file đã tải</summary>
+
+Lưu [SHA256SUMS](https://github.com/sonth87/CatCursor/releases/latest/download/SHA256SUMS) vào cùng thư mục với file tải từ cùng một bản phát hành. Với file DMG, chạy lệnh sau trong Terminal. Nếu bạn tải file ZIP thì thay `dmg` bằng `zip`.
+
+```sh
+cd ~/Downloads
+grep '  CatCursor-macOS-universal[.]dmg$' SHA256SUMS | shasum -a 256 -c -
+```
+
+Kết quả phải kết thúc bằng `OK`. Trên Windows, so kết quả của lệnh PowerShell này với dòng tương ứng trong file:
+
+```powershell
+Get-FileHash $HOME\Downloads\CatCursor-Windows-x64-setup.exe
+```
+
+Mã kiểm tra chỉ cho biết file còn nguyên vẹn, không xác nhận ai là người phát hành.
+
+</details>
+
+## Cách dùng
+
+<img align="right" width="420" alt="Xưởng tùy chỉnh: một chú mèo đen trên sân khấu, các thanh trượt kích cỡ, độ mờ, khoảng cách, tốc độ, và bộ sưu tập ở phía dưới" src="docs/images/settings.png">
+
+Bấm vào **khuôn mặt trên thanh menu → Tùy chỉnh...** để mở xưởng, trên Windows là **biểu tượng ở khay hệ thống → Tùy chỉnh...**. Tại đây bạn chọn mẫu, đổi ngoại hình, chọn hiệu ứng dưới chân, chỉnh kích cỡ, khoảng cách và tốc độ. Mọi thay đổi được lưu tự động. Trên Mac, **⌃⌥⌘C** để hiện hoặc ẩn bạn nhỏ.
+
+**Thử một cuộc rượt đuổi.** Kéo **Tốc độ đuổi theo tối đa** sang trái rồi di chuột thật nhanh, bạn nhỏ sẽ chạy đuổi theo. Kéo hết sang phải thì nó bám theo tức thì.
+
+Khi bạn kéo thả, chân của bạn nhỏ bám đúng vào điểm bạn đang giữ. Muốn tắt ứng dụng, chọn **Thoát Cat Cursor** trong menu.
+
+<br clear="right">
+
+| Bạn làm | Bạn nhỏ sẽ |
+| --- | --- |
+| Di chuột chậm rồi nhanh | Đi, chạy rồi phóng; rắn và rồng thì uốn lượn |
+| Bấm chuột trái, phải hoặc giữa | Vồ bằng một hoặc hai chân |
+| Giữ chuột và kéo | Bám bằng hai chân trước |
+| Cuộn | Lăn hoặc đào theo con lăn hay bàn di chuột |
+| Chỉnh âm lượng (Mac) | Lên tiếng: meo, gâu, ụm bò, gầm… |
+| Lắc chuột nhẹ hoặc mạnh | Rừ rừ xoay mình, hoặc quay tít rồi ngã |
+| Xoay chuột vòng tròn ba bốn vòng | Chóng mặt, mỗi loài một kiểu |
+| Mở một ứng dụng khác (Mac) | Hiện hoạt cảnh chờ trong chốc lát |
+| Để yên chuột rồi di lại | Chơi, ngồi xuống, ngủ gật rồi thức dậy |
+
+**Quyền riêng tư.** Mọi thứ có sẵn trong ứng dụng, không cần mạng. Ứng dụng theo dõi vị trí con trỏ, trạng thái nút chuột và thao tác cuộn. Trên Mac, nó còn biết khi có ứng dụng được mở, khi âm lượng thay đổi và số lần gõ phím, nhưng không biết bạn gõ phím nào. Ứng dụng không xem nội dung file bạn kéo, không ghi âm, không thu thập chữ bạn gõ và không gửi dữ liệu sử dụng đi đâu.
+
+## Tự dựng từ mã nguồn
+
+**macOS**: cần máy Mac có Xcode 26 trở lên, Swift 6.2 trở lên và bộ công cụ dòng lệnh của Xcode.
+
+```sh
+git clone https://github.com/sonth87/CatCursor.git
+cd CatCursor
+swift test
+./scripts/build.sh
+open "dist/Cat Cursor.app"
+```
+
+Chạy `./scripts/package.sh` để tạo file DMG, ZIP và mã kiểm tra trong `dist/`. Cách chạy các bài kiểm tra phần vẽ có trong [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Windows**: cần Rust và Node. Các bước nằm trong [windows/README.md](windows/README.md).
+
+## Kế hoạch
+
+- [x] Mười hai con giáp, hiệu ứng dưới chân và xưởng tùy chỉnh
+- [x] Bản thử nghiệm đầu tiên cho Windows
+- [x] Xưởng tùy chỉnh trên Windows
+- [ ] Bản tải được ký cho cả hai hệ điều hành
+
+## Đóng góp
+
+Chúng tôi hoan nghênh những đóng góp nhỏ, tập trung vào một việc. Bạn có thể bắt đầu từ [hướng dẫn phát triển](CONTRIBUTING.md) hoặc [mở một issue](https://github.com/sonth87/CatCursor/issues).
+
+## Giấy phép
+
+Mã nguồn ứng dụng theo [giấy phép MIT](LICENSE). Thiết kế mèo gốc và bộ máy chuyển động được phân phối lại khi đã có sự cho phép và không thuộc giấy phép MIT này. Xem [thông báo về thành phần của bên thứ ba](THIRD_PARTY_NOTICES.md) để biết tác giả và phạm vi.
+
+## Liên hệ
+
+[sonth87](https://github.com/sonth87) · [Báo lỗi và góp ý](https://github.com/sonth87/CatCursor/issues) · [Các bản phát hành](https://github.com/sonth87/CatCursor/releases)
+
+## Lời cảm ơn
+
+- Cảm ơn **[@bitan_builds](https://x.com/bitan_builds)** vì những chú mèo, chuyển động đầy biểu cảm của chúng và trang [playground](https://cat-cursor-xi.vercel.app/#play) đã truyền cảm hứng cho dự án này.
+- README dựa trên [Best-README-Template](https://github.com/othneildrew/Best-README-Template) của [@othneildrew](https://github.com/othneildrew).
+
+<p align="right"><a href="#readme-top">Về đầu trang ↑</a></p>
