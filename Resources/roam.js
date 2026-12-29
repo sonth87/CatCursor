@@ -2,8 +2,10 @@
 /* CatRoam: the animal goes its own way instead of after the pointer. It strolls, runs about, sits, washes, naps; it can be picked
  * up by the scruff, swung about and thrown, and lands on its feet. If it minds the pointer (near), it goes after it as long as it can
  * keep it in sight. It chases a ball of yarn, sleeps in its house, hides in a box, eats and drinks from its bowls and sharpens its claws on the post: see home.js.
+ * It lies in wait for whatever moves, runs after the butterfly and bats the leaves that drift down.
  * Every animal has a temper, see TEMPERS: what it would rather do, how it sits and sleeps, how much energy it has and what it puts up with.
- * How a cat sits, lies and shows its mood: postures.js.
+ * How a cat sits, lies and shows its mood: postures.js. All of that is for cats: the others have the habits of their own kind, see companions.js and
+ * habits.js, and their own way of letting off steam, see WILD.
  *
  * The desktop is one big floor seen at a slant, as everywhere in this app: up the screen is further away. What is in the air has a
  * spot on the floor, where its shadow lies, and a height above it.
@@ -110,22 +112,22 @@
   const EVEN = { pace: 1, top: 1, burn: 1, nap: 1, w: {}, sits: { gaze: 3, prim: 1.5, splay: 1, loaf: 2, crossed: 1, lounge: 1 }, sleeps: { curl: 3, dead: 1, long: 1, sploot: 1 }, bed: { house: 3, carton: 3, open: 2.5 }, yes: [0.95, 0.8], cuddle: 0.65, nerve: [62, 0.6], kick: [3, 6, 4, 9], sight: 1, bore: 1, blink: 0.3, room: 0, fond: 0.3, hiss: 0.3 };
   const TEMPERS = {
     // sleeps a lot, walks slowly
-    lazy: { pace: 0.7, top: 0.58, burn: 1.6, nap: 2.4, w: { stroll: 0.7, trot: 0.15, sit: 1.5, wash: 0.8, stretch: 1.6, hunt: 0.2, zoom: 0.05, play: 0.4, ball: 0.3, tag: 0.15, spar: 0.25, greet: 0.6, trail: 0.2, hide: 0.6, nap: 3, flutter: 0.2, rake: 0.7, wrestle: 0.12, eat: 1.6 },
+    lazy: { pace: 0.7, top: 0.58, burn: 1.6, nap: 2.4, w: { stroll: 0.7, trot: 0.15, sit: 1.5, wash: 0.8, stretch: 1.6, hunt: 0.2, zoom: 0.05, play: 0.4, ball: 0.3, tag: 0.15, spar: 0.25, greet: 0.6, trail: 0.2, hide: 0.6, nap: 3, flutter: 0.2, rake: 0.7, wrestle: 0.12, eat: 1.6, petal: 0.3, knead: 1.6 },
       sits: { splay: 3, loaf: 2, lounge: 4, crossed: 1, gaze: 0.4 }, sleeps: { dead: 3, long: 3, sploot: 2, curl: 0.4 }, bed: { house: 2, carton: 2, open: 6 }, yes: [0.8, 0.3], nerve: [46, 0.25], kick: [8, 15, 9, 16], sight: 0.6, bore: 0.5 },
     // forever lying in wait, jumping at things and teasing the others
-    playful: { pace: 1.12, burn: 0.65, nap: 0.7, w: { stroll: 0.8, trot: 1.5, sit: 0.6, wash: 0.5, hunt: 2.4, zoom: 2, play: 2, ball: 1.6, tag: 2.4, spar: 2.4, belly: 2.2, trail: 1.3, nap: 0.5, flutter: 2.4, wrestle: 2.8, rake: 1.4, rub: 0.5 },
+    playful: { pace: 1.12, burn: 0.65, nap: 0.7, w: { stroll: 0.8, trot: 1.5, sit: 0.6, wash: 0.5, hunt: 2.4, zoom: 2, play: 2, ball: 1.6, tag: 2.4, spar: 2.4, belly: 2.2, trail: 1.3, nap: 0.5, flutter: 2.4, wrestle: 2.8, rake: 1.4, rub: 0.5, petal: 2.4, knead: 0.4 },
       sits: { splay: 2, gaze: 2.5, lounge: 1.6, prim: 0.4 }, sleeps: { dead: 2, sploot: 3, long: 1, curl: 0.6 }, yes: [0.95, 1], nerve: [56, 0.5], kick: [2, 4, 3, 6], sight: 1.25, bore: 1.4, fond: 0.15 },
     // goes to see what everything is
-    curious: { pace: 1.05, burn: 0.8, nap: 0.8, w: { stroll: 1.4, trot: 1.3, sit: 0.8, wash: 0.7, inspect: 6, greet: 1.5, trail: 2, hide: 1.3, nap: 0.7, flutter: 1.8, rub: 0.8 },
+    curious: { pace: 1.05, burn: 0.8, nap: 0.8, w: { stroll: 1.4, trot: 1.3, sit: 0.8, wash: 0.7, inspect: 6, greet: 1.5, trail: 2, hide: 1.3, nap: 0.7, flutter: 1.8, rub: 0.8, petal: 1.8, knead: 0.6 },
       sits: { prim: 3, gaze: 4, crossed: 0.8 }, sleeps: { sploot: 2, curl: 1.5, long: 1 }, bed: { house: 2, carton: 6, open: 3 }, yes: [1, 0.9], nerve: [58, 0.4], sight: 1.6, bore: 1.3, blink: 0.4 },
     // jumps at every noise and is gone
-    shy: { top: 0.85, w: { stroll: 0.7, trot: 0.6, sit: 1.1, wash: 1.4, hunt: 0.5, zoom: 0.4, tag: 0.35, spar: 0.1, greet: 0.5, belly: 0.1, hide: 7, inspect: 0.4, flutter: 0.5, wrestle: 0.05, rub: 0.7 },
+    shy: { top: 0.85, w: { stroll: 0.7, trot: 0.6, sit: 1.1, wash: 1.4, hunt: 0.5, zoom: 0.4, tag: 0.35, spar: 0.1, greet: 0.5, belly: 0.1, hide: 7, inspect: 0.4, flutter: 0.5, wrestle: 0.05, rub: 0.7, petal: 0.8, knead: 0.9 },
       sits: { loaf: 4, prim: 1, gaze: 2 }, sleeps: { curl: 5, sploot: 0.2 }, bed: { house: 5, carton: 9, open: 0.6 }, yes: [0.55, 0.25], cuddle: 0.5, nerve: [125, 1], kick: [1.2, 2.4, 2.5, 5], sight: 0.8, bore: 0.5, blink: 0.25, fond: 0.1 },
     // wants to be with somebody
-    sweet: { top: 0.95, w: { stroll: 0.8, sit: 1.1, greet: 3.4, trail: 3, belly: 2, tag: 0.8, spar: 0.4, hide: 0.3, court: 5, inspect: 0.6, rub: 5, wrestle: 0.6 },
+    sweet: { top: 0.95, w: { stroll: 0.8, sit: 1.1, greet: 3.4, trail: 3, belly: 2, tag: 0.8, spar: 0.4, hide: 0.3, court: 5, inspect: 0.6, rub: 5, wrestle: 0.6, hunt: 0.7, petal: 0.8, knead: 4 },
       sits: { crossed: 2.4, loaf: 1.4, prim: 1.4, lounge: 2, splay: 0.8 }, sleeps: { curl: 2, long: 2, dead: 1.2 }, bed: { house: 2, carton: 2, open: 3 }, yes: [1, 0.85], cuddle: 1, nerve: [62, 0.7], kick: [12, 20, 12, 20], sight: 1.3, bore: 3, blink: 1, fond: 1, hiss: 0.1 },
     // likes to be alone, and nobody carries it about for long
-    grumpy: { pace: 0.92, top: 0.85, nap: 1.2, w: { stroll: 1, trot: 0.6, sit: 1.6, wash: 1.3, zoom: 0.4, play: 0.6, tag: 0.05, spar: 0.1, greet: 0.05, trail: 0, belly: 0.1, hide: 1.2, nap: 1.4, inspect: 0.5, flutter: 0.4, wrestle: 0.02, rake: 1.5, rub: 0.5 },
+    grumpy: { pace: 0.92, top: 0.85, nap: 1.2, w: { stroll: 1, trot: 0.6, sit: 1.6, wash: 1.3, zoom: 0.4, play: 0.6, tag: 0.05, spar: 0.1, greet: 0.05, trail: 0, belly: 0.1, hide: 1.2, nap: 1.4, inspect: 0.5, flutter: 0.4, wrestle: 0.02, rake: 1.5, rub: 0.5, hunt: 0.8, petal: 0.35, knead: 0.6 },
       sits: { prim: 3, loaf: 4, crossed: 0.6 }, sleeps: { curl: 4, long: 0.5 }, bed: { house: 5, carton: 5, open: 3 }, yes: [0.15, 0.06], cuddle: 0, nerve: [70, 0.95], kick: [0.8, 1.5, 1.2, 2.6], sight: 0.7, bore: 0.45, blink: 0, room: 92, fond: 0, hiss: 0.75 },
   };
   for (const n in TEMPERS) TEMPERS[n] = Object.assign({}, EVEN, TEMPERS[n]);
@@ -158,7 +160,8 @@
     ph: 0, legs: 0, astray: false, reach: 42, cry: null, love: 0, mark: null, // led by hand: stride, how much it walks; reach: from the lure to the animal
     mouse: { x: 0, y: 0, v: 0, eyed: 0, far: 0 }, dull: null, tired: false,  // the pointer: how fast, how long in sight, how far since it lay down; dull: where it was when it became boring
     keen: 1, had: false, mine: false, push: null, news: [], places: {}, me: 0, pal: null, heard: {}, seen: {}, asked: 0, shy: {}, wary: 0, side: 1, toll: 0,
-    temper: '', M: { tail: 0, ears: 0, blink: 0 }, wink: null, winkAt: 5, cross: 0, puff: 0, hunger: 0.5, thirst: 0.5, fly: null, // how it looks: tail up, ears flat, a slow blink since; cross, puff: for how much longer it is put out, and its fur on end. fly: the butterfly that is with it, in px
+    temper: '', M: { tail: 0, ears: 0, blink: 0 }, wink: null, winkAt: 5, cross: 0, puff: 0, hunger: 0.5, thirst: 0.5, fly: null, swat: null, up: 0, gaze: 0, sprung: {}, wild: {}, wildAt: 0, flyAt: 0, leafAt: 0, // how it looks: tail up, ears flat, a slow blink since; cross, puff: for how much longer it is put out, and its fur on end. fly: the butterfly that is with it, in px
+    // swat: what it does to a leaf or the butterfly, see step(). up, gaze: how far it looks up, and wants to. sprung, wild: who has jumped at it, whose running about it has noticed. wildAt, flyAt, leafAt: when it may run wild, or care for them, again
     //                                                                 keen: on the ball. mine: it is me who made it roll. news: the things and friends that are new here.
     // pal: whom it plays with, what and which round; heard: whose invitations it has answered; seen: how the others move; asked: how often it has invited; shy: whom it leaves alone until when
   };
@@ -179,6 +182,8 @@
     let t0 = 0, t1 = 1; for (const [p, d, lo, hi] of [[a.x, b.x - a.x, R.l, R.r], [a.y, b.y - a.y, R.t, R.b]]) { if (abs(d) < 1e-6) { if (p <= lo || p >= hi) return false; continue; } let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u]; t0 = max(t0, u); t1 = min(t1, v); } return t0 < t1;
   };
   function round(from, to, w) { // the next corner on the way to `to`, or `to` itself
+    const u = w.scale, close = w.blocks.find((q) => inside(from, q) && !inside(to, q) && cuts(from, to, { l: q.l + 32 * u, r: q.r - 32 * u, t: q.t + 8 * u, b: q.b - 12 * u })); // right beside a thing, and it is in the way: away from it first
+    if (close) { const q = close, m = 9 * u, ways = [{ x: from.x, y: q.b + m }, { x: q.l - m, y: from.y }, { x: q.r + m, y: from.y }, { x: from.x, y: q.t - m }].filter((c) => inside(c, w.box)), far = (c) => hypot(c.x - from.x, (c.y - from.y) / SE); if (ways.length) return ways.sort((a, b) => far(a) - far(b))[0]; }
     const all = [...w.blocks, ...w.folk].filter((q) => !inside(from, q) && !(S.pal && q.of === S.pal.id)); let R = all.find((q) => cuts(from, to, q)); if (!R || inside(to, R)) return to;
     for (let i = 0; i < all.length; i++) { // things that touch are gone round as one
       const q = all[i], U = { l: min(R.l, q.l), r: max(R.r, q.r), t: min(R.t, q.t), b: max(R.b, q.b) }; if (q.l < R.r && q.r > R.l && q.t < R.b && q.b > R.t && (U.l < R.l || U.r > R.r || U.t < R.t || U.b > R.b) && !inside(from, U) && !inside(to, U)) { R = U; i = -1; }
@@ -231,6 +236,8 @@
   const doze = (what, sec) => settle(what, sec, { name: 'nap', cost: -0.014, asleep: true });
   const lie = (what, sec) => (what === 'curl' && dice() < 0.5 ? [nap(sec), wake()] : doze(what, sec)); // the engine knows how to curl up as well, and gets up with a yawn
   const fuss = (name, what, sec) => settle(what, sec, { name });
+  // treads the floor before it lies down, as it did with its mother
+  const knead = (sec) => { const T = fuss('knead', 'knead', sec), begin = T.begin; T.begin = function (w) { begin.call(this, w); if (dice() < 0.6) S.say = 'purr'; }; return T; };
   const nap = (sec) => ({ name: 'nap', cost: -0.014, begin() { act(null); lens.nap = true; lens.awake = false; }, rest: 1,
     step(dt, w, t) { this.rest = t > 6 ? 3 : 1; return t > sec || S.energy >= nature().top; },
     end() { lens.nap = false; } });
@@ -277,7 +284,7 @@
       else if (fond && this.quiet > this.next) { act(nuzzle); this.rub = this.quiet + between(1.6, 2.6); this.next = this.rub + between(2.5, 5); S.love = 2.2; S.winkAt = S.clock + 3; if (dice() < 0.5) S.say = 'purr'; } // rubs against it instead of clawing at it
       else if (!fond && this.quiet > this.next) { S.hit = 1 + floor(dice() * 2.6); this.next = this.quiet + between(1.1, 2.4); } // is it alive?
       if (!this.quiet) this.next = between(0.9, 1.6);
-      if (this.quiet > this.bore) { S.dull = { x: w.x, y: w.y }; later(pause(0.3), dice() < 0.5 ? sit(between(3, 7)) : kind() ? pause(1) : clean(between(4, 7))); return true; }
+      if (this.quiet > this.bore) { S.dull = { x: w.x, y: w.y }; later(pause(0.3), fond && dice() < 0.45 ? knead(between(6, 12)) : dice() < 0.5 ? sit(between(3, 7)) : kind() ? pause(1) : clean(between(4, 7))); return true; }
       return false;
     } });
   const ballAt = (w) => w.ball && { x: w.ball.x, y: w.ball.y + 12 }; // its foot
@@ -318,7 +325,14 @@
     if (S.temper === 'shy' && !kind() && M.v > 1500 && !asleep && !(T && (T.led || T.firm)) && S.clock > S.wary && hypot(w.x - S.G.x, w.y - S.G.y) < 210 * w.scale + 40) { fright({ x: w.x, y: w.y }, w); return; }
     // the pointer: seen for a moment, and moving
     const d = hypot(w.x - S.G.x, w.y - S.G.y), stirs = M.v > 45 && d < (asleep ? 100 * w.scale : SIGHT(w)); M.eyed = T && T.firm ? 0 : clamp(M.eyed + (stirs ? dt : -dt * 0.7), 0, 0.5);
-    if (stirs && M.eyed > (asleep ? 0.3 : 0.12) && !S.tired && !S.dull && !(T && T.firm) && S.plan.every((q) => q.name !== 'chase')) { M.eyed = 0; if (!T || !T.led) signal('!', 0.7); up(notice((q) => q), chase()); }
+    if (stirs && M.eyed > (asleep ? 0.3 : 0.12) && !S.tired && !S.dull && !(T && T.firm) && S.plan.every((q) => q.name !== 'chase')) { M.eyed = 0; if (!T || !T.led) signal('!', 0.7); const wait = !kind() && M.v < 700 && span(onFloor(w, w), S.G, w) > 135 && dice() < min(0.75, 0.42 * (nature().w.hunt === undefined ? 1 : nature().w.hunt)); up(notice((q) => q), wait ? prowl((q) => (q.near ? onFloor(q, q) : null), 'pointer') : chase()); return; }
+  }
+  // the butterfly, and what comes down from above: worth a look, if nothing better is going on
+  function drift(dt, w) {
+    const T = S.task; if (kind() || S.tired || S.pal || !T || !['sit', 'pause', 'wash', 'walk', 'watch'].includes(T.name) || S.act && T.name === 'watch' || S.plan.some((q) => q.led || q.firm)) return;
+    const like = (n) => (nature().w[n] === undefined ? 1 : nature().w[n]), up = (...tasks) => { forget(); act(null); later(...tasks); };
+    if (w.fly && S.clock > S.flyAt && S.energy > 0.2 && span(w.fly, S.G, w) < 300 * nature().sight && dice() < dt * 0.16 * like('flutter')) { S.flyAt = S.clock + between(14, 34); if (dice() < 0.4) up(watch((q) => q.fly, between(2.5, 6)), ...(dice() < 0.5 ? [] : [pause(0.2)])); else { forget(); act(null); MENU.flutter(w); } return; }
+    const L = w.leaves.find((l) => l.h > 45 * w.scale && l.h < 330 * w.scale && span(l, S.G, w) < 280 * nature().sight); if (L && S.clock > S.leafAt && dice() < dt * 0.9 * like('petal')) { S.leafAt = S.clock + between(6, 16); up(watch(leafOf(L.id), between(1.2, 2.6)), ...(S.energy > 0.2 ? [romp(L.id)] : [])); }
   }
   const playful = () => !isVehicle(kind());
 
@@ -338,13 +352,14 @@
   const den = (sec, look = 3.5) => ({ name: 'den', use: 'house', led: true, cost: 0,
     begin() { this.k = 'in'; this.t = 0; this.shut = 0; }, end() { lens.clip = null; lens.over = null; },
     to(k, dur) { this.k = k; this.t = 0; if (dur) fadeFrom(dur); },
-    leave(quick) { this.quick = quick; if (this.k === 'in' && !this.shut) this.gone = true; else if (this.k !== 'out' && this.k !== 'up') this.asleep || this.k === 'down' ? this.to('up', 0.25) : this.to('out'); },
+    leave(quick) { this.quick = quick; if (this.k === 'in' && !this.shut) this.gone = true; else if (this.k !== 'out' && this.k !== 'up') this.asleep || this.k === 'down' ? this.to('up', 0.25) : this.k === 'knead' ? this.to('out', 0.25) : this.to('out'); },
     pose(dt, w) {
       const P = w.house, u = w.scale, K = Home.KINDS.house; if (!P || this.gone || this.k === 'in' && !this.shut && taken(w, 'house').some((o) => o.z || o.i < S.me)) return null; this.t += dt; this.asleep = this.k === 'sleep'; this.cost = this.asleep ? -0.016 : 0;
       if (this.at) { S.G.x += P.x - this.at.x; S.G.y += P.y - this.at.y; } this.at = { x: P.x, y: P.y };
       const bed = { x: P.x, y: P.y + K.bed.z * SE * u }, gate = { x: P.x, y: P.y + 42 * SE * u }; let p = null, y = 0;
       if (this.k === 'in') { if (!this.gate) this.gate = amble(dt, w, gate, PI, 78); else if (amble(dt, w, bed, PI, 62)) this.to('turn'); p = gait(); }
-      else if (this.k === 'turn') { if (amble(dt, w, bed, kind() ? -0.36 : -0.62, 40)) this.to(sec ? 'down' : 'look', 0.2); p = gait(); }
+      else if (this.k === 'turn') { if (amble(dt, w, bed, kind() ? -0.36 : -0.62, 40)) this.to(!sec ? 'look' : !kind() && dice() < 0.5 ? 'knead' : 'down', 0.2); p = gait(); }
+      else if (this.k === 'knead') { if (!this.tread) { this.tread = between(3.5, 7); S.legs = 0; if (dice() < 0.6) S.say = 'purr'; } p = Shape.POSTURES.knead(this.t, 0); if (this.t > this.tread) this.to('down', 0.3); }
       else if (this.k === 'look') { p = standing(kind(), S.clock); if (this.t > look) this.to('out'); }
       else if (this.k === 'down') { const C = clipFor(activeStyle, 'lieDown'); p = clip('lieDown', this.t); if (this.t >= C.duration) this.to('sleep', kind() ? 0.4 : 0.05); }
       else if (this.k === 'sleep') { p = clip('sleep', this.t); if (this.t > sec || S.energy >= nature().top) this.to('up', 0.25); }
@@ -439,23 +454,158 @@
     pose(dt) { const was = this.t; this.t += dt; if (this.gone || this.t > JUMP) return null; if (was < 0.17 && this.t >= 0.17 || was < 0.63 && this.t >= 0.63) { fadeFrom(0.1); if (was > 0.5) S.say = 'thud'; } return jump(this.t, this.a, this.b); } });
   /* A butterfly comes along. It flutters about over its nose; the cat gets up on its hind legs and beats the air, jumps for it, and never has it:
      off it goes, now and then with the cat behind it in one long leap */
-  const flutter = (rounds) => ({ name: 'flutter', led: true, cost: 0.006,
-    begin(w) { const u = w.scale, s = sin(S.yaw) < 0 ? -1 : 1; this.k = 'see'; this.t = 0; this.n = 0; this.seed = dice() * 6; S.fly = { x: S.G.x + s * 170 * u, y: S.G.y - 120 * u, alpha: 0, hue: floor(dice() * 3), flap: 1, turn: 0 }; },
+  const flutter = (rounds, free) => ({ name: 'flutter', led: true, cost: 0.006,
+    begin(w) { this.k = 'see'; this.t = 0; this.n = 0; this.seed = dice() * 6; if (free) return; const u = w.scale, s = sin(S.yaw) < 0 ? -1 : 1; S.fly = { x: S.G.x + s * 170 * u, y: S.G.y - 120 * u, alpha: 0, hue: floor(dice() * 3), flap: 1, turn: 0 }; },
     end() { S.o.y -= S.h; S.h = 0; }, leave() { this.gone = true; }, to(k, dur) { this.k = k; this.t = 0; fadeFrom(dur); },
     pose(dt, w) {
-      if (this.gone) return null; this.t += dt; const u = w.scale, F = S.fly, t = this.t, dx = sin(S.yaw), dz = cos(S.yaw) * SE; S.h += (clamp(180 * u - 262, 0, 120) - S.h) * ease(dt, 0.25); // room for it in the window
+      if (this.gone || free && !w.fly) return null; this.t += dt; const u = w.scale, F = S.fly || {}, t = this.t, dx = sin(S.yaw), dz = cos(S.yaw) * SE; S.h += (clamp(180 * u - 262, 0, 120) - S.h) * ease(dt, 0.25); // room for it in the window
       let p, high = 138, out = 36, wide = 9, quick = 0.2;
       if (this.k === 'see') { p = perk(t, 0); p.head.pitch -= 0.34 * ss(0.15, 0.6, t); high = 116; out = 42; quick = 0.34; if (t > 1.25) this.to('rear', 0.24); }
       else if (this.k === 'rear') { p = Shape.POSTURES.rear(t, this.seed); wide = 15; if (!this.long) this.long = between(1.5, 3); if (t > this.long) { this.long = 0; this.to('snatch', 0.2); } }
       else if (this.k === 'snatch') { p = Shape.POSTURES.snatch(t); high = t > 0.34 ? 172 : 140; out = t > 0.34 ? 56 : 32; quick = 0.1; if (t > 0.82 && t - dt <= 0.82) S.say = 'thud'; if (t > Shape.SNATCH) { this.n++; const a = { x: S.G.x, y: S.G.y }, b = forwardOf(a, 125 * u); if (this.n < rounds) this.to('rear', 0.24); else if (dice() < 0.65 && clear(w, a, b)) { this.a = a; this.b = b; this.to('leap', 0.12); } else this.to('gaze', 0.25); } }
       else if (this.k === 'leap') { p = jump(t, this.a, this.b); high = 92; out = 105; quick = 0.16; if (t > JUMP) this.to('gaze', 0.2); }
       else { p = perk(1, 0); p.head.pitch -= 0.3; high = 190; out = 120; quick = 0.6; F.alpha = min(F.alpha, 1 - ss(0.1, 0.9, t)); if (t > 1.3) return null; }
+      if (free) { // it is asked to stay just there, over its nose, and off it goes in the end
+        const q = S.clock; if (this.k === 'gaze') { if (!this.off) { this.off = true; S.swat = [-1, dx * 300, dz * 300, 0]; S.flyAt = S.clock + between(12, 30); } }
+        else S.swat = [-2, S.G.x + (dx * out + wide * sin(q * 3.1 + this.seed) + 4 * sin(q * 7.3)) * u, S.G.y + dz * out * u, ((high + 14 * max(0, dz)) * CE - 6 * sin(q * 4.3) - 3 * sin(q * 9.7 + 1)) * u]; return p;
+      }
       if (this.k !== 'gaze') F.alpha = min(1, F.alpha + dt * 3.5);
       const q = S.clock, X = S.G.x + (dx * out + wide * sin(q * 3.1 + this.seed) + 4 * sin(q * 7.3)) * u, Y = S.G.y + (dz * out - (high + 14 * max(0, dz)) * CE + 6 * sin(q * 4.3) + 3 * sin(q * 9.7 + 1)) * u, was = F.x; F.x += (X - F.x) * ease(dt, quick); F.y += (Y - F.y) * ease(dt, quick);
       F.flap = 0.5 + 0.5 * sin(q * 33); F.turn += (clamp((F.x - was) / dt / u * 0.004, -0.5, 0.5) - F.turn) * ease(dt, 0.12); flying(w); return p;
     } });
   const forwardOf = (a, d) => ({ x: a.x + sin(S.yaw) * d, y: a.y + cos(S.yaw) * d * SE });
   const flying = (w) => { const F = S.fly; lens.fly = F && F.alpha > 0 ? { x: (F.x - S.G.x) / w.scale, y: (F.y - S.G.y) / w.scale, flap: F.flap, turn: F.turn, alpha: F.alpha, hue: F.hue } : null; };
+  // after the butterfly, with its nose in the air, until it is right below it; if it has sat down somewhere it creeps up to it
+  const hawk = () => ({ name: 'hawk', cost: 0.008, begin() { act(null); this.bore = between(6, 12) * nature().bore; S.pace = max(S.pace, 40); },
+    step(dt, w, t) {
+      const F = w.fly, done = (...q) => { S.flyAt = S.clock + between(12, 30); later(...q); return true; }; if (!F) return done(pause(0.5)); if (S.energy < 0.1) { S.tired = true; return done(sit(between(6, 9))); }
+      if (t > this.bore) return done(watch((q) => q.fly, between(1.5, 3)), dice() < 0.5 ? sit(between(3, 7)) : pause(0.4)); if (F.low) { S.pace = 0; later(prowl((q) => q.fly, 'fly')); return true; }
+      const off = hunt(dt, w, onFloor(F, w), min(legs(), 330)); S.gaze = 0.34; if (off < 46 * w.scale && S.reached && t > 0.6 && !w.others.some((o) => o.d === 'flutter')) { later(flutter(1 + floor(dice() * 2.6), true), pause(0.3), sit(between(3, 6))); return true; } return false;
+    } });
+  const leafOf = (id) => (w) => w.leaves.find((l) => l.id === id);
+  // a leaf: hit it, and see what it does
+  const romp = (id) => ({ name: 'romp', firm: false, cost: 0.007, begin() { act(null); this.n = 0; this.cool = 0.15; this.blow = 0; this.idle = 0; this.last = 2 + floor(dice() * 5 * min(1.6, nature().bore)); S.pace = max(S.pace, 40); },
+    step(dt, w, t) {
+      const L = leafOf(id)(w), u = w.scale; if (!L || t > 26 || this.idle > 5 || S.energy < 0.08) { later(pause(0.4), dice() < 0.6 ? sit(between(3, 8)) : clean(between(4, 7))); return true; }
+      const off = hunt(dt, w, onFloor(L, w), legs() * 0.72), there = hypot(L.x - S.H.x, (L.y - S.H.y) / SE) < 30 * u && S.reached, up = L.h / u; S.gaze = clamp(up / 260, 0, 0.42); this.cool -= dt; this.idle = there && up < 80 ? 0 : this.idle + dt;
+      if (this.blow > 0) { if ((this.blow -= dt) <= 0 && there && up < 95) { const a = S.yaw + between(-0.7, 0.7), v = between(90, 260) * (0.6 + 0.4 * u); S.swat = [id, sin(a) * v, cos(a) * v * SE, between(190, 430) * (0.6 + 0.4 * u)]; this.n++; if (dice() < 0.4) S.say = 'tap'; } return false; }
+      if (this.n >= this.last && up < 5) { S.leafAt = S.clock + between(10, 30); later(...(dice() < 0.45 ? [fuss('sniff', 'sniff', between(1.6, 2.8))] : []), pause(0.3), dice() < 0.6 ? sit(between(3, 8)) : clean(between(4, 7))); return true; }
+      if (there && off < 14 * u && up < 80 && this.cool <= 0) { const both = up > 24; S.hit = both ? 3 : 1 + floor(dice() * 2); this.blow = both ? 0.21 : 0.17; this.cool = between(0.45, 0.9); } return false;
+    } });
+
+  // ---------------------------------------------------------------- lying in wait
+  /* Flat to the floor, step by step, and none at all while it might be seen; then the shiver of its hindquarters, and the jump.
+     get: where it is. what: pointer, fly, leaf, ball, friend, or '': there is nothing there, but one has to keep in practice. id: of the leaf or the friend */
+  const GAP = { friend: 56, pointer: 36, fly: 26, leaf: 32, ball: 44 }, SPRING = 128;
+  // by hand it would go through a wall: is it about to?
+  const bumps = (w, a, b) => w.blocks.some((r) => inside(b, r) && !inside(a, r));
+  const prowl = (get, what, id) => ({ name: 'prowl', led: true, firm: what === 'pointer', cost: 0.004,
+    begin(w) { this.t = this.all = this.low = this.paw = this.stop = 0; this.best = 1e9; this.k = 'creep'; this.go = between(0.9, 2); this.shake = between(1, 1.9); this.gone = !get(w); if (what === 'friend') S.pal = { id, game: 'ambush', host: true, n: 0 }; }, end() { S.pal = null; }, leave() { this.gone = true; },
+    to(k, dur) { this.k = k; this.t = 0; if (dur) fadeFrom(dur); },
+    pose(dt, w) {
+      const P = get(w), u = w.scale; this.t += dt; this.all += dt; if (this.gone) return null;
+      if (this.k === 'jump') { const was = this.t - dt; if (this.t > JUMP) { this.after(w); return null; } if (was < 0.17 && this.t >= 0.17 || was < 0.63 && this.t >= 0.63) { fadeFrom(0.1); if (was > 0.5) { S.say = 'thud'; this.land(w, P); } } return jump(this.t, this.a, this.b); }
+      if (!P) { later(pause(0.2), what === 'fly' && w.fly ? hawk() : hold('seek', seek, 2.9)); return null; }
+      const d = span(P, S.G, w), face = atan2(P.x - S.G.x, (P.y - S.G.y) / SE), e = wrap(face - S.yaw), gap = GAP[what] || 0;
+      // it has noticed something, or is off and away: no use in creeping any longer
+      this.best = min(this.best, d); if (what === 'pointer' && (S.mouse.v > 850 || d > this.best + 45 || hypot(P.x - S.G.x, P.y - S.G.y) > LOST(w))) { later(chase()); return null; } if (what === 'fly' && !w.fly.low) { later(hawk()); return null; }
+      if (what === 'friend') { const o = mate(w); if (!o || o.m !== 'foot' || o.z || hypot(o.vx, o.vy / SE) > 130 * u || d > min(420, this.best + 110)) { later(pause(0.5)); return null; } } if (this.all > 17) { later(pause(0.4)); return null; }
+      this.low += ((this.k === 'creep' ? 1 : 0.9) - this.low) * ease(dt, 0.25);
+      if (this.k === 'creep') {
+        const o = what === 'friend' && mate(w), seen = o && abs(wrap(atan2(S.G.x - o.x, (S.G.y - o.y) / SE) - o.a)) < 0.5 && this.all < 9; if (d < SPRING + gap * 0.4) { this.to('shiver', 0.22); return this.crept(dt); }
+        if (this.stop > 0) { this.stop -= dt; amble(dt, w, S.G, face, 0); } else { const was = { x: S.G.x, y: S.G.y }; amble(dt, w, P, face, mix(33, 82, ss(210, 330, d)) * nature().pace); if ((this.go -= dt * (seen ? 2.5 : 1)) < 0) { this.stop = between(0.5, 1.3); this.go = between(0.9, 2.2); } if (bumps(w, was, S.G)) { S.G.x = was.x; S.G.y = was.y; later(pause(0.4)); return null; } }
+        return this.crept(dt);
+      }
+      S.yaw = wrap(S.yaw + clamp(e, -1.6 * dt, 1.6 * dt)); const p = stalk(this.t); p.head.yaw += clamp(e, -0.5, 0.5);
+      if (this.t > this.shake) { // from here to there
+        const far = clamp(d - gap, 24, 165), q = d || 1, a = { x: S.G.x, y: S.G.y }, b = onFloor({ x: a.x + (P.x - a.x) / q * far, y: a.y + (P.y - a.y) / q * far }, w); if (w.blocks.some((r) => inside(b, r) || cuts(a, b, r))) { later(pause(0.4)); return null; }
+        this.a = a; this.b = b; S.yaw = face; this.to('jump', 0.12); return jump(0, a, b);
+      }
+      return p;
+    },
+    crept(dt) { this.paw += ((this.stop > 0.12 ? 1 : 0) - this.paw) * ease(dt, 0.1); const p = Shape.creep(gait(), this.low, S.clock), L = p.legFL; L.y += 8 * this.paw; L.z += 3 * this.paw; L.curl = mix(L.curl || 0, 0.6, this.paw); return p; }, // caught in the middle of a step
+    land(w, P) {
+      if (what === 'friend') S.pal.n = 1; else if (what === 'fly') S.swat = [-1, sin(S.yaw) * 200, cos(S.yaw) * 200 * SE, 0]; else if (what === 'leaf' && P && span(P, S.G, w) < 62) S.swat = [id, sin(S.yaw) * 120, cos(S.yaw) * 120 * SE, 230 * (0.6 + 0.4 * w.scale)];
+    },
+    after(w) { // and what comes of it
+      if (what === 'pointer') later(strike(), chase()); else if (what === 'ball') later(game()); else if (what === 'leaf') later(romp(id)); else if (what === 'friend') later(pause(1.6), dice() < 0.5 ? sit(between(3, 6)) : clean(between(3, 6)));
+      else if (what === 'fly') { later(watch((q) => q.fly, between(1.2, 2.4))); if (dice() < 0.55 && S.energy > 0.25) later(hawk()); else later(sit(between(3, 7))); } else later(strike(), sit(between(2, 5)));
+    } });
+  // is there anything here worth lying in wait for? As [get, what, id, how much]
+  function prey(w) {
+    const near = (q, a, b) => { const d = span(q, S.G, w); return d > a && d < b && inside(q, w.box) && !w.blocks.some((r) => inside(q, r) || cuts(S.G, q, r)); }, all = [];
+    if (w.ball && S.keen > 0.4 && !w.ball.held && hypot(w.ball.vx, w.ball.vy) < 30 && near(ballAt(w), 90, 420)) all.push([ballAt, 'ball', 0, 2]);
+    for (const l of w.leaves) if (l.h < 3 && near(l, 90, 380)) all.push([leafOf(l.id), 'leaf', l.id, 1]);
+    if (w.fly && w.fly.low && near(w.fly, 90, 420)) all.push([(q) => q.fly, 'fly', 0, 3]);
+    if (S.temper !== 'shy') for (const o of w.others) { const K = o.k === 'cat' ? null : Kit.SPECIES[o.k], like = !K || o.k === 'sphynx' ? (S.temper === 'playful' ? 2.4 : 1.2) : PREY[o.k] || 0; if (like && free(o) && ['sit', 'wash', 'pause', 'itch', 'rake', 'walk', 'eat'].includes(o.d) | (like > 2 && !OFF[o.d]) && near(o, 100, 400)) all.push([(q) => q.others.find((f) => f.i === o.i), 'friend', o.i, like]); }
+    return all;
+  }
+  const PREY = { mouse: 3.5, hamster: 3, chick: 3, hen: 1.6, rooster: 1, crab: 1, snake: 0.6, corgi: 0.6, dachshund: 0.6, poodle: 0.5 };
+  const SMALL = { mouse: 1, hamster: 1, chick: 1, hen: 1, rooster: 1, turkey: 1, peacock: 1, sheep: 1 };
+  // somebody has jumped at it out of nowhere
+  function startled(o, w) {
+    const sp = kind(), dog = sp && Kit.SPECIES[sp].kind === 'dog', back = (n) => later(meet(n, o.i, true)); forget(); act(null);
+    if (sp) { // the small ones run, birds with a flap of their wings; a dog takes it for a game; what has claws or teeth shows them, and the big ones hardly look round
+      if (SMALL[sp]) { if (Kit.SPECIES[sp].kind === 'bird') later({ name: 'fright', begin() { S.hit = 3; }, step: (dt, q, t) => t > 0.3 }); S.wary = S.clock + 2; later(away(o, 260, 380), pause(0.8)); }
+      else if (dog) { later(once('bow', 2.3)); if (S.energy > 0.3) back('tag'); } else later({ name: 'fright', begin() { S.hit = 3; }, step: (dt, q, t) => t > 0.7 }, dice() < 0.5 ? once('meow', 1.6) : pause(0.8));
+      return;
+    }
+    const T = S.temper; if (T === 'shy' || !T && dice() < 0.5) fright(o, w, o.i); else if (T === 'grumpy') { S.cross = 7; later(hissing(1.3), pause(0.2), settle('prim', between(4, 8))); }
+    else if (T === 'lazy') later(watch((q) => q.others.find((f) => f.i === o.i), 1.4), sit(between(5, 10))); else if (T === 'sweet') back('greet'); else if (S.energy > 0.3) { later(watch((q) => q.others.find((f) => f.i === o.i), 0.45)); back(dice() < 0.55 && feline(o) ? 'wrestle' : 'tag'); } else fright(o, w, o.i);
+  }
+
+  // ---------------------------------------------------------------- letting off steam
+  /* A cat goes mad for a while: ears back, eyes wide, off across the room, brakes too late, hops sideways with its back up, off again, and
+     then it sits down as if nothing had happened */
+  const frenzy = () => ({ name: 'frenzy', led: true, cost: 0.022,
+    begin() { this.k = 'set'; this.t = 0; this.v = { x: 0, z: 0 }; this.legs = 4 + floor(dice() * 4); this.wait = between(0.5, 0.9); this.to = null; this.run = 0; this.bend = 0; this.hops = 0; }, end() { S.pace = 0; }, leave() { if (this.k === 'run') { this.k = 'skid'; this.t = 0; this.last = true; fadeFrom(0.07); } else if (!this.last) this.gone = true; }, // it has to brake first
+    next(w) { // a clear way to somewhere else, rather back where it came from than on
+      let best = null, bv = -1e9; for (let i = 0; i < 26; i++) { const q = { x: between(w.box.l, w.box.r), y: between(w.box.t, w.box.b) }, d = span(q, S.G, w); if (d < 200 || w.blocks.some((r) => inside(q, r) || cuts(S.G, q, r)) || w.folk.some((r) => !inside(S.G, r) && cuts(S.G, q, r))) continue; const v = min(d, 640) + between(0, 260); if (v > bv) { bv = v; best = q; } } return best;
+    },
+    pose(dt, w) {
+      const u = w.scale; this.t += dt; if (this.gone) return null; const V = this.v, go = (x, z) => { const q = onFloor({ x: S.G.x + x * dt * u, y: S.G.y + z * dt * u * SE }, w); if (bumps(w, S.G, q)) { V.x = V.z = 0; return; } S.G.x = q.x; S.G.y = q.y; }, off = () => { this.to = --this.legs >= 0 ? this.next(w) : null; if (!this.to) return false; this.k = 'run'; this.t = 0; fadeFrom(0.12); return true; };
+      S.puff = max(S.puff, 0.34);
+      if (this.k === 'set') { const p = stalk(this.t + 0.5); p.eyes.open = 1.14; for (const n of ['earL', 'earR']) { p[n].pitch = 0.5; p[n].splay = 0.35; } if (this.t > this.wait && !off()) return null; return p; }
+      if (this.k === 'run') {
+        const dx = (this.to.x - S.G.x) / u, dz = (this.to.y - S.G.y) / (u * SE), d = hypot(dx, dz), v = hypot(V.x, V.z), top = 590 * (0.75 + 0.25 * nature().pace), a = atan2(dx, dz), e = wrap(a - S.yaw), turn = clamp(e, -11 * dt, 11 * dt); S.yaw = wrap(S.yaw + turn); this.bend += (turn / dt - this.bend) * ease(dt, 0.08);
+        const n = min(top, v + 1500 * dt) * (abs(e) > 1 ? 0.6 : 1); V.x = sin(S.yaw) * n; V.z = cos(S.yaw) * n; go(V.x, V.z); S.pace = n; S.legs = 1; this.run += (ss(110, 260, n) - this.run) * ease(dt, 0.08); S.ph += min(5, n / mix(Lib.strideLength.walk, Lib.strideLength.run, this.run)) * dt;
+        const L = w.leaves.find((l) => l.h < 30 * u && span(l, S.G, w) < 32); if (L) S.swat = [L.id, V.x * 0.5 * u + between(-60, 60), V.z * 0.5 * u * SE, between(160, 330) * u]; // whatever lies about flies up
+        if (d < 40 + n * 0.13 || this.t > 3) { const r = dice(); this.k = r < 0.62 || n < 300 ? 'skid' : 'hop'; this.t = 0; if (this.k === 'hop') { this.side = dice() < 0.5 ? -1 : 1; this.hops = 2 + floor(dice() * 3); } fadeFrom(0.07); if (this.k === 'skid' && dice() < 0.5) S.say = 'roll'; }
+        const p = CP.lerp(Lib.clips.walk.pose(frac(S.ph)), Lib.clips.run.pose(frac(S.ph)), this.run); p.root.roll = (p.root.roll || 0) + clamp(-this.bend * 0.03, -0.2, 0.2); p.eyes.open = 1.12; for (const m of ['earL', 'earR']) { p[m].pitch += 0.4; p[m].splay = (p[m].splay || 0) + 0.2; } return p;
+      }
+      if (this.k === 'skid') { const k = exp(-dt * 6.4); V.x *= k; V.z *= k; go(V.x, V.z); S.pace = hypot(V.x, V.z); S.legs = 0; if (this.last && this.t > 0.42) return null; if (this.t > 0.5 && !this.aim) { this.aim = this.legs > 0 && this.next(w); if (!this.aim) return null; } if (this.aim) { const e = wrap(atan2(this.aim.x - S.G.x, (this.aim.y - S.G.y) / SE) - S.yaw); S.yaw = wrap(S.yaw + clamp(e, -11 * dt, 11 * dt)); if (abs(e) < 0.4 || this.t > 1) { this.to = this.aim; this.aim = null; this.legs--; this.k = 'run'; this.t = 0; V.x = V.z = 0; fadeFrom(0.12); } } return Shape.POSTURES.skid(min(this.t, 0.45)); }
+      // sideways, stiff-legged, back up: is it brave or afraid? It does not know either
+      const beat = 0.34, i = floor(this.t / beat), f = frac(this.t / beat); if (i >= this.hops) { V.x = V.z = 0; return off() ? this.pose(0.001, w) : null; } const s = 150 * this.side * sin(PI * f); go(cos(S.yaw) * s, -sin(S.yaw) * s); S.pace = 180; S.legs = 0;
+      const p = Shape.POSTURES.arch(0.6); p.root.y = 17 * 4 * f * (1 - f) * 0.9; p.mouth.open = 0; p.shadow = Object.assign({}, p.shadow, { scale: 0.92 - 0.1 * sin(PI * f) }); p.root.roll = (p.root.roll || 0) - 0.09 * this.side * sin(PI * f); if (f < dt / beat && i) S.say = 'thud'; return p;
+    } });
+  // a dog runs rings, one way round and the other, as fast as it can
+  const laps = (n, side) => ({ name: 'laps', cost: 0.02, begin(w) { act(null); this.C = ring(w); this.a = null; this.done = 0; S.pace = max(S.pace, 60); },
+    step(dt, w, t) {
+      const C = this.C; if (!C || t > 14) return true; const at = (a) => ({ x: C.x + cos(a) * C.r, y: C.y + sin(a) * C.r * SE }); if (this.a === null) this.a = atan2((S.H.y - C.y) / SE, S.H.x - C.x);
+      if (span(at(this.a), S.H, w) < 46) { const q = 6 * dt; this.a += q * side; this.done += q; } hunt(dt, w, at(this.a), min(470, legs() * 1.05)); return this.done > n * TAU;
+    } });
+  function ring(w) { // somewhere to run round without hitting anything
+    for (const r of [200, 165, 130, 100]) for (let i = 0; i < 14; i++) { const R = r * w.scale, q = { x: between(w.box.l + R, w.box.r - R), y: between(w.box.t + R * SE, w.box.b - R * SE) }, B = { l: q.x - R, r: q.x + R, t: q.y - R * SE, b: q.y + R * SE }; if (B.l < w.box.l || B.r > w.box.r || B.t < w.box.t || B.b > w.box.b || span(q, S.G, w) > 620) continue; if (![...w.blocks, ...w.folk].some((o) => o.l < B.r && o.r > B.l && o.t < B.b && o.b > B.t)) return { x: q.x, y: q.y, r: R }; } return null;
+  }
+  const dash = (near, far, a, b) => go((w) => spot(w, near * w.scale, far * w.scale), between(a, b));
+  const flap = () => ({ name: 'flap', begin() { act(null); S.hit = 3; }, step: (dt, w, t) => t > 0.45 });
+  /* How the others let off steam, each in the way of its kind. Whoever is not in here never does: cattle, a capybara, a gorilla, a snake, a turkey, a peacock */
+  const some = (n, make) => { const all = []; for (let i = 0; i < n; i++) all.push(...[].concat(make(i))); return all; }, few = (a, b) => a + floor(dice() * (b - a + 1));
+  const scurry = () => [...some(few(4, 7), () => [dash(90, 280, 300, 380), pause(between(0.12, 0.6))]), once(dice() < 0.5 ? 'munch' : 'wash', 3)], gallop = (end, t) => [...some(few(2, 3), () => dash(480, 1500, 420, 520)), pause(0.4), once(end, t)], leaps = () => [...some(few(2, 3), () => [dash(200, 600, 230, 300), once('hop', 1.8)]), pause(0.3)];
+  const flit = () => [...some(few(3, 5), () => [dash(90, 300, 210, 290), flap()]), once('shake', 1.2)], pounces = (end, t) => [once('stalk', 3), dash(260, 700, 380, 460), strike(), once(end, t)];
+  const WILD = {
+    dog: () => { const s = dice() < 0.5 ? -1 : 1; return [once('bow', 1.5), laps(between(1.4, 2.4), s), once('bow', 0.9), laps(between(1, 2), -s), pause(0.2), once(dice() < 0.5 ? 'splootAct' : 'shake', 2.6)]; },
+    mouse: scurry, hamster: scurry, horse: () => gallop('shake', 1.2), unicorn: () => gallop('purr360', 3.2), goat: leaps, sheep: leaps, chick: flit, hen: flit, rooster: flit, ostrich: () => gallop('peck', 2.4),
+    monkey: () => [dash(200, 700, 300, 380), once('roll', 2), dash(200, 700, 300, 380), once('hop', 1.8), pause(0.3)], chimp: () => [dash(200, 700, 260, 340), once('roll', 2), once('thump', 2.2), pause(0.3)],
+    pig: () => [...some(few(2, 3), () => [dash(120, 420, 230, 300), pause(0.2)]), once('purr360', 3.2), once('root', 3)], boar: () => [once('paw', 2.2), dash(420, 1200, 360, 430), once('shake', 1.2)],
+    tiger: () => pounces('lick', 3.2), panther: () => pounces('lick', 3.2), jaguar: () => pounces('yawn', 2.6), leopard: () => pounces('lick', 3.2), lion: () => pounces('meow', 1.9), cheetah: () => [once('stalk', 3), dash(700, 1700, 560, 620), pause(0.6), once('lick', 3.2)],
+    crab: () => [...some(few(3, 5), () => [dash(90, 260, 230, 300), pause(between(0.3, 0.9))]), once('peek', 2.2)], octopus: () => [...some(2, () => [dash(200, 520, 330, 400), pause(0.5)]), once('wave', 3)],
+    eurodragon: () => [dash(400, 1100, 360, 430), once('hover', 3.4), pause(0.3)], asiandragon: () => [dash(400, 1100, 330, 400), once('ring', 3), pause(0.3)], vehicle: () => some(few(2, 4), () => dash(380, 1400, 330, 470)),
+  };
+  const wild = (sp) => WILD[sp] || WILD[(Kit.SPECIES[sp] || {}).kind];
+  // what only its kind does: graze, peck, preen, root about, bow, sway to a flute, honk
+  const habits = (sp) => { const L = Mind.clips(sp); return [...new Set(L._.antics || [])].filter((n) => !['sit', 'stalk', 'roll', 'meow'].includes(n) && L[n]).map((n) => [n, L[n].loop ? 2.6 : L[n].duration]); };
+
   // ears flat, all teeth: it means it
   const hissing = (sec) => ({ name: 'hiss', firm: true, begin() { act(Shape.POSTURES.hiss); S.puff = max(S.puff, sec + 0.4); S.cross = max(S.cross, 4); }, step: (dt, w, t) => t > sec, end() { act(null); } });
 
@@ -463,7 +613,7 @@
   // how far it is from p to q on the floor, in cat units
   const span = (p, q, w) => hypot(p.x - q.x, (p.y - q.y) / SE) / w.scale;
   const mate = (w) => (S.pal ? w.others.find((o) => o.i === S.pal.id) : null);
-  const OFF = { nap: 1, wake: 1, den: 1, scratch: 1, ball: 1, chase: 1, notice: 1, fright: 1, hiss: 1, rub: 1, flutter: 1, leap: 1, eat: 1, drink: 1 };                     // it has other things to do
+  const OFF = { nap: 1, wake: 1, den: 1, scratch: 1, ball: 1, chase: 1, notice: 1, fright: 1, hiss: 1, rub: 1, flutter: 1, leap: 1, eat: 1, drink: 1, prowl: 1, frenzy: 1, laps: 1, hawk: 1, romp: 1 };                     // it has other things to do
   const free = (o) => o.m === 'foot' && o.p < 0 && !OFF[o.d] && !o.u && !((S.shy[o.i] || 0) > S.clock);
   const feline = (o) => o.k === 'cat' || o.k === 'sphynx';
   const wheeled = (o) => isVehicle(o.k === 'cat' ? null : o.k), supple = (sp) => !sp || limp(sp), swivels = (sp) => !sp || !{ vehicle: 1, serpent: 1 }[(Kit.SPECIES[sp] || {}).kind];
@@ -480,7 +630,7 @@
   }
   // it looks at something, and only the head turns
   const watch = (get, sec) => ({ name: 'watch', rest: 1, begin() { this.a = 0; if (!kind()) act((t) => { const p = perk(t, this.a); p.head.pitch -= this.up || 0; return p; }); },
-    step(dt, w, t) { const o = get(w); if (!o) return true; this.a += (turnTo(o) - this.a) * ease(dt, 0.12); this.up = o.m === 'hand' ? 0.16 : 0; return t > sec; }, end() { act(null); } });
+    step(dt, w, t) { const o = get(w); if (!o) return true; this.a += (turnTo(o) - this.a) * ease(dt, 0.12); this.up = o.m === 'hand' ? 0.16 : o.h ? clamp(o.h / w.scale / 340, 0, 0.42) : 0; return t > sec; }, end() { act(null); } });
   // away from p, as far as the floor goes
   const away = (p, far, speed) => go((w) => { const dx = S.G.x - p.x, dy = (S.G.y - p.y) / SE, d = hypot(dx, dy) || 1, at = (k, x, y) => onFloor({ x: S.G.x + x * k * far * w.scale, y: S.G.y + y * k * far * w.scale * SE }, w), a = at(1, dx / d, dy / d); return span(a, S.G, w) > far * 0.5 ? a : at(1, -dy / d, dx / d); }, speed);
 
@@ -584,8 +734,12 @@
     const T = S.task, led = T && T.led, asleep = T && (T.name === 'nap' || T.name === 'wake' || T.asleep), busy = T && (T.firm || led) || S.plan.some((q) => q.led || q.firm); if (!w.others.some((o) => span(o, S.G, w) < max(47, nature().room))) S.close = 0;
     for (const o of w.others) {
       const d = span(o, S.G, w), v = hypot(o.vx, o.vy / SE); if (o.new && o.m === 'foot') { S.seen[o.i].new = false; S.news.push('friend' + o.i); }
+      // out of nowhere somebody jumps at it
+      if (o.g !== 'ambush') delete S.sprung[o.i]; else if (o.p === S.me) { if (o.n > 0 && !S.sprung[o.i] && d < 110) { S.sprung[o.i] = true; if (!busy && !asleep && !S.pal) { startled(o, w); return; } } continue; }
+      // somebody runs about like mad, and that is catching
+      if (o.d !== 'frenzy' && o.d !== 'laps') delete S.wild[o.i]; else if (!S.wild[o.i] && d < 330) { S.wild[o.i] = true; const sp = kind(), dog = sp && Kit.SPECIES[sp].kind === 'dog'; if ((!sp || dog) && !busy && !asleep && !S.pal && !S.tired && S.energy > 0.45 && S.clock > S.wildAt && dice() < 0.4 * nature().yes[1] * (nature().w.zoom === undefined ? 1 : nature().w.zoom)) { forget(); act(null); later(pause(0.3)); MENU.zoom(w); return; } }
       // an invitation: answered once
-      if (o.p === S.me && o.g !== 'trail' && o.g !== 'rub' && S.heard[o.i] !== o.q && !S.pal && o.m === 'foot') { S.heard[o.i] = o.q; if (!busy && !asleep && !S.tired && S.energy > (o.g === 'greet' ? 0.12 : 0.28) && dice() < nature().yes[o.g === 'greet' ? 0 : 1]) { forget(); later(meet(o.g, o.i, false)); return; } else if (S.temper === 'grumpy' && !busy && !asleep) { S.cross = 5; if (d < 110 && !kind()) { if (dice() < 0.6) { forget(); act(null); later(hissing(1.2), pause(0.3), settle('prim', between(4, 8))); return; } S.hit = 1; } } }
+      if (o.p === S.me && o.g !== 'trail' && o.g !== 'rub' && o.g !== 'ambush' && S.heard[o.i] !== o.q && !S.pal && o.m === 'foot') { S.heard[o.i] = o.q; if (!busy && !asleep && !S.tired && S.energy > (o.g === 'greet' ? 0.12 : 0.28) && dice() < nature().yes[o.g === 'greet' ? 0 : 1]) { forget(); later(meet(o.g, o.i, false)); return; } else if (S.temper === 'grumpy' && !busy && !asleep) { S.cross = 5; if (d < 110 && !kind()) { if (dice() < 0.6) { forget(); act(null); later(hissing(1.2), pause(0.3), settle('prim', between(4, 8))); return; } S.hit = 1; } } }
       if (o.g === 'rub' && o.p === S.me && !busy && !asleep && !nature().room) { if (d < 70 && S.wink === null && S.clock > S.winkAt - 4) { S.wink = 0; S.winkAt = S.clock + 7; } continue; } // it likes that
       if (led && T.name === 'den' || asleep || S.clock < S.wary) continue;
       // somebody drops out of the sky beside it, or a car comes along
@@ -610,13 +764,22 @@
     wash: () => { const r = dice(); later(r < 0.5 ? clean(between(5, 14)) : r < 0.78 ? fuss('wash', 'hindlick', between(6, 11)) : fuss('itch', 'itch', between(3, 5.6)), pause(0.4)); },
     belly: () => later(fuss('belly', 'belly', between(6, 11)), pause(0.3)),
     stretch: () => later(reach(), pause(0.3)),
-    hunt: () => later(hold('stalk', stalk, between(1.3, 2.4)), dice() < 0.55 ? bound(between(95, 135)) : go(ahead(between(80, 150)), 430), strike(), sit(between(2, 4))),
+    hunt: (w) => {
+      const all = prey(w), q = all.length && dice() < 0.8 && all[+pick(Object.fromEntries(all.map((o, i) => [i, o[3]])))]; if (q) { later(prowl(q[0], q[1], q[2])); return; }
+      const a = S.yaw + between(-0.5, 0.5), far = between(200, 300) * w.scale, P = onFloor({ x: S.G.x + sin(a) * far, y: S.G.y + cos(a) * far * SE }, w); later(dice() < 0.5 && !w.blocks.some((r) => inside(P, r) || cuts(S.G, P, r)) ? prowl(() => P, '') : [hold('stalk', stalk, between(1.3, 2.4)), dice() < 0.55 ? bound(between(95, 135)) : go(ahead(between(80, 150)), 430), strike(), sit(between(2, 4))]);
+    },
+    petal: (w) => { // the nearest leaf: creep up to it, or have a sniff at it, or straight in
+      const L = w.leaves.slice().sort((a, b) => span(a, S.G, w) - span(b, S.G, w))[0]; if (!L) { later(pause(0.4)); return; } const r = dice(), at = leafOf(L.id); S.leafAt = S.clock + between(8, 20);
+      if (r < 0.4 && L.h < 3 && prey(w).some((q) => q[1] === 'leaf' && q[2] === L.id)) later(prowl(at, 'leaf', L.id)); else later(go((q) => { const l = at(q); return l ? onFloor(l, q) : S.H; }, between(80, 130)), ...(r > 0.65 && L.h < 3 ? [fuss('sniff', 'sniff', between(1.6, 2.8))] : []), romp(L.id));
+    },
+    knead: () => { later(knead(between(6, 13))); if (dice() < 0.6) later(settle(dice() < 0.5 ? 'loaf' : 'crossed', between(6, 14))); else later(pause(0.3)); },
+    habit: () => { const all = habits(kind()), q = all[floor(dice() * all.length)]; later(q ? once(q[0], q[1]) : pause(0.5), pause(between(0.3, 0.8))); },
     rake: () => later(fuss('rake', 'rake', between(2.6, 5)), pause(0.3)),
-    flutter: () => later(flutter(1 + floor(dice() * 2.6)), pause(0.3), sit(between(3, 6))),
+    flutter: (w) => { if (w.fly && w.fly.low && span(w.fly, S.G, w) > 90 && !w.blocks.some((r) => cuts(S.G, w.fly, r))) later(prowl((q) => q.fly, 'fly')); else later(w.fly ? hawk() : w.flies ? pause(0.4) : [flutter(1 + floor(dice() * 2.6)), pause(0.3), sit(between(3, 6))]); },
     rub: (w) => { const all = rubbed(w), q = all[floor(dice() * all.length)]; later(q ? toBrush(...q) : pause(0.5)); },
     eat: (w) => { later(fed(w, -1) ? meal('eat', between(6, 11)) : pause(0.5)); if (fed(w, 1) && dice() < 0.55) later(meal('drink', between(4, 7))); if (dice() < 0.6) later(clean(between(4, 8))); }, // and it washes afterwards
     drink: (w) => later(fed(w, 1) ? meal('drink', between(4, 8)) : pause(0.5)),
-    zoom: () => { for (let i = 0, n = 2 + floor(dice() * 3); i < n; i++) later(go((w) => spot(w, 380, 1400), between(330, 470))); later(pause(0.5), sit(between(3, 6))); },
+    zoom: () => { const sp = kind(); S.wildAt = isVehicle(sp) ? 0 : S.clock + between(55, 150); if (sp) { const how = wild(sp); later(how ? how() : pause(0.5), pause(0.3)); return; } later(frenzy(), pause(0.6), dice() < 0.6 ? clean(between(4, 8)) : sit(between(4, 8))); }, // and then it washes, as if nothing had happened
     play: () => later(play(between(7, 15)), pause(0.3)),
     ball: () => later(notice(ballAt), game()),
     scratch: () => later(sharpen(between(3.5, 7))),
@@ -637,7 +800,7 @@
     trail: (w) => { const o = choose(w, 'trail'); later(o ? trail(o.i, between(9, 20)) : pause(0.5)); },
     nap: (w) => {
       const N = nature(), sec = between(45, 110) * N.nap, q = supple(kind()) && besides(w); if (kind()) { later(q && dice() < 0.65 ? snuggle(q, sec) : roomy(w) && dice() < 0.9 ? visit(sec) : [nap(sec), wake()]); return; }
-      const bed = pick({ house: roomy(w) ? N.bed.house : 0, carton: boxed(w) ? N.bed.carton : 0, open: N.bed.open }); later(q && dice() < N.cuddle ? snuggle(q, sec) : bed === 'house' ? visit(sec) : bed === 'carton' ? intoBox(sec, 'sleep') : lie(pick(N.sleeps), sec));
+      const bed = pick({ house: roomy(w) ? N.bed.house : 0, carton: boxed(w) ? N.bed.carton : 0, open: N.bed.open }); later(q && dice() < N.cuddle ? snuggle(q, sec) : bed === 'house' ? visit(sec) : bed === 'carton' ? intoBox(sec, 'sleep') : [...(dice() < 0.4 ? [knead(between(3.5, 7))] : []), ...[].concat(lie(pick(N.sleeps), sec))]);
       later(reach()); if (dice() < 0.5) later(clawed(w) ? sharpen(between(3, 5)) : dice() < 0.6 ? fuss('rake', 'rake', between(2.4, 4)) : pause(0.2));
     },
   };
@@ -649,9 +812,9 @@
     if (news === 'bowls' && (fed(w, -1) || fed(w, 1))) { MENU[fed(w, -1) ? 'eat' : 'drink'](w); return; }
     if (news && news.startsWith('friend')) { const o = w.others.find((f) => 'friend' + f.i === news); if (o && free(o) && dice() < 4 * (N.w.greet === undefined ? 1 : N.w.greet)) { later(meet('greet', o.i, true)); return; } }
     const friends = w.others.filter(free), pals = friends.filter((o) => supple(o.k === 'cat' ? null : o.k)).length, bird = sp && (Kit.SPECIES[sp] || {}).kind === 'bird';
-    const W = { stroll: wheels ? 5 : 3, trot: wheels ? 3 : 0.8 * E, sit: 2.2, wash: cat ? 1.7 : 0, stretch: cat ? 0.4 : 0, hunt: cat ? 1.4 * E : 0, zoom: E > 0.55 ? 1.1 : 0, play: toy && !w.ball ? 1.3 * E : 0, ball: w.ball && playful() && S.keen > 0.35 && !S.tired ? 5 * S.keen : 0,
+    const W = { stroll: wheels ? 5 : 3, trot: wheels ? 3 : 0.8 * E, sit: 2.2, wash: cat ? 1.7 : 0, stretch: cat ? 0.4 : 0, hunt: cat ? 1.4 * E : 0, zoom: E > 0.55 && (cat || wild(sp)) && S.clock > S.wildAt ? 1.1 : 0, play: toy && !w.ball ? 1.3 * E : 0, ball: w.ball && playful() && S.keen > 0.35 && !S.tired ? 5 * S.keen : 0,
       scratch: clawed(w) ? 1.3 : 0, greet: friends.length ? 1.7 : 0, tag: friends.length && E > 0.35 && !wheels ? 2.6 * E : 0, spar: pals && supple(sp) && E > 0.3 ? 1.5 * E : 0, trail: friends.length ? (wheels || bird ? 2.2 : 0.5) : 0, talk: 0.3, roll: wheels || cat ? 0 : 0.2, nap: !naps ? 0 : E < 0.25 * N.top ? 9 : E < 0.5 * N.top ? 1.6 : 0.2,
-      wrestle: cat && E > 0.3 && friends.some(feline) ? 1.3 * E : 0, rake: cat ? (clawed(w) ? 0.1 : 0.45) : 0, flutter: cat && E > 0.2 ? 0.9 * E : 0, rub: cat && rubbed(w).length ? 0.55 : 0, eat: fed(w, -1) ? 0.1 + 3.2 * S.hunger ** 1.6 : 0, drink: fed(w, 1) ? 0.1 + 2.4 * S.thirst ** 1.6 : 0,
+      wrestle: cat && E > 0.3 && friends.some(feline) ? 1.3 * E : 0, rake: cat ? (clawed(w) ? 0.1 : 0.45) : 0, flutter: !cat || E < 0.2 || w.flies && (!w.fly || S.clock < S.flyAt) ? 0 : (w.fly ? 1.6 : 0.9) * E, petal: cat && w.leaves.length && S.clock > S.leafAt ? 1.5 * E : 0, knead: cat ? 0.55 : 0, habit: cat ? 0 : 2, rub: cat && rubbed(w).length ? 0.55 : 0, eat: fed(w, -1) ? 0.1 + 3.2 * S.hunger ** 1.6 : 0, drink: fed(w, 1) ? 0.1 + 2.4 * S.thirst ** 1.6 : 0,
       belly: cat ? 0.45 : 0, hide: boxed(w) || cat && roomy(w) ? 0.35 : 0, inspect: 0.35, court: w.near && N.w.court && !S.tired && !S.dull ? 1 : 0 };
     for (const n in W) if (N.w[n] !== undefined) W[n] *= N.w[n];
     S.past.forEach((n, i) => { W[n] *= i ? 0.5 : 0.1; });
@@ -797,7 +960,7 @@
 
   // ================================================================ on foot
   function afoot(dt, w, action) {
-    const cost = (S.task && S.task.cost) || 0.0025; S.energy = clamp(S.energy - dt * cost * (cost > 0 ? nature().burn : 1 / nature().nap), 0, nature().top); S.hunger = min(1, S.hunger + dt / 320); S.thirst = min(1, S.thirst + dt / 260); attend(dt, w); mingle(dt, w); trust(w);
+    const cost = (S.task && S.task.cost) || 0.0025; S.energy = clamp(S.energy - dt * cost * (cost > 0 ? nature().burn : 1 / nature().nap), 0, nature().top); S.hunger = min(1, S.hunger + dt / 320); S.thirst = min(1, S.thirst + dt / 260); attend(dt, w); drift(dt, w); mingle(dt, w); trust(w);
     for (const n of THINGS) { // something new here, or in a new place?
       const p = w[n], q = S.places[n]; if (!p) { delete S.places[n]; S.news = S.news.filter((k) => k !== n); continue; }
       if (!q || hypot(q.x - p.x, q.y - p.y) > 3) S.places[n] = { x: p.x, y: p.y, t: 0, moved: S.clock - S.since > 2 }; else if (q.moved && (q.t += dt) > 0.6) { q.moved = false; if (!S.news.includes(n)) S.news.push(n); if (S.task && S.task.name !== 'nap' && ![S.task, ...S.plan].some((o) => o.firm || o.led)) { forget(); act(null); } }
@@ -815,7 +978,7 @@
       if (S.astray && !S.task.led) { attach(w); S.fadeT = S.fade; } if (S.task.led && !S.astray) { S.astray = true; act(null); S.legs = 0; S.ph = 0; S.h = 0; S.yaw = facing(); S.o = { x: S.A.x - S.G.x, y: S.A.y - S.G.y + 40 }; fadeFrom(0.16); }
       if (S.task.begin) S.task.begin(w);
     }
-    S.t += dt; S.front = null; if (S.mark && (S.mark.t += dt) > S.mark.sec) S.mark = null; lens.mark = S.mark ? [S.mark.s, ss(0, 0.12, S.mark.t) * (1 - ss(S.mark.sec - 0.25, S.mark.sec, S.mark.t))] : null;
+    S.t += dt; S.front = null; S.gaze = 0; if (S.mark && (S.mark.t += dt) > S.mark.sec) S.mark = null; lens.mark = S.mark ? [S.mark.s, ss(0, 0.12, S.mark.t) * (1 - ss(S.mark.sec - 0.25, S.mark.sec, S.mark.t))] : null;
     if (S.love) S.love = max(0, S.love - dt);
     if (S.task.led) { const p = S.task.pose(dt, w); if (p) return byHand(dt, w, p); if (S.task.end) S.task.end(); S.task = null; attach(w); lens.awake = true; fadeFrom(0.16); }
     else if (S.task.step(dt, w, S.t)) { if (S.task.end) S.task.end(); S.task = null; }
@@ -824,6 +987,7 @@
     lens.pose = (p) => {
       const sp = kind(); let q = p;
       if (S.act) { q = S.act(S.actT); q.root.yaw = (q.root.yaw || 0) + p.root.yaw; q.root.x = p.root.x; q.root.z = p.root.z; }
+      S.up += ((S.act || sp ? 0 : S.gaze) - S.up) * ease(dt, 0.12); if (S.up > 0.01) q = Object.assign({}, q, { head: Object.assign({}, q.head, { pitch: q.head.pitch - S.up }) });
       if (S.cry !== null) { S.cry += dt; if (S.cry > 1.1) S.cry = null; else Lib.scream(q, Lib.meowAt(S.cry / 1.1), 1, S.cry); }
       q = mien(dt, q);
       if (S.fadeT < S.fade && S.from) q = blendOf(sp)(S.from, q, ss(0, 1, S.fadeT / S.fade));
@@ -871,18 +1035,21 @@
   /* One frame. x, y: the pointer; hand: 1 the animal is held, 2 it has just been clicked; l, t, r, b: the part of the screen it may
    * use. Everything in px of the page, y downwards, and well above zero: the engine knows nothing below it.
    * more: { near: it minds the pointer when that is near, hit: the button just pressed as for paint(), ball: [x, y, vx, vy, held],
-   *         house: [x, y], carton: [x, y], bowls: [x, y], post: [x, y] where they stand, temper: see TEMPERS, id: which of the animals it is, others: the cards of the others }, whatever there is
+   *         house: [x, y], carton: [x, y], bowls: [x, y], post: [x, y] where they stand, fly: [x, y, height, 1 = it has sat down] the butterfly and
+   *         leaves: [[number, x, y, height], ..] by their spots on the floor, temper: see TEMPERS, id: which of the animals it is, others: the cards of the others }, whatever there is
    * -> [state, x, y of the middle of the window (from the pointer while held), trail x, y, paws x, y, 1 = held, draw every n-th frame,
    *     sound, the body: three points from the middle of the window and a radius,
    *     y of the spot on the floor that decides what hides what, and the speed x, y it gives the ball, 0, 0: none,
-   *     and its card for the others] */
+   *     its card for the others, and what it does to a leaf or the butterfly: 0: nothing; the number of a leaf, the speed x, y it gives it and how
+   *     fast up; -1, x, y: the butterfly is scared away that way; -2, x, y, height: that is where the butterfly should hover] */
   function step(x, y, hand, l, t, r, b, scale, action, more) {
-    const now = performance.now(), dt = clamp((now - S.last) / 1000, 0.001, 0.05), o = more || {}, at = (p) => (p ? { x: p[0], y: p[1] } : null); S.last = now; S.clock += dt; S.say = ''; S.push = null;
-    const m = 46 * scale, w = { x, y, scale, near: o.near, hit: o.hit || 0, ball: o.ball ? { x: o.ball[0], y: o.ball[1], vx: o.ball[2], vy: o.ball[3], held: o.ball[4] } : null, house: at(o.house), carton: at(o.carton), bowls: at(o.bowls), post: at(o.post), box: { l: l + m, r: max(l + m + 1, r - m), t: t + 100 * scale, b: max(t + 100 * scale + 1, b - 16 * scale) } };
+    const now = performance.now(), dt = clamp((now - S.last) / 1000, 0.001, 0.05), o = more || {}, at = (p) => (p ? { x: p[0], y: p[1] } : null); S.last = now; S.clock += dt; S.say = ''; S.push = S.swat = null;
+    const m = 46 * scale, w = { x, y, scale, near: o.near, hit: o.hit || 0, ball: o.ball ? { x: o.ball[0], y: o.ball[1], vx: o.ball[2], vy: o.ball[3], held: o.ball[4] } : null, house: at(o.house), carton: at(o.carton), bowls: at(o.bowls), post: at(o.post), flies: !!o.fly, fly: o.fly ? { x: o.fly[0], y: o.fly[1], h: o.fly[2], low: !!o.fly[3] } : null, leaves: (o.leaves || []).map(([id, x, y, h]) => ({ id, x, y, h })), box: { l: l + m, r: max(l + m + 1, r - m), t: t + 100 * scale, b: max(t + 100 * scale + 1, b - 16 * scale) } };
     for (const n of THINGS) if (w[n] && !inside(w[n], w.box, 120 * scale)) w[n] = null; // on another screen
     if (w.ball && !inside(w.ball, { l, t, r, b }, 30)) w.ball = null;
+    if (w.fly && !inside(w.fly, w.box, 90 * scale)) w.fly = null; w.leaves = w.leaves.filter((q) => inside(q, w.box, 20 * scale));
     w.blocks = blocks(w); S.me = o.id || 0; S.temper = o.temper || ''; hear(o.others, dt, w);
-    if (!S.on) { S.on = true; lens.on = true; S.energy = 0.8 * nature().top; S.cross = S.puff = 0; S.hunger = 0.3 + 0.4 * dice(); S.thirst = 0.3 + 0.4 * dice(); S.fly = null; S.wink = null; S.M = { tail: 0, ears: 0, blink: 0 }; S.past = []; S.places = {}; S.since = S.clock; S.news = []; S.keen = 1; S.dull = null; S.tired = false; Object.assign(S.mouse, { x, y, v: 0, eyed: 0 }); S.heard = {}; S.shy = {}; S.wary = 0; S.H = { x, y }; appear(S.me ? spot(w, 0, 1e9) : { x: clamp(x, w.box.l, w.box.r), y: clamp(y + 120 * scale, w.box.t, w.box.b) }, w); }
+    if (!S.on) { S.on = true; lens.on = true; S.energy = 0.8 * nature().top; S.cross = S.puff = 0; S.hunger = 0.3 + 0.4 * dice(); S.thirst = 0.3 + 0.4 * dice(); S.fly = null; S.wink = null; S.M = { tail: 0, ears: 0, blink: 0 }; S.past = []; S.places = {}; S.since = S.clock; S.news = []; S.keen = 1; S.dull = null; S.tired = false; Object.assign(S.mouse, { x, y, v: 0, eyed: 0 }); S.heard = {}; S.shy = {}; S.sprung = {}; S.wild = {}; S.wary = S.up = S.flyAt = S.leafAt = S.wildAt = 0; S.H = { x, y }; appear(S.me ? spot(w, 0, 1e9) : { x: clamp(x, w.box.l, w.box.r), y: clamp(y + 120 * scale, w.box.t, w.box.b) }, w); }
     if (hand === 1 && S.mode !== 'hand') pickUp(w); else if (hand !== 1 && S.mode === 'hand') letGo(w, now);
     if (hand === 2) pat();
     if (S.fly && !(S.mode === 'foot' && S.task && S.task.name === 'flutter')) { const F = S.fly; F.y -= 110 * scale * dt; F.flap = 0.5 + 0.5 * sin(S.clock * 33); if ((F.alpha -= dt * 2.4) <= 0) S.fly = null; } flying(w); // left alone it flies away
@@ -893,7 +1060,7 @@
       // each of them costs 4 to 12 ms to draw: in company they take turns, and only who runs or hangs in the hand gets every frame, the costly ones not even then (toll: ms)
       n = (o.others || []).length, turns = !n || S.mode !== 'foot' ? lazy : lazy > 1 ? lazy + 1 : S.pace > 170 && n < 3 && S.toll < 6 ? 1 : 2, K = S.push || { x: 0, y: 0 };
     S.toll += (min(60, performance.now() - now) - S.toll) * 0.04;
-    return [state, held ? S.o.x : S.A.x, held ? S.o.y : S.A.y, g._catTrailX || 0, g._catTrailY || 0, g._catPawX || 0, g._catPawY || 0, held ? 1 : 0, turns, S.say, ...body, sk.drowned ? 0 : 27 * scale, S.front || S.G.y, K.x, K.y, card()];
+    return [state, held ? S.o.x : S.A.x, held ? S.o.y : S.A.y, g._catTrailX || 0, g._catTrailY || 0, g._catPawX || 0, g._catPawY || 0, held ? 1 : 0, turns, S.say, ...body, sk.drowned ? 0 : 27 * scale, S.front || S.G.y, K.x, K.y, card(), ...(S.swat || [0, 0, 0, 0])];
   }
   function end() {
     forget(); Object.assign(S, { on: false, mode: 'foot', act: null, from: null, does: '', cry: null, mark: null, love: 0, astray: false, front: null, fly: null }); Object.assign(lens, { on: false, x: 0, y: 0, pose: null, clip: null, over: null, mark: null, fly: null, puff: 0 });

@@ -200,16 +200,16 @@ extension CatAgent {
   let side: CGFloat = chest().x < screen.midX ? 1 : -1
   var p = CGPoint(x: chest().x + side * 110, y: chest().y)
   var chased = 0
-  for i in 0..<120 {
+  for i in 0..<900 where i < 120 || chased <= 40 || hypot(chest().x - p.x, chest().y - p.y) > 170 {  // it may take its time and creep up to it
     p.x += side * (i < 90 ? 2.6 : 0)
     try await frame(p, buttons: i == 100 ? 1 : 0)
     precondition(agent.panel.ignoresMouseEvents && !agent.roam.held)
-    if try await doing() == "chase" { chased += 1 }
+    if ["chase", "prowl"].contains(try await doing()) { chased += 1 }
   }
   precondition(chased > 40 && hypot(chest().x - p.x, chest().y - p.y) < 170, "It came for \(chased) frames, now \(chest()), pointer \(p)")
   for _ in 0..<40 { try await frame(away) }
   let after = try await doing()
-  precondition(after != "chase", "It still runs after it")
+  precondition(after != "chase" && after != "prowl", "It still runs after it")
 
   // the ball: off it goes when it is hit
   agent.yarnBall.toss(from: CGPoint(x: screen.midX, y: screen.midY), accentHex: model.look.accentHex)
@@ -254,6 +254,21 @@ extension CatAgent {
   agent.yarnBall.remove()
   let temper = try await js("CatRoam.state.temper") as? String
   precondition(temper == "lazy", "The page does not know what it is like")
+  // the butterfly and the leaves: in windows of their own that let every click through, and a paw moves them
+  model.furniture.formUnion([.butterfly, .leaves])
+  for _ in 0..<1500 where agent.wind.windows.count < 3 { try await frame(away) }
+  precondition(agent.wind.windows.count >= 3, "No butterfly, or no leaves: \(agent.wind.windows.count)")
+  precondition(agent.wind.windows.allSatisfy { $0.window.ignoresMouseEvents && $0.window.frame.width < 60 && $0.window.contentView?.layer?.sublayers?.first?.contents != nil })
+  for _ in 0..<1500 where !agent.wind.leaves.contains(where: \.isLying) { try await frame(away) }
+  let leaf = agent.wind.leaves.first(where: \.isLying)!
+  agent.lead.onTouch?(.bat(leaf.id, CGVector(dx: 120, dy: 0), 300))
+  for _ in 0..<12 { try await frame(away) }
+  precondition(agent.wind.leaves.first { $0.id == leaf.id }!.height > 15, "The leaf does not fly up")
+  let known = try await js("CatRoam.step(100100,99900,0,100000,99100,101400,100000,1,'',{fly:[100700,99600,120,0],leaves:[[4,100500,99700,0]]}).length") as? Int
+  precondition(known == 25)
+  model.furniture.subtract([.butterfly, .leaves])
+  try await frame(away)
+  precondition(agent.wind.windows.isEmpty && agent.wind.butterfly == nil && agent.wind.leaves.isEmpty)
   house.onDismiss?()
   carton.onDismiss?()
   bowls.onDismiss?()
@@ -270,7 +285,7 @@ extension CatAgent {
   agent.stop()
   agent.asleep = true
   model.selectedStyleId = "midnight"
-  print("Chasing a near pointer, batting the ball, the house and the post passed")
+  print("Chasing a near pointer, batting the ball, the house, the post, the butterfly and the leaves passed")
 }
 
 /// Off the leash: the panel goes where the animal wants, takes clicks only on the animal, and hangs from the pointer when it is picked up.

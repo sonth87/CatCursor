@@ -50,7 +50,7 @@ final class InputTests: XCTestCase {
 
   func testRoamingAnimalIsTouchedOnlyWhereItIs() throws {
     // the middle of the panel at 700, 500 on the screen; hips left, chest and head right of it
-    let raw: [Any] = ["walk", 100700.0, 99500.0, 1.0, 2.0, 3.0, 4.0, 0, 2, "meow", -30.0, 10.0, 0.0, 0.0, 20.0, -40.0, 20.0, 99550.0, 300.0, -120.0, "{\"i\":3}"]
+    let raw: [Any] = ["walk", 100700.0, 99500.0, 1.0, 2.0, 3.0, 4.0, 0, 2, "meow", -30.0, 10.0, 0.0, 0.0, 20.0, -40.0, 20.0, 99550.0, 300.0, -120.0, "{\"i\":3}", 0, 0, 0, 0]
     let frame = try XCTUnwrap(RoamFrame(raw))
     XCTAssertEqual(frame.center, CGPoint(x: 700, y: 500))
     XCTAssertEqual(frame.pace, 2)
@@ -188,7 +188,7 @@ final class InputTests: XCTestCase {
       let own = CatManner.allCases.flatMap { [$0.label, $0.note] }
       XCTAssertTrue(zip(own, english).allSatisfy { $0 != $1 }, id)
       for kind in CatFurniture.allCases { XCTAssertFalse(kind.label(for: .cat).hasPrefix("menu."), id) }
-      XCTAssertFalse(CatLang.tr("furniture.note").hasPrefix("furniture"), id)
+      for kind in CatFurniture.allCases { XCTAssertFalse(kind.note.hasPrefix("furniture"), id) }
       XCTAssertTrue(zip(CatTemper.allCases.flatMap { [$0.label, $0.note] }, tempers).allSatisfy { $0 != $1 }, id)
       XCTAssertFalse(CatLang.tr("temper.title") == title || CatLang.tr("temper.random") == "Random", id)
       for key in ["title", "hint", "note", "add", "home"] {
@@ -202,7 +202,78 @@ final class InputTests: XCTestCase {
     XCTAssertEqual(CatFurniture.house.label(for: .husky), "House")
     XCTAssertTrue(CatFurniture.house.suits(.husky) && CatFurniture.post.suits(.sphynx))
     XCTAssertTrue(CatFurniture.carton.suits(.sphynx) && !CatFurniture.carton.suits(.husky) && !CatFurniture.bowls.suits(.husky) && CatFurniture.offered.contains(.bowls) && !CatFurniture.offered.contains(.post))
+    XCTAssertTrue(CatFurniture.butterfly.suits(.sphynx) && !CatFurniture.butterfly.suits(.husky) && !CatFurniture.leaves.suits(.chick))
+    XCTAssertEqual(CatFurniture.butterfly.note == CatFurniture.house.note, false)
     XCTAssertFalse(CatFurniture.post.suits(.husky) || CatFurniture.house.suits(.truck) || CatFurniture.house.suits(.snake))
+  }
+
+  func testTheButterflyFliesSitsDownAndIsGoneBeforeAnybodyHasIt() {
+    let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), field = ButterflyFlight.field(ground, 1), dt = 1.0 / 60
+    var b = ButterflyFlight(at: CGPoint(x: 200, y: 300), height: 170), sat = 0, flown = 0.0, jump = 0.0
+    for _ in 0..<(20 * 3600) {
+      let was = b.middle
+      b.step(dt: dt, ground: ground, scale: 1, threats: [])
+      jump = max(jump, hypot(b.middle.x - was.x, b.middle.y - was.y))
+      flown += hypot(b.middle.x - was.x, b.middle.y - was.y)
+      sat += b.isSitting ? 1 : 0
+      XCTAssertTrue(field.insetBy(dx: -1, dy: -1).contains(b.spot) && ground.contains(b.middle), "out of the picture")
+      XCTAssertTrue((0...1).contains(b.flap))
+    }
+    XCTAssertTrue(sat > 3600 && sat < 15 * 3600, "sits for \(sat / 60) s of 1200")
+    XCTAssertTrue(flown > 10000 && jump < 14, "\(jump) px at once")
+
+    while !b.isSitting { b.step(dt: dt, ground: ground, scale: 1, threats: []) }
+    let at = b.spot, cat = CGPoint(x: at.x - 120, y: at.y)
+    b.step(dt: dt, ground: ground, scale: 1, threats: [cat])
+    XCTAssertTrue(b.isSitting, "a cat that creeps up is not seen from there")
+    b.step(dt: dt, ground: ground, scale: 1, threats: [CGPoint(x: at.x - 40, y: at.y)])
+    XCTAssertEqual(b.mode, .flee)
+    for _ in 0..<45 { b.step(dt: dt, ground: ground, scale: 1, threats: []) }
+    XCTAssertTrue(b.height > 100 && hypot(b.spot.x - at.x, b.spot.y - at.y) > 60)
+
+    for _ in 0..<200 { b.step(dt: dt, ground: ground, scale: 1, threats: []) }
+    for _ in 0..<90 {  // somebody plays with it: it stays there as long as that lasts
+      b.hear(.tease(CGPoint(x: 700, y: 400), 130), ground: ground, scale: 1)
+      b.step(dt: dt, ground: ground, scale: 1, threats: [])
+    }
+    XCTAssertTrue(hypot(b.spot.x - 700, b.spot.y - 400) < 2 && abs(b.height - 130) < 2)
+    b.hear(.scare(CGVector(dx: 100, dy: 0)), ground: ground, scale: 1)
+    b.hear(.tease(CGPoint(x: 700, y: 400), 130), ground: ground, scale: 1)
+    for _ in 0..<60 { b.step(dt: dt, ground: ground, scale: 1, threats: []) }
+    XCTAssertTrue(b.spot.x > 740, "it stays although it has been driven off")
+  }
+
+  func testALeafDriftsDownLiesThereFliesUpAndIsGoneInTheEnd() {
+    let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), dt = 1.0 / 60
+    var leaf = DriftingLeaf(id: 3, kind: 1, spot: CGPoint(x: 500, y: 300), height: 400), falling = 0
+    while !leaf.isLying && falling < 3600 {
+      leaf.step(dt: dt, ground: ground, scale: 1)
+      falling += 1
+    }
+    XCTAssertTrue(falling > 200 && falling < 900, "takes \(falling) frames")
+    XCTAssertTrue(leaf.isThere && leaf.height == 0 && abs(leaf.spot.x - 500) < 80)
+    let at = leaf.spot
+    leaf.bat(CGVector(dx: 200, dy: 30), up: 350)
+    var high = 0.0, frames = 0
+    repeat {
+      leaf.step(dt: dt, ground: ground, scale: 1)
+      high = max(high, leaf.height)
+      frames += 1
+    } while !leaf.isLying && frames < 1200
+    XCTAssertTrue(high > 40 && high < 200 && leaf.spot.x > at.x + 40 && frames < 900, "\(high) high, \(leaf.spot.x - at.x) far, \(frames)")
+    for _ in 0..<(140 * 60) where !leaf.isGone { leaf.step(dt: dt, ground: ground, scale: 1) }
+    XCTAssertTrue(leaf.isGone && !leaf.isThere)
+  }
+
+  func testAPageTellsWhatThePawHasHit() throws {
+    func answer(_ touch: [Double]) -> [Any] {
+      ["romp", 100500.0, 99800.0, 0, 0, 0, 0, 0, 1, "", 0, 0, 0, 0, 0, 0, 27, 99700.0, 0, 0, "{}"] + touch
+    }
+    XCTAssertEqual(try XCTUnwrap(RoamFrame(answer([0, 0, 0, 0]))).touch, .none)
+    XCTAssertEqual(try XCTUnwrap(RoamFrame(answer([4, 90, 30, 250]))).touch, .bat(4, CGVector(dx: 90, dy: -30), 250))
+    XCTAssertEqual(try XCTUnwrap(RoamFrame(answer([-1, 200, -50, 0]))).touch, .scare(CGVector(dx: 200, dy: 50)))
+    XCTAssertEqual(try XCTUnwrap(RoamFrame(answer([-2, 100700, 99600, 130]))).touch, .tease(CGPoint(x: 700, y: 400), 130))
+    XCTAssertNil(RoamFrame(answer([])))
   }
 
   @MainActor

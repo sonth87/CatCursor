@@ -5,9 +5,11 @@
  *   lying      loaf (paws tucked in), crossed (one paw over the other), lounge (stretched out on its side, awake)
  *   sleeping   curl, dead (flat on its back), long (stretched out on its side), sploot (on its belly, legs front and back), tub (in the box)
  *   busy       limber (stretches, front and then each hind leg), hindlick, itch (hind paw behind the ear), belly (rolls about on its back),
- *              rake (sharpens its claws on the floor), eat, drink, press (rubs its side along something; laid over a walk)
+ *              rake (sharpens its claws on the floor), eat, drink, press (rubs its side along something; laid over a walk),
+ *              knead (treads the floor with its forepaws, as they do before they lie down), sniff (at something on the floor)
  *   at play    rear (up on its hind legs, both paws in the air), snatch (jumps for something above it), leap (a long jump, 0 .. 1 of the way),
- *              under and over (two of them wrestling: the one on its back, the one on top)
+ *              under and over (two of them wrestling: the one on its back, the one on top), creep (belly to the floor; laid over a walk),
+ *              skid (all four against the floor, too late)
  *   moods      arch (frightened: back up, fur on end), hiss (low, ears flat, mouth wide open), tilt (head on one side: what is that?),
  *              and laid over any other pose by `mien`: tail up, ears flat, a slow blink */
 (function (g) {
@@ -119,6 +121,22 @@
     Object.assign(p.tail, { lift: mix(p.tail.lift, 1.4, k), side: mix(p.tail.side, 0.3 * side, k), curlUp: mix(p.tail.curlUp, 0.3, k), curlSide: mix(p.tail.curlSide, 0.6 * side + 0.25 * sin(t * 2.6), k), ground: 0 }); if (k > 0.5) p.eyes.open = 0.05; const e = side > 0 ? p.earL : p.earR; e.pitch += 0.35 * k; return p;
   }
 
+  function knead(t, seed = 0) { // one paw and the other, all of its weight on it, toes spread as it comes up
+    const q = t * TAU * 0.82, w = sin(q), b = breath(t, 3.8), look = ss(0.93, 0.95, frac(t / 6.1 + seed * 0.13)) * (1 - ss(0.98, 1, frac(t / 6.1 + seed * 0.13)));
+    const p = make({ pelvis: { x: -0.7 * w, y: 15 + 0.4 * b, z: -14 }, chest: { x: 2.1 * w, y: 24.5 - 1.6 * abs(w), z: 8, roll: 0.07 * w }, head: { x: 1.5 * w, y: 48.5 - 1.9 * abs(w), z: 19, pitch: 0.2 + 0.05 * abs(w), roll: 0.08 * w, yaw: 0.06 * sin(t * 0.7 + seed) }, tail: { lift: 0, side: 1.3, curlSide: 1.7 + 0.25 * sin(t * 1.5), curlUp: 0.35 * max(0, sin(t * 1.5)) ** 3 } });
+    const paw = (s) => { const up = max(0, -s * w), on = max(0, s * w); return [s * (8.5 + 1.2 * up), 9.5 * up, 24.5 + 3.5 * on - 2 * up, 0.75 * up]; }; legs(p, paw(1), paw(-1), [14, 0, -1, 0.5], [-14, 0, -1, 0.5]); p.eyes.open = look > 0.5 ? 0.75 : 0.05; EARS(p, 0.12, 0.12); return flick(p, t, seed, 7);
+  }
+  function sniff(t, seed = 0) { // the nose goes along it, up and down again
+    const k = ss(0, 0.3, t), q = sin(t * 31) * 0.35, a = sin(t * 2.3 + seed), p = make({ pelvis: { y: 25, z: -15 }, chest: { y: mix(27, 17.5, k), z: 13 }, head: { x: 3 * a * k, y: mix(50, 23, k) + 1.5 * sin(t * 3.7) * k + q, z: mix(22, 37, k), pitch: 0.5 * k, yaw: 0.1 * a * k }, tail: { lift: 0.55, curlUp: 0.4, curlSide: 0.4 * sin(t * 1.9) } });
+    legs(p, [10.5, 0, 20], [-10.5, 0, 17], [9.5, 0, -16], [-9.5, 0, -18]); p.eyes.open = 0.78; return EARS(p, -0.06, 0);
+  }
+  // laid over a walk: as flat as it goes, and the eyes on what it is after
+  function creep(p, k, t) {
+    const b = p.pelvis, c = p.chest, h = p.head; b.y = mix(b.y, 19.5 + 0.35 * (b.y - 25), k); c.y = mix(c.y, 15 + 0.35 * (c.y - 27), k); h.y = mix(h.y, 33, k); h.z = mix(h.z, 29, k); h.pitch = mix(h.pitch, -0.03, k); h.roll *= 1 - k; h.yaw *= 1 - k;
+    for (const n of ['legFL', 'legFR', 'legBL', 'legBR']) { const L = p[n]; L.x += (n[4] === 'L' ? 2.4 : -2.4) * k; L.y *= 1 - 0.25 * k; if (n[3] === 'F') L.z += 3.5 * k; }
+    Object.assign(p.tail, { lift: mix(p.tail.lift, 0.12, k), curlUp: mix(p.tail.curlUp, 0.12, k), side: mix(p.tail.side, 0.12 * sin(t * 1.9), k), curlSide: mix(p.tail.curlSide, 0.75 * sin(t * 6.3) * max(0, sin(t * 1.3)), k) }); p.eyes.open = mix(p.eyes.open, 1.1, k); return EARS(p, -0.1 * k, -0.05 * k);
+  }
+
   // ================================================================ at play
   // up on its hind legs, paws in the air after something that flutters above it
   function rear(t, seed = 0) {
@@ -136,6 +154,10 @@
     const go = ss(0, 0.22, f), down = ss(0.6, 1, f), rise = 1 - 2 * f, y = 28 + 19 * rise * go;
     const p = make({ pelvis: { y: 27 - 6 * rise * go, z: -15 - 4 * go * (1 - down) }, chest: { y, z: 14 + 5 * go }, head: { y: y + 21, z: 27 + 6 * go, pitch: -0.12 * rise + 0.12 * down }, tail: { lift: 0.75 + 0.3 * down, side: 0.1, curlUp: 0.35, curlSide: 0.2 * sin(f * 9), ground: 0 }, shadow: { alpha: 0.7, scale: 0.85 } });
     legs(p, [8, mix(mix(0, y + 5, go), 2, down), mix(mix(17, 50, go), 40, down), 0.1], [-8, mix(mix(0, y - 3, go), 1, down), mix(mix(17, 47, go), 36, down), 0.2], [9, mix(mix(0, 9, go), 14, down), mix(mix(-17, -47, go), -12, down)], [-9, mix(mix(0, 3, go), 11, down), mix(mix(-17, -50, go), -16, down)]); p.eyes.open = 1.08; return EARS(p, 0.35, 0.1);
+  }
+  function skid(t) {
+    const k = ss(0, 0.07, t), up = ss(0.4, 0.62, t), a = k * (1 - up), q = sin(t * 47) * 0.5 * a, p = make({ pelvis: { x: q, y: mix(25, 14.5, a), z: -14 }, chest: { y: mix(27, 29, a), z: mix(13, 6, a) }, head: { y: mix(50, 53, a), z: mix(22, 11, a), pitch: -0.12 * a }, tail: { lift: 0.6 + 0.65 * a, curlUp: 0.35, side: 0.5 * sin(t * 15) * a, curlSide: 0.6 * sin(t * 15 - 0.9) * a, ground: 1 - a } });
+    legs(p, [mix(10, 13, a), 0, mix(17, 37, a) + q, 0.1], [mix(-10, -13, a), 0, mix(17, 35, a) - q, 0.1], [mix(10, 14, a), 0, mix(-17, 4, a)], [mix(-10, -14, a), 0, mix(-17, 2, a)]); p.eyes.open = 1 + 0.14 * a; return EARS(p, 0.55 * a, 0.3 * a);
   }
   // Wrestling. The lower one hugs the other with its forelegs and kicks with both hind legs; the upper one has its teeth in the scruff
   function under(t, seed = 0) {
@@ -186,7 +208,7 @@
   const slowly = (t) => { const a = ss(0, 0.5, t) * 0.55 + ss(0.6, 1.05, t) * 0.45, z = ss(1.65, 2.6, t); return a * (1 - z); };
 
   // flip: the other way round, left for right. As they are, they show themselves best to somebody on the cat's left (yaw below 0)
-  const POSTURES = {}; for (const [n, f] of Object.entries({ prim, splay, loaf, crossed, lounge, curl, dead, long, sploot, limber, hindlick, itch, belly, arch, rake, eat, drink, rear, snatch, under, over, hiss, tilt })) POSTURES[n] = (t, seed, flip) => (flip ? mirrored(f(t, seed)) : f(t, seed));
+  const POSTURES = {}; for (const [n, f] of Object.entries({ prim, splay, loaf, crossed, lounge, curl, dead, long, sploot, limber, hindlick, itch, belly, arch, rake, eat, drink, rear, snatch, under, over, hiss, tilt, knead, sniff, skid })) POSTURES[n] = (t, seed, flip) => (flip ? mirrored(f(t, seed)) : f(t, seed));
   POSTURES.tub = tub;
-  g.CatPostures = { POSTURES, SLEEPS: ['curl', 'dead', 'long', 'sploot'], LIMBER, SNATCH, leap, press, mien, slowly, headTo };
+  g.CatPostures = { POSTURES, SLEEPS: ['curl', 'dead', 'long', 'sploot'], LIMBER, SNATCH, leap, press, creep, mien, slowly, headTo };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

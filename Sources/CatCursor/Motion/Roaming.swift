@@ -25,13 +25,15 @@ struct RoamFrame: Equatable {
   var front = 0.0
   /// The speed its paw has given the ball of yarn.
   var kick = CGVector.zero
+  /// What it does to a leaf or the butterfly.
+  var touch = WindTouch.none
   /// What the pages of the other animals should know of it, in the words of roam.js.
   var card = ""
 
   init() {}
 
   init?(_ raw: Any?) {
-    guard let a = raw as? [Any], a.count == 21, let state = a[0] as? String, let sound = a[9] as? String,
+    guard let a = raw as? [Any], a.count == 25, let state = a[0] as? String, let sound = a[9] as? String,
       let card = a[20] as? String
     else {
       return nil
@@ -50,6 +52,12 @@ struct RoamFrame: Equatable {
     girth = n[16]
     front = PageSpace.screen(CGPoint(x: 0, y: n[17])).y
     kick = CGVector(dx: n[18], dy: -n[19])
+    switch Int(n[21]) {
+    case 1...: touch = .bat(Int(n[21]), CGVector(dx: n[22], dy: -n[23]), n[24])
+    case -1: touch = .scare(CGVector(dx: n[22], dy: -n[23]))
+    case -2: touch = .tease(PageSpace.screen(CGPoint(x: n[22], y: n[23])), n[24])
+    default: break
+    }
   }
 
   /// Where the panel's middle belongs for this pointer.

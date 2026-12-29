@@ -49,8 +49,8 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   let panel = NSPanel(
     contentRect: NSRect(x: 0, y: 0, width: 480, height: 480),
     styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-  let web = WKWebView(frame: NSRect(x: 0, y: 0, width: 480, height: 480))
-  private let thumbWeb = WKWebView(frame: NSRect(x: 0, y: 0, width: 160, height: 160))
+  let web = WKWebView(frame: NSRect(x: 0, y: 0, width: 480, height: 480), configuration: .drawing)
+  private let thumbWeb = WKWebView(frame: NSRect(x: 0, y: 0, width: 160, height: 160), configuration: .drawing)
   private var thumbReady = false
   private var thumbQueue: [(CatStyle, Int, CatPicture, @MainActor (NSImage?) -> Void)] = []
 
@@ -60,7 +60,8 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     level: NSWindow.Level(rawValue: draggingLevel.rawValue + 1))
   let powerTrail = PowerTrailOverlayController()
   let yarnBall = ScreenYarnBallController()
-  let furniture = CatFurniture.allCases.map { FurnitureController($0) }
+  let furniture = CatFurniture.standing.map { FurnitureController($0) }
+  let wind = WindController()
 
   var follower = CatFollower()
   /// Whether roam.js leads it: it then goes where it likes, though it may well take an interest in the pointer.
@@ -309,11 +310,13 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
 
     welcome(lead)
     lead.onFail = { [weak self] error in self?.animationFailed(error) }
+    let draw: WindController.Render = { [weak self] script, done in
+      guard let self, self.thumbReady else { return done(nil) }
+      self.thumbWeb.evaluateJavaScript(script) { result, _ in done(result) }
+    }
+    wind.render = draw
     for piece in furniture {
-      piece.render = { [weak self] script, done in
-        guard let self, self.thumbReady else { return done(nil) }
-        self.thumbWeb.evaluateJavaScript(script) { result, _ in done(result) }
-      }
+      piece.render = draw
       piece.onDismiss = { [weak self, weak piece] in
         guard let piece else { return }
         self?.model.furniture.remove(piece.kind)
@@ -537,6 +540,12 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
         piece.hide()
       }
     }
+    guard shown && thumbReady else { return wind.hide() }
+    let pointer = NSEvent.mouseLocation
+    let threats = pets.filter(\.panel.isVisible).map { CGPoint(x: $0.frame.center.x, y: $0.frame.front) } + [CGPoint(x: pointer.x, y: pointer.y - 12)]
+    wind.step(
+      time: now, scale: catScale, butterfly: model.furniture.contains(.butterfly), leaves: model.furniture.contains(.leaves),
+      alpha: model.opacity, threats: threats, ground: ground(near:))
   }
 
   var catScale: Double { min(1.5, max(0.2, UserDefaults.standard.double(forKey: CatPrefs.size) / 100)) }
@@ -545,6 +554,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   private func stack() {
     var all: [(y: Double, window: NSPanel)] = furniture.filter(\.isPresent).map { (Double($0.foot.y), $0.panel) }
     if let ball = yarnBall.state, let window = yarnBall.window { all.append((Double(ball.center.y) - 13, window)) }
+    all += wind.windows
     for pet in pets where pet.panel.isVisible && pet.panel.level == .statusBar { all.append((pet.frame.front, pet.panel)) }
     all.sort { $0.y > $1.y }
     let numbers = all.map(\.window.windowNumber)
@@ -558,6 +568,10 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     pet.onKick = { [weak self] v in
       self?.yarnBall.kick(v)
       if hypot(v.dx, v.dy) > 200 { self?.model.playSound(.yarn) }
+    }
+    pet.onTouch = { [weak self] touch in
+      guard let self else { return }
+      self.wind.hear(touch, ground: self.ground(near:))
     }
   }
 
@@ -615,6 +629,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       let q = PageSpace.point(piece.foot)
       scene.things += ",\(piece.kind.rawValue):[\(q.x),\(q.y)]"
     }
+    scene.things += wind.words
 
     let all = pets
     // of two that lie over each other the hand gets the one in front

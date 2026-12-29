@@ -18,7 +18,7 @@ const dress = (id, naps = true, toy = 'yarn') => { box.look = animals.find((a) =
 let before = null, more = {}; // more: whether it minds the pointer, the ball, the house and the post
 const step = (x, y, hand = 0, scale = 1, action = '') => {
   clock += FRAME; const r = box.CatRoam.step(L + x, T + y, hand, L, T, L + W, T + H, scale, action, more), d = run('shown');
-  assert.equal(r.length, 21); assert.doesNotThrow(() => JSON.parse(r[20])); for (const v of r) assert(typeof v === 'string' || Number.isFinite(v), 'a number got lost: ' + r);
+  assert.equal(r.length, 25); assert.doesNotThrow(() => JSON.parse(r[20])); for (const v of r) assert(typeof v === 'string' || Number.isFinite(v), 'a number got lost: ' + r);
   const mid = r[7] ? [x + r[1], y + r[2]] : [r[1] - L, r[2] - T], at = [mid[0] + d.dx, mid[1] + d.dy];
   const high = S.mode === 'air' ? S.h : 0; assert(Math.abs(d.dx) < 200 && Math.abs(d.dy - high) < 235, `drawn outside the canvas in ${S.mode}: ${d.dx} ${d.dy - high}`);
   if (high > 170) assert(d.pose.shadow.alpha < 0.01, 'a shadow cut off by the canvas');
@@ -36,8 +36,8 @@ const MINUTES = Number(process.env.ROAM_MINUTES) || 12;
     const r = step(700, 400), n = S.mode === 'foot' ? (S.task ? S.task.name : 'between') : S.mode; seconds[n] = (seconds[n] || 0) + FRAME / 1000; if (n !== last) begun[last = n] = (begun[n] || 0) + 1;
     assert(onFloor(r.at), 'it left the screen: ' + r.at); assert(r.moved < 12, `it jumped ${r.moved.toFixed(1)} px while busy with ${n}`);
   }
-  for (const n of ['walk', 'run', 'sit', 'wash', 'stretch', 'stalk', 'pounce', 'play', 'nap']) assert(begun[n] > 0, 'never once: ' + n);
-  const share = (n) => seconds[n] / (MINUTES * 60); assert(share('nap') > 0.1 && share('nap') < 0.5, 'naps ' + share('nap')); assert(share('walk') + share('run') > 0.12, 'lazy');
+  for (const n of ['walk', 'frenzy', 'sit', 'wash', 'stretch', 'prowl', 'play', 'nap']) assert(begun[n] > 0, 'never once: ' + n);
+  const share = (n) => seconds[n] / (MINUTES * 60); assert(share('nap') > 0.1 && share('nap') < 0.5, 'naps ' + share('nap')); assert(share('walk') + share('frenzy') > 0.12, 'lazy');
   console.log(MINUTES + ' minutes alone:', Object.entries(begun).filter(([n]) => n !== 'between').map(([n, k]) => `${n} ${k}`).join(', '));
 }
 // ---- it rests the way it came: no turning round to the viewer, whether it stands, sits, washes or sleeps
@@ -95,7 +95,7 @@ console.log(throws, 'throws came down on the floor, in and out of every corner')
 
 // ---- minding the pointer: it goes after what moves close by, as fast as it can run, and loses what gets away
 const pointer = (from, to, speed, each) => { const d = Math.hypot(to[0] - from[0], to[1] - from[1]), n = Math.max(1, Math.round(d / speed * 60)); let r; for (let i = 1; i <= n; i++) { r = step(from[0] + (to[0] - from[0]) * i / n, from[1] + (to[1] - from[1]) * i / n); if (each) each(r); } return r; };
-const gap = (r, x, y) => Math.hypot(r.at[0] - x, r.at[1] - y), task = () => (S.task ? S.task.name : ''), awake = (x, y) => { let r; do r = step(x, y); while (S.clock - S.since < 2.1 || S.mode !== 'foot' || ['nap', 'wake', 'den', 'chase', 'notice', 'ball'].includes(task()) || S.plan.some((q) => q.name === 'chase')); S.energy = 0.9; S.dull = null; return r; };
+const gap = (r, x, y) => Math.hypot(r.at[0] - x, r.at[1] - y), task = () => (S.task ? S.task.name : ''), awake = (x, y) => { let r; do r = step(x, y); while (S.clock - S.since < 2.1 || S.mode !== 'foot' || ['nap', 'wake', 'den', 'chase', 'notice', 'ball', 'prowl', 'frenzy', 'laps'].includes(task()) || S.plan.some((q) => q.name === 'chase')); S.energy = 0.9; S.dull = null; return r; };
 for (const id of ['marmalade', 'husky', 'truck', 'crab']) {
   more = { near: true }; dress(id, false, 'none'); before = null; let r = awake(1400, 860), [x, y] = r.at;
   // far away it may move as it likes
@@ -138,7 +138,7 @@ console.log('Plays with the ball of yarn');
   for (const [id, scale] of [['marmalade', 1], ['corgi', 1.4], ['siamese', 0.6]]) {
     more = {}; dress(id); before = null; awake(100, 60); before = null; place('house', 1200, 760); let phases = [], t = 0, slept = 0, worst = 0;
     for (; t < 60 * 100; t++) { const r = step(100, 60, 0, scale), T1 = S.task; if (T1 && T1.name === 'den') { if (phases.at(-1) !== T1.k) phases.push(T1.k); if (T1.asleep) { slept++; assert(Math.abs(r.at[0] - 1200) < 2 && r.at[1] < 760 && r.at[1] > 760 - 40 * scale, 'not on its cushion: ' + r.at); assert(run('lens.clip !== null') && r.front > 760, 'seen through the wall'); assert(turned(run('poseYaw(shown.pose)'), S.yaw) < 60); } worst = Math.max(worst, r.moved); } else if (phases.length) break; assert(r.moved < 9 * Math.max(1, scale), `a jump of ${r.moved.toFixed(1)} in ${T1 && T1.name} ${T1 && T1.k}`); if (T1 && T1.asleep && slept > 300) S.energy = 1; }
-    assert.deepEqual(phases, ['in', 'turn', 'down', 'sleep', 'up', 'out'], id + ': ' + phases); assert(!run('lens.clip')); assert(t > 60);
+    assert.deepEqual(phases.filter((k) => k !== 'knead'), ['in', 'turn', 'down', 'sleep', 'up', 'out'], id + ': ' + phases); assert(!run('lens.clip')); assert(t > 60);
   }
   more = {}; dress('marmalade'); before = null; awake(100, 60); place('post', 400, 500); let scratched = 0, at = []; for (let i = 0; i < 60 * 40 && !(scratched > 60 && task() !== 'scratch'); i++) { const r = step(100, 60); if (S.task && S.task.there) { scratched++; at.push(r.at); } assert(r.moved < 9, 'a jump at the post: ' + r.moved); } assert(scratched > 150, 'its claws stay blunt'); assert(at.slice(30).every((p) => Math.abs(Math.abs(p[0] - 400) - 40) < 2 && Math.abs(p[1] - 503) < 2), 'beside the post, not at it');
   // both at once: it goes to see the one and then the other

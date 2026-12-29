@@ -1,6 +1,17 @@
 import AppKit
 import WebKit
 
+extension WKWebViewConfiguration {
+  private static let nothingKept = WKWebsiteDataStore.nonPersistent()
+  /// For a page that only draws and stores nothing. With the usual store WebKit keeps a book of visits for it, on the disk, all
+  /// the time: 7 % of a core.
+  static var drawing: WKWebViewConfiguration {
+    let configuration = WKWebViewConfiguration()
+    configuration.websiteDataStore = nothingKept
+    return configuration
+  }
+}
+
 /// What there is for all of the animals at one moment.
 struct RoamScene {
   var pointer = CGPoint.zero
@@ -13,7 +24,7 @@ struct RoamScene {
   /// The button that has just gone down, as for `paint`, and something that makes all of them react.
   var hit = 0
   var action = ""
-  /// The ball and the furniture, ready for the page.
+  /// The ball, the furniture and what is on the wind, ready for the page.
   var things = ""
   var naps = true
   var toy = CatIdleToy.none
@@ -48,6 +59,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
 
   var play: ((CatSoundEffect) -> Void)?
   var onKick: ((CGVector) -> Void)?
+  var onTouch: ((WindTouch) -> Void)?
   var onFail: ((Error?) -> Void)?
   /// A right click sends it home, if there is anybody to hear it.
   var onDismiss: (() -> Void)?
@@ -89,7 +101,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
     self.init(
       number: number, style: style,
       panel: NSPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false),
-      web: WKWebView(frame: rect), trail: PowerTrailOverlayController())
+      web: WKWebView(frame: rect, configuration: .drawing), trail: PowerTrailOverlayController())
     web.navigationDelegate = self
     web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
   }
@@ -230,6 +242,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
     default: break
     }
     if next.kick != .zero { onKick?(next.kick) }
+    if next.touch != .none { onTouch?(next.touch) }
   }
 
   private func show(_ next: RoamFrame, scale: Double) {

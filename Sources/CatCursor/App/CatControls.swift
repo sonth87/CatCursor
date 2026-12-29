@@ -529,7 +529,7 @@ struct FurnitureButtons: View {
 
   var body: some View {
     let look = model.look, species = model.currentStyle.species
-    HStack(spacing: 6) {
+    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
       ForEach(CatFurniture.offered) { kind in
         let there = model.furniture.contains(kind)
         let wanted = ([model.currentStyle] + model.friends).contains { kind.suits($0.species) }
@@ -564,7 +564,7 @@ struct FurnitureButtons: View {
         .buttonStyle(.plain)
         .disabled(!useful)
         .opacity(useful ? 1 : 0.4)
-        .help(CatLang.tr("furniture.note"))
+        .help(kind.note)
         .accessibilityAddTraits(there ? .isSelected : [])
       }
     }

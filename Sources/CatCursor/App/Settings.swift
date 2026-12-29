@@ -79,7 +79,7 @@ struct StagePreviewWebView: NSViewRepresentable {
   }
 
   final class StageHostView: NSView {
-    let web = WKWebView(frame: .zero)
+    let web = WKWebView(frame: .zero, configuration: .drawing)
     var onRotate: ((Double) -> Void)?
 
     override init(frame frameRect: NSRect) {
