@@ -15,6 +15,9 @@ final class ScreenYarnBallController {
 
   var isPresent: Bool { panel != nil }
   var windowNumber: Int? { panel?.windowNumber }
+  /// Where it is and how fast it goes, for an animal that would like to have it.
+  var state: (center: CGPoint, velocity: CGVector, held: Bool)? { panel == nil ? nil : (center, velocity, grabbed) }
+  var window: NSPanel? { panel }
   var isMoving: Bool { panel != nil && (grabbed || hypot(velocity.dx, velocity.dy) > 2.5) }
 
   func toss(from origin: CGPoint, accentHex: String, onBounceSound: (() -> Void)? = nil) {
@@ -65,6 +68,18 @@ final class ScreenYarnBallController {
     yarnView = nil
     grabbed = false
     velocity = .zero
+  }
+
+  /// A paw has hit it.
+  func kick(_ v: CGVector) {
+    guard panel != nil, !grabbed else { return }
+    velocity = v
+  }
+
+  /// In front of the animal or behind it, instead of always below it, while the animal goes its own way.
+  func mingle(_ on: Bool) {
+    let level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue - (on ? 0 : 1))
+    if let panel, panel.level != level { panel.level = level }
   }
 
   func updateAccent(_ hex: String) {

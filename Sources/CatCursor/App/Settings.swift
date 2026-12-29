@@ -591,9 +591,10 @@ struct CatSettings: View {
                 .contentShape(Rectangle())
               }
               .buttonStyle(.plain)
-              .id(item.id)
               .accessibilityLabel(item.displayTitle)
               .accessibilityAddTraits(selected ? .isSelected : [])
+              .overlay(alignment: .topTrailing) { InviteBadge(model: model, style: item) }
+              .id(item.id)
             }
           }
           .padding(.horizontal, 20)
@@ -1316,6 +1317,30 @@ private struct CatCursorTabView: View {
 
         Divider()
       }
+
+      VStack(alignment: .leading, spacing: 8) {
+        Text(CatLang.tr("manner.title"))
+          .font(.system(size: 12.5, weight: .semibold))
+        MannerPicker(model: model, tile: look.tile)
+        Text(model.manner.note)
+          .font(.system(size: 11.5))
+          .foregroundStyle(.black.opacity(0.62))
+          .fixedSize(horizontal: false, vertical: true)
+        if model.manner != .follow {
+          PackRow(model: model, tile: look.tile)
+          Text(CatLang.tr("pack.note"))
+            .font(.system(size: 11.5))
+            .foregroundStyle(.black.opacity(0.62))
+            .fixedSize(horizontal: false, vertical: true)
+          FurnitureButtons(model: model, tile: look.tile)
+          Text(CatLang.tr("furniture.note"))
+            .font(.system(size: 11.5))
+            .foregroundStyle(.black.opacity(0.62))
+            .fixedSize(horizontal: false, vertical: true)
+        }
+      }
+
+      Divider()
 
       toggle("cursor.hideArrow", $model.hideCursor)
       toggle("cursor.dot", $model.showDot)

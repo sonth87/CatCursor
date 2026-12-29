@@ -164,6 +164,307 @@ func checkInput() {
   print("NSPanel slow follow, drag catch-up and click-through passed")
 }
 
+/// The pointer close by, the ball of yarn, the house and the post.
+extension CatAgent {
+  /// The one that is there in any case, and whether a page has yet to answer.
+  var roam: RoamFrame { lead.frame }
+  var waiting: Bool { busy || pets.contains(where: \.busy) }
+}
+
+@MainActor func checkNearAndHome() async throws {
+  let model = agent.model
+  agent.stop()
+  agent.asleep = false
+  model.selectedStyleId = "marmalade"
+  model.manner = .near
+  let screen = NSScreen.main!.visibleFrame
+  let away = CGPoint(x: screen.minX + 12, y: screen.maxY - 12)
+  var clock = 0.0
+  func frame(_ p: CGPoint, buttons: Int = 0) async throws {
+    clock += 1 / 60.0
+    for pet in agent.pets { pet.lastPaint = clock }
+    agent.furnish()
+    agent.yarnBall.step(dt: 1 / 60.0, pointer: p, leftButtonDown: buttons & 1 != 0)
+    agent.updateRoaming(at: p, buttons: buttons, time: clock)
+    while agent.waiting { try await Task.sleep(for: .milliseconds(1)) }
+    try await Task.sleep(for: .milliseconds(12))
+  }
+  func js(_ code: String) async throws -> Any? { try await agent.web.evaluateJavaScript(code) }
+  func doing() async throws -> String { try await js("(CatRoam.state.task||{}).name||''") as? String ?? "" }
+  func chest() -> CGPoint { CGPoint(x: agent.roam.center.x + agent.roam.body[1].x, y: agent.roam.center.y + agent.roam.body[1].y) }
+  /// Windows of this app from the front to the back.
+
+  // it comes to a pointer that moves near it, is never in the way of a click, and gives up one that runs off
+  try await frame(CGPoint(x: screen.midX, y: screen.midY))
+  for _ in 0..<110 { try await frame(away) }
+  let side: CGFloat = chest().x < screen.midX ? 1 : -1
+  var p = CGPoint(x: chest().x + side * 110, y: chest().y)
+  var chased = 0
+  for i in 0..<120 {
+    p.x += side * (i < 90 ? 2.6 : 0)
+    try await frame(p, buttons: i == 100 ? 1 : 0)
+    precondition(agent.panel.ignoresMouseEvents && !agent.roam.held)
+    if try await doing() == "chase" { chased += 1 }
+  }
+  precondition(chased > 40 && hypot(chest().x - p.x, chest().y - p.y) < 170, "It came for \(chased) frames, now \(chest()), pointer \(p)")
+  for _ in 0..<40 { try await frame(away) }
+  let after = try await doing()
+  precondition(after != "chase", "It still runs after it")
+
+  // the ball: off it goes when it is hit
+  agent.yarnBall.toss(from: CGPoint(x: screen.midX, y: screen.midY), accentHex: model.look.accentHex)
+  var kicks = 0
+  for _ in 0..<600 where kicks < 2 {
+    try await frame(away)
+    if agent.roam.kick != .zero {
+      kicks += 1
+      precondition(agent.yarnBall.state!.velocity == agent.roam.kick)
+    }
+  }
+  precondition(kicks == 2 && agent.yarnBall.window!.level == .statusBar)
+  agent.yarnBall.remove()
+
+  // the furniture: drawn, on the screen, behind whoever stands in front of it, and it can be moved and put away
+  model.manner = .roam
+  model.furniture = [.house, .post]
+  _ = try await js("CatRoam.state.energy = 0.3")
+  var standing = false
+  for _ in 0..<200 where !standing {
+    try await frame(away)
+    standing = agent.furniture.allSatisfy(\.isPresent)
+  }
+  precondition(standing, "No furniture")
+  let house = agent.furniture.first { $0.kind == .house }!, post = agent.furniture.first { $0.kind == .post }!
+  precondition(screen.contains(house.panel.frame) && screen.contains(post.panel.frame) && house.panel.frame.width == 184, "\(house.panel.frame) \(post.panel.frame)")
+  precondition(!house.panel.ignoresMouseEvents && house.panel.contentView!.hitTest(NSPoint(x: 90, y: 60)) != nil)
+  var slept = 0
+  for _ in 0..<6000 where slept < 20 {  // it finishes what it is at, first
+    try await frame(away)
+    if agent.roam.state == "sleep" && agent.roam.front < Double(house.foot.y) { slept += 1 }
+  }
+  precondition(slept == 20, "It does not sleep in its house")
+  precondition(ahead(agent.panel, of: house.panel), "The house hides it")
+  precondition(abs(agent.roam.center.x - house.foot.x) < 40)
+  agent.yarnBall.toss(from: CGPoint(x: house.foot.x, y: house.foot.y - 14), accentHex: model.look.accentHex)
+  agent.yarnBall.kick(.zero)
+  try await frame(away)
+  precondition(ahead(agent.yarnBall.window!, of: house.panel) && ahead(agent.yarnBall.window!, of: agent.panel), "The ball lies in front")
+  agent.yarnBall.remove()
+  house.onDismiss?()
+  post.onDismiss?()
+  try await frame(away)
+  precondition(model.furniture.isEmpty && !house.isPresent && !post.isPresent)
+  model.furniture = [.post]
+  try await frame(away)
+  precondition(post.isPresent)
+  model.manner = .follow
+  agent.furnish()
+  precondition(!post.isPresent, "Nobody uses it while the animal is on its leash")
+  model.furniture = []
+  agent.stop()
+  agent.asleep = true
+  model.selectedStyleId = "midnight"
+  print("Chasing a near pointer, batting the ball, the house and the post passed")
+}
+
+/// Off the leash: the panel goes where the animal wants, takes clicks only on the animal, and hangs from the pointer when it is picked up.
+@MainActor func checkRoaming() async throws {
+  let model = agent.model
+  agent.stop()
+  agent.asleep = false
+  model.selectedStyleId = "marmalade"
+  model.manner = .roam
+  let screen = NSScreen.main!.visibleFrame
+  let away = CGPoint(x: screen.minX + 12, y: screen.maxY - 12)  // it never gets that far up
+  var clock = 0.0
+  func frame(_ p: CGPoint, buttons: Int = 0) async throws {
+    clock += 1 / 60.0
+    for pet in agent.pets { pet.lastPaint = clock }
+    agent.updateRoaming(at: p, buttons: buttons, time: clock)
+    while agent.waiting { try await Task.sleep(for: .milliseconds(1)) }
+    try await Task.sleep(for: .milliseconds(12))
+  }
+  // a click the way AppKit hands it to the panel, so that the view which has to take it is found by AppKit as well
+  func mouse(_ type: NSEvent.EventType, at p: CGPoint) {
+    let event = NSEvent.mouseEvent(
+      with: type, location: agent.panel.convertPoint(fromScreen: p), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+      windowNumber: agent.panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!
+    agent.panel.sendEvent(event)
+  }
+  func middle() -> CGPoint { CGPoint(x: agent.panel.frame.midX, y: agent.panel.frame.midY) }
+  func chest() -> CGPoint { CGPoint(x: agent.roam.center.x + agent.roam.body[1].x, y: agent.roam.center.y + agent.roam.body[1].y) }
+
+  try await frame(CGPoint(x: screen.midX, y: screen.midY))  // it is set down where the pointer is
+  for _ in 0..<120 { try await frame(away) }
+  precondition(agent.panel.isVisible && agent.panel.ignoresMouseEvents && !agent.hiding && !agent.wantsHiddenCursor)
+  precondition(agent.roam.pace >= 1 && agent.roam.body.count == 3 && screen.insetBy(dx: -40, dy: -40).contains(chest()))
+  let pixels = try await agent.web.evaluateJavaScript(
+    "ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v)") as? Bool
+  precondition(pixels == true)
+
+  // over the animal clicks land on it, beside it they go through, and so does anything that is being dragged past
+  try await frame(chest())
+  precondition(!agent.panel.ignoresMouseEvents)
+  try await frame(CGPoint(x: chest().x, y: chest().y + 200))
+  precondition(agent.panel.ignoresMouseEvents)
+  try await frame(chest(), buttons: 1)
+  precondition(agent.panel.ignoresMouseEvents, "A drag from elsewhere must not be caught")
+
+  // picked up and carried
+  var hand = chest()
+  try await frame(hand)
+  mouse(.leftMouseDown, at: hand)
+  for i in 0..<60 {
+    if i > 20 { hand.x += hand.x < screen.midX ? 7 : -7 }
+    try await frame(hand, buttons: 1)
+  }
+  precondition(agent.roam.held && agent.roam.state == "hand" && agent.panel.level == agent.draggingLevel)
+  precondition(hypot(middle().x - hand.x, middle().y - hand.y) < 60)
+  agent.updateRoaming(at: CGPoint(x: hand.x + 30, y: hand.y), buttons: 1, time: clock + 0.01)
+  precondition(abs(middle().x - (hand.x + 30 + agent.roam.center.x)) < 1, "It must not wait for the page to follow the hand")
+  while agent.waiting { try await Task.sleep(for: .milliseconds(1)) }
+
+  // let go: down on the floor, and on its way again
+  mouse(.leftMouseUp, at: hand)
+  var seen = Set<String>()
+  for _ in 0..<90 {
+    try await frame(away)
+    seen.insert(agent.roam.state)
+  }
+  precondition(seen.isSuperset(of: ["air", "land"]) && !agent.roam.held && agent.panel.level == .statusBar, "\(seen)")
+
+  // a short click is a stroke
+  try await frame(chest())
+  mouse(.leftMouseDown, at: chest())
+  mouse(.leftMouseUp, at: chest())
+  seen = []
+  for _ in 0..<30 {
+    try await frame(away)
+    seen.insert(agent.roam.state)
+  }
+  precondition(seen.contains("purr360"), "\(seen)")
+
+  // flung to one side: it lands well away from the hand
+  for _ in 0..<200 { try await frame(away) }
+  hand = chest()
+  try await frame(hand)
+  mouse(.leftMouseDown, at: hand)
+  let side: CGFloat = hand.x < screen.midX ? 1 : -1
+  for i in 0..<48 {
+    if i > 40 { hand.x += side * 16 }
+    try await frame(hand, buttons: 1)
+  }
+  precondition(agent.roam.held)
+  mouse(.leftMouseUp, at: hand)
+  let thrown = hand.x
+  for _ in 0..<70 { try await frame(away) }
+  precondition((chest().x - thrown) * side > 60, "Thrown \(side), from \(thrown) to \(chest().x)")
+
+  // an open menu does not send it away
+  agent.menuOpen = true
+  precondition(agent.active)
+  agent.menuOpen = false
+  model.manner = .follow
+  precondition(!agent.panel.isVisible && agent.panel.ignoresMouseEvents)
+  for i in 0..<20 {
+    agent.updateOverlay(at: CGPoint(x: 500 + i, y: 500), buttons: 0, time: Double(i) / 60)
+    while agent.waiting { try await Task.sleep(for: .milliseconds(1)) }
+  }
+  precondition(agent.panel.isVisible && agent.panel.ignoresMouseEvents && hypot(middle().x - 519, middle().y - 500) < 1)
+  agent.stop()
+  agent.asleep = true
+  model.selectedStyleId = "midnight"
+  print("Roaming, picking up, letting go, petting and going back to the pointer passed")
+}
+
+/// Whether a lies over b.
+@MainActor func ahead(_ a: NSWindow, of b: NSWindow) -> Bool {
+  let all = NSWindow.windowNumbers(options: []) ?? []
+  guard let i = all.firstIndex(of: NSNumber(value: a.windowNumber)), let j = all.firstIndex(of: NSNumber(value: b.windowNumber)) else { return false }
+  return i < j
+}
+
+/// Several of them: a window for each, told of one another by way of the app.
+@MainActor func checkPack() async throws {
+  let model = agent.model
+  agent.stop()
+  agent.asleep = false
+  model.selectedStyleId = "marmalade"
+  model.manner = .roam
+  let screen = NSScreen.main!.visibleFrame
+  let away = CGPoint(x: screen.minX + 12, y: screen.maxY - 12)
+  var clock = 0.0
+  func frame(_ p: CGPoint, buttons: Int = 0) async throws {
+    clock += 1 / 60.0
+    for pet in agent.pets { pet.lastPaint = clock }
+    agent.updateRoaming(at: p, buttons: buttons, time: clock)
+    while agent.waiting { try await Task.sleep(for: .milliseconds(1)) }
+    try await Task.sleep(for: .milliseconds(12))
+  }
+  func chest(_ pet: RoamingPet) -> CGPoint { CGPoint(x: pet.frame.center.x + pet.frame.body[1].x, y: pet.frame.center.y + pet.frame.body[1].y) }
+  func ready() async throws {
+    agent.gather()
+    for _ in 0..<600 where !agent.pets.allSatisfy(\.ready) { try await Task.sleep(for: .milliseconds(10)) }
+    precondition(agent.pets.allSatisfy(\.ready), "A page does not load")
+  }
+
+  for id in ["husky", "truck", "marmalade", "siamese", "mouse", "corgi", "midnight"] { model.invite(id, true) }
+  precondition(model.pack == ["husky", "truck", "siamese", "mouse", "corgi"], "\(model.pack)")
+  for id in ["siamese", "mouse", "corgi"] { model.invite(id, false) }
+  try await ready()
+  precondition(agent.friends.map(\.style.id) == ["husky", "truck"] && Set(agent.pets.map(\.number)).count == 3)
+  for _ in 0..<120 { try await frame(away) }
+  for pet in agent.pets {
+    precondition(pet.panel.isVisible && screen.insetBy(dx: -40, dy: -40).contains(chest(pet)), "\(pet.style.id) at \(chest(pet)) of \(screen)")
+    let heard = try await pet.web.evaluateJavaScript("Object.keys(CatRoam.state.seen).length") as? Int
+    precondition(heard == 2, "\(pet.style.id) knows of \(heard ?? -1)")
+    let looks = try await pet.web.evaluateJavaScript("critterOf(activeStyle) || 'cat'") as? String
+    precondition(looks == (pet === agent.lead ? "cat" : pet.style.id), "\(looks ?? "-")")
+  }
+  // the one farther down the floor is in front, unless they have just drawn level
+  for a in agent.pets {
+    for b in agent.pets where a.frame.front < b.frame.front - 6 {
+      precondition(ahead(a.panel, of: b.panel), "\(a.style.id) at \(a.frame.front) is not before \(b.style.id) at \(b.frame.front)")
+    }
+  }
+
+  // clicks: on whichever is there, and only on that one
+  let husky = agent.friends[0]
+  for _ in 0..<400 where !agent.pets.allSatisfy({ $0 === husky || !$0.frame.touches(chest(husky)) }) { try await frame(away) }
+  try await frame(chest(husky))
+  precondition(!husky.panel.ignoresMouseEvents && agent.lead.panel.ignoresMouseEvents && agent.friends[1].panel.ignoresMouseEvents)
+  try await frame(away)
+  precondition(agent.pets.allSatisfy(\.panel.ignoresMouseEvents))
+
+  // the chosen one changes places with one that is out already, and nobody comes or goes
+  let windows = agent.friends.map { ObjectIdentifier($0) }
+  model.selectedStyleId = "husky"
+  try await ready()
+  precondition(model.pack == ["marmalade", "truck"] && agent.lead.style.id == "husky")
+  precondition(agent.friends.map { ObjectIdentifier($0) } == windows && husky.style.id == "marmalade")
+
+  // a right click sends it home
+  for _ in 0..<30 { try await frame(away) }
+  let at = husky.panel.convertPoint(fromScreen: chest(husky))
+  husky.panel.sendEvent(
+    NSEvent.mouseEvent(
+      with: .rightMouseDown, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+      windowNumber: husky.panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+  try await ready()
+  precondition(model.pack == ["truck"] && agent.friends.count == 1 && !husky.panel.isVisible, "\(model.pack)")
+
+  // tied to the pointer again there is only the one
+  let truck = agent.friends[0]
+  model.manner = .follow
+  agent.gather()
+  precondition(agent.friends.isEmpty && !truck.panel.isVisible && model.pack == ["truck"])
+  model.pack = []
+  agent.stop()
+  agent.asleep = true
+  model.selectedStyleId = "midnight"
+  print("Several animals, each in its window, passed")
+}
+
 @MainActor func checkRendering() async throws {
   let result = try await agent.web.evaluateJavaScript(
     """
@@ -628,6 +929,9 @@ Task { @MainActor in
     while !agent.ready { try await Task.sleep(for: .milliseconds(10)) }
     agent.timer?.invalidate()
     try await checkPanel()
+    try await checkRoaming()
+    try await checkPack()
+    try await checkNearAndHome()
     try await checkRendering()
     try await checkSettings()
     try await checkTrails()
@@ -639,5 +943,5 @@ Task { @MainActor in
     exit(1)
   }
 }
-DispatchQueue.main.asyncAfter(deadline: .now() + 300) { print("Timed out"); exit(7) }
+DispatchQueue.main.asyncAfter(deadline: .now() + 480) { print("Timed out"); exit(7) }
 app.run()

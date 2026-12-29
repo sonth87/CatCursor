@@ -1730,16 +1730,58 @@ const Whirl = {
   },
 };
 
+/* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
+ * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
+ * clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
+const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, clip: null, over: null, mark: null };
+let shown = null; // the last pose drawn and where, from the middle of the canvas
+
+// A fresh animal at x, y. heading null: the way it always starts
+function putDown(x, y, scale, heading, distance) {
+  const below = cat && cat.below && (cat.species || null) === critterOf(activeStyle) ? cat.below : 0; // a ship that went down comes up at the new place
+  cat = makeCompanion(x, y, scale, heading); if (below && cat.surface) cat.surface(below);
+  catFrame = null; last = performance.now() - 16; dragging = false; pull = 0; gap = distance;
+  idleTimer = 0; lastKeepAwakeAt = -10;
+}
+
+// Draws one pose, dx, dy from the middle, and notes where its paws came to be: the trail starts there
+function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
+  const species = critterOf(activeStyle);
+  ctx.clearRect(0, 0, 480, 480);
+  let sk = null;
+  if (lens.clip) { ctx.save(); lens.clip(ctx); ctx.clip(); }
+  if (!activeStyle) {
+    prepareRigForStyle(null);
+    sk = CatRig.draw(ctx, pose, { x: 240 + dx, y: 240 + dy, scale, coat: orange ? 'orange' : 'black' });
+  } else {
+    sk = drawStyledCat(ctx, pose, { x: 240 + dx, y: 240 + dy, scale, view: [12, 12, 468, 468] }, activeStyle, extra);
+  }
+  if (lens.clip) ctx.restore();
+  sk = sk || solveStyled(pose, activeStyle);
+  if (lens.over || lens.mark) {
+    ctx.save(); ctx.translate(240 + dx, 240 + dy); ctx.scale(scale, scale);
+    if (lens.over) CatRig.drawFx(ctx, { root: { y: 0 }, fx: lens.over }, { layer: 'front' }, sk);
+    if (lens.mark) drawCustomSpeechBubble(ctx, sk, lens.mark[1], 0.8, lens.mark[0]);
+    ctx.restore();
+  }
+  // Record exact rendered CAT hind-paws & front-paws offsets (relative to 240,240) so trails attach to the CAT!
+  const bl = CatRig.project(sk.legBL.foot), br = CatRig.project(sk.legBR.foot);
+  const fl = CatRig.project(sk.legFL.foot), fr = CatRig.project(sk.legFR.foot);
+  const back = species === 'crab' ? (trailing > 0 ? (bl.x < br.x ? bl : br) : (bl.x < br.x ? br : bl)) : { x: (bl.x + br.x) * 0.5, y: (bl.y + br.y) * 0.5 };
+  globalThis._catTrailX = dx + back.x * scale;
+  globalThis._catTrailY = dy + back.y * scale;
+  globalThis._catPawX = dx + ((fl.x + fr.x) * 0.5) * scale;
+  globalThis._catPawY = dy + ((fl.y + fr.y) * 0.5) * scale;
+  shown = { pose, dx, dy, sk };
+  return sk;
+}
+
 function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY, action, edge) {
   const now = performance.now();
   const jump = Math.hypot(x - px, y - py) > 145;
   const species = critterOf(activeStyle);
-  if (reset || !cat || (jump && !dragging) || (cat.species || null) !== species) {
-    const below = !reset && cat && (cat.species || null) === species && cat.below || 0; // a ship that went down comes up at the new place
-    cat = makeCompanion(x, y, scale); if (below && cat.surface) cat.surface(below);
-    catFrame = null; last = now - 16; dragging = false; pull = 0; gap = distance;
-    idleTimer = 0; lastKeepAwakeAt = -10;
-  }
+  if (reset) cat = null;
+  if (!cat || (jump && !dragging) || (cat.species || null) !== species) putDown(x, y, scale, null, distance);
   cat.setScale(scale);
   const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
   last = now;
@@ -1759,7 +1801,7 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     cat.pointerMove(x, y, now);
     if (drag || reset || (catFrame && catFrame.state === 'spinFall')) {
       Whirl.clear(); Whirl.until = drag || reset ? 0 : now + Whirl.rest;
-    } else if (Whirl.add(x, y, now)) { cat.trigger('spinFall'); Whirl.clear(); }
+    } else if (!lens.on && Whirl.add(x, y, now)) { cat.trigger('spinFall'); Whirl.clear(); }
     if (moveDist > 2) {
       if (idleTimer >= PLAY_START_SEC) {
         chosenRandomToy = REAL_TOYS[Math.floor(Math.random() * REAL_TOYS.length)];
@@ -1778,20 +1820,22 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     if (action) { cat.trigger(action); if (action !== 'meow') { idleTimer = 0; lastKeepAwakeAt = -10; } }
   }
 
-  const cfgToy = activeStyle && !isVehicle(species) ? (activeConfig.idleToy || 'none') : 'none'; // engines do not play
+  const cfgToy = activeStyle && !isVehicle(species) ? (lens.on ? lens.toy : activeConfig.idleToy || 'none') : 'none'; // engines do not play
+  const naps = lens.on ? lens.nap : activeConfig.allowNaps !== false;
   const prevState = catFrame ? catFrame.state : 'idle';
   const busyReaction = prevState.startsWith('paw') || prevState === 'roll' || prevState === 'spinFall' || prevState === 'purr360' || prevState === 'loading' || prevState === 'meow';
 
   if (species) {
-    cat.setNaps(activeConfig.allowNaps !== false);
-    cat.setAwake(cfgToy !== 'none' && idleTimer > 0.7 && idleTimer <= PLAY_END_SEC);
-  } else if (activeStyle && !drag && !busyReaction) {
-    if (cfgToy !== 'none' && idleTimer > 0.7 && idleTimer <= PLAY_END_SEC) {
+    cat.setNaps(naps);
+    cat.setAwake((lens.on && lens.awake) || (cfgToy !== 'none' && idleTimer > 0.7 && idleTimer <= PLAY_END_SEC));
+    if (cat.setStay) cat.setStay(lens.on); // engines never turn on the spot anyway
+  } else if (activeStyle && !drag && !busyReaction && !lens.on) { // roam.js has a gentler way to keep a cat on its feet
+    if (idleTimer > 0.7 && cfgToy !== 'none' && idleTimer <= PLAY_END_SEC) {
       if (idleTimer - lastKeepAwakeAt >= 0.9 || prevState === 'sit' || prevState === 'lieDown' || prevState === 'sleep') {
         cat.trigger('idle');
         lastKeepAwakeAt = idleTimer;
       }
-    } else if (!activeConfig.allowNaps && idleTimer > 1.4) {
+    } else if (!naps && idleTimer > 1.4) {
       if (idleTimer - lastKeepAwakeAt >= 1.2 || prevState === 'lieDown' || prevState === 'sleep') {
         cat.trigger('idle');
         lastKeepAwakeAt = idleTimer;
@@ -1853,37 +1897,10 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     }
   }
 
-  ctx.clearRect(0, 0, 480, 480);
-
-  let skRendered = null;
-  if (!activeStyle) {
-    prepareRigForStyle(null);
-    skRendered = CatRig.draw(ctx, pose, { x: 240 + dx, y: 240 + dy, scale, coat: orange ? 'orange' : 'black' });
-  } else {
-    skRendered = drawStyledCat(ctx, pose, {
-      x: 240 + dx,
-      y: 240 + dy,
-      scale,
-      view: [12, 12, 468, 468],
-    }, activeStyle, {
-      speedMag: moveDist / dt,
-      toy: activeToy,
-      toySpot,
-      toyAlpha,
-    });
-  }
-
-  // Record exact rendered CAT hind-paws & front-paws offsets (relative to 240,240) so trails attach to the CAT!
-  const skAnchor = skRendered || solveStyled(pose, activeStyle);
-  const bl = CatRig.project(skAnchor.legBL.foot), br = CatRig.project(skAnchor.legBR.foot);
-  const fl = CatRig.project(skAnchor.legFL.foot), fr = CatRig.project(skAnchor.legFR.foot);
   if (Math.abs(c.x - (paint.lastX ?? c.x)) > 0.4) crabTrack = c.x > paint.lastX ? 1 : -1;
   paint.lastX = c.x;
-  const back = species === 'crab' ? (crabTrack > 0 ? (bl.x < br.x ? bl : br) : (bl.x < br.x ? br : bl)) : { x: (bl.x + br.x) * 0.5, y: (bl.y + br.y) * 0.5 };
-  globalThis._catTrailX = dx + back.x * scale;
-  globalThis._catTrailY = dy + back.y * scale;
-  globalThis._catPawX = dx + ((fl.x + fr.x) * 0.5) * scale;
-  globalThis._catPawY = dy + ((fl.y + fr.y) * 0.5) * scale;
+  if (lens.pose) pose = lens.pose(pose);
+  show(pose, dx + lens.x, dy + lens.y, scale, orange, { speedMag: moveDist / dt, toy: activeToy, toySpot, toyAlpha }, crabTrack);
 
   return drag ? 'stretch' : (activeToy && toyAlpha > 0.25 ? 'play' : c.state);
 }

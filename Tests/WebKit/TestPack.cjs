@@ -1,0 +1,117 @@
+// Several animals at once, each in a page of its own as in the app: node Tests/WebKit/TestPack.cjs
+const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('node:assert/strict');
+const root = path.join(__dirname, '..', '..'), text = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
+const pen = new Proxy({}, { get: (_, k) => (/Gradient$/.test(k) ? () => ({ addColorStop() {} }) : k === 'measureText' ? () => ({ width: 10 }) : k === 'getTransform' ? () => ({ a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 }) : () => {}), set: () => true });
+const element = () => ({ style: {}, width: 960, height: 960, getContext: () => pen });
+const scripts = [...text('Resources', 'overlay.html').matchAll(/src="([^"]+)"/g)].map(([, f]) => new vm.Script(fs.existsSync(path.join(root, 'Resources', f)) ? text('Resources', f) : text('ThirdParty', 'CatCursor', f), { filename: f }));
+const animals = JSON.parse(text('windows', 'ui', 'data', 'animals.json')).animals, L = 1e5, T = 1e5, W = 1512, H = 900;
+let clock = 0, seed = Number(process.env.PACK_SEED || 1); const dice = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+function page(id, number) { // one animal
+  const box = { console, document: { querySelector: element, createElement: element }, matchMedia: () => ({ matches: false }), performance: { now: () => clock }, Path2D: class { addPath() {} moveTo() {} lineTo() {} closePath() {} bezierCurveTo() {} quadraticCurveTo() {} arc() {} ellipse() {} rect() {} } };
+  box.window = box.globalThis = box; vm.createContext(box); for (const s of scripts) s.runInContext(box); const run = (code) => vm.runInContext(code, box);
+  run('drawStyledCat = (c, p) => solveStyled(p, activeStyle)'); box.dice = dice; box.look = animals.find((a) => a.id === id).style; run("CatRoam.dice = dice; setStyle(look); setConfig({ allowNaps: true, idleToy: 'none' })");
+  return { id, number, box, run, S: run('CatRoam.state'), card: null, at: null };
+}
+const task = (p) => (p.S.task ? p.S.task.name : ''), gap = (a, b) => Math.hypot(a.at[0] - b.at[0], (a.at[1] - b.at[1]) / 0.3746);
+/* A frame of all of them. more: ball, house, post, near as for one; hold: { page: [x, y] } who is in the hand; skip: whose page is late */
+function frame(pack, { pointer = [20, 20], more = {}, hold = null, skip = null } = {}) {
+  clock += 1000 / 60;
+  for (const p of pack) {
+    p.ticks = (p.ticks || 0) + 1; const mine = hold && hold.page === p; // drawn as often as it has asked for, as the app does
+    if (skip && skip(p) || !mine && p.ticks % (p.pace || 1)) { p.late = (p.late || 0) + 1; continue; } const gone = Math.min(3, 1 + (p.late || 0)); p.late = 0; const others = pack.filter((q) => q !== p && q.card).map((q) => JSON.parse(q.card)), held = hold && hold.page === p, [x, y] = held ? hold.at : pointer;
+    const r = p.box.CatRoam.step(L + x, T + y, held ? 1 : 0, L, T, L + W, T + H, 1, '', { ...more, id: p.number, others }); assert.equal(r.length, 21); for (const v of r) assert(typeof v === 'string' || Number.isFinite(v), 'a number got lost: ' + r);
+    const d = p.run('shown'), mid = r[7] ? [x + r[1], y + r[2]] : [r[1] - L, r[2] - T], at = [mid[0] + d.dx, mid[1] + d.dy]; p.moved = p.at ? Math.hypot(at[0] - p.at[0], at[1] - p.at[1]) / gone : 0; Object.assign(p, { at, pace: r[8], card: r[20], state: r[0], kick: [r[18], r[19]], mode: p.S.mode });
+    p.story = [...(p.story || []).slice(-11), `${p.S.task ? p.S.task.name + ' ' + (p.S.task.k || '') : '-'} + ${p.S.plan.map((q) => q.name)} | ${p.state} at ${at.map(Math.round)} lure ${Math.round(p.S.H.x - L)},${Math.round(p.S.H.y - T)} pace ${Math.round(p.S.pace)} yaw ${p.S.yaw.toFixed(2)} off ${p.S.o.x.toFixed(1)},${p.S.o.y.toFixed(1)} moved ${p.moved.toFixed(1)}`];
+    // it may dart off, but not from one frame to the next
+    if (p.mode === 'foot') { assert(at[0] > -2 && at[0] < W + 2 && at[1] > -2 && at[1] < H + 2, `${p.id} left the screen: ${at}`); assert(p.moved < 20 && p.moved - (p.went || 0) < 11.5, `${p.id} jumped ${p.moved.toFixed(1)} while busy with ${task(p)}\n${p.story.join('\n')}\n`); }
+    p.went = p.mode === 'foot' ? p.moved : 99;
+  }
+}
+const MINUTES = Number(process.env.PACK_MINUTES || 10), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const off = (p, q) => Math.abs(wrap(p.S.yaw - Math.atan2(q.at[0] - p.at[0], (q.at[1] - p.at[1]) / 0.3746))); // how far p looks past q
+const until = (pack, minutes, done, how) => { for (let i = 0; i < minutes * 3600; i++) { frame(pack, typeof how === 'function' ? how(i) : how); if (done(i)) return i / 60; } return Infinity; };
+module.exports = { page, frame, task, gap, off };
+if (MINUTES) {
+
+// ---- left alone they lead a life together
+{
+  const pack = ['marmalade', 'siamese', 'husky', 'mouse', 'truck'].map(page), begun = {}, last = {}, met = new Set(), alone = {}; let deep = 0, n = 0, faced = 0, away = 0, deaf = 0;
+  for (let i = 0; i < MINUTES * 3600; i++) {
+    frame(pack); if (i < 300) continue;
+    for (const p of pack) {
+      const t = task(p), T = p.S.task, q = p.S.pal && pack.find((r) => r.number === p.S.pal.id); if (t !== last[p.id]) { if (last[p.id] === 'wake' && /sleep|lieDown/.test(p.state)) deaf++; begun[t] = (begun[t] || 0) + 1; last[p.id] = t; }
+      if (q) met.add([p.id, q.id].sort().join('+')); if (q && ['greet', 'spar'].includes(t) && T.k === 'do' && T.s > 0.8 && p.id !== 'truck') { faced++; if (off(p, q) > 0.8) away++; }
+      // nobody plays by itself for long
+      const both = q && q.S.pal && q.S.pal.id === p.number; alone[p.id] = q && !both && t !== 'trail' ? (alone[p.id] || 0) + 1 : 0; assert(alone[p.id] < 100, `${p.id} plays ${t} with ${q && q.id}, who is not in it`);
+    }
+    for (let a = 0; a < pack.length; a++) for (let b = a + 1; b < pack.length; b++) { n++; if (gap(pack[a], pack[b]) < 25) deep++; }
+  }
+  console.log(`${MINUTES} minutes of five:`, Object.entries(begun).filter(([k]) => k).map(([k, v]) => `${k} ${v}`).join(', '), `| pairs ${met.size}, over each other ${(deep / n * 100).toFixed(2)} %, turned away ${away} of ${faced}`);
+  if (MINUTES >= 8) { for (const k of ['greet', 'tag', 'spar', 'trail', 'nap', 'walk', 'sit']) assert(begun[k] > 1, 'never: ' + k); assert(met.size > 6, 'only few of them know each other'); }
+  assert(deep / n < 0.01, 'they stand in each other'); assert(away <= faced * 0.02, 'they do not look at each other'); assert.equal(deaf, 0, 'asleep although it has got up');
+}
+
+// ---- somebody new is greeted
+{
+  const pack = ['marmalade', 'husky'].map(page); for (let i = 0; i < 600; i++) frame(pack); const guest = page('mouse', 7); pack.push(guest);
+  const at = until(pack, 1.5, () => pack.slice(0, 2).some((p) => task(p) === 'greet' && p.S.pal.id === 7 && p.S.task.k === 'do')); assert(at < 60, 'nobody greets the new one'); console.log(`greeted after ${at.toFixed(0)} s`);
+  // it leaves in the middle of it: the other gets over it
+  pack.pop(); for (let i = 0; i < 90; i++) frame(pack); assert(pack.every((p) => !p.S.pal || p.S.pal.id !== 7), 'plays with somebody who has left');
+}
+
+// ---- picked up in the middle of a game, and dropped beside the others
+{
+  const pack = ['marmalade', 'siamese'].map(page), [a, b] = pack; assert(until(pack, 12, () => ['tag', 'spar', 'greet'].includes(task(a)) && b.S.pal && a.S.task.k === 'do') < 720, 'no game'); const at = [a.at[0], a.at[1] - 60];
+  for (let i = 0; i < 90; i++) frame(pack, { hold: { page: a, at: [at[0], Math.max(150, at[1] - i)] } }); assert.equal(a.mode, 'hand'); assert(!a.S.pal && !b.S.pal, 'still in the game');
+  let looked = false; for (let i = 0; i < 240; i++) { frame(pack, { hold: { page: a, at: [at[0], Math.max(150, at[1] - 90)] } }); looked = looked || task(b) === 'watch'; }
+  for (let i = 0; i < 240; i++) frame(pack); assert.equal(a.mode, 'foot'); assert.equal(b.mode, 'foot'); console.log('looked up:', looked);
+}
+
+// ---- one ball: one has it, the other lies in wait
+{
+  const pack = ['marmalade', 'siamese', 'corgi'].map(page), ball = { x: 700, y: 500, vx: 0, vy: 0 }; let both = 0, one = 0; const kicks = {};
+  for (let i = 0; i < 3 * 3600; i++) {
+    const more = { ball: [L + ball.x, T + ball.y, ball.vx, ball.vy, i < 60] }; frame(pack, { more });
+    for (const p of pack) if (p.kick[0] || p.kick[1]) { ball.vx += p.kick[0]; ball.vy += p.kick[1]; kicks[p.id] = (kicks[p.id] || 0) + 1; }
+    ball.x += ball.vx / 60; ball.y += ball.vy / 60; ball.vx *= 0.975; ball.vy *= 0.975; if (ball.x < 60 || ball.x > W - 60) { ball.vx *= -0.7; ball.x = Math.min(W - 60, Math.max(60, ball.x)); } if (ball.y < 160 || ball.y > H - 60) { ball.vy *= -0.7; ball.y = Math.min(H - 60, Math.max(160, ball.y)); }
+    const at = pack.filter((p) => task(p) === 'ball' && Math.hypot(p.at[0] - ball.x, (p.at[1] - ball.y - 12) / 0.3746) < 62).length; if (at > 1) both++; else if (at) one++;
+  }
+  console.log('kicks', kicks, `one at the ball ${one}, two ${both}`); assert(Object.keys(kicks).length > 1, 'only one gets to play'); assert(both < one * 0.35, 'they crowd round the ball');
+}
+
+// ---- one house: nobody goes in while another is inside; the post is for two, one on each side
+{
+  const pack = ['marmalade', 'siamese', 'midnight'].map(page), more = { house: [L + 400, T + 500], post: [L + 1000, T + 550] }; const slept = {}, clawed = {}; let two = 0, crowd = 0;
+  for (let i = 0; i < 14 * 3600; i++) {
+    if (i % 5400 === 0) for (const p of pack) p.S.energy = 0.15; frame(pack, { more });
+    const inside = pack.filter((p) => task(p) === 'den' && ['in', 'turn', 'down', 'sleep', 'up', 'shut'].includes(p.S.task.k)); if (inside.length > 1) two++; for (const p of inside) slept[p.id] = 1;
+    const at = pack.filter((p) => task(p) === 'scratch'); for (const p of at) clawed[p.id] = 1; if (at.length > 1 && Math.sign(at[0].at[0] - 1000) === Math.sign(at[1].at[0] - 1000)) crowd++;
+  }
+  console.log('slept in the house', Object.keys(slept).join(), '| at the post', Object.keys(clawed).join(), `| two in the house ${two}, on one side of the post ${crowd}`); assert(Object.keys(slept).length > 0 && Object.keys(clawed).length > 1); assert(two < 5, 'two in one house'); assert(crowd < 30, 'both on one side of the post');
+}
+
+// ---- near the pointer all of them run after it, and do not end up in a heap
+{
+  const pack = ['marmalade', 'siamese', 'husky', 'mouse'].map(page); for (let i = 0; i < 300; i++) frame(pack, { more: { near: true } }); let chasing = 0, heap = 0, n = 0;
+  for (let i = 0; i < 1800; i++) { const u = i / 60, c = pack[0].at; frame(pack, { pointer: [756 + 330 * Math.sin(u * 0.7), 480 + 180 * Math.sin(u * 1.1)], more: { near: true } }); const k = pack.filter((p) => task(p) === 'chase').length; chasing = Math.max(chasing, k); for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) { n++; if (gap(pack[a], pack[b]) < 20) heap++; } }
+  console.log(`after the pointer: ${chasing} at once, in a heap ${(heap / n * 100).toFixed(1)} %`); assert(chasing >= 2, 'they do not run after it together'); assert(heap / n < 0.12, 'a heap of animals');
+}
+
+// ---- the Titanic goes down while she rests, and is in one piece again soon after she is up
+{
+  const pack = ['titanic', 'boat', 'marmalade'].map(page), [ship] = pack; let down = 0, rose = 0, was = false, awake = 0, rising = 0;
+  for (let i = 0; i < 9 * 3600; i++) {
+    if (i % 4000 === 900) ship.S.energy = 0.12; frame(pack); const veh = ship.run('shown.pose').veh, sunk = veh.tale > 45; if (sunk && !was) down++; if (veh.rise && !rising) rose++; was = sunk; rising = veh.rise;
+    awake = ['nap', 'wake'].includes(task(ship)) ? 0 : awake + 1; if (awake > 360) assert(!veh.tale && !veh.rise, `the ship is about in pieces: ${task(ship)}, ${veh.tale}, ${veh.rise}`);
+  }
+  console.log(`the Titanic went down ${down} times and rose from the sea ${rose} times`); assert(down > 0);
+}
+
+// ---- pages answer late, cards are old or missing, and nothing goes wrong
+{
+  const pack = ['midnight', 'corgi', 'tractor'].filter((id) => animals.some((a) => a.id === id)).map(page); for (let i = 0; i < 2 * 3600; i++) frame(pack, { skip: (p) => dice() < 0.3 || (p.number === 1 && i % 600 > 500) });
+  const p = pack[0]; assert.doesNotThrow(() => p.box.CatRoam.step(L, T, 0, L, T, L + W, T + H, 1, '', { id: 0, others: [null, {}, { i: 9 }, { i: 9, x: 'a', y: null }] })); for (let i = 0; i < 60; i++) frame([p]);
+}
+console.log('several animals: all right');
+}

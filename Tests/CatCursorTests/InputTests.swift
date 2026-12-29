@@ -48,6 +48,141 @@ final class InputTests: XCTestCase {
     XCTAssertEqual(hypot(next.x - first.x, next.y - first.y), 20, accuracy: 0.00001)
   }
 
+  func testRoamingAnimalIsTouchedOnlyWhereItIs() throws {
+    // the middle of the panel at 700, 500 on the screen; hips left, chest and head right of it
+    let raw: [Any] = ["walk", 100700.0, 99500.0, 1.0, 2.0, 3.0, 4.0, 0, 2, "meow", -30.0, 10.0, 0.0, 0.0, 20.0, -40.0, 20.0, 99550.0, 300.0, -120.0, "{\"i\":3}"]
+    let frame = try XCTUnwrap(RoamFrame(raw))
+    XCTAssertEqual(frame.center, CGPoint(x: 700, y: 500))
+    XCTAssertEqual(frame.pace, 2)
+    XCTAssertEqual(frame.sound, "meow")
+    XCTAssertEqual(frame.front, 450)
+    XCTAssertEqual(frame.kick, CGVector(dx: 300, dy: 120))
+    XCTAssertEqual(frame.card, "{\"i\":3}")
+    XCTAssertTrue(frame.touches(CGPoint(x: 700, y: 500)))
+    XCTAssertTrue(frame.touches(CGPoint(x: 720, y: 555)), "just above the head")
+    XCTAssertFalse(frame.touches(CGPoint(x: 720, y: 440)), "below it, still inside the panel")
+    XCTAssertFalse(frame.touches(CGPoint(x: 860, y: 500)))
+    XCTAssertEqual(frame.middle(pointer: .zero), frame.center)
+
+    // while it is held the panel hangs from the pointer
+    var held = raw
+    held[1] = 5.0
+    held[2] = -8.0
+    held[7] = 1
+    let carried = try XCTUnwrap(RoamFrame(held))
+    XCTAssertEqual(carried.middle(pointer: CGPoint(x: 100, y: 200)), CGPoint(x: 105, y: 208))
+
+    XCTAssertNil(RoamFrame(nil))
+    XCTAssertNil(RoamFrame(["walk", 1.0]))
+    var lost = raw
+    lost[4] = Double.nan
+    XCTAssertNil(RoamFrame(lost))
+    XCTAssertEqual(PageSpace.screen(PageSpace.point(CGPoint(x: -1300, y: 712))), CGPoint(x: -1300, y: 712))
+  }
+
+  @MainActor
+  func testFriendsAreRememberedAndNeverTheChosenOne() {
+    let suiteName = "io.github.sonth87.CatCursorTests.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    let model = CatModel(defaults: defaults)
+    model.selectedStyleId = "marmalade"
+    XCTAssertTrue(model.friends.isEmpty)
+    for id in ["husky", "marmalade", "truck", "husky"] { model.invite(id, true) }
+    XCTAssertEqual(model.pack, ["truck", "husky"])
+    XCTAssertEqual(CatModel(defaults: defaults).friends.map(\.id), ["truck", "husky"])
+
+    // the chosen one and one that is out change places
+    model.selectedStyleId = "truck"
+    XCTAssertEqual(model.pack, ["marmalade", "husky"])
+    model.selectedStyleId = "midnight"
+    XCTAssertEqual(model.pack, ["marmalade", "husky"], "one that was not out takes nobody's place")
+
+    // a handful and no more
+    for id in ["siamese", "mouse", "corgi", "boat", "duck"] { model.invite(id, true) }
+    XCTAssertEqual(model.friends.count, CatModel.packLimit)
+    model.invite("husky", false)
+    XCTAssertFalse(model.isOut("husky"))
+
+    // a style of one's own that is deleted, and one nobody knows
+    model.pack = ["nobody", "mouse"]
+    XCTAssertEqual(model.friends.map(\.id), ["mouse"])
+    model.duplicateCurrentStyle()
+    let own = model.selectedStyleId
+    model.selectedStyleId = "midnight"
+    model.invite(own, true)
+    XCTAssertTrue(model.isOut(own))
+    model.deleteStyle(model.style(own)!)
+    XCTAssertEqual(model.pack, ["mouse"])
+    model.resetCursorToDefault()
+    XCTAssertTrue(model.pack.isEmpty)
+  }
+
+  @MainActor
+  func testRoamingIsRememberedAndOffAtFirst() {
+    let suiteName = "io.github.sonth87.CatCursorTests.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    let model = CatModel(defaults: defaults)
+    XCTAssertEqual(model.manner, .follow)
+    var told = 0
+    model.onMannerChange = { told += 1 }
+    model.manner = .near
+    model.manner = .near
+    XCTAssertEqual(told, 1)
+    XCTAssertEqual(CatModel(defaults: defaults).manner, .near)
+    model.manner = .roam
+    XCTAssertEqual(CatModel(defaults: defaults).manner, .roam)
+
+    XCTAssertTrue(model.furniture.isEmpty)
+    model.furniture = [.post, .house]
+    XCTAssertEqual(CatModel(defaults: defaults).furniture, [.house, .post])
+    model.furniture.remove(.post)
+    XCTAssertEqual(CatModel(defaults: defaults).furniture, [.house])
+
+    model.resetCursorToDefault()
+    XCTAssertEqual(model.manner, .follow)
+    XCTAssertTrue(CatModel(defaults: defaults).furniture.isEmpty)
+  }
+
+  @MainActor
+  func testMannersAndFurnitureHaveWordsInEveryLanguage() {
+    defer { CatLang.setLanguage("en") }
+    CatLang.setLanguage("en")
+    let english = CatManner.allCases.flatMap { [$0.label, $0.note] }
+    for id in ["vi", "zh-Hans", "ja", "fr", "es"] {
+      CatLang.setLanguage(id)
+      let own = CatManner.allCases.flatMap { [$0.label, $0.note] }
+      XCTAssertTrue(zip(own, english).allSatisfy { $0 != $1 }, id)
+      for kind in CatFurniture.allCases { XCTAssertFalse(kind.label(for: .cat).hasPrefix("menu."), id) }
+      XCTAssertFalse(CatLang.tr("furniture.note").hasPrefix("furniture"), id)
+      for key in ["title", "hint", "note", "add", "home"] {
+        let text = CatLang.tr("pack.\(key)", ["name": "Mun"])
+        XCTAssertFalse(text.hasPrefix("pack.") || text.contains("{"), "\(id) \(key)")
+        XCTAssertEqual(text.contains("Mun"), key == "add" || key == "home", "\(id) \(key)")
+      }
+    }
+    CatLang.setLanguage("en")
+    XCTAssertEqual(CatFurniture.house.label(for: .cat), "Cat House")
+    XCTAssertEqual(CatFurniture.house.label(for: .husky), "House")
+    XCTAssertTrue(CatFurniture.house.suits(.husky) && CatFurniture.post.suits(.sphynx))
+    XCTAssertFalse(CatFurniture.post.suits(.husky) || CatFurniture.house.suits(.truck) || CatFurniture.house.suits(.snake))
+  }
+
+  @MainActor
+  func testFurnitureStaysWhereItIsPut() throws {
+    let ground = CGRect(x: 0, y: 80, width: 1440, height: 790)
+    XCTAssertEqual(FurnitureController.inside(ground, CGPoint(x: 700, y: 400), scale: 1), CGPoint(x: 700, y: 400))
+    XCTAssertEqual(FurnitureController.inside(ground, CGPoint(x: 5000, y: -900), scale: 1), CGPoint(x: 1380, y: 108))
+    XCTAssertEqual(FurnitureController.inside(ground, CGPoint(x: -50, y: 5000), scale: 0.5), CGPoint(x: 30, y: 815))
+    let dot = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    let picture = try XCTUnwrap(FurnitureController.Picture([dot, 184.0, 178.0, 92.0, 160.0] as [Any]))
+    XCTAssertEqual(picture.image.size, NSSize(width: 184, height: 178))
+    XCTAssertEqual(picture.foot, CGPoint(x: 92, y: 160))
+    XCTAssertNil(FurnitureController.Picture(["", 1.0, 1.0, 0.0, 0.0] as [Any]))
+    XCTAssertNil(FurnitureController.Picture(nil))
+  }
+
   @MainActor
   func testStylesForkOnEditAndLocalization() {
     let suiteName = "io.github.sonth87.CatCursorTests.\(UUID().uuidString)"

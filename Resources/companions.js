@@ -194,7 +194,7 @@
     const own = opts && book[opts.species]; if (own && own.mind) return own.mind(opts);
     const o = Object.assign({ species: 'corgi', x: 0, y: 0, scale: 1, reducedMotion: false }, opts), crab = o.species === 'crab', L = clips(o.species), K = L._, D = K.reach;
     const T = Object.assign(crab ? { w: 20, z: 1.02, cap: 900, run: 260, lazy: 8, pace: 7.5 } : { w: 18, z: 0.74, cap: 1500, run: 190, lazy: 10.5, pace: 4.4, antic: 5.2 }, K.tune); // back: how far it reaches behind its middle, so that the tail stays on the panel; w, z: how eagerly it follows; run: speed at which it breaks into a run
-    let scale = o.scale, naps = true, awake = false; const calm = !!o.reducedMotion;
+    let scale = o.scale, naps = true, awake = false, stay = false; const calm = !!o.reducedMotion;
     const fx = (px) => px / scale, fz = (py) => py / (scale * SE), ptr = { x: o.x, y: o.y }, shake = new g.CatController.Shake();
     let yaw = crab ? 0 : o.heading == null ? -PI / 4 : o.heading, yawV = 0, turnSign = 0, side = -1, R = null, V = { x: 0, z: 0 }, now = 0, t = Math.random() * 3;
     let gait = 'idle', ph = 0, still = 0, moved = 0, act = null, paw = null, grip = false, gripK = 0, lastShake = -1e9, armed = true, cool = -1e9, scrollUntil = -1e9, nextAntic = 3.2, dice = floor(Math.random() * 5), groggy = false, lap = null, dir = { x: 1, z: 0 }, walkK = 0, runK = 0, stroll = 0, slow = 0, proud = false, fan = 0, fanV = 0;
@@ -232,9 +232,9 @@
       const dx = H.x - R.x, dz = H.z - R.z, dist = hypot(dx, dz), sp = hypot(V.x, V.z), busy = act && (BUSY[act.name] || REST[act.name] || act.name === 'roll');
       let want = yaw;
       if (crab) { // belly to the way it goes would be wrong: a crab keeps its flank to it and its face to you
-        if (dx * side < -22) side = -side; const m = atan2(-V.z, V.x); let a = m; if (a > PI / 2) a -= PI; if (a < -PI / 2) a += PI; want = sp > 45 ? clamp(a, -1.35, 1.35) * 0.62 : still > 0.4 ? 0.12 * -side : yaw;
+        if (dx * side < -22) side = -side; const m = atan2(-V.z, V.x); let a = m; if (a > PI / 2) a -= PI; if (a < -PI / 2) a += PI; want = sp > 45 ? clamp(a, -1.35, 1.35) * 0.62 : still > 0.4 && !stay ? 0.12 * -side : yaw;
       } else if (!busy) {
-        if (still > 0.55 && !lap) { const y0 = wrap(yaw); want = abs(y0) > 1.15 ? sign(y0 || -1) * 0.85 : abs(y0) < 0.35 ? -0.6 : y0; } // settle with its face to you
+        if (still > 0.55 && !lap && !stay) { const y0 = wrap(yaw); want = abs(y0) > 1.15 ? sign(y0 || -1) * 0.85 : abs(y0) < 0.35 ? -0.6 : y0; } // settle with its face to you
         else if (dist > 0.34 * D) want = atan2(dx, dz);
       }
       let e = wrap(want - yaw); if (!crab) { if (abs(e) > 2.5 && !turnSign) turnSign = sin(yaw) > 0 ? -1 : 1; if (abs(e) > 2.3 && turnSign && sign(e) !== turnSign) e += TAU * turnSign; else turnSign = abs(e) > 0.6 ? sign(e) : 0; }
@@ -292,7 +292,7 @@
     }
     const gdFar = () => { const s = spot({ x: fx(ptr.x), z: fz(ptr.y) }); return hypot(s.x - R.x, s.z - R.z) > 26; };
     return {
-      critter: true, species: o.species, pointerMove, press, scroll, grab, drop, trigger, update, setNaps(v) { naps = !!v; }, setAwake(v) { awake = !!v; if (awake && act && REST[act.name]) stir(); },
+      critter: true, species: o.species, pointerMove, press, scroll, grab, drop, trigger, update, setNaps(v) { naps = !!v; }, setAwake(v) { awake = !!v; if (awake && act && REST[act.name]) stir(); }, setStay(v) { stay = !!v; }, // stay: it rests the way it faces
       setScale(v) { if (!(v > 0) || v === scale) return; const ax = fx(ptr.x), az = fz(ptr.y); scale = v; R.x += fx(ptr.x) - ax; R.z += fz(ptr.y) - az; }, get state() { return state; },
     };
   }

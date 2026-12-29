@@ -50,7 +50,7 @@ PY
   fi
 fi
 cp -R Assets/*.lproj "$resources/"
-cp Resources/overlay.html Resources/{overlay,critters,menagerie,companions,octopus,habits,wardrobe,vehicles,titanic,drive,trails}.js "$resources/"
+cp Resources/overlay.html Resources/{overlay,critters,menagerie,companions,octopus,habits,wardrobe,vehicles,titanic,drive,trails,home,roam}.js "$resources/"
 (cd ThirdParty/CatCursor && shasum -a 256 -c SHA256SUMS)
 cp ThirdParty/CatCursor/{pose,rig,clips,controller}.js "$resources/"
 cp Resources/Portraits/{black,orange}.png "$resources/"

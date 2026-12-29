@@ -114,10 +114,11 @@ struct CatMenuPopoverView: View {
                     )
                 }
                 .buttonStyle(.plain)
-                .id(item.id)
                 .help(item.displayTitle)
                 .accessibilityLabel(item.displayTitle)
                 .accessibilityAddTraits(selected ? .isSelected : [])
+                .overlay(alignment: .topTrailing) { InviteBadge(model: model, style: item) }
+                .id(item.id)
               }
             }
             .padding(.horizontal, 16)
@@ -156,6 +157,11 @@ struct CatMenuPopoverView: View {
           .buttonStyle(.plain)
           .disabled(!model.enabled)
           .opacity(model.enabled ? 1.0 : 0.35)
+
+          // Whose life it leads, and what it finds on the desktop then
+          MannerPicker(model: model)
+          PackRow(model: model)
+          FurnitureButtons(model: model)
 
           // Quick Size yarn slider
           PlayfulSlider(

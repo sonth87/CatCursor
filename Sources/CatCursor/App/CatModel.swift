@@ -30,6 +30,9 @@ enum CatPrefs {
   static let idleToy = "cat.idleToy"
   static let themeLook = "cat.themeLook"
   static let language = "cat.language"
+  static let manner = "cat.manner"
+  static let furniture = "cat.furniture"
+  static let pack = "cat.pack"
 }
 
 enum ThemeLook: String, CaseIterable, Identifiable, Codable {
@@ -300,6 +303,22 @@ enum CatIdleToy: String, CaseIterable, Identifiable, Codable {
   case none, any, yarn, mouse, feather, fish
   var id: String { rawValue }
   func label(for species: CatSpecies) -> String { CatLang.tr("toy.\(rawValue)", for: species) }
+}
+
+/// Whether the animal minds the pointer or goes its own way.
+enum CatManner: String, CaseIterable, Identifiable, Codable {
+  /// Always after the pointer; after it as long as it is near; never.
+  case follow, near, roam
+  var id: String { rawValue }
+  var label: String { CatLang.tr("manner.\(rawValue)") }
+  var note: String { CatLang.tr("manner.\(rawValue).note") }
+  var symbol: String {
+    switch self {
+    case .follow: "cursorarrow.motionlines"
+    case .near: "eye.fill"
+    case .roam: "pawprint.fill"
+    }
+  }
 }
 
 enum CatPointerStyle: String, CaseIterable, Identifiable, Codable {
@@ -861,6 +880,7 @@ enum CatPicture: Equatable, Sendable {
   case body, head
   case toy(CatIdleToy)
   case power(CatPower)
+  case furniture(CatFurniture, String)
 }
 
 /// Manages cached thumbnails rendered by WebKit's CatRig, with immediate CoreGraphics vector fallback.
@@ -898,6 +918,14 @@ final class CatThumbStore: ObservableObject {
     if let img = rendered[key] { return img }
     requestRender(style: style, bucket: 88, picture: .power(power), key: key)
     return rendered["power|\(power.rawValue)|"]
+  }
+
+  /// A house or a post, in the colour of the theme; nothing until it is drawn.
+  func furnitureImage(_ kind: CatFurniture, for style: CatStyle, accentHex: String) -> NSImage? {
+    let key = "furniture|\(kind.rawValue)|\(accentHex)"
+    if let img = rendered[key] { return img }
+    requestRender(style: style, bucket: 88, picture: .furniture(kind, accentHex), key: key)
+    return nil
   }
 
   private static func slot(_ s: CatStyle) -> String {
@@ -1120,6 +1148,9 @@ final class CatModel: ObservableObject {
       } else if selectedStyleId == "midnight" {
         defaults.set(false, forKey: CatPrefs.coat)
       }
+      if let i = pack.firstIndex(of: selectedStyleId) {  // the two change places: the same animals stay out
+        if style(oldValue) == nil { pack.remove(at: i) } else { pack[i] = oldValue }
+      }
       onStyleChange?()
     }
   }
@@ -1295,12 +1326,34 @@ final class CatModel: ObservableObject {
       onLanguageChange?()
     }
   }
+  @Published var manner: CatManner {
+    didSet {
+      guard !syncingDefaults, manner != oldValue else { return }
+      defaults.set(manner.rawValue, forKey: CatPrefs.manner)
+      onMannerChange?()
+    }
+  }
+  /// What has been put on the desktop for it.
+  @Published var furniture: Set<CatFurniture> {
+    didSet {
+      guard !syncingDefaults, furniture != oldValue else { return }
+      defaults.set(furniture.map(\.rawValue).sorted(), forKey: CatPrefs.furniture)
+    }
+  }
+  /// Whom else it meets on the desktop: ids of styles, in the order they came.
+  @Published var pack: [String] {
+    didSet {
+      guard !syncingDefaults, pack != oldValue else { return }
+      defaults.set(pack, forKey: CatPrefs.pack)
+    }
+  }
   @Published var loginError: String?
 
   var onStateChange: (() -> Void)?
   var onStyleChange: (() -> Void)?
   var onConfigChange: (() -> Void)?
   var onLookChange: (() -> Void)?
+  var onMannerChange: (() -> Void)?
   var onLanguageChange: (() -> Void)?
 
   init(defaults: UserDefaults = .standard) {
@@ -1330,6 +1383,7 @@ final class CatModel: ObservableObject {
       CatPrefs.idleToy: CatIdleToy.yarn.rawValue,
       CatPrefs.themeLook: ThemeLook.yarn.rawValue,
       CatPrefs.language: "",
+      CatPrefs.manner: CatManner.follow.rawValue,
     ])
 
     let savedLang = defaults.string(forKey: CatPrefs.language) ?? ""
@@ -1387,6 +1441,9 @@ final class CatModel: ObservableObject {
     self.soundVolume = max(0.05, min(1.0, defaults.double(forKey: CatPrefs.soundVolume)))
     self.idleToy = CatIdleToy(rawValue: defaults.string(forKey: CatPrefs.idleToy) ?? "") ?? .yarn
     self.look = ThemeLook(rawValue: defaults.string(forKey: CatPrefs.themeLook) ?? "") ?? .yarn
+    self.manner = CatManner(rawValue: defaults.string(forKey: CatPrefs.manner) ?? "") ?? .follow
+    self.pack = defaults.stringArray(forKey: CatPrefs.pack) ?? []
+    self.furniture = Set((defaults.stringArray(forKey: CatPrefs.furniture) ?? []).compactMap { CatFurniture(rawValue: $0) })
   }
 
   /// Syncs external UserDefaults writes (e.g. from automated tests or CLI defaults) back into CatModel.
@@ -1411,10 +1468,24 @@ final class CatModel: ObservableObject {
     customStyles.reversed() + CatStyle.zodiac
   }
 
-  var currentStyle: CatStyle {
-    customStyles.first(where: { $0.id == selectedStyleId })
-      ?? CatStyle.builtins.first(where: { $0.id == selectedStyleId })
-      ?? CatStyle.builtins[0]
+  func style(_ id: String) -> CatStyle? {
+    customStyles.first { $0.id == id } ?? CatStyle.builtins.first { $0.id == id }
+  }
+
+  var currentStyle: CatStyle { style(selectedStyleId) ?? CatStyle.builtins[0] }
+
+  /// Each of them has a page and a window of its own: a handful is company enough, for the Mac as well.
+  static let packLimit = 5
+
+  /// Those that are out with the chosen one while it goes its own way.
+  var friends: [CatStyle] { pack.filter { $0 != selectedStyleId }.prefix(Self.packLimit).compactMap(style) }
+
+  func isOut(_ id: String) -> Bool { friends.contains { $0.id == id } }
+
+  /// One more on the desktop, or one less.
+  func invite(_ id: String, _ out: Bool) {
+    let rest = friends.map(\.id).filter { $0 != id }
+    pack = out && id != selectedStyleId && rest.count < Self.packLimit ? rest + [id] : rest
   }
 
   /// Editing any built-in style automatically creates "My <Style>" so built-in presets stay intact.
@@ -1489,6 +1560,7 @@ final class CatModel: ObservableObject {
 
   func deleteStyle(_ s: CatStyle) {
     customStyles.removeAll { $0.id == s.id }
+    pack.removeAll { $0 == s.id }
     if selectedStyleId == s.id {
       selectedStyleId = "midnight"
     }
@@ -1584,6 +1656,9 @@ final class CatModel: ObservableObject {
   }
 
   func resetCursorToDefault() {
+    manner = .follow
+    furniture = []
+    pack = []
     size = 100.0
     opacity = 1.0
     gap = 0.0

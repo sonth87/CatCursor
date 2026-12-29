@@ -55,14 +55,17 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   private var thumbQueue: [(CatStyle, Int, CatPicture, @MainActor (NSImage?) -> Void)] = []
 
   let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-  let draggingLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.draggingWindow)) + 1)
+  let draggingLevel = RoamingPet.draggingLevel
   lazy var clickDot = ClickDotOverlayController(
     level: NSWindow.Level(rawValue: draggingLevel.rawValue + 1))
   let powerTrail = PowerTrailOverlayController()
   let yarnBall = ScreenYarnBallController()
+  let furniture = CatFurniture.allCases.map { FurnitureController($0) }
 
   var follower = CatFollower()
-  var wantsHiddenCursor: Bool { UserDefaults.standard.bool(forKey: CatPrefs.hideCursor) }
+  /// Whether roam.js leads it: it then goes where it likes, though it may well take an interest in the pointer.
+  var roaming: Bool { model.manner != .follow }
+  var wantsHiddenCursor: Bool { !roaming && UserDefaults.standard.bool(forKey: CatPrefs.hideCursor) }
   private var hideDepth = 0
   private var lastCursorCheckTime = 0.0
   private var backgroundCursorEnabled = false
@@ -83,13 +86,17 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   private var lastAnimState = ""
   private var catTrailOffset: CGPoint = .zero
   private var catPawOffset: CGPoint = .zero
-  private var styleDirty = true
-  private var configDirty = true
   private var lastKeyCounter: UInt32 = 0
   private var typingHidden = false
   private var typingFade: CGFloat = 1.0
   private var lastPointerSample: CGPoint = .zero
   private var idleSeconds = 0.0
+  /// The animal of this window while it goes its own way, and those that keep it company then.
+  lazy var lead = RoamingPet(number: 0, style: model.currentStyle, panel: panel, web: web, trail: powerTrail)
+  private(set) var friends: [RoamingPet] = []
+  private var friendCount = 0
+  var pets: [RoamingPet] { [lead] + friends }
+  private var order: [Int] = []  // the windows of the animal and its things, from the back to the front
   private var hotKeyRef: EventHotKeyRef?
   private var hotKeyHandler: EventHandlerRef?
 
@@ -202,7 +209,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       win.center()
       settingsWindow = win
     }
-    stop()
+    if !roaming { stop() }
     NSApp.setActivationPolicy(.regular)
     NSApp.activate(ignoringOtherApps: true)
     settingsWindow?.makeKeyAndOrderFront(nil)
@@ -213,11 +220,11 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     settingsWindow?.contentView = nil
     settingsWindow = nil
     NSApp.setActivationPolicy(.accessory)
-    stop()
+    if !roaming { stop() }
   }
 
   @objc func launched() {
-    if active && !drag.dragging && model.reactLaunch {
+    if active && !roaming && !drag.dragging && model.reactLaunch {
       action = "loading"
     }
   }
@@ -242,14 +249,20 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     }
     model.onStyleChange = { [weak self] in
       guard let self else { return }
-      self.styleDirty = true
+      self.lead.style = self.model.currentStyle
       self.refreshStatusIcon()
     }
     model.onConfigChange = { [weak self] in
       guard let self else { return }
-      self.configDirty = true
+      for pet in self.pets { pet.configDirty = true }
       self.lastCursorCheckTime = 0
       self.syncCursor()
+    }
+    model.onMannerChange = { [weak self] in
+      guard let self else { return }
+      self.stop()
+      self.lead.reset()
+      if !self.roaming { self.web.evaluateJavaScript("CatRoam.end()") }
     }
     model.onLookChange = { [weak self] in
       guard let self else { return }
@@ -294,19 +307,18 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       self, selector: #selector(launched), name: NSWorkspace.didLaunchApplicationNotification,
       object: nil)
 
-    panel.isOpaque = false
-    panel.backgroundColor = .clear
-    panel.hasShadow = false
-    panel.ignoresMouseEvents = true
-    panel.hidesOnDeactivate = false
-    panel.level = .statusBar
-    panel.collectionBehavior = [
-      .canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary,
-    ]
-    panel.animationBehavior = .none
-    web.setValue(false, forKey: "drawsBackground")
-    web.underPageBackgroundColor = .clear
-    panel.contentView = web
+    welcome(lead)
+    lead.onFail = { [weak self] error in self?.animationFailed(error) }
+    for piece in furniture {
+      piece.render = { [weak self] script, done in
+        guard let self, self.thumbReady else { return done(nil) }
+        self.thumbWeb.evaluateJavaScript(script) { result, _ in done(result) }
+      }
+      piece.onDismiss = { [weak self, weak piece] in
+        guard let piece else { return }
+        self?.model.furniture.remove(piece.kind)
+      }
+    }
 
     NSWorkspace.shared.notificationCenter.addObserver(
       self, selector: #selector(switched), name: NSWorkspace.didActivateApplicationNotification,
@@ -372,8 +384,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       return
     }
     ready = true
-    styleDirty = true
-    configDirty = true
+    lead.restart()
     stop()
     timer?.invalidate()
     let t = Timer(
@@ -389,6 +400,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       return
     }
     ready = false
+    lead.ready = false
     stop()
     webView.reload()
   }
@@ -407,16 +419,14 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
 
   func stop() {
     drag = DragGestureState()
+    for pet in pets { pet.hide() }
     hit = 0
     scrollX = 0
     scrollY = 0
     typingHidden = false
     typingFade = 1.0
     clickDot.hide()
-    powerTrail.hide()
     restoreCursor()
-    if panel.isVisible { panel.orderOut(nil) }
-    panel.level = .statusBar
     follower = CatFollower()
   }
 
@@ -489,7 +499,8 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   }
 
   var active: Bool {
-    ready && model.enabled && !settingsVisible && !menuOpen && !asleep
+    // an animal of its own mind stays about while its owner is busy with a menu
+    ready && model.enabled && !asleep && (roaming || (!settingsVisible && !menuOpen))
   }
 
   @objc func tick() {
@@ -501,11 +512,133 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       leftButtonDown: pressedButtons & 1 != 0,
       onBump: { [weak self] in self?.model.playSound(.yarn) })
 
+    gather()
+    furnish()
     guard active else {
       if hiding || panel.isVisible { stop() }
       return
     }
-    updateOverlay(at: mouse, buttons: pressedButtons, time: now)
+    if roaming {
+      updateRoaming(at: mouse, buttons: pressedButtons, time: now)
+    } else {
+      updateOverlay(at: mouse, buttons: pressedButtons, time: now)
+    }
+  }
+
+  /// The house and the post are there as long as somebody might use them.
+  func furnish() {
+    let shown = active && roaming
+    yarnBall.mingle(shown)
+    if !shown { order = [] }
+    for piece in furniture {
+      if shown && thumbReady && model.furniture.contains(piece.kind) {
+        piece.show(scale: catScale, accentHex: model.look.accentHex, ground: ground(near:))
+      } else {
+        piece.hide()
+      }
+    }
+  }
+
+  var catScale: Double { min(1.5, max(0.2, UserDefaults.standard.double(forKey: CatPrefs.size) / 100)) }
+
+  /// Who stands lower on the screen stands in front. The windows are only touched when that changes.
+  private func stack() {
+    var all: [(y: Double, window: NSPanel)] = furniture.filter(\.isPresent).map { (Double($0.foot.y), $0.panel) }
+    if let ball = yarnBall.state, let window = yarnBall.window { all.append((Double(ball.center.y) - 13, window)) }
+    for pet in pets where pet.panel.isVisible && pet.panel.level == .statusBar { all.append((pet.frame.front, pet.panel)) }
+    all.sort { $0.y > $1.y }
+    let numbers = all.map(\.window.windowNumber)
+    guard numbers != order else { return }
+    order = numbers
+    for (below, above) in zip(all, all.dropFirst()) { above.window.order(.above, relativeTo: below.window.windowNumber) }
+  }
+
+  private func welcome(_ pet: RoamingPet) {
+    pet.play = { [weak self] effect in self?.model.playSound(effect) }
+    pet.onKick = { [weak self] v in
+      self?.yarnBall.kick(v)
+      if hypot(v.dx, v.dy) > 200 { self?.model.playSound(.yarn) }
+    }
+  }
+
+  /// As many animals as the model wants. One that trades its look with another stays where it is.
+  func gather() {
+    let wanted = roaming && model.enabled ? model.friends : []
+    var free = friends.filter { pet in !wanted.contains { $0.id == pet.style.id } }
+    for style in wanted {
+      if let pet = friends.first(where: { $0.style.id == style.id }) {
+        pet.style = style
+      } else if let pet = free.popLast() {
+        pet.style = style
+      } else {
+        friendCount += 1
+        guard let pet = RoamingPet(number: friendCount, style: style) else { return }
+        welcome(pet)
+        pet.onFail = { [weak self, weak pet] error in
+          NSLog("An animal stopped: %@", String(describing: error))
+          guard let pet else { return }
+          self?.model.pack.removeAll { $0 == pet.style.id }
+        }
+        pet.onDismiss = { [weak self, weak pet] in
+          guard let pet else { return }
+          self?.model.pack.removeAll { $0 == pet.style.id }
+        }
+        friends.append(pet)
+      }
+    }
+    for pet in free {
+      pet.leave()
+      friends.removeAll { $0 === pet }
+    }
+  }
+
+  /// The animals go their own way: roam.js decides where, this side moves their windows there and minds the hand that picks them up.
+  func updateRoaming(at pointer: CGPoint, buttons b: Int, time: Double) {
+    model.syncFromUserDefaultsIfNeeded()
+    var scene = RoamScene(
+      pointer: pointer, buttons: b, time: time, scale: catScale, opacity: model.opacity, near: model.manner == .near,
+      naps: model.allowNaps, toy: model.idleToy)
+    scene.shown = { [weak self] in self.map { $0.active && $0.roaming } ?? false }
+    scene.ground = { [weak self] in self?.ground(near: $0) ?? .zero }
+    let pressed = b & ~buttons & 7
+    if scene.near && pressed != 0 { scene.hit = pressed & 4 != 0 ? 3 : (pressed & 2 != 0 ? 2 : 1) }
+    buttons = b
+    if model.reactVolume && volume.changed(at: time) && !pets.contains(where: \.isHeld) {
+      scene.action = "meow"
+      model.playSound(.meow)
+    }
+    if let ball = yarnBall.state {
+      let q = PageSpace.point(ball.center)
+      scene.things += ",ball:[\(q.x),\(q.y),\(ball.velocity.dx),\(-ball.velocity.dy),\(ball.held)]"
+    }
+    for piece in furniture where piece.isPresent {
+      let q = PageSpace.point(piece.foot)
+      scene.things += ",\(piece.kind.rawValue):[\(q.x),\(q.y)]"
+    }
+
+    let all = pets
+    // of two that lie over each other the hand gets the one in front
+    let touched = all.filter { $0.panel.isVisible && $0.frame.touches(pointer) }.min { $0.frame.front < $1.frame.front }
+    for pet in all {
+      let others = all.filter { $0 !== pet && $0.panel.isVisible && !$0.frame.card.isEmpty }.map(\.frame.card)
+      pet.update(scene, inFront: pet === touched, others: others)
+    }
+    stack()
+  }
+
+  /// The screen a point is on, or the nearest one, without the menu bar and the Dock.
+  private func ground(near p: CGPoint) -> CGRect {
+    func away(_ r: CGRect) -> CGFloat {
+      hypot(max(r.minX - p.x, 0, p.x - r.maxX), max(r.minY - p.y, 0, p.y - r.maxY))
+    }
+    return NSScreen.screens.min { away($0.frame) < away($1.frame) }?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
+  }
+
+  private func animationFailed(_ error: Error?) {
+    stop()
+    ready = false
+    status.button?.toolTip = String(localized: "Animation stopped. Reopen Cat Cursor.")
+    NSLog("%@", String(describing: error))
   }
 
   func updateOverlay(at pointer: CGPoint, buttons b: Int, time: Double) {
@@ -574,18 +707,9 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     let reset = !panel.isVisible
     busy = true
 
-    var prefixJS = ""
-    if styleDirty {
-      styleDirty = false
-      prefixJS += "setStyle(\(model.currentStyle.toJSONString()));"
-    }
-    if configDirty {
-      configDirty = false
-      prefixJS +=
-        "setConfig({allowNaps:\(model.allowNaps ? "true" : "false"),idleToy:'\(model.idleToy.rawValue)'});"
-    }
+    let prefixJS = lead.pendingSetup(naps: model.allowNaps, toy: model.idleToy)
 
-    let scale = min(1.5, max(0.2, prefs.double(forKey: CatPrefs.size) / 100))
+    let scale = catScale
     let gap = min(60, max(0, prefs.double(forKey: CatPrefs.gap)))
     let orange = prefs.bool(forKey: CatPrefs.coat)
 
@@ -628,11 +752,9 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       } else {
         stateStr = result as? String
       }
+      guard !roaming else { return }
       guard error == nil, let stateStr else {
-        stop()
-        ready = false
-        status.button?.toolTip = String(localized: "Animation stopped. Reopen Cat Cursor.")
-        NSLog("%@", String(describing: error))
+        animationFailed(error)
         return
       }
       if stateStr != lastAnimState {
@@ -679,6 +801,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       case .body: js = "renderThumbnail(\(style.toJSONString()), \(px))"
       case .head: js = "renderStatusHeadIcon(\(style.toJSONString()), \(px))"
       case .power(let power): js = "renderPower(\(style.toJSONString()), \(px), '\(power.rawValue)')"
+      case .furniture(let kind, let accent): js = "renderHomeIcon(\(px), '\(kind.rawValue)', '#\(accent)')"
       case .toy(let toy): js = "renderToy(\(style.toJSONString()), \(px), '\(toy.rawValue)')"
       }
       thumbWeb.evaluateJavaScript(js) { result, _ in

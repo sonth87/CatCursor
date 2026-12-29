@@ -481,6 +481,178 @@ struct PlayfulToggleStyle: ToggleStyle {
   }
 }
 
+/// Three tiles: always after the pointer, after it while it is near, or quite on its own.
+struct MannerPicker: View {
+  @ObservedObject var model: CatModel
+  var tile = Color.black.opacity(0.06)
+
+  var body: some View {
+    let look = model.look
+    HStack(spacing: 6) {
+      ForEach(CatManner.allCases) { manner in
+        let active = model.manner == manner
+        Button {
+          model.manner = manner
+        } label: {
+          VStack(spacing: 4) {
+            Image(systemName: manner.symbol)
+              .font(.system(size: 15, weight: .semibold))
+              .frame(height: 18)
+            Text(manner.label)
+              .font(.system(size: 10.5, weight: active ? .bold : .medium))
+              .lineLimit(2)
+              .multilineTextAlignment(.center)
+              .minimumScaleFactor(0.8)
+              .frame(height: 26)
+          }
+          .padding(.horizontal, 4)
+          .padding(.vertical, 6)
+          .frame(maxWidth: .infinity)
+          .foregroundStyle(active ? look.onAccentInk : .black)
+          .background(RoundedRectangle(cornerRadius: 12).fill(active ? look.accent : tile))
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(manner.note)
+        .accessibilityLabel(manner.label)
+        .accessibilityAddTraits(active ? .isSelected : [])
+      }
+    }
+  }
+}
+
+/// A house and a scratching post to put on the desktop. Of no use while the animal is tied to the pointer.
+struct FurnitureButtons: View {
+  @ObservedObject var model: CatModel
+  var tile = Color.black.opacity(0.06)
+  @ObservedObject var thumbs = CatThumbStore.shared
+
+  var body: some View {
+    let look = model.look, species = model.currentStyle.species
+    HStack(spacing: 6) {
+      ForEach(CatFurniture.allCases) { kind in
+        let there = model.furniture.contains(kind)
+        let wanted = ([model.currentStyle] + model.friends).contains { kind.suits($0.species) }
+        let useful = model.enabled && model.manner != .follow && (there || wanted)
+        Button {
+          if there { model.furniture.remove(kind) } else { model.furniture.insert(kind) }
+        } label: {
+          HStack(spacing: 7) {
+            Group {
+              if let image = thumbs.furnitureImage(kind, for: model.currentStyle, accentHex: look.accentHex) {
+                Image(nsImage: image).resizable().interpolation(.high)
+              } else {
+                Image(systemName: "house.fill")
+              }
+            }
+            .frame(width: 34, height: 34)
+            Text(kind.label(for: species))
+              .font(.system(size: 11.5, weight: there ? .bold : .medium))
+              .lineLimit(2)
+              .minimumScaleFactor(0.8)
+              .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if there { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)) }
+          }
+          .padding(.horizontal, 8)
+          .frame(maxWidth: .infinity, minHeight: 44)
+          .foregroundStyle(there ? look.onAccentInk : .black)
+          .background(RoundedRectangle(cornerRadius: 12).fill(there ? look.accent : tile))
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!useful)
+        .opacity(useful ? 1 : 0.4)
+        .help(CatLang.tr("furniture.note"))
+        .accessibilityAddTraits(there ? .isSelected : [])
+      }
+    }
+  }
+}
+
+/// On the tile of an animal, while the chosen one goes its own way: let this one out as well, or send it home.
+struct InviteBadge: View {
+  @ObservedObject var model: CatModel
+  let style: CatStyle
+
+  var body: some View {
+    let look = model.look, out = model.isOut(style.id)
+    let room = model.friends.count < CatModel.packLimit
+    if model.enabled && model.manner != .follow && style.id != model.selectedStyleId && (out || room) {
+      let title = CatLang.tr(out ? "pack.home" : "pack.add", ["name": style.displayTitle])
+      Button {
+        model.invite(style.id, !out)
+      } label: {
+        Image(systemName: out ? "checkmark" : "plus")
+          .font(.system(size: 9, weight: .heavy))
+          .foregroundStyle(out ? look.onAccentInk : .black.opacity(0.7))
+          .frame(width: 18, height: 18)
+          .background(Circle().fill(out ? look.accent : .white))
+          .overlay(Circle().stroke(.black.opacity(0.14), lineWidth: 1))
+          .padding(2)
+          .contentShape(Circle())
+      }
+      .buttonStyle(.plain)
+      .help(title)
+      .accessibilityLabel(title)
+      .accessibilityAddTraits(out ? .isSelected : [])
+    }
+  }
+}
+
+/// Those that are out with the chosen one. A press sends one home. Always as tall as this, whoever is there.
+struct PackRow: View {
+  @ObservedObject var model: CatModel
+  var tile = Color.black.opacity(0.06)
+  @ObservedObject var thumbs = CatThumbStore.shared
+
+  var body: some View {
+    let friends = model.friends, useful = model.enabled && model.manner != .follow
+    HStack(spacing: 5) {
+      VStack(alignment: .leading, spacing: 1) {
+        Text(CatLang.tr("pack.title"))
+          .font(.system(size: 11.5, weight: .bold))
+          .lineLimit(friends.isEmpty ? 1 : 2)
+        if friends.isEmpty {
+          Text(CatLang.tr("pack.hint"))
+            .font(.system(size: 10.5))
+            .foregroundStyle(.black.opacity(0.62))
+            .lineLimit(2)
+        }
+      }
+      .minimumScaleFactor(0.8)
+      Spacer(minLength: 2)
+      ForEach(friends) { friend in
+        let title = CatLang.tr("pack.home", ["name": friend.displayTitle])
+        Button {
+          model.invite(friend.id, false)
+        } label: {
+          Image(nsImage: thumbs.image(for: friend, side: 72))
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 32, height: 32)
+            .overlay(alignment: .topTrailing) {
+              Image(systemName: "xmark.circle.fill")
+                .font(.system(size: 10))
+                .foregroundStyle(.black.opacity(0.55), .white)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(title)
+        .accessibilityLabel(title)
+      }
+    }
+    .padding(.horizontal, 9)
+    .frame(maxWidth: .infinity)
+    .frame(height: 44)
+    .background(RoundedRectangle(cornerRadius: 12).fill(tile))
+    .disabled(!useful)
+    .opacity(useful ? 1 : 0.4)
+  }
+}
+
 /// Capsule pill button style used for stage action clips & gallery header actions.
 struct PlayfulPillButtonStyle: ButtonStyle {
   let look: ThemeLook
