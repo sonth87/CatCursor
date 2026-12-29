@@ -1733,7 +1733,7 @@ const Whirl = {
 /* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
  * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
  * puff: how far a cat's fur stands on end. clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
-const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null };
+const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null };
 let shown = null; // the last pose drawn and where, from the middle of the canvas
 
 // A fresh animal at x, y. heading null: the way it always starts
@@ -1769,6 +1769,17 @@ function bristle(sk, dx, dy, scale) {
   ctx.restore();
 }
 
+// A butterfly. f: { x, y in cat units from the animal's spot on the floor, flap 0 .. 1 shut .. open, turn, alpha, hue }
+function butterfly(c, f) {
+  const [wing, edge, dot] = [['#7CC4EE', '#2F6E9E', '#EAF7FF'], ['#F8C64B', '#A8721B', '#FFF3CF'], ['#F29AB8', '#A94468', '#FFE6EE']][f.hue || 0], open = 0.16 + 0.84 * f.flap;
+  const upper = (s) => { c.beginPath(); c.moveTo(0, -1); c.bezierCurveTo(s * 5 * open, -13, s * 15 * open, -12, s * 13.5 * open, -4); c.bezierCurveTo(s * 12.5 * open, 1, s * 4 * open, 1.5, 0, 0.5); c.closePath(); }, lower = (s) => { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(s * 5 * open, 0.5, s * 10.5 * open, 2.5, s * 8.6 * open, 7.4); c.bezierCurveTo(s * 7 * open, 11, s * 1.6 * open, 8, 0, 2); c.closePath(); };
+  c.save(); c.globalAlpha *= f.alpha; c.translate(f.x, f.y); c.rotate(f.turn || 0); c.lineJoin = c.lineCap = 'round';
+  for (const pass of [0, 1]) for (const s of [-1, 1]) for (const w of [lower, upper]) { w(s); if (!pass) { c.strokeStyle = '#FAFAF7'; c.lineWidth = 4.6; c.stroke(); } else { c.fillStyle = wing; c.fill(); c.strokeStyle = edge; c.lineWidth = 1.2; c.stroke(); } }
+  c.fillStyle = dot; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 8.6 * open, -6.4, 2.5 * open, 2.4, 0, 0, Math.PI * 2); c.ellipse(s * 5.4 * open, 5, 1.6 * open, 1.6, 0, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = '#4A3528'; c.beginPath(); c.ellipse(0, 0.6, 1.3, 5, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#4A3528'; c.lineWidth = 0.8; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, -4); c.quadraticCurveTo(s * 1.2, -8, s * 3.4, -9.4); c.stroke(); }
+  c.restore();
+}
+
 function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   const species = critterOf(activeStyle);
   ctx.clearRect(0, 0, 480, 480);
@@ -1783,10 +1794,11 @@ function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   if (lens.puff > 0.02 && !species && sk) bristle(sk, dx, dy, scale);
   if (lens.clip) ctx.restore();
   sk = sk || solveStyled(pose, activeStyle);
-  if (lens.over || lens.mark) {
+  if (lens.over || lens.mark || lens.fly) {
     ctx.save(); ctx.translate(240 + dx, 240 + dy); ctx.scale(scale, scale);
     if (lens.over) CatRig.drawFx(ctx, { root: { y: 0 }, fx: lens.over }, { layer: 'front' }, sk);
     if (lens.mark) drawCustomSpeechBubble(ctx, sk, lens.mark[1], 0.8, lens.mark[0]);
+    if (lens.fly) butterfly(ctx, lens.fly);
     ctx.restore();
   }
   // Record exact rendered CAT hind-paws & front-paws offsets (relative to 240,240) so trails attach to the CAT!

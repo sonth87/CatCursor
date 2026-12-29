@@ -2,19 +2,19 @@ import AppKit
 
 /// What can stand about on the desktop for an animal that goes its own way.
 enum CatFurniture: String, CaseIterable, Identifiable, Codable {
-  case house, carton, post
+  case house, carton, bowls, post
   var id: String { rawValue }
 
   /// What the picker shows. The post is out of it until it has been drawn anew; one that already stands on a desktop stays.
-  static let offered: [CatFurniture] = [.house, .carton]
+  static let offered: [CatFurniture] = [.house, .carton, .bowls]
 
   func label(for species: CatSpecies) -> String { CatLang.tr("menu.\(rawValue)", for: species) }
 
-  /// Who knows what to do with it, see `roomy`, `boxed` and `clawed` in roam.js.
+  /// Who knows what to do with it, see `roomy`, `boxed`, `fed` and `clawed` in roam.js.
   func suits(_ species: CatSpecies) -> Bool {
     switch self {
     case .house: species != .asiandragon && ![.vehicle, .snake, .bird, .crab, .octopus].contains(species.family)
-    case .carton, .post: species.family == .cat
+    case .carton, .bowls, .post: species.family == .cat
     }
   }
 
@@ -23,7 +23,8 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
     switch self {
     case .house: CGPoint(x: 112, y: 44)
     case .carton: CGPoint(x: 300, y: 44)
-    case .post: CGPoint(x: 440, y: 44)
+    case .bowls: CGPoint(x: 480, y: 44)
+    case .post: CGPoint(x: 620, y: 44)
     }
   }
 }

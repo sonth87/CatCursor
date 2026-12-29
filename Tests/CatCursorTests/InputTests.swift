@@ -201,7 +201,7 @@ final class InputTests: XCTestCase {
     XCTAssertEqual(CatFurniture.house.label(for: .cat), "Cat House")
     XCTAssertEqual(CatFurniture.house.label(for: .husky), "House")
     XCTAssertTrue(CatFurniture.house.suits(.husky) && CatFurniture.post.suits(.sphynx))
-    XCTAssertTrue(CatFurniture.carton.suits(.sphynx) && !CatFurniture.carton.suits(.husky) && !CatFurniture.offered.contains(.post))
+    XCTAssertTrue(CatFurniture.carton.suits(.sphynx) && !CatFurniture.carton.suits(.husky) && !CatFurniture.bowls.suits(.husky) && CatFurniture.offered.contains(.bowls) && !CatFurniture.offered.contains(.post))
     XCTAssertFalse(CatFurniture.post.suits(.husky) || CatFurniture.house.suits(.truck) || CatFurniture.house.suits(.snake))
   }
 

@@ -537,7 +537,7 @@ struct FurnitureButtons: View {
         Button {
           if there { model.furniture.remove(kind) } else { model.furniture.insert(kind) }
         } label: {
-          HStack(spacing: 7) {
+          VStack(spacing: 2) {
             Group {
               if let image = thumbs.furnitureImage(kind, for: model.currentStyle, accentHex: look.accentHex) {
                 Image(nsImage: image).resizable().interpolation(.high)
@@ -545,17 +545,18 @@ struct FurnitureButtons: View {
                 Image(systemName: "house.fill")
               }
             }
-            .frame(width: 34, height: 34)
+            .frame(width: 36, height: 36)
             Text(kind.label(for: species))
-              .font(.system(size: 11.5, weight: there ? .bold : .medium))
-              .lineLimit(2)
-              .minimumScaleFactor(0.8)
-              .multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
-            if there { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)) }
+              .font(.system(size: 11, weight: there ? .bold : .medium))
+              .lineLimit(1)
+              .minimumScaleFactor(0.75)
           }
-          .padding(.horizontal, 8)
-          .frame(maxWidth: .infinity, minHeight: 44)
+          .padding(.horizontal, 6)
+          .padding(.vertical, 5)
+          .frame(maxWidth: .infinity)
+          .overlay(alignment: .topTrailing) {
+            if there { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).padding(7) }
+          }
           .foregroundStyle(there ? look.onAccentInk : .black)
           .background(RoundedRectangle(cornerRadius: 12).fill(there ? look.accent : tile))
           .contentShape(Rectangle())

@@ -14,7 +14,7 @@ function page(id, number) { // one animal
   return { id, number, box, run, S: run('CatRoam.state'), card: null, at: null };
 }
 const task = (p) => (p.S.task ? p.S.task.name : ''), gap = (a, b) => Math.hypot(a.at[0] - b.at[0], (a.at[1] - b.at[1]) / 0.3746);
-/* A frame of all of them. more: ball, house, post, near as for one; hold: { page: [x, y] } who is in the hand; skip: whose page is late */
+/* A frame of all of them. more: ball, house, carton, bowls, post, near as for one; hold: { page: [x, y] } who is in the hand; skip: whose page is late */
 function frame(pack, { pointer = [20, 20], more = {}, hold = null, skip = null, temper = () => '' } = {}) {
   clock += 1000 / 60;
   for (const p of pack) {
@@ -43,7 +43,7 @@ if (MINUTES) {
       const t = task(p), T = p.S.task, q = p.S.pal && pack.find((r) => r.number === p.S.pal.id); if (t !== last[p.id]) { if (last[p.id] === 'wake' && /sleep|lieDown/.test(p.state)) deaf++; begun[t] = (begun[t] || 0) + 1; last[p.id] = t; }
       if (q) met.add([p.id, q.id].sort().join('+')); if (q && ['greet', 'spar'].includes(t) && T.k === 'do' && T.s > 0.8 && p.id !== 'truck') { faced++; if (off(p, q) > 0.8) away++; }
       // nobody plays by itself for long
-      const both = q && q.S.pal && q.S.pal.id === p.number; alone[p.id] = q && !both && t !== 'trail' ? (alone[p.id] || 0) + 1 : 0; assert(alone[p.id] < 100, `${p.id} plays ${t} with ${q && q.id}, who is not in it`);
+      const both = q && q.S.pal && q.S.pal.id === p.number; alone[p.id] = q && !both && !['trail', 'rub'].includes(t) ? (alone[p.id] || 0) + 1 : 0; assert(alone[p.id] < 100, `${p.id} plays ${t} with ${q && q.id}, who is not in it`);
     }
     for (let a = 0; a < pack.length; a++) for (let b = a + 1; b < pack.length; b++) { n++; if (gap(pack[a], pack[b]) < 25) deep++; }
   }
@@ -103,12 +103,49 @@ if (MINUTES) {
   assert.deepEqual([...seen].sort(), ['hop', 'stay', 'turn', 'up']); assert(!used.husky, 'a box is for cats'); assert(two < 5, 'two in one box'); console.log('in and out of the box', Object.keys(used).join());
 }
 
+// ---- a bowl of food and one of water: one cat at each, on its own side, seen behind the rim; and whoever is hungry eats
+{
+  const pack = ['marmalade', 'siamese', 'midnight', 'husky'].map(page), more = { bowls: [L + 700, T + 500] }, used = {}; let two = 0, both = 0;
+  for (let i = 0; i < 12 * 3600; i++) {
+    if (i % 5400 === 0) for (const p of pack) p.S.hunger = p.S.thirst = 1; frame(pack, { more });
+    const at = pack.filter((p) => ['eat', 'drink'].includes(task(p)) && p.S.task.t > 0.1); if (at.length > 1) { both++; if (task(at[0]) === task(at[1])) two++; }
+    for (const p of at) { const s = task(p) === 'eat' ? -1 : 1; used[p.id + ' ' + task(p)] = 1; assert(Math.abs(p.at[0] - 700 - s * 65) < 3 && Math.abs(p.at[1] - 501) < 3, 'not at its bowl: ' + p.at); assert(Math.abs(wrap(p.S.yaw + s * 1.45)) < 0.1, 'looks away from its bowl'); assert(p.run('lens.clip !== null'), 'the rim of the bowl is not in front of it'); }
+    for (const p of pack) if (!['eat', 'drink'].includes(task(p))) assert(!p.run('lens.clip'), 'still cut off by the bowl');
+  }
+  console.log('at the bowls', Object.keys(used).join(', '), `| two at once ${both}, at the same one ${two}`); assert(Object.keys(used).length > 3 && !Object.keys(used).some((k) => k.startsWith('husky'))); assert.equal(two, 0, 'two at one bowl');
+}
+
+// ---- what cats do: after a butterfly, along a house or a friend, claws on the floor, a long jump; and two of them wrestle
+{
+  const pack = ['marmalade', 'siamese', 'husky'].map(page), more = { house: [L + 420, T + 560] }, want = { flutter: 0, rub: 0, rake: 0, leap: 0, wrestle: 0, tilt: 0, stretch: 0, pounce: 0 }, last = {}; let flew = 0, high = 0, top = 0, wrong = 0;
+  for (const p of pack) p.run("CatRoam.TEMPERS.playful.w = Object.fromEntries(CatRoam.MENU.map((n) => [n, { flutter: 2, rub: 2, rake: 1, hunt: 2, wrestle: 3, inspect: 1, stretch: 1 }[n] || 0])); CatRoam.TEMPERS.playful.w.sit = 1");
+  for (let i = 0; i < 14 * 3600; i++) {
+    for (const p of pack) p.S.energy = 0.8; frame(pack, { more, temper: () => 'playful' });
+    for (const p of pack) {
+      const t = task(p); if (t !== last[p.id]) { if (t in want) { want[t]++; if (p.id === 'husky' && !['tilt', 'stretch', 'pounce'].includes(t)) assert.fail('a dog does as a cat: ' + t); } last[p.id] = t; }
+      if (t === 'flutter') { flew++; high = Math.max(high, p.run('shown.pose.root.y || 0')); assert(p.run('lens.fly === null || Number.isFinite(lens.fly.x + lens.fly.y)')); } else if (p.S.fly) assert(p.S.fly.alpha < 1, 'the butterfly stays');
+      if (t === 'rub' && p.S.task.k === 'along') assert(Math.abs(Math.sin(p.S.yaw)) > 0.8 || p.S.task.on < 0.6, 'does not go along it');
+    }
+    const [a, b] = pack, up = (p) => p.S.act && p.S.act === p.S.task.hi, low = (p) => p.S.act && p.S.act === p.S.task.lo; if (task(a) === 'wrestle' && task(b) === 'wrestle' && a.S.task.s > 1.8 && b.S.task.s > 1.8 && a.S.task.k === 'do' && b.S.task.k === 'do') { top++; if (!(up(a) && low(b) || up(b) && low(a))) wrong++; }
+  }
+  console.log('what cats do', want, `| in the air up to ${high.toFixed(0)}, wrestling ${(top / 60).toFixed(0)} s, both above or both below ${wrong}`);
+  for (const k in want) assert(want[k] > 1, 'never: ' + k); assert(high > 25 && flew > 600); assert(top > 300 && wrong < top * 0.1, 'who is on top?');
+}
+
+// ---- the pointer: one that is fond of it goes to and fro along it, and stops when it moves away; one that goes its own way never does
+{
+  const p = page('siamese', 0); for (let i = 0; i < 300; i++) frame([p]); let along = 0; const at = [800, 480], more = { near: true };
+  for (let i = 0; i < 90 * 60 && !along; i++) { p.S.energy = 0.8; frame([p], { pointer: i < 60 ? [740 + i, 480] : [at[0] + (i % 900 < 60 ? i % 60 : 0), at[1]], more, temper: () => 'sweet' }); if (task(p) === 'rub' && p.S.task.k === 'along' && p.S.task.on > 0.8) along++; }
+  assert(along, 'does not rub against the pointer'); frame([p], { pointer: [at[0] + 220, at[1] - 90], more, temper: () => 'sweet' }); frame([p], { pointer: [at[0] + 220, at[1] - 90], more, temper: () => 'sweet' }); assert(task(p) !== 'rub', 'rubs against thin air');
+  const q = page('marmalade', 0); for (let i = 0; i < 6 * 3600; i++) { frame([q], { pointer: [800, 480], temper: () => 'sweet' }); assert(!['rub', 'chase'].includes(task(q)), 'minds the pointer'); } console.log('rubs against the pointer, and lets go of it');
+}
+
 // ---- six tempers: each lives as it is like, among others and with everything there is, and the temper may change at any moment
 {
-  const names = ['lazy', 'playful', 'curious', 'shy', 'sweet', 'grumpy'], more = { carton: [L + 1180, T + 700], house: [L + 300, T + 760] }, life = Object.fromEntries(names.map((n) => [n, { asleep: 0, walked: 0, game: 0, hid: 0, blink: 0, flat: 0 }]));
+  const names = ['lazy', 'playful', 'curious', 'shy', 'sweet', 'grumpy'], more = { carton: [L + 1180, T + 700], house: [L + 300, T + 760], bowls: [L + 740, T + 780] }, life = Object.fromEntries(names.map((n) => [n, { asleep: 0, walked: 0, game: 0, hid: 0, blink: 0, flat: 0 }]));
   for (let round = 0; round < 2; round++) for (const n of names) {
     const pack = ['marmalade', 'siamese', 'husky'].map(page), [p] = pack, mine = life[n];
-    for (let i = 0; i < 8 * 3600; i++) { frame(pack, { more, temper: (q) => (q === p ? n : '') }); const k = task(p); mine.asleep += /^sleep/.test(p.state); mine.walked += p.moved; mine.game += ['tag', 'spar', 'stalk', 'pounce'].includes(k); mine.hid += k === 'den' && p.state !== 'sleep'; mine.blink += p.S.wink !== null; mine.flat += p.S.M.ears > 0.5; }
+    for (let i = 0; i < 8 * 3600; i++) { frame(pack, { more, temper: (q) => (q === p ? n : '') }); const k = task(p); mine.asleep += /^sleep/.test(p.state); mine.walked += p.moved; mine.game += ['tag', 'spar', 'wrestle', 'flutter', 'leap', 'stalk', 'pounce'].includes(k); mine.hid += k === 'den' && p.state !== 'sleep'; mine.blink += p.S.wink !== null; mine.flat += p.S.M.ears > 0.5; }
   }
   const by = (k) => names.slice().sort((a, b) => life[b][k] - life[a][k]), order = Object.fromEntries(['asleep', 'walked', 'game', 'hid', 'blink', 'flat'].map((k) => [k, by(k)]));
   console.log('tempers', Object.entries(order).map(([k, v]) => `${k}: ${v.map((n) => `${n} ${Math.round(life[n][k] / (k === 'walked' ? 1000 : 60))}`).join(' ')}`).join('\n        '));

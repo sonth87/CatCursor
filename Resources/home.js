@@ -1,8 +1,10 @@
 'use strict';
-/* CatHome: what stands about on the desktop for an animal that lives there: a house to sleep in, a box to hide in and a post to scratch.
+/* CatHome: what stands about on the desktop for an animal that lives there: a house to sleep in, a box to hide in, a post to scratch,
+ * and two bowls, food on the left and water on the right.
  *   CatHome.draw(ctx, kind, accent)       in cat units; 0, 0 is where it stands: the middle of the doorstep, of the front of the box, the foot of the pole
  *   CatHome.door(ctx, x, y, scale)        the way in, as a path: whoever is inside is seen through it
  *   CatHome.mouth(ctx, x, y, scale)       the same for the box: everything above its front edge
+ *   CatHome.rims(ctx, x, y, scale)        the same for the bowls: everything but their front walls
  *   renderHome(kind, scale, accent)       a picture for the desktop and where in it the foot is: [png, width, height, x, y] in px */
 (function (g) {
   const E = g.CatRig.ELEVATION, SE = Math.sin(E), TAU = Math.PI * 2;
@@ -12,6 +14,7 @@
     house: { box: [-92, -160, 92, 18], floor: [74, 96, 0], bed: { z: -46, y: 5 } },
     carton: { box: [-86, -92, 86, 14], floor: [46, 62, 0], bed: { z: -29, y: 3 }, rim: 27 },
     post: { box: [-52, -132, 52, 22], floor: [38, 30, 26], reach: 40 },
+    bowls: { box: [-52, -30, 52, 18], floor: [36, 12, 10], reach: 65, gap: 20 },
   };
   const FELT = '#E8DAC4', SEAM = '#B79D7C', ROPE = '#E6CB98', TWINE = '#B9925C', PALE = '#FAFAF7';
 
@@ -83,8 +86,32 @@
   }
   function mouth(c, x, y, k) { const [l, b] = at(-W, H, 0), [r] = at(W, H, 0); c.beginPath(); c.rect(x + (l - 90) * k, y + (b - 190) * k, (r - l + 180) * k, 190 * k); }
 
-  const draw = (c, kind, accent) => { c.save(); ({ house, carton, post })[kind](c, normHex(accent, '#C23A54')); c.restore(); };
-  g.CatHome = { KINDS, SE, draw, door, mouth };
+  // Food and water on a mat. rim: r of the opening and how high it is, foot: r of the bottom
+  const RIM = [14.5, 10], FOOT = 17.5, GAP = KINDS.bowls.gap;
+  const wallOf = (c, cx, X, Y, k) => { // the front of a bowl, drawn against the way of a rect: a hole in it
+    const [r, h] = RIM, y = Y - h * CE * k; c.moveTo(X + (cx + r) * k, y); c.ellipse(X + cx * k, y, r * k, r * SE * k, 0, 0, Math.PI); c.lineTo(X + (cx - FOOT) * k, Y); c.ellipse(X + cx * k, Y, FOOT * k, FOOT * SE * k, 0, Math.PI, 0, true); c.closePath();
+  };
+  function rims(c, x, y, k) { c.beginPath(); c.rect(x - 400, y - 400, 800, 800); for (const s of [-1, 1]) wallOf(c, s * GAP, x, y, k); }
+  function bowls(c, accent) {
+    const dark = shadeHex(accent, -0.3), pale = mixHex(accent, '#FFFFFF', 0.6), [r, h] = RIM, y = -h * CE;
+    const mat = () => { c.beginPath(); c.ellipse(0, 1, 47, 14.5, 0, 0, TAU); }, body = (cx) => () => { c.beginPath(); c.moveTo(cx - r, y); c.ellipse(cx, y, r, r * SE, 0, Math.PI, 0); c.lineTo(cx + FOOT, 0); c.ellipse(cx, 0, FOOT, FOOT * SE, 0, 0, Math.PI); c.closePath(); };
+    c.fillStyle = 'rgba(0,0,0,0.13)'; oval(c, 3, 3.5, 48, 15); c.fill(); halo(c, mat); for (const s of [-1, 1]) halo(c, body(s * GAP));
+    cut(c, mat, FELT, SEAM); c.strokeStyle = SEAM; c.globalAlpha = 0.7; c.lineWidth = 1.1; c.setLineDash([4, 3.6]); oval(c, 0, 1, 43, 12); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    for (const s of [-1, 1]) {
+      const cx = s * GAP, fill = s < 0 ? accent : pale, edge = s < 0 ? dark : shadeHex(accent, -0.05); cut(c, body(cx), fill, edge);
+      oval(c, cx, y, r, r * SE); c.fillStyle = s < 0 ? '#5B3A22' : '#4FA3CE'; c.fill();
+      if (s < 0) { // a heap of biscuits
+        c.save(); c.beginPath(); c.rect(cx - r, y - 20, 2 * r, 20 + 2); c.ellipse(cx, y, r - 0.6, r * SE - 0.4, 0, 0, TAU); c.clip();
+        for (const [bx, by, tone] of [[-8, -1, 0], [-3, -2.6, -0.12], [3, -2.8, 0.08], [8, -0.8, -0.06], [-5.6, 1.6, 0.1], [0, 0.4, 0], [5.6, 1.7, -0.1], [-1.4, -4.6, 0.12], [2.2, 3, 0.05], [-2.6, 3.2, -0.08]]) { oval(c, cx + bx, y + by, 3.1, 2.3); c.fillStyle = shadeHex('#B8763C', tone); c.fill(); c.strokeStyle = '#7A4A22'; c.lineWidth = 0.7; c.stroke(); } c.restore();
+      } else { oval(c, cx - 1, y + 0.8, r - 3, r * SE - 1.9); c.fillStyle = '#86CBE8'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.2; c.lineCap = 'round'; c.beginPath(); c.ellipse(cx, y, r - 5.5, r * SE - 2.6, 0, 3.5, 4.6); c.stroke(); }
+      oval(c, cx, y, r, r * SE); c.strokeStyle = edge; c.lineWidth = 1.8; c.stroke();
+      // a fish on the one, a drop on the other
+      c.fillStyle = s < 0 ? pale : accent; if (s < 0) { oval(c, cx - 1, 2.2, 4.2, 2.1); c.fill(); c.beginPath(); c.moveTo(cx + 2.4, 2.2); c.lineTo(cx + 6, 0); c.lineTo(cx + 6, 4.4); c.closePath(); c.fill(); } else { c.beginPath(); c.moveTo(cx, -1.8); c.bezierCurveTo(cx + 3.4, 2, cx + 2.6, 5, cx, 5); c.bezierCurveTo(cx - 2.6, 5, cx - 3.4, 2, cx, -1.8); c.fill(); }
+    }
+  }
+
+  const draw = (c, kind, accent) => { c.save(); ({ house, carton, post, bowls })[kind](c, normHex(accent, '#C23A54')); c.restore(); };
+  g.CatHome = { KINDS, SE, draw, door, mouth, rims };
   // for a button: the whole of it, square
   g.renderHomeIcon = (px, kind, accent) => {
     const [l, t, r, b] = KINDS[kind].box, k = px * 2 / Math.max(r - l, b - t), out = document.createElement('canvas'), c = out.getContext('2d');
