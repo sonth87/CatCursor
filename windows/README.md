@@ -1,11 +1,11 @@
 # Cat Cursor for Windows (beta)
 
-An animal that follows the pointer, its paw effects, its voice, and a tray menu to change them. There is no studio window yet.
+An animal that follows the pointer, its paw effects, its voice, a tray menu, and a studio window to change how it looks and behaves (tray → Customize…).
 
-- `ui/`: the page. `ui/data` is written by `scripts/export.sh` on a Mac from the Swift sources; run it again after changing animals, words or voices, and commit the result.
+- `ui/`: the pages. `app.js` is the animal over the desktop, `studio.js` the studio, `stage.html` the drawing inside it, `shared.js` the settings and voices of both. `ui/data` is written by `scripts/export.sh` on a Mac from the Swift sources; run it again after changing animals, words or voices, and commit the result.
 - `scripts/assemble.mjs`: copies the page and the shared drawing code (`Resources`, `ThirdParty/CatCursor`) to `dist/`. Run it before every build.
 - `scripts/test.cjs`: checks the assembled page without Windows.
-- `src-tauri/`: the window, the pointer and the tray (Rust, Tauri 2).
+- `src-tauri/`: the windows, the pointer and the tray (Rust, Tauri 2).
 
 Build on Windows with Rust and Node installed:
 

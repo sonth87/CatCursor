@@ -42,7 +42,7 @@ Cat Cursor 用一个支持点击穿透的透明浮窗，让小动物跟着鼠标
 
 - **43 种外观**：十二生肖及其近亲、猫、狗和螃蟹，动作和叫声各不相同。
 - **7 种脚下特效**：光带、闪电、火焰、冰雪、震波、暗影和星尘，疏密可调。
-- **Mac 版自定义工作室**：可更改毛色、眼睛、耳朵、尾巴、配饰和气泡文字，也可以随机生成花纹并保存。
+- **自定义工作室**：可更改毛色、眼睛、耳朵、尾巴、配饰和气泡文字，也可以随机生成花纹并保存。
 
 本应用的创意、最初的小猫与动画引擎均来自 [@bitan_builds](https://x.com/bitan_builds) 及其 [Cat cursor 网页](https://cat-cursor-xi.vercel.app/#play)。
 
@@ -65,9 +65,9 @@ Mac 版使用 Swift、AppKit、SwiftUI 和 WebKit，Windows 版使用 Rust 和 T
 适用于 64 位 **Windows 10 和 11**。
 
 1. 下载并运行[安装程序](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe)。
-2. 在系统托盘中寻找 Cat Cursor 图标（可能在 **^** 里），点击即可选择动物、特效、疏密和大小，或退出。
+2. 在系统托盘中寻找 Cat Cursor 图标（可能在 **^** 里），点击后选择**自定义...** 打开工作室，也可以直接在菜单里选择动物、特效和大小。
 
-> 安装程序**没有签名**，SmartScreen 可能会发出警告。如果你信任此下载，请选择**更多信息 → 仍要运行**。Windows 版刚刚推出，测试很少，暂时没有自定义工作室，也不会隐藏系统光标。[欢迎反馈问题](https://github.com/sonth87/CatCursor/issues)。
+> 安装程序**没有签名**，SmartScreen 可能会发出警告。如果你信任此下载，请选择**更多信息 → 仍要运行**。Windows 版刚刚推出，测试很少，暂时不会隐藏系统光标。[欢迎反馈问题](https://github.com/sonth87/CatCursor/issues)。
 
 <details>
 <summary>如何校验下载文件</summary>
@@ -93,7 +93,7 @@ Get-FileHash $HOME\Downloads\CatCursor-Windows-x64-setup.exe
 
 <img align="right" width="420" src="docs/images/settings-zh.png" alt="自定义工作室：舞台上的老虎、各种滑杆，以及下方的动物列表">
 
-在 Mac 上，点击**菜单栏头像 → 自定义...** 打开工作室。选择动物、更改外观、挑选脚下特效，并调整大小、间距和速度，设置会自动保存。按 **⌃⌥⌘C** 可显示或隐藏小动物。
+点击**菜单栏头像 → 自定义...** 打开工作室；在 Windows 上，点击**托盘图标 → 自定义...**。选择动物、更改外观、挑选脚下特效，并调整大小、间距和速度，设置会自动保存。在 Mac 上按 **⌃⌥⌘C** 可显示或隐藏小动物。
 
 想让它追着光标跑，可以把最大跟随速度往左调，再快速移动鼠标。拉到最右端就是即时跟随。
 
@@ -134,7 +134,7 @@ open "dist/Cat Cursor.app"
 
 - [x] 十二生肖、脚下特效和自定义工作室
 - [x] 首个 Windows 测试版
-- [ ] Windows 版自定义工作室
+- [x] Windows 版自定义工作室
 - [ ] 为两个系统的安装包签名
 
 ## 参与贡献

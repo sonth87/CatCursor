@@ -8,7 +8,10 @@ use std::{
 use windows_sys::Win32::{
     Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM},
     Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTONEAREST},
-    System::{LibraryLoader::GetModuleHandleW, Threading::CreateMutexW},
+    System::{
+        LibraryLoader::GetModuleHandleW,
+        Threading::{CreateMutexW, GetCurrentProcessId},
+    },
     UI::{
         Input::KeyboardAndMouse::{
             GetAsyncKeyState, VK_CONTROL, VK_LBUTTON, VK_MBUTTON, VK_RBUTTON,
@@ -27,6 +30,7 @@ pub struct Sample {
     buttons: u8,
     ctrl: bool,
     wheel: [f64; 2],
+    own: bool,
 }
 
 static WHEEL_X: AtomicI32 = AtomicI32::new(0);
@@ -78,6 +82,14 @@ fn stay_out_of_the_way(hwnd: HWND) {
     }
 }
 
+/// Whether the pointer is over another window of ours: the studio, or the open tray menu.
+unsafe fn over_our_own(overlay: HWND, p: POINT) -> bool {
+    let root = GetAncestor(WindowFromPoint(p), GA_ROOT);
+    let mut process = 0;
+    GetWindowThreadProcessId(root, &mut process);
+    root != overlay && process == GetCurrentProcessId()
+}
+
 pub fn sample(hwnd: HWND) -> Sample {
     unsafe {
         let want = everything();
@@ -112,6 +124,7 @@ pub fn sample(hwnd: HWND) -> Sample {
             ctrl: GetAsyncKeyState(VK_CONTROL as i32) < 0,
             // 120 is one notch of the wheel, about 48 pixels of a page
             wheel: [&WHEEL_X, &WHEEL_Y].map(|w| w.swap(0, Relaxed) as f64 * 0.4),
+            own: over_our_own(hwnd, p),
         }
     }
 }

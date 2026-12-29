@@ -11,7 +11,7 @@ use serde::Deserialize;
 use tauri::{
     menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
     tray::TrayIconBuilder,
-    AppHandle, Emitter, Manager, WebviewWindow, Wry,
+    AppHandle, Emitter, Manager, WebviewWindow, WebviewWindowBuilder, Wry,
 };
 
 /// One line of the tray menu, as the page describes it. The text "-" is a separator.
@@ -70,6 +70,28 @@ fn sample(window: WebviewWindow) -> Result<desktop::Sample, String> {
     Ok(desktop::sample(hwnd.0 as _))
 }
 
+/// Opens the studio, or brings it back to the front. It is made from tauri.conf.json, because all windows
+/// must start the browser with the same arguments, and on a thread of its own, because on Windows making
+/// a window inside an event handler never returns.
+fn open_studio(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let open = || -> tauri::Result<()> {
+            if let Some(window) = app.get_webview_window("studio") {
+                window.unminimize()?;
+                window.show()?;
+                return window.set_focus();
+            }
+            let windows = &app.config().app.windows;
+            let studio = windows.iter().find(|w| w.label == "studio").expect("the studio of tauri.conf.json");
+            WebviewWindowBuilder::from_config(&app, studio)?.build()?.set_focus()
+        };
+        if let Err(e) = open() {
+            eprintln!("The studio did not open: {e}");
+        }
+    });
+}
+
 fn main() {
     if !desktop::first_instance() {
         return;
@@ -94,10 +116,12 @@ fn main() {
                 .show_menu_on_left_click(true)
                 .on_menu_event(|app, event| {
                     let id: &str = event.id().as_ref();
-                    if id == "quit" {
-                        app.exit(0);
-                    } else {
-                        let _ = app.emit("menu", id.to_string());
+                    match id {
+                        "quit" => app.exit(0),
+                        "studio" => open_studio(app),
+                        _ => {
+                            let _ = app.emit("menu", id.to_string());
+                        }
                     }
                 });
             if let Some(icon) = app.default_window_icon() {

@@ -1,13 +1,35 @@
 {
+  "accessories" : [
+    "none",
+    "collar",
+    "bow",
+    "santa",
+    "cape"
+  ],
   "animals" : [
     {
+      "earStyles" : [
+
+      ],
       "family" : "rat",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "mouse",
       "name" : {
         "en" : "Mouse",
         "vi" : "Chuột",
         "zh" : "小老鼠"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "squeak",
@@ -57,13 +79,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "rat",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "hamster",
       "name" : {
         "en" : "Hamster",
         "vi" : "Hamster",
         "zh" : "仓鼠"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "squeak-82-100",
@@ -113,13 +150,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "rat",
+      "hasFluff" : false,
+      "hasTail" : false,
       "id" : "capybara",
       "name" : {
         "en" : "Capybara",
         "vi" : "Capybara",
         "zh" : "水豚"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "whistle",
@@ -169,13 +221,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "ox",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "buffalo",
       "name" : {
         "en" : "Water Buffalo",
         "vi" : "Trâu Nhà",
         "zh" : "水牛"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "moo-86-92",
@@ -225,13 +292,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "ox",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "cow",
       "name" : {
         "en" : "Cow",
         "vi" : "Bò Nhà",
         "zh" : "黄牛"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "moo",
@@ -281,13 +363,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "ox",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "dairycow",
       "name" : {
         "en" : "Dairy Cow",
         "vi" : "Bò Sữa",
         "zh" : "花奶牛"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "moo-106-100",
@@ -337,13 +434,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "ox",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "holstein",
       "name" : {
         "en" : "Holstein",
         "vi" : "Bò Sữa Hà Lan",
         "zh" : "黑白奶牛"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "moo-106-100",
@@ -393,13 +505,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "ox",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "gaur",
       "name" : {
         "en" : "Gaur",
         "vi" : "Bò Tót",
         "zh" : "印度野牛"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "moo-78-86",
@@ -449,13 +576,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "ox",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "yak",
       "name" : {
         "en" : "Yak",
         "vi" : "Bò Tây Tạng",
         "zh" : "牦牛"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "moo-72-88",
@@ -505,13 +647,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "tiger",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "tiger",
       "name" : {
         "en" : "Tiger",
         "vi" : "Hổ",
         "zh" : "老虎"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "roar-95-97",
@@ -561,13 +718,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "tiger",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "panther",
       "name" : {
         "en" : "Black Panther",
         "vi" : "Báo Đen",
         "zh" : "黑豹"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "roar",
@@ -617,13 +789,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "tiger",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "leopard",
       "name" : {
         "en" : "Leopard",
         "vi" : "Báo Hoa Mai",
         "zh" : "花豹"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "roar-113-105",
@@ -673,13 +860,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "tiger",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "jaguar",
       "name" : {
         "en" : "Jaguar",
         "vi" : "Báo Đốm",
         "zh" : "美洲豹"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "roar",
@@ -729,13 +931,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "tiger",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "cheetah",
       "name" : {
         "en" : "Cheetah",
         "vi" : "Báo Săn",
         "zh" : "猎豹"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "roar-150-115",
@@ -785,13 +1002,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "tiger",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "lion",
       "name" : {
         "en" : "Lion",
         "vi" : "Sư Tử",
         "zh" : "狮子"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "roar-86-93",
@@ -841,13 +1073,32 @@
       }
     },
     {
+      "earStyles" : [
+        "upright",
+        "folded",
+        "curled",
+        "foldLeft",
+        "foldRight",
+        "airplane"
+      ],
       "family" : "cat",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "midnight",
       "name" : {
         "en" : "Midnight",
         "vi" : "Midnight",
         "zh" : "午夜黑猫"
       },
+      "patterns" : [
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "meow",
@@ -897,13 +1148,32 @@
       }
     },
     {
+      "earStyles" : [
+        "upright",
+        "folded",
+        "curled",
+        "foldLeft",
+        "foldRight",
+        "airplane"
+      ],
       "family" : "cat",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "marmalade",
       "name" : {
         "en" : "Marmalade",
         "vi" : "Marmalade",
         "zh" : "橘色虎斑"
       },
+      "patterns" : [
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "meow",
@@ -953,13 +1223,32 @@
       }
     },
     {
+      "earStyles" : [
+        "upright",
+        "folded",
+        "curled",
+        "foldLeft",
+        "foldRight",
+        "airplane"
+      ],
       "family" : "cat",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "siamese",
       "name" : {
         "en" : "Siamese",
         "vi" : "Mèo Xiêm",
         "zh" : "暹罗猫"
       },
+      "patterns" : [
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "meow",
@@ -1009,13 +1298,32 @@
       }
     },
     {
+      "earStyles" : [
+        "upright",
+        "folded",
+        "curled",
+        "foldLeft",
+        "foldRight",
+        "airplane"
+      ],
       "family" : "cat",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "scottish",
       "name" : {
         "en" : "Scottish Fold",
         "vi" : "Mèo Tai Cụp",
         "zh" : "苏格兰折耳猫"
       },
+      "patterns" : [
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "meow",
@@ -1065,13 +1373,32 @@
       }
     },
     {
+      "earStyles" : [
+        "upright",
+        "folded",
+        "curled",
+        "foldLeft",
+        "foldRight",
+        "airplane"
+      ],
       "family" : "cat",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "sphynx",
       "name" : {
         "en" : "Sphynx",
         "vi" : "Mèo Sphynx",
         "zh" : "斯芬克斯猫"
       },
+      "patterns" : [
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "meow",
@@ -1121,13 +1448,26 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "dragon",
+      "hasFluff" : true,
+      "hasTail" : false,
       "id" : "asiandragon",
       "name" : {
         "en" : "Asian Dragon",
         "vi" : "Rồng Châu Á",
         "zh" : "中国龙"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "dragonRoar",
@@ -1177,13 +1517,26 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "dragon",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "eurodragon",
       "name" : {
         "en" : "European Dragon",
         "vi" : "Rồng Châu Âu",
         "zh" : "西方龙"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "dragonRoar-90-94",
@@ -1233,13 +1586,26 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "snake",
+      "hasFluff" : false,
+      "hasTail" : false,
       "id" : "snake",
       "name" : {
         "en" : "Snake",
         "vi" : "Rắn",
         "zh" : "蛇"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "hiss",
@@ -1289,13 +1655,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "horse",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "horse",
       "name" : {
         "en" : "Horse",
         "vi" : "Ngựa",
         "zh" : "马"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "neigh",
@@ -1345,13 +1726,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "horse",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "unicorn",
       "name" : {
         "en" : "Unicorn",
         "vi" : "Kỳ Lân",
         "zh" : "独角兽"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "neigh-113-106",
@@ -1401,13 +1797,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "goat",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "goat",
       "name" : {
         "en" : "Goat",
         "vi" : "Dê",
         "zh" : "山羊"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "bleat",
@@ -1457,13 +1868,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "goat",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "sheep",
       "name" : {
         "en" : "Sheep",
         "vi" : "Cừu",
         "zh" : "绵羊"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "baa",
@@ -1513,13 +1939,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "monkey",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "monkey",
       "name" : {
         "en" : "Monkey",
         "vi" : "Khỉ",
         "zh" : "猴子"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "hoot-125-112",
@@ -1569,13 +2010,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "monkey",
+      "hasFluff" : false,
+      "hasTail" : false,
       "id" : "chimp",
       "name" : {
         "en" : "Chimpanzee",
         "vi" : "Tinh Tinh",
         "zh" : "黑猩猩"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "hoot",
@@ -1625,13 +2081,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "monkey",
+      "hasFluff" : false,
+      "hasTail" : false,
       "id" : "gorilla",
       "name" : {
         "en" : "Gorilla",
         "vi" : "Khỉ Đột",
         "zh" : "大猩猩"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "chest",
@@ -1681,13 +2152,26 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "bird",
+      "hasFluff" : true,
+      "hasTail" : false,
       "id" : "chick",
       "name" : {
         "en" : "Chick",
         "vi" : "Gà Con",
         "zh" : "小鸡"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "cheep",
@@ -1737,13 +2221,26 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "bird",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "rooster",
       "name" : {
         "en" : "Rooster",
         "vi" : "Gà Trống",
         "zh" : "公鸡"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "crow",
@@ -1793,13 +2290,26 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "bird",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "hen",
       "name" : {
         "en" : "Hen",
         "vi" : "Gà Mái",
         "zh" : "母鸡"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "cluck",
@@ -1849,13 +2359,26 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "bird",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "turkey",
       "name" : {
         "en" : "Turkey",
         "vi" : "Gà Tây",
         "zh" : "火鸡"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "gobble",
@@ -1905,13 +2428,26 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "bird",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "peacock",
       "name" : {
         "en" : "Peacock",
         "vi" : "Công",
         "zh" : "孔雀"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "peacock",
@@ -1961,13 +2497,26 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "bird",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "ostrich",
       "name" : {
         "en" : "Ostrich",
         "vi" : "Đà Điểu",
         "zh" : "鸵鸟"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "boom",
@@ -2017,13 +2566,31 @@
       }
     },
     {
+      "earStyles" : [
+        "upright",
+        "floppy",
+        "folded",
+        "foldLeft",
+        "foldRight"
+      ],
       "family" : "dog",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "corgi",
       "name" : {
         "en" : "Corgi",
         "vi" : "Corgi",
         "zh" : "柯基"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "bark-112-105",
@@ -2073,13 +2640,31 @@
       }
     },
     {
+      "earStyles" : [
+        "upright",
+        "floppy",
+        "folded",
+        "foldLeft",
+        "foldRight"
+      ],
       "family" : "dog",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "husky",
       "name" : {
         "en" : "Husky",
         "vi" : "Husky",
         "zh" : "哈士奇"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "howl",
@@ -2129,13 +2714,31 @@
       }
     },
     {
+      "earStyles" : [
+        "upright",
+        "floppy",
+        "folded",
+        "foldLeft",
+        "foldRight"
+      ],
       "family" : "dog",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "poodle",
       "name" : {
         "en" : "Poodle",
         "vi" : "Poodle",
         "zh" : "贵宾犬"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "bark-150-120",
@@ -2185,13 +2788,31 @@
       }
     },
     {
+      "earStyles" : [
+        "upright",
+        "floppy",
+        "folded",
+        "foldLeft",
+        "foldRight"
+      ],
       "family" : "dog",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "dachshund",
       "name" : {
         "en" : "Dachshund",
         "vi" : "Lạp Xưởng",
         "zh" : "腊肠犬"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "bark-125-110",
@@ -2241,13 +2862,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "pig",
+      "hasFluff" : false,
+      "hasTail" : true,
       "id" : "pig",
       "name" : {
         "en" : "Pig",
         "vi" : "Lợn",
         "zh" : "小猪"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "oink",
@@ -2297,13 +2933,28 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "pig",
+      "hasFluff" : true,
+      "hasTail" : true,
       "id" : "boar",
       "name" : {
         "en" : "Wild Boar",
         "vi" : "Lợn Rừng",
         "zh" : "野猪"
       },
+      "patterns" : [
+        "breed",
+        "solid",
+        "tabby",
+        "tuxedo",
+        "patches",
+        "points",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "oink-76-86",
@@ -2353,13 +3004,24 @@
       }
     },
     {
+      "earStyles" : [
+
+      ],
       "family" : "crab",
+      "hasFluff" : false,
+      "hasTail" : false,
       "id" : "crab",
       "name" : {
         "en" : "Crab",
         "vi" : "Cua",
         "zh" : "螃蟹"
       },
+      "patterns" : [
+        "solid",
+        "tabby",
+        "spots",
+        "random"
+      ],
       "sounds" : {
         "fall" : "fall",
         "meow" : "clack",
@@ -2515,6 +3177,25 @@
       }
     }
   ],
+  "moves" : [
+    "idle",
+    "walk",
+    "run",
+    "sit",
+    "loading",
+    "sleep",
+    "wake",
+    "pawLeft",
+    "pawRight",
+    "pawBoth",
+    "drag",
+    "spinFall",
+    "purr360",
+    "stretch",
+    "meow",
+    "roll",
+    "play"
+  ],
   "powers" : [
     {
       "id" : "none",
@@ -2582,15 +3263,375 @@
     }
   ],
   "text" : {
+    "action.default" : {
+      "en" : "Default",
+      "vi" : "Mặc định",
+      "zh" : "恢复默认"
+    },
+    "cursor.gap" : {
+      "en" : "Pointer gap",
+      "vi" : "Khoảng cách với trỏ chuột",
+      "zh" : "光标间距"
+    },
+    "cursor.naps" : {
+      "en" : "Nap when I'm away",
+      "vi" : "Ngủ gật khi không dùng chuột",
+      "zh" : "离开时打盹睡觉"
+    },
+    "cursor.opacity" : {
+      "en" : "Opacity",
+      "vi" : "Độ trong suốt",
+      "zh" : "不透明度"
+    },
+    "cursor.size" : {
+      "en" : "Size",
+      "vi" : "Kích thước",
+      "zh" : "大小"
+    },
+    "cursor.sounds" : {
+      "en" : "Sound effects",
+      "vi" : "Hiệu ứng âm thanh",
+      "zh" : "音效"
+    },
+    "cursor.speed" : {
+      "en" : "Max follow speed",
+      "vi" : "Tốc độ đuổi theo tối đa",
+      "zh" : "最大跟随速度"
+    },
+    "cursor.speedHelp" : {
+      "en" : "Slide left to let your companion chase the pointer. Slide right for instant tracking.",
+      "vi" : "Kéo sang trái để bạn nhỏ chạy lon ton đuổi theo chuột. Kéo hết sang phải để bám tức thì.",
+      "zh" : "向左调慢，猫咪会跑着追赶光标；最右端为即时跟随。"
+    },
+    "cursor.volume" : {
+      "en" : "Volume",
+      "vi" : "Âm lượng",
+      "zh" : "音量"
+    },
+    "delete.ask" : {
+      "en" : "Delete “{name}”?",
+      "vi" : "Xóa “{name}”?",
+      "zh" : "要删除“{name}”吗？"
+    },
+    "delete.title" : {
+      "en" : "Delete style",
+      "vi" : "Xóa mẫu này",
+      "zh" : "删除样式"
+    },
+    "delete.warning" : {
+      "en" : "You can't get it back.",
+      "vi" : "Thao tác này không thể hoàn tác.",
+      "zh" : "删除后无法恢复。"
+    },
+    "ears.airplane" : {
+      "en" : "Airplane",
+      "vi" : "Tai ngang",
+      "zh" : "飞机耳"
+    },
+    "ears.curled" : {
+      "en" : "Curled back",
+      "vi" : "Tai cong vểnh",
+      "zh" : "卷耳"
+    },
+    "ears.floppy" : {
+      "en" : "Floppy",
+      "vi" : "Tai rủ dài",
+      "zh" : "垂耳"
+    },
+    "ears.folded" : {
+      "en" : "Folded",
+      "vi" : "Tai cụp",
+      "zh" : "折耳"
+    },
+    "ears.foldLeft" : {
+      "en" : "Left one folded",
+      "vi" : "Cụp bên trái",
+      "zh" : "左耳折"
+    },
+    "ears.foldRight" : {
+      "en" : "Right one folded",
+      "vi" : "Cụp bên phải",
+      "zh" : "右耳折"
+    },
+    "ears.upright" : {
+      "en" : "Upright",
+      "vi" : "Tai dựng",
+      "zh" : "立耳"
+    },
+    "edit.anyColour" : {
+      "en" : "Pick any colour",
+      "vi" : "Chọn màu bất kỳ",
+      "zh" : "选择任意颜色"
+    },
+    "edit.body" : {
+      "en" : "Body",
+      "vi" : "Độ mũm mĩm",
+      "zh" : "身材圆润度"
+    },
+    "edit.copyName" : {
+      "en" : "My {name}",
+      "vi" : "{name} của tôi",
+      "zh" : "我的{name}"
+    },
+    "edit.copyNote" : {
+      "en" : "Change anything to start your own custom copy.",
+      "vi" : "Chỉnh bất kỳ mục nào để tự động tạo bản sao riêng của bạn.",
+      "zh" : "修改任意选项即可自动创建专属副本。"
+    },
+    "edit.crabClaws" : {
+      "en" : "Claw size",
+      "vi" : "Độ to càng",
+      "zh" : "蟹钳大小"
+    },
+    "edit.crabEyes" : {
+      "en" : "Eye size",
+      "vi" : "Độ to mắt",
+      "zh" : "眼睛大小"
+    },
+    "edit.crabStalks" : {
+      "en" : "Eye stalks",
+      "vi" : "Độ dài cuống mắt",
+      "zh" : "眼柄长度"
+    },
+    "edit.ears" : {
+      "en" : "Ears",
+      "vi" : "Kích thước tai",
+      "zh" : "耳朵大小"
+    },
+    "edit.ears.asiandragon" : {
+      "en" : "Horns",
+      "vi" : "Sừng",
+      "zh" : "龙角"
+    },
+    "edit.ears.bird" : {
+      "en" : "Comb and wings",
+      "vi" : "Mào và cánh",
+      "zh" : "冠和翅膀"
+    },
+    "edit.earStyle" : {
+      "en" : "Ear style",
+      "vi" : "Kiểu tai",
+      "zh" : "耳朵样式"
+    },
+    "edit.edgeColour" : {
+      "en" : "Edge colour",
+      "vi" : "Màu viền",
+      "zh" : "描边颜色"
+    },
+    "edit.edgeWidth" : {
+      "en" : "Edge width",
+      "vi" : "Độ dày viền sticker",
+      "zh" : "贴纸描边宽度"
+    },
+    "edit.eyeLeft" : {
+      "en" : "Left eye colour",
+      "vi" : "Màu mắt trái",
+      "zh" : "左眼颜色"
+    },
+    "edit.eyeRight" : {
+      "en" : "Right eye colour",
+      "vi" : "Màu mắt phải",
+      "zh" : "右眼颜色"
+    },
+    "edit.eyes" : {
+      "en" : "Eyes",
+      "vi" : "Màu mắt",
+      "zh" : "眼睛颜色"
+    },
+    "edit.eyeSize" : {
+      "en" : "Eye size",
+      "vi" : "Độ to mắt",
+      "zh" : "眼睛大小"
+    },
+    "edit.fluff" : {
+      "en" : "Tail fluff",
+      "vi" : "Độ bông đuôi",
+      "zh" : "尾巴蓬松度"
+    },
+    "edit.fluff.asiandragon" : {
+      "en" : "Mane",
+      "vi" : "Bờm",
+      "zh" : "鬃毛"
+    },
+    "edit.fluff.bird" : {
+      "en" : "Fluff",
+      "vi" : "Độ bông",
+      "zh" : "蓬松度"
+    },
+    "edit.fluff.boar" : {
+      "en" : "Bristles",
+      "vi" : "Lông bờm",
+      "zh" : "鬃毛"
+    },
+    "edit.fluff.horse" : {
+      "en" : "Mane and tail",
+      "vi" : "Bờm và đuôi",
+      "zh" : "鬃毛和尾巴"
+    },
+    "edit.fluff.lion" : {
+      "en" : "Mane",
+      "vi" : "Bờm",
+      "zh" : "鬃毛"
+    },
+    "edit.fluff.sheep" : {
+      "en" : "Wool",
+      "vi" : "Độ bông của lông",
+      "zh" : "羊毛"
+    },
+    "edit.fluff.yak" : {
+      "en" : "Long hair",
+      "vi" : "Lông dài",
+      "zh" : "长毛"
+    },
+    "edit.head" : {
+      "en" : "Head",
+      "vi" : "Kích thước đầu",
+      "zh" : "头部大小"
+    },
+    "edit.hearts" : {
+      "en" : "Hearts and stars",
+      "vi" : "Màu tim & sao",
+      "zh" : "爱心与星星颜色"
+    },
+    "edit.insideEars" : {
+      "en" : "Inside of ears",
+      "vi" : "Màu bên trong tai",
+      "zh" : "耳内颜色"
+    },
+    "edit.insideEars.asiandragon" : {
+      "en" : "Belly",
+      "vi" : "Màu bụng",
+      "zh" : "腹部"
+    },
+    "edit.insideEars.bird" : {
+      "en" : "Comb and bare skin",
+      "vi" : "Mào và da trần",
+      "zh" : "冠和裸露皮肤"
+    },
+    "edit.insideEars.eurodragon" : {
+      "en" : "Wing skin",
+      "vi" : "Màng cánh",
+      "zh" : "翼膜"
+    },
+    "edit.insideEars.snake" : {
+      "en" : "Belly",
+      "vi" : "Màu bụng",
+      "zh" : "腹部"
+    },
+    "edit.itsColour" : {
+      "en" : "Accessory colour",
+      "vi" : "Màu phụ kiện",
+      "zh" : "配饰颜色"
+    },
+    "edit.mainColour" : {
+      "en" : "Main colour",
+      "vi" : "Màu lông chính",
+      "zh" : "主色"
+    },
+    "edit.name" : {
+      "en" : "Name",
+      "vi" : "Tên",
+      "zh" : "名称"
+    },
+    "edit.nose" : {
+      "en" : "Cute nose",
+      "vi" : "Hiện mũi xinh",
+      "zh" : "显示小鼻子"
+    },
+    "edit.pattern" : {
+      "en" : "Pattern",
+      "vi" : "Họa tiết lông",
+      "zh" : "花纹"
+    },
     "edit.power" : {
       "en" : "Trail power",
       "vi" : "Hiệu ứng dưới chân",
       "zh" : "拖尾特效"
     },
+    "edit.powerColour" : {
+      "en" : "Power colour",
+      "vi" : "Màu hiệu ứng",
+      "zh" : "特效颜色"
+    },
     "edit.powerDensity" : {
       "en" : "Sparse or dense",
       "vi" : "Thưa hay dày",
       "zh" : "疏密程度"
+    },
+    "edit.powerLength" : {
+      "en" : "How long it stays",
+      "vi" : "Lưu lại bao lâu",
+      "zh" : "停留时间"
+    },
+    "edit.powerNatural" : {
+      "en" : "Natural",
+      "vi" : "Màu tự nhiên",
+      "zh" : "自然色"
+    },
+    "edit.powerOpacity" : {
+      "en" : "Trail opacity",
+      "vi" : "Độ đậm (Opacity)",
+      "zh" : "拖尾不透明度"
+    },
+    "edit.powerScale" : {
+      "en" : "Effect size",
+      "vi" : "Độ lớn hiệu ứng",
+      "zh" : "特效大小"
+    },
+    "edit.pupils" : {
+      "en" : "Pupils",
+      "vi" : "Màu đồng tử",
+      "zh" : "瞳孔颜色"
+    },
+    "edit.pupilSize" : {
+      "en" : "Pupil size",
+      "vi" : "Độ to đồng tử",
+      "zh" : "瞳孔大小"
+    },
+    "edit.says" : {
+      "en" : "Says",
+      "vi" : "Tiếng kêu",
+      "zh" : "气泡文字"
+    },
+    "edit.secondColour" : {
+      "en" : "Second colour",
+      "vi" : "Màu phụ \/ Họa tiết",
+      "zh" : "副色"
+    },
+    "edit.tail" : {
+      "en" : "Tail",
+      "vi" : "Độ dài đuôi",
+      "zh" : "尾巴长度"
+    },
+    "edit.wearing" : {
+      "en" : "Wearing",
+      "vi" : "Đang đeo",
+      "zh" : "穿戴配饰"
+    },
+    "gallery.copy" : {
+      "en" : "Copy this style",
+      "vi" : "Nhân bản mẫu này",
+      "zh" : "复制此样式"
+    },
+    "gallery.delete" : {
+      "en" : "Delete",
+      "vi" : "Xóa",
+      "zh" : "删除"
+    },
+    "gallery.surprise" : {
+      "en" : "Surprise me",
+      "vi" : "Ngẫu nhiên",
+      "zh" : "随机生成"
+    },
+    "gallery.title" : {
+      "en" : "Styles",
+      "vi" : "Bộ sưu tập",
+      "zh" : "猫咪样式"
+    },
+    "menu.customize" : {
+      "en" : "Customize...",
+      "vi" : "Tùy chỉnh...",
+      "zh" : "自定义..."
     },
     "menu.quit" : {
       "en" : "Quit Cat Cursor",
@@ -2601,6 +3642,1159 @@
       "en" : "Sound Effects",
       "vi" : "Hiệu ứng âm thanh",
       "zh" : "音效"
+    },
+    "move.drag" : {
+      "en" : "Drag",
+      "vi" : "Kéo giữ",
+      "zh" : "拖拽"
+    },
+    "move.drag.bird" : {
+      "en" : "Flutter along",
+      "vi" : "Vỗ cánh theo",
+      "zh" : "扑翅跟随"
+    },
+    "move.drag.crab" : {
+      "en" : "Hang on",
+      "vi" : "Kẹp giữ",
+      "zh" : "夹住"
+    },
+    "move.drag.dog" : {
+      "en" : "Carry",
+      "vi" : "Tha đồ",
+      "zh" : "叼着走"
+    },
+    "move.drag.dragon" : {
+      "en" : "Fly off with it",
+      "vi" : "Tha bay",
+      "zh" : "叼着飞"
+    },
+    "move.drag.goat" : {
+      "en" : "Carry",
+      "vi" : "Tha đi",
+      "zh" : "叼着走"
+    },
+    "move.drag.horse" : {
+      "en" : "Carry",
+      "vi" : "Tha đi",
+      "zh" : "叼着走"
+    },
+    "move.drag.monkey" : {
+      "en" : "Hang by a hand",
+      "vi" : "Đu một tay",
+      "zh" : "单手吊着"
+    },
+    "move.drag.ox" : {
+      "en" : "Carry",
+      "vi" : "Tha đi",
+      "zh" : "叼着走"
+    },
+    "move.drag.pig" : {
+      "en" : "Carry",
+      "vi" : "Tha đi",
+      "zh" : "叼着走"
+    },
+    "move.drag.rat" : {
+      "en" : "Carry",
+      "vi" : "Tha đi",
+      "zh" : "叼着走"
+    },
+    "move.drag.snake" : {
+      "en" : "Bite and trail",
+      "vi" : "Ngậm kéo theo",
+      "zh" : "咬住拖行"
+    },
+    "move.drag.tiger" : {
+      "en" : "Carry",
+      "vi" : "Tha đi",
+      "zh" : "叼着走"
+    },
+    "move.idle" : {
+      "en" : "Idle",
+      "vi" : "Đứng nghỉ",
+      "zh" : "待机"
+    },
+    "move.loading" : {
+      "en" : "Loading",
+      "vi" : "Đang chờ",
+      "zh" : "等待"
+    },
+    "move.meow" : {
+      "en" : "Talk",
+      "vi" : "Kêu meo",
+      "zh" : "喵叫"
+    },
+    "move.meow.bird" : {
+      "en" : "Cluck",
+      "vi" : "Cục tác",
+      "zh" : "咯咯叫"
+    },
+    "move.meow.chick" : {
+      "en" : "Cheep",
+      "vi" : "Kêu chíp",
+      "zh" : "叽叽叫"
+    },
+    "move.meow.crab" : {
+      "en" : "Threaten",
+      "vi" : "Giơ càng dọa",
+      "zh" : "举钳示威"
+    },
+    "move.meow.dog" : {
+      "en" : "Bark",
+      "vi" : "Sủa",
+      "zh" : "汪汪叫"
+    },
+    "move.meow.dragon" : {
+      "en" : "Breathe fire",
+      "vi" : "Phun lửa",
+      "zh" : "喷火"
+    },
+    "move.meow.goat" : {
+      "en" : "Bleat",
+      "vi" : "Kêu be be",
+      "zh" : "咩咩叫"
+    },
+    "move.meow.gorilla" : {
+      "en" : "Beat its chest",
+      "vi" : "Đấm ngực",
+      "zh" : "捶胸"
+    },
+    "move.meow.horse" : {
+      "en" : "Neigh",
+      "vi" : "Hí vang",
+      "zh" : "嘶鸣"
+    },
+    "move.meow.monkey" : {
+      "en" : "Hoot",
+      "vi" : "Hú",
+      "zh" : "叫唤"
+    },
+    "move.meow.ostrich" : {
+      "en" : "Boom",
+      "vi" : "Kêu ùm",
+      "zh" : "低鸣"
+    },
+    "move.meow.ox" : {
+      "en" : "Moo",
+      "vi" : "Rống",
+      "zh" : "哞哞叫"
+    },
+    "move.meow.peacock" : {
+      "en" : "Call",
+      "vi" : "Tố hộ",
+      "zh" : "鸣叫"
+    },
+    "move.meow.pig" : {
+      "en" : "Oink",
+      "vi" : "Kêu ụt ịt",
+      "zh" : "哼哼叫"
+    },
+    "move.meow.rat" : {
+      "en" : "Squeak",
+      "vi" : "Kêu chít",
+      "zh" : "吱吱叫"
+    },
+    "move.meow.rooster" : {
+      "en" : "Crow",
+      "vi" : "Gáy",
+      "zh" : "打鸣"
+    },
+    "move.meow.snake" : {
+      "en" : "Hiss",
+      "vi" : "Khè",
+      "zh" : "嘶嘶"
+    },
+    "move.meow.tiger" : {
+      "en" : "Roar",
+      "vi" : "Gầm",
+      "zh" : "咆哮"
+    },
+    "move.meow.turkey" : {
+      "en" : "Gobble",
+      "vi" : "Kêu gù gù",
+      "zh" : "咕噜叫"
+    },
+    "move.pawBoth" : {
+      "en" : "Both paws",
+      "vi" : "Hai tay",
+      "zh" : "双爪"
+    },
+    "move.pawBoth.bird" : {
+      "en" : "Flap up",
+      "vi" : "Vỗ cánh nhảy",
+      "zh" : "扑腾"
+    },
+    "move.pawBoth.boar" : {
+      "en" : "Charge",
+      "vi" : "Lao húc",
+      "zh" : "冲撞"
+    },
+    "move.pawBoth.crab" : {
+      "en" : "Both claws",
+      "vi" : "Hai càng",
+      "zh" : "双钳"
+    },
+    "move.pawBoth.dog" : {
+      "en" : "Pounce",
+      "vi" : "Vồ mồi",
+      "zh" : "扑"
+    },
+    "move.pawBoth.dragon" : {
+      "en" : "Lunge",
+      "vi" : "Lao tới",
+      "zh" : "猛扑"
+    },
+    "move.pawBoth.goat" : {
+      "en" : "Rear and butt",
+      "vi" : "Chồm húc",
+      "zh" : "立起猛顶"
+    },
+    "move.pawBoth.horse" : {
+      "en" : "Rear up",
+      "vi" : "Chồm vó",
+      "zh" : "扬蹄"
+    },
+    "move.pawBoth.monkey" : {
+      "en" : "Clap",
+      "vi" : "Vỗ tay",
+      "zh" : "拍手"
+    },
+    "move.pawBoth.ox" : {
+      "en" : "Butt",
+      "vi" : "Húc mạnh",
+      "zh" : "猛撞"
+    },
+    "move.pawBoth.pig" : {
+      "en" : "Hop",
+      "vi" : "Nhảy",
+      "zh" : "蹦"
+    },
+    "move.pawBoth.rat" : {
+      "en" : "Hop",
+      "vi" : "Nhảy",
+      "zh" : "蹦"
+    },
+    "move.pawBoth.snake" : {
+      "en" : "Lunge",
+      "vi" : "Phóng tới",
+      "zh" : "猛扑"
+    },
+    "move.pawBoth.tiger" : {
+      "en" : "Pounce",
+      "vi" : "Vồ mồi",
+      "zh" : "扑"
+    },
+    "move.pawLeft" : {
+      "en" : "Left paw",
+      "vi" : "Tay trái",
+      "zh" : "左爪"
+    },
+    "move.pawLeft.bird" : {
+      "en" : "Peck left",
+      "vi" : "Mổ trái",
+      "zh" : "左啄"
+    },
+    "move.pawLeft.crab" : {
+      "en" : "Left claw",
+      "vi" : "Càng trái",
+      "zh" : "左钳"
+    },
+    "move.pawLeft.dog" : {
+      "en" : "Give left paw",
+      "vi" : "Bắt tay trái",
+      "zh" : "握左爪"
+    },
+    "move.pawLeft.dragon" : {
+      "en" : "Strike left",
+      "vi" : "Đánh trái",
+      "zh" : "左击"
+    },
+    "move.pawLeft.goat" : {
+      "en" : "Butt left",
+      "vi" : "Húc trái",
+      "zh" : "左顶"
+    },
+    "move.pawLeft.horse" : {
+      "en" : "Stamp left",
+      "vi" : "Giậm trái",
+      "zh" : "踏左蹄"
+    },
+    "move.pawLeft.monkey" : {
+      "en" : "Slap left",
+      "vi" : "Vỗ trái",
+      "zh" : "左掌"
+    },
+    "move.pawLeft.ox" : {
+      "en" : "Horn left",
+      "vi" : "Húc trái",
+      "zh" : "左角顶"
+    },
+    "move.pawLeft.pig" : {
+      "en" : "Nudge left",
+      "vi" : "Hẩy trái",
+      "zh" : "左拱"
+    },
+    "move.pawLeft.rat" : {
+      "en" : "Dab left",
+      "vi" : "Khều trái",
+      "zh" : "左前爪"
+    },
+    "move.pawLeft.snake" : {
+      "en" : "Strike left",
+      "vi" : "Mổ trái",
+      "zh" : "左击"
+    },
+    "move.pawLeft.tiger" : {
+      "en" : "Left claw",
+      "vi" : "Vuốt trái",
+      "zh" : "左爪"
+    },
+    "move.pawRight" : {
+      "en" : "Right paw",
+      "vi" : "Tay phải",
+      "zh" : "右爪"
+    },
+    "move.pawRight.bird" : {
+      "en" : "Peck right",
+      "vi" : "Mổ phải",
+      "zh" : "右啄"
+    },
+    "move.pawRight.crab" : {
+      "en" : "Right claw",
+      "vi" : "Càng phải",
+      "zh" : "右钳"
+    },
+    "move.pawRight.dog" : {
+      "en" : "Give right paw",
+      "vi" : "Bắt tay phải",
+      "zh" : "握右爪"
+    },
+    "move.pawRight.dragon" : {
+      "en" : "Strike right",
+      "vi" : "Đánh phải",
+      "zh" : "右击"
+    },
+    "move.pawRight.goat" : {
+      "en" : "Butt right",
+      "vi" : "Húc phải",
+      "zh" : "右顶"
+    },
+    "move.pawRight.horse" : {
+      "en" : "Stamp right",
+      "vi" : "Giậm phải",
+      "zh" : "踏右蹄"
+    },
+    "move.pawRight.monkey" : {
+      "en" : "Slap right",
+      "vi" : "Vỗ phải",
+      "zh" : "右掌"
+    },
+    "move.pawRight.ox" : {
+      "en" : "Horn right",
+      "vi" : "Húc phải",
+      "zh" : "右角顶"
+    },
+    "move.pawRight.pig" : {
+      "en" : "Nudge right",
+      "vi" : "Hẩy phải",
+      "zh" : "右拱"
+    },
+    "move.pawRight.rat" : {
+      "en" : "Dab right",
+      "vi" : "Khều phải",
+      "zh" : "右前爪"
+    },
+    "move.pawRight.snake" : {
+      "en" : "Strike right",
+      "vi" : "Mổ phải",
+      "zh" : "右击"
+    },
+    "move.pawRight.tiger" : {
+      "en" : "Right claw",
+      "vi" : "Vuốt phải",
+      "zh" : "右爪"
+    },
+    "move.play" : {
+      "en" : "Play",
+      "vi" : "Chơi đồ chơi",
+      "zh" : "玩耍"
+    },
+    "move.purr360" : {
+      "en" : "Purr and turn",
+      "vi" : "Gừ gừ xoay",
+      "zh" : "呼噜转圈"
+    },
+    "move.purr360.bird" : {
+      "en" : "Dance",
+      "vi" : "Múa cánh",
+      "zh" : "跳舞"
+    },
+    "move.purr360.capybara" : {
+      "en" : "Hot spring",
+      "vi" : "Tắm suối nóng",
+      "zh" : "泡温泉"
+    },
+    "move.purr360.crab" : {
+      "en" : "Claw dance",
+      "vi" : "Múa càng",
+      "zh" : "挥钳舞"
+    },
+    "move.purr360.dog" : {
+      "en" : "Belly rub",
+      "vi" : "Ngửa bụng",
+      "zh" : "翻肚皮"
+    },
+    "move.purr360.dragon" : {
+      "en" : "Fly a loop",
+      "vi" : "Bay lượn vòng",
+      "zh" : "盘旋"
+    },
+    "move.purr360.goat" : {
+      "en" : "Spring for joy",
+      "vi" : "Nhảy tung tăng",
+      "zh" : "欢蹦"
+    },
+    "move.purr360.horse" : {
+      "en" : "Prance",
+      "vi" : "Nhảy điệu",
+      "zh" : "舞步"
+    },
+    "move.purr360.monkey" : {
+      "en" : "Laugh on its back",
+      "vi" : "Lăn ra cười",
+      "zh" : "笑翻"
+    },
+    "move.purr360.ox" : {
+      "en" : "Nod for joy",
+      "vi" : "Lắc đầu vui",
+      "zh" : "开心点头"
+    },
+    "move.purr360.peacock" : {
+      "en" : "Open the wheel",
+      "vi" : "Xòe đuôi",
+      "zh" : "开屏"
+    },
+    "move.purr360.pig" : {
+      "en" : "Wallow in mud",
+      "vi" : "Đằm bùn",
+      "zh" : "打泥滚"
+    },
+    "move.purr360.rat" : {
+      "en" : "Wash its face",
+      "vi" : "Rửa mặt",
+      "zh" : "洗脸"
+    },
+    "move.purr360.snake" : {
+      "en" : "Sway to the flute",
+      "vi" : "Múa theo sáo",
+      "zh" : "随笛起舞"
+    },
+    "move.purr360.tiger" : {
+      "en" : "On its back",
+      "vi" : "Lăn ngửa",
+      "zh" : "翻肚皮"
+    },
+    "move.purr360.turkey" : {
+      "en" : "Fan its tail",
+      "vi" : "Xòe đuôi",
+      "zh" : "开屏"
+    },
+    "move.roll" : {
+      "en" : "Roll",
+      "vi" : "Lăn tròn",
+      "zh" : "翻滚"
+    },
+    "move.roll.asiandragon" : {
+      "en" : "Chase its tail",
+      "vi" : "Cuộn vòng",
+      "zh" : "追尾盘旋"
+    },
+    "move.roll.bird" : {
+      "en" : "Scratch and peck",
+      "vi" : "Bới đất",
+      "zh" : "刨食"
+    },
+    "move.roll.capybara" : {
+      "en" : "Splash about",
+      "vi" : "Ngâm nước",
+      "zh" : "玩水"
+    },
+    "move.roll.crab" : {
+      "en" : "Side to side",
+      "vi" : "Lắc ngang",
+      "zh" : "左右横移"
+    },
+    "move.roll.dog" : {
+      "en" : "Dig",
+      "vi" : "Đào đất",
+      "zh" : "刨坑"
+    },
+    "move.roll.dragon" : {
+      "en" : "Hover",
+      "vi" : "Lượn tại chỗ",
+      "zh" : "悬停"
+    },
+    "move.roll.goat" : {
+      "en" : "Spring",
+      "vi" : "Nhảy tưng",
+      "zh" : "弹跳"
+    },
+    "move.roll.hamster" : {
+      "en" : "Run in the wheel",
+      "vi" : "Chạy vòng quay",
+      "zh" : "跑轮"
+    },
+    "move.roll.horse" : {
+      "en" : "Paw the ground",
+      "vi" : "Cào đất",
+      "zh" : "刨地"
+    },
+    "move.roll.monkey" : {
+      "en" : "Somersault",
+      "vi" : "Lộn nhào",
+      "zh" : "翻跟头"
+    },
+    "move.roll.ox" : {
+      "en" : "Paw the ground",
+      "vi" : "Cào đất",
+      "zh" : "刨地"
+    },
+    "move.roll.pig" : {
+      "en" : "Root about",
+      "vi" : "Ủi đất",
+      "zh" : "拱土"
+    },
+    "move.roll.rat" : {
+      "en" : "Dig",
+      "vi" : "Đào bới",
+      "zh" : "刨土"
+    },
+    "move.roll.snake" : {
+      "en" : "Sidewind",
+      "vi" : "Trườn ngang",
+      "zh" : "侧行"
+    },
+    "move.roll.tiger" : {
+      "en" : "Sharpen claws",
+      "vi" : "Mài vuốt",
+      "zh" : "磨爪子"
+    },
+    "move.run" : {
+      "en" : "Run",
+      "vi" : "Chạy nhanh",
+      "zh" : "奔跑"
+    },
+    "move.run.crab" : {
+      "en" : "Scuttle",
+      "vi" : "Chạy ngang",
+      "zh" : "横着跑"
+    },
+    "move.run.dragon" : {
+      "en" : "Fly",
+      "vi" : "Bay",
+      "zh" : "飞"
+    },
+    "move.run.horse" : {
+      "en" : "Gallop",
+      "vi" : "Phi nước đại",
+      "zh" : "飞奔"
+    },
+    "move.run.snake" : {
+      "en" : "Slither fast",
+      "vi" : "Trườn nhanh",
+      "zh" : "快速滑行"
+    },
+    "move.sit" : {
+      "en" : "Sit",
+      "vi" : "Ngồi",
+      "zh" : "坐下"
+    },
+    "move.sit.asiandragon" : {
+      "en" : "Rest on a cloud",
+      "vi" : "Nằm trên mây",
+      "zh" : "卧云"
+    },
+    "move.sit.capybara" : {
+      "en" : "Balance a yuzu",
+      "vi" : "Đội quả quýt",
+      "zh" : "头顶柚子"
+    },
+    "move.sit.crab" : {
+      "en" : "Squat",
+      "vi" : "Thu mình",
+      "zh" : "蹲下"
+    },
+    "move.sit.hen" : {
+      "en" : "Brood",
+      "vi" : "Ấp trứng",
+      "zh" : "趴窝"
+    },
+    "move.sit.monkey" : {
+      "en" : "Eat a banana",
+      "vi" : "Ăn chuối",
+      "zh" : "吃香蕉"
+    },
+    "move.sit.ox" : {
+      "en" : "Chew the cud",
+      "vi" : "Nằm nhai lại",
+      "zh" : "反刍"
+    },
+    "move.sit.rat" : {
+      "en" : "Nibble",
+      "vi" : "Ngồi gặm",
+      "zh" : "啃食"
+    },
+    "move.sit.snake" : {
+      "en" : "Coil up",
+      "vi" : "Cuộn mình",
+      "zh" : "盘起"
+    },
+    "move.sleep" : {
+      "en" : "Sleep",
+      "vi" : "Ngủ",
+      "zh" : "睡觉"
+    },
+    "move.sleep.crab" : {
+      "en" : "Bury itself",
+      "vi" : "Vùi cát ngủ",
+      "zh" : "埋沙睡觉"
+    },
+    "move.sleep.horse" : {
+      "en" : "Sleep standing up",
+      "vi" : "Ngủ đứng",
+      "zh" : "站着睡"
+    },
+    "move.spinFall" : {
+      "en" : "Spin and fall",
+      "vi" : "Xoay & ngã",
+      "zh" : "转晕摔倒"
+    },
+    "move.spinFall.asiandragon" : {
+      "en" : "Tie itself in a knot",
+      "vi" : "Tự thắt nút",
+      "zh" : "打成结"
+    },
+    "move.spinFall.bird" : {
+      "en" : "Panic",
+      "vi" : "Chạy cuống cuồng",
+      "zh" : "惊慌乱跑"
+    },
+    "move.spinFall.crab" : {
+      "en" : "On its back",
+      "vi" : "Lật ngửa",
+      "zh" : "四脚朝天"
+    },
+    "move.spinFall.dog" : {
+      "en" : "Chase its tail",
+      "vi" : "Đuổi đuôi",
+      "zh" : "追尾巴"
+    },
+    "move.spinFall.dragon" : {
+      "en" : "Tumble out of the air",
+      "vi" : "Nhào lộn",
+      "zh" : "空中翻滚"
+    },
+    "move.spinFall.goat" : {
+      "en" : "Faint",
+      "vi" : "Ngất cứng đơ",
+      "zh" : "吓晕"
+    },
+    "move.spinFall.hamster" : {
+      "en" : "Tumble",
+      "vi" : "Lộn nhào",
+      "zh" : "翻跟头"
+    },
+    "move.spinFall.horse" : {
+      "en" : "Buck",
+      "vi" : "Nhảy cẫng",
+      "zh" : "尥蹶子"
+    },
+    "move.spinFall.monkey" : {
+      "en" : "Tumble",
+      "vi" : "Lộn choáng",
+      "zh" : "翻晕"
+    },
+    "move.spinFall.ox" : {
+      "en" : "Buck",
+      "vi" : "Nhảy cẫng",
+      "zh" : "尥蹶子"
+    },
+    "move.spinFall.pig" : {
+      "en" : "Chase its tail",
+      "vi" : "Đuổi đuôi",
+      "zh" : "追尾巴"
+    },
+    "move.spinFall.rat" : {
+      "en" : "Run in circles",
+      "vi" : "Chạy vòng vòng",
+      "zh" : "转圈跑"
+    },
+    "move.spinFall.sheep" : {
+      "en" : "Run in circles",
+      "vi" : "Chạy vòng vòng",
+      "zh" : "转圈跑"
+    },
+    "move.spinFall.snake" : {
+      "en" : "Tie itself in a knot",
+      "vi" : "Tự thắt nút",
+      "zh" : "打成结"
+    },
+    "move.spinFall.tiger" : {
+      "en" : "Chase its tail",
+      "vi" : "Đuổi đuôi",
+      "zh" : "追尾巴"
+    },
+    "move.stretch" : {
+      "en" : "Stretch",
+      "vi" : "Vươn mình",
+      "zh" : "伸懒腰"
+    },
+    "move.stretch.bird" : {
+      "en" : "Hold on",
+      "vi" : "Ngậm giữ",
+      "zh" : "叼住"
+    },
+    "move.stretch.crab" : {
+      "en" : "Grip",
+      "vi" : "Đu càng",
+      "zh" : "吊着"
+    },
+    "move.stretch.dog" : {
+      "en" : "Tug",
+      "vi" : "Kéo co",
+      "zh" : "拔河"
+    },
+    "move.stretch.dragon" : {
+      "en" : "Hold on",
+      "vi" : "Ngậm giữ",
+      "zh" : "咬住"
+    },
+    "move.stretch.goat" : {
+      "en" : "Hold on",
+      "vi" : "Ngậm giữ",
+      "zh" : "咬住"
+    },
+    "move.stretch.horse" : {
+      "en" : "Hold on",
+      "vi" : "Ngậm giữ",
+      "zh" : "咬住"
+    },
+    "move.stretch.monkey" : {
+      "en" : "Dangle",
+      "vi" : "Treo lủng lẳng",
+      "zh" : "吊着"
+    },
+    "move.stretch.ox" : {
+      "en" : "Hold on",
+      "vi" : "Ngậm giữ",
+      "zh" : "咬住"
+    },
+    "move.stretch.pig" : {
+      "en" : "Hold on",
+      "vi" : "Ngậm giữ",
+      "zh" : "咬住"
+    },
+    "move.stretch.rat" : {
+      "en" : "Hold on",
+      "vi" : "Ngậm giữ",
+      "zh" : "咬住"
+    },
+    "move.stretch.snake" : {
+      "en" : "Hold on",
+      "vi" : "Ngậm giữ",
+      "zh" : "咬住"
+    },
+    "move.stretch.tiger" : {
+      "en" : "Hold on",
+      "vi" : "Ngậm giữ",
+      "zh" : "咬住"
+    },
+    "move.wake" : {
+      "en" : "Wake up",
+      "vi" : "Thức dậy",
+      "zh" : "睡醒"
+    },
+    "move.wake.crab" : {
+      "en" : "Dig itself out",
+      "vi" : "Chui lên",
+      "zh" : "钻出来"
+    },
+    "move.walk" : {
+      "en" : "Walk",
+      "vi" : "Đi bộ",
+      "zh" : "散步"
+    },
+    "move.walk.crab" : {
+      "en" : "Sidestep",
+      "vi" : "Bò ngang",
+      "zh" : "横着走"
+    },
+    "move.walk.horse" : {
+      "en" : "Trot",
+      "vi" : "Đi nước kiệu",
+      "zh" : "小跑"
+    },
+    "move.walk.snake" : {
+      "en" : "Slither",
+      "vi" : "Trườn",
+      "zh" : "滑行"
+    },
+    "pattern.breed" : {
+      "en" : "Breed colours",
+      "vi" : "Màu đặc trưng",
+      "zh" : "品种花色"
+    },
+    "pattern.forget" : {
+      "en" : "Delete this pattern",
+      "vi" : "Xóa họa tiết này",
+      "zh" : "删除此花纹"
+    },
+    "pattern.isSaved" : {
+      "en" : "Saved",
+      "vi" : "Đã lưu",
+      "zh" : "已保存"
+    },
+    "pattern.patches" : {
+      "en" : "Patches",
+      "vi" : "Tam thể",
+      "zh" : "三花斑块"
+    },
+    "pattern.points" : {
+      "en" : "Dark points",
+      "vi" : "Xiêm",
+      "zh" : "暹罗重点色"
+    },
+    "pattern.random" : {
+      "en" : "Random",
+      "vi" : "Ngẫu nhiên",
+      "zh" : "随机"
+    },
+    "pattern.randomHelp" : {
+      "en" : "Press again for new spots and patches",
+      "vi" : "Nhấn lần nữa để đổi đốm và mảng màu",
+      "zh" : "再按一次换新的斑点和色块"
+    },
+    "pattern.randomNote" : {
+      "en" : "Every press throws new spots and patches. The last one stays, even after you quit the app.",
+      "vi" : "Mỗi lần nhấn sẽ ra đốm và mảng màu mới. Mẫu cuối cùng được giữ nguyên kể cả khi bạn tắt app.",
+      "zh" : "每按一次都会生成新的斑点和色块。最后的花纹会一直保留，退出应用也不会重置。"
+    },
+    "pattern.reroll" : {
+      "en" : "Roll again",
+      "vi" : "Đổi mẫu khác",
+      "zh" : "再换一个"
+    },
+    "pattern.save" : {
+      "en" : "Save pattern",
+      "vi" : "Lưu họa tiết",
+      "zh" : "保存花纹"
+    },
+    "pattern.savedName" : {
+      "en" : "Pattern {n}",
+      "vi" : "Họa tiết {n}",
+      "zh" : "花纹 {n}"
+    },
+    "pattern.savedTitle" : {
+      "en" : "My patterns",
+      "vi" : "Họa tiết đã lưu",
+      "zh" : "我的花纹"
+    },
+    "pattern.solid" : {
+      "en" : "Solid",
+      "vi" : "Đơn sắc",
+      "zh" : "纯色"
+    },
+    "pattern.spots" : {
+      "en" : "Spots",
+      "vi" : "Đốm",
+      "zh" : "斑点"
+    },
+    "pattern.tabby" : {
+      "en" : "Tabby stripes",
+      "vi" : "Vằn mướp",
+      "zh" : "虎斑条纹"
+    },
+    "pattern.tuxedo" : {
+      "en" : "Tuxedo",
+      "vi" : "Tuxedo",
+      "zh" : "燕尾服"
+    },
+    "sign.mine" : {
+      "en" : "Mine",
+      "vi" : "Của tôi",
+      "zh" : "我的"
+    },
+    "stage.bones" : {
+      "en" : "Show bones",
+      "vi" : "Hiện khung xương",
+      "zh" : "显示骨骼"
+    },
+    "stage.turn" : {
+      "en" : "Drag to turn",
+      "vi" : "Kéo để xoay",
+      "zh" : "拖动旋转"
+    },
+    "state.off" : {
+      "en" : "Off",
+      "vi" : "Tắt",
+      "zh" : "关闭"
+    },
+    "state.on" : {
+      "en" : "On",
+      "vi" : "Bật",
+      "zh" : "开启"
+    },
+    "surprise.names" : {
+      "en" : "Biscuit, Pixel, Mochi, Noodle, Waffles, Pickle, Comet, Olive, Tofu, Ziggy",
+      "vi" : "Mochi, Bánh Quy, Bơ, Sữa, Mật Ong, Đậu Hũ, Mây, Nắng, Hạt Tiêu, Cam",
+      "zh" : "麻薯, 团子, 布丁, 年糕, 奶糖, 芝麻, 橘子, 豆包"
+    },
+    "tab.coat" : {
+      "en" : "Coat",
+      "vi" : "Bộ lông",
+      "zh" : "毛色"
+    },
+    "tab.coat.bird" : {
+      "en" : "Feathers",
+      "vi" : "Bộ lông vũ",
+      "zh" : "羽毛"
+    },
+    "tab.coat.crab" : {
+      "en" : "Shell",
+      "vi" : "Vỏ cua",
+      "zh" : "蟹壳"
+    },
+    "tab.coat.dragon" : {
+      "en" : "Scales",
+      "vi" : "Vảy",
+      "zh" : "鳞片"
+    },
+    "tab.coat.snake" : {
+      "en" : "Scales",
+      "vi" : "Vảy",
+      "zh" : "鳞片"
+    },
+    "tab.cursor" : {
+      "en" : "Cursor",
+      "vi" : "Hành vi",
+      "zh" : "光标行为"
+    },
+    "tab.extras" : {
+      "en" : "Extras",
+      "vi" : "Phụ kiện",
+      "zh" : "配饰"
+    },
+    "tab.face" : {
+      "en" : "Face",
+      "vi" : "Khuôn mặt",
+      "zh" : "五官"
+    },
+    "tab.pointer" : {
+      "en" : "Pointer",
+      "vi" : "Đầu chuột",
+      "zh" : "指针样式"
+    },
+    "tab.shape" : {
+      "en" : "Shape",
+      "vi" : "Hình dáng",
+      "zh" : "体型"
+    },
+    "tab.sticker" : {
+      "en" : "Sticker",
+      "vi" : "Viền & Chữ",
+      "zh" : "贴纸边线"
+    },
+    "toy.any" : {
+      "en" : "Surprise me",
+      "vi" : "Ngẫu nhiên",
+      "zh" : "随机惊喜"
+    },
+    "toy.feather" : {
+      "en" : "Feather",
+      "vi" : "Lông vũ",
+      "zh" : "逗猫羽毛"
+    },
+    "toy.fish" : {
+      "en" : "Plush fish",
+      "vi" : "Cá bông",
+      "zh" : "毛绒小鱼"
+    },
+    "toy.fish.bird" : {
+      "en" : "Corn",
+      "vi" : "Bắp ngô",
+      "zh" : "玉米"
+    },
+    "toy.fish.capybara" : {
+      "en" : "Watermelon",
+      "vi" : "Dưa hấu",
+      "zh" : "西瓜"
+    },
+    "toy.fish.dog" : {
+      "en" : "Bone",
+      "vi" : "Khúc xương",
+      "zh" : "骨头"
+    },
+    "toy.fish.dragon" : {
+      "en" : "Steak",
+      "vi" : "Miếng thịt",
+      "zh" : "肉排"
+    },
+    "toy.fish.goat" : {
+      "en" : "Fresh grass",
+      "vi" : "Cỏ tươi",
+      "zh" : "青草"
+    },
+    "toy.fish.hamster" : {
+      "en" : "Sunflower seed",
+      "vi" : "Hạt hướng dương",
+      "zh" : "葵花籽"
+    },
+    "toy.fish.horse" : {
+      "en" : "Carrot",
+      "vi" : "Cà rốt",
+      "zh" : "胡萝卜"
+    },
+    "toy.fish.monkey" : {
+      "en" : "Banana",
+      "vi" : "Chuối",
+      "zh" : "香蕉"
+    },
+    "toy.fish.ox" : {
+      "en" : "Fresh grass",
+      "vi" : "Cỏ tươi",
+      "zh" : "青草"
+    },
+    "toy.fish.pig" : {
+      "en" : "Apple",
+      "vi" : "Quả táo",
+      "zh" : "苹果"
+    },
+    "toy.fish.rat" : {
+      "en" : "Cheese",
+      "vi" : "Phô mai",
+      "zh" : "奶酪"
+    },
+    "toy.fish.snake" : {
+      "en" : "Egg",
+      "vi" : "Quả trứng",
+      "zh" : "蛋"
+    },
+    "toy.fish.tiger" : {
+      "en" : "Steak",
+      "vi" : "Miếng thịt",
+      "zh" : "肉排"
+    },
+    "toy.mouse" : {
+      "en" : "Wind-up mouse",
+      "vi" : "Chuột dây cót",
+      "zh" : "发条老鼠"
+    },
+    "toy.none" : {
+      "en" : "Nothing",
+      "vi" : "Không chơi gì",
+      "zh" : "不玩玩具"
+    },
+    "toy.note" : {
+      "en" : "After a few quiet seconds. It stops as soon as you move the mouse or type.",
+      "vi" : "Sau vài giây đứng yên. Mèo sẽ dừng chơi ngay khi bạn di chuột hoặc gõ phím.",
+      "zh" : "静置几秒后开始玩耍，移动鼠标或打字会立即停止。"
+    },
+    "toy.title" : {
+      "en" : "When you are away, it plays with",
+      "vi" : "Khi bạn rời chuột, mèo chơi với",
+      "zh" : "当你离开时，它会玩"
+    },
+    "toy.yarn" : {
+      "en" : "Yarn ball",
+      "vi" : "Cuộn len",
+      "zh" : "毛线球"
+    },
+    "toy.yarn.bird" : {
+      "en" : "Beach ball",
+      "vi" : "Bóng bãi biển",
+      "zh" : "沙滩球"
+    },
+    "toy.yarn.capybara" : {
+      "en" : "Yuzu",
+      "vi" : "Quả quýt",
+      "zh" : "柚子"
+    },
+    "toy.yarn.crab" : {
+      "en" : "Beach ball",
+      "vi" : "Bóng bãi biển",
+      "zh" : "沙滩球"
+    },
+    "toy.yarn.dog" : {
+      "en" : "Tennis ball",
+      "vi" : "Bóng tennis",
+      "zh" : "网球"
+    },
+    "toy.yarn.dragon" : {
+      "en" : "Pearl",
+      "vi" : "Viên ngọc",
+      "zh" : "龙珠"
+    },
+    "toy.yarn.goat" : {
+      "en" : "Beach ball",
+      "vi" : "Bóng bãi biển",
+      "zh" : "沙滩球"
+    },
+    "toy.yarn.hamster" : {
+      "en" : "Beach ball",
+      "vi" : "Bóng bãi biển",
+      "zh" : "沙滩球"
+    },
+    "toy.yarn.horse" : {
+      "en" : "Beach ball",
+      "vi" : "Bóng bãi biển",
+      "zh" : "沙滩球"
+    },
+    "toy.yarn.monkey" : {
+      "en" : "Beach ball",
+      "vi" : "Bóng bãi biển",
+      "zh" : "沙滩球"
+    },
+    "toy.yarn.ox" : {
+      "en" : "Beach ball",
+      "vi" : "Bóng bãi biển",
+      "zh" : "沙滩球"
+    },
+    "toy.yarn.pig" : {
+      "en" : "Beach ball",
+      "vi" : "Bóng bãi biển",
+      "zh" : "沙滩球"
+    },
+    "wear.bow" : {
+      "en" : "Bow",
+      "vi" : "Nơ cổ",
+      "zh" : "蝴蝶结"
+    },
+    "wear.cape" : {
+      "en" : "Cape",
+      "vi" : "Áo choàng",
+      "zh" : "披风"
+    },
+    "wear.collar" : {
+      "en" : "Collar & bell",
+      "vi" : "Vòng cổ & chuông",
+      "zh" : "项圈铃铛"
+    },
+    "wear.none" : {
+      "en" : "None",
+      "vi" : "Không đeo",
+      "zh" : "无"
+    },
+    "wear.santa" : {
+      "en" : "Santa hat",
+      "vi" : "Mũ Noel",
+      "zh" : "圣诞帽"
     }
-  }
+  },
+  "toys" : [
+    "none",
+    "any",
+    "yarn",
+    "mouse",
+    "feather",
+    "fish"
+  ]
 }

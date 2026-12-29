@@ -43,7 +43,7 @@ Cat Cursor lives in your menu bar, or in the tray on Windows. Move slowly to tak
 
 - **43 looks**: the twelve animals of the zodiac with their relatives, cats, dogs and a crab. Each moves and sounds in its own way.
 - **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
-- **A studio on the Mac**: change the coat, eyes, ears, tail, accessories and speech bubble, throw a random coat and keep the ones you like.
+- **A studio**: change the coat, eyes, ears, tail, accessories and speech bubble, throw a random coat and keep the ones you like.
 
 The idea, the original cats and their animation engine come from [@bitan_builds](https://x.com/bitan_builds) and the [Cat cursor playground](https://cat-cursor-xi.vercel.app/#play).
 
@@ -66,9 +66,9 @@ One download works on **Apple silicon and Intel Macs running macOS Sonoma 14 or 
 For 64-bit **Windows 10 and 11**.
 
 1. Download the [installer](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe) and run it.
-2. Look for the Cat Cursor icon in the tray, possibly behind the **^** arrow. Click it to choose an animal, an effect, its density and the size, or to quit.
+2. Look for the Cat Cursor icon in the tray, possibly behind the **^** arrow. Click it and choose **Customize…** to open the studio, or pick an animal, an effect and a size straight from the menu.
 
-> The installer is **not signed**, so SmartScreen may warn. If you trust the download, choose **More info → Run anyway**. The Windows version is new and barely tested. It has no studio yet and does not hide the system pointer. [Tell us what goes wrong](https://github.com/sonth87/CatCursor/issues).
+> The installer is **not signed**, so SmartScreen may warn. If you trust the download, choose **More info → Run anyway**. The Windows version is new and barely tested. It does not hide the system pointer yet. [Tell us what goes wrong](https://github.com/sonth87/CatCursor/issues).
 
 <details>
 <summary>Verify your download</summary>
@@ -94,7 +94,7 @@ Checksums verify file integrity, not developer identity.
 
 <img align="right" width="420" alt="The studio: a black cat on its stage, sliders for size, opacity, gap and speed, and the gallery of animals below" src="docs/images/settings.png">
 
-On the Mac, click the **face in the menu bar → Customize…** to open the studio. Pick an animal, change how it looks, choose a paw effect, and set the size, gap and speed. Changes are saved automatically. **⌃⌥⌘C** shows or hides the animal.
+Click the **face in the menu bar → Customize…** to open the studio, or on Windows the **tray icon → Customize…**. Pick an animal, change how it looks, choose a paw effect, and set the size, gap and speed. Changes are saved automatically. On the Mac, **⌃⌥⌘C** shows or hides the animal.
 
 **Try a chase.** Drag **Max follow speed** to the left, then move the pointer quickly. Your animal runs to catch up. Move the slider all the way right for instant tracking.
 
@@ -135,7 +135,7 @@ Run `./scripts/package.sh` to generate the universal DMG, ZIP and checksums in `
 
 - [x] The twelve zodiac animals, paw effects and a studio
 - [x] First Windows beta
-- [ ] A studio on Windows
+- [x] A studio on Windows
 - [ ] Signed downloads for both systems
 
 ## Contributing
