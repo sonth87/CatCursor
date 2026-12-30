@@ -61,7 +61,22 @@ One download works on **Apple silicon and Intel Macs running macOS Sonoma 14 or 
 2. Open the disk image or extract the ZIP. Drag **Cat Cursor.app** to **Applications**.
 3. Open **Cat Cursor**. Look for an animal's face in the menu bar. There is no Dock window.
 
-> These builds are **not signed with a Developer ID and not notarized by Apple**, so macOS blocks the first launch. If you trust the download, open **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**.
+#### If macOS only offers “Move to Trash”
+
+The first time you open Cat Cursor, macOS says it could not verify the app and offers **Move to Trash**. The app is not broken. Do this once:
+
+1. In that message choose **Done**, not *Move to Trash*.
+
+   <img width="260" alt="The message “Cat Cursor” Not Opened with the buttons Move to Trash and Done; Done is marked (1)" src="docs/images/macos-not-opened.png">
+
+2. Open **Apple menu → System Settings → Privacy & Security**.
+3. Scroll down to **Security**. Beside the line saying that Cat Cursor was blocked, choose **Open Anyway**. The button stays for about an hour. If it is missing, open Cat Cursor once more and come back.
+
+   <img width="600" alt="System Settings with Privacy & Security selected in the sidebar (2) and the Open Anyway button beside “Cat Cursor” was blocked (3)" src="docs/images/macos-open-anyway.png">
+
+4. Confirm with **Open Anyway** and your password or Touch ID. From then on the app opens normally.
+
+> **Why is this needed?** Apple only verifies apps from members of its paid Developer Program. Cat Cursor is a free hobby project and I cannot afford the yearly fee yet, so the app is **not signed with a Developer ID and not notarized by Apple**. Sorry for the extra steps, and thank you for understanding. Only do this if you downloaded the app from this repository and trust it. The source code is all here, and you can [build it yourself](#building-from-source).
 
 ### Windows (beta)
 

@@ -61,7 +61,22 @@ Một bản tải dùng được cho cả **máy Mac chip Apple và chip Intel, 
 2. Mở file DMG hoặc giải nén file ZIP, rồi kéo **Cat Cursor.app** vào thư mục **Applications** (Ứng dụng).
 3. Mở **Cat Cursor** và tìm khuôn mặt bạn nhỏ trên thanh menu. Ứng dụng không hiện cửa sổ ở Dock.
 
-> Bản tải này **chưa được ký bằng Developer ID và chưa được Apple công chứng**, nên macOS sẽ chặn lần mở đầu tiên. Nếu bạn tin tưởng bản tải, hãy vào **System Settings → Privacy & Security** (Cài đặt hệ thống → Quyền riêng tư & Bảo mật), kéo xuống và chọn **Open Anyway** (Vẫn mở).
+#### Nếu macOS chỉ hiện nút “Move to Trash”
+
+Lần đầu mở Cat Cursor, macOS sẽ báo không xác minh được ứng dụng và gợi ý **Move to Trash** (Chuyển vào Thùng rác). Ứng dụng không bị hỏng. Bạn chỉ cần làm một lần như sau:
+
+1. Trong thông báo đó, bấm **Done** (Xong), đừng bấm *Move to Trash*.
+
+   <img width="260" alt="Thông báo “Cat Cursor” Not Opened có hai nút Move to Trash và Done, nút Done được khoanh (1)" src="docs/images/macos-not-opened.png">
+
+2. Mở **menu Apple → System Settings → Privacy & Security** (Cài đặt hệ thống → Quyền riêng tư & Bảo mật).
+3. Kéo xuống mục **Security** (Bảo mật). Cạnh dòng báo Cat Cursor đã bị chặn, bấm **Open Anyway** (Vẫn mở). Nút này chỉ hiện trong khoảng một giờ. Nếu không thấy, hãy mở lại Cat Cursor một lần rồi quay lại đây.
+
+   <img width="600" alt="System Settings: chọn Privacy & Security ở thanh bên (2), rồi bấm nút Open Anyway cạnh dòng “Cat Cursor” was blocked (3)" src="docs/images/macos-open-anyway.png">
+
+4. Bấm **Open Anyway** lần nữa để xác nhận, rồi nhập mật khẩu máy hoặc dùng Touch ID. Từ đó về sau ứng dụng sẽ mở bình thường.
+
+> **Vì sao phải làm vậy?** Apple chỉ xác minh ứng dụng của người đã đăng ký chương trình Apple Developer có thu phí hằng năm. Cat Cursor là dự án miễn phí làm vì sở thích, và tôi chưa có kinh phí để đăng ký, nên ứng dụng **chưa được ký bằng Developer ID và chưa được Apple công chứng**. Mong bạn thông cảm vì mấy bước phiền phức này. Chỉ làm theo khi bạn tải ứng dụng từ chính trang này và tin tưởng nó. Toàn bộ mã nguồn đều ở đây, bạn cũng có thể [tự dựng ứng dụng](#tự-dựng-từ-mã-nguồn).
 
 ### Windows (thử nghiệm)
 
@@ -70,7 +85,7 @@ Dành cho **Windows 10 và 11** 64-bit.
 1. Tải [bộ cài](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe) rồi chạy.
 2. Tìm biểu tượng Cat Cursor ở khay hệ thống, có thể nằm sau mũi tên **^**. Bấm vào đó và chọn **Tùy chỉnh...** để mở xưởng, hoặc chọn ngay mẫu, hiệu ứng và kích cỡ trong menu.
 
-> Bộ cài **chưa được ký**, nên SmartScreen có thể cảnh báo. Nếu bạn tin tưởng bản tải, hãy chọn **More info → Run anyway**. Bản Windows còn mới và gần như chưa được thử trên máy thật. Bản này cũng chưa ẩn được con trỏ của hệ thống. Gặp lỗi thì [báo cho chúng tôi](https://github.com/sonth87/CatCursor/issues) nhé.
+> Bộ cài **chưa được ký**, nên SmartScreen có thể cảnh báo. Nếu bạn tin tưởng bản tải, hãy chọn **More info → Run anyway**. Bản Windows còn mới và gần như chưa được thử trên máy thật. Bản này cũng chưa ẩn được con trỏ của hệ thống. Gặp lỗi thì [báo cho tôi](https://github.com/sonth87/CatCursor/issues) nhé.
 
 <details>
 <summary>Kiểm tra file đã tải</summary>
@@ -143,7 +158,7 @@ Chạy `./scripts/package.sh` để tạo file DMG, ZIP và mã kiểm tra trong
 
 ## Đóng góp
 
-Chúng tôi hoan nghênh những đóng góp nhỏ, tập trung vào một việc. Bạn có thể bắt đầu từ [hướng dẫn phát triển](CONTRIBUTING.md) hoặc [mở một issue](https://github.com/sonth87/CatCursor/issues).
+Tôi hoan nghênh những đóng góp nhỏ, tập trung vào một việc. Bạn có thể bắt đầu từ [hướng dẫn phát triển](CONTRIBUTING.md) hoặc [mở một issue](https://github.com/sonth87/CatCursor/issues).
 
 ## Giấy phép
 

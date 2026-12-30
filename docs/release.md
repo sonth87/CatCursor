@@ -1,14 +1,12 @@
-**Ten vehicles now follow your pointer.** A pickup, a VF3, a Phantom VIII, a motorbike, a truck, a plane, a helicopter, a motorboat, a submarine and the Titanic. They steer like the real thing, back up when they have to, never slide sideways, and leave dust, smoke, wake or bubbles behind them. Leave the Titanic alone for a while and she meets her iceberg.
+**Your animal can keep more distance.** The pointer gap now goes up to 100 px instead of 60. Beyond 30 px a click no longer brings the animal over to the pointer: it strikes the ground right where it stands. Holding or dragging does not bring it over either. Up to 30 px everything is as before.
+
+**It looks the right way.** At a distance it now turns to face the pointer when it rests, sits or strikes, instead of always looking to the left. Snakes, Asian dragons and vehicles still rest as before.
+
+**A guide for the first launch on a Mac.** If macOS only offers “Move to Trash”, the [installation guide](https://github.com/sonth87/CatCursor#getting-started) now shows with pictures where to click, and explains why this is needed.
 
 **Coming from 1.1.0 or older on a Mac?** Quit the previous version first. The app has had a new identifier since 1.1.1, so settings and saved coats start afresh. From 1.1.1 everything is kept.
 
-What else is new:
-
-- **An octopus**, with its own way of moving.
-- **29 more things to wear**, among them a tangerine and a duckling.
-- **A studio window on Windows**: tray icon → Customize…, to change how your animal looks and behaves, as on the Mac.
-- **Smaller animals on the Mac**, down to 20%.
-- Engine, horn and water sounds.
+New in 2.0: ten vehicles, among them the Titanic, an octopus, 29 more things to wear and a studio window on Windows.
 
 That makes **54 looks**, with **7 paw effects**, random coats you can keep and a voice for everyone.
 
@@ -20,7 +18,7 @@ That makes **54 looks**, with **7 paw effects**, random coats you can keep and a
 
 **These files are not signed or notarized.**
 
-- **macOS** blocks the first launch: open System Settings → Privacy & Security and choose **Open Anyway**.
+- **macOS** blocks the first launch. Choose **Done**, not *Move to Trash*, then open System Settings → Privacy & Security and choose **Open Anyway**.
 - **Windows** may warn: choose **More info → Run anyway**.
 
 The Windows version was built and its page tested automatically, but it has hardly been tried on real computers. Please [report what goes wrong](https://github.com/sonth87/CatCursor/issues).
