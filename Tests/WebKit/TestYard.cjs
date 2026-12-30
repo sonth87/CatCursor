@@ -60,7 +60,7 @@ for (const [id, what] of [['husky', 'ball'], ['dachshund', 'disc'], ['poodle', '
 }
 // ---- put down right on a thing of its own it uses it from there; on anything else it only lands
 {
-  const does = { house: 'den', carton: 'den', bowls: 'eat drink', board: 'scratch', kennel: 'den', garage: 'park', ramp: 'ramp', heap: 'heap' }, FOR = { cat: ['house', 'carton', 'bowls', 'board', 'heap'], dog: ['kennel', 'heap'], car: ['garage', 'ramp'], other: [] }, fell = [];
+  const does = { house: 'den', carton: 'den', bowls: 'eat drink', board: 'scratch', kennel: 'den', garage: 'park', ramp: 'ramp', heap: 'heap' }, FOR = { cat: ['house', 'carton', 'bowls', 'board', 'heap'], dog: ['kennel', 'bowls', 'heap'], car: ['garage', 'ramp'], other: [] }, fell = [];
   const drop = (p, world, P, dx, dy, each) => { const to = [P[0] - L + dx, P[1] - T + dy]; let from = p.at.slice(); for (let i = 0; i < 80; i++) { const k = Math.min(1, i / 50); frame([p], { more: world.more(), temper: () => 'playful', hold: { page: p, at: [from[0] + (to[0] - from[0]) * k, from[1] - 60 + (to[1] - from[1] + 60) * k] } }); p.touch = null; } let feet = p.S.G.y; live([p], world, 0.03, each, { pointer: () => to }); return feet; };
   for (const [id, sort] of [['marmalade', 'cat'], ['sphynx', 'cat'], ['husky', 'dog'], ['corgi', 'dog'], ['truck', 'car'], ['vf3', 'car'], ['motorbike', 'car'], ['mouse', 'other'], ['tiger', 'other'], ['rooster', 'other'], ['snake', 'other'], ['octopus', 'other'], ['titanic', 'other']]) for (const n in does) for (const [dx, dy] of [[0, -110], [-22, -130], [25, -95]]) {
     if (!animals.some((a) => a.id === id)) continue; const p = page(id, 0), world = globalThis.World(1), P = [L + 700, T + 560], mine = FOR[sort].includes(n); wish(p, { sit: 1 }); live([p], world, 0.05); world.stand[n] = n === 'ramp' ? [...P, 1] : P; const seen = []; let before = 0;
@@ -85,9 +85,10 @@ for (const scale of [1, 0.62]) {
 // ---- everybody else leaves all that alone, and nothing breaks when things are taken away in the middle
 {
   const OWN = ['fetch', 'gnaw', 'bury', 'unearth', 'slalom', 'ramp', 'park', 'heap', 'scratch', 'den'], idle = []; for (const { id } of animals) {
+    let any = 0, mine; for (let round = 0; round < 4 && (!round || mine.length && any < 60); round++) { // it need not feel like it at once
     const p = page(id, 0), k = kind(p), world = globalThis.World(1); world.row(L + 756, T + 670); for (const n of ['ball', 'bone', 'disc']) world.put(n, L + 500 + 90 * n.length, T + 420); Object.assign(world.stand, { ramp: [L + 605, T + 500, 1], garage: [L + 1300, T + 560], kennel: [L + 120, T + 856], heap: [L + 330, T + 740], board: [L + 1000, T + 860], house: [L + 1350, T + 860] });
-    const mine = ['cat', 'sphynx'].includes(k) ? ['heap', 'scratch', 'den'] : ['corgi', 'husky', 'poodle', 'dachshund'].includes(k) ? ['fetch', 'gnaw', 'bury', 'unearth', 'heap', 'den'] : ['pickup', 'vf3', 'phantom', 'motorbike', 'truck'].includes(k) ? ['slalom', 'ramp', 'park'] : []; let any = 0;
-    live([p], world, 1.5, (i) => { const n = task(p); if (OWN.includes(n) && !(n === 'bury' && k === 'ostrich')) { any++; assert(mine.includes(n), `${id} (${k}) does what is not for it: ${n}`); } if (i % 1500 === 1490) { const all = Object.keys(world.stand); delete world.stand[all[(i / 1500 | 0) % all.length]]; delete world.toys[['ball', 'bone', 'disc'][(i / 1500 | 0) % 3]]; if (i > 3000) world.cones.length = 0; } }); if (mine.length && any < 60) idle.push(id);
+    mine = ['cat', 'sphynx'].includes(k) ? ['heap', 'scratch', 'den'] : ['corgi', 'husky', 'poodle', 'dachshund'].includes(k) ? ['fetch', 'gnaw', 'bury', 'unearth', 'heap', 'den'] : ['pickup', 'vf3', 'phantom', 'motorbike', 'truck'].includes(k) ? ['slalom', 'ramp', 'park'] : [];
+    live([p], world, 1.5, (i) => { const n = task(p); if (OWN.includes(n) && !(n === 'bury' && k === 'ostrich')) { any++; assert(mine.includes(n), `${id} (${k}) does what is not for it: ${n}`); } if (i % 1500 === 1490) { const all = Object.keys(world.stand); delete world.stand[all[(i / 1500 | 0) % all.length]]; delete world.toys[['ball', 'bone', 'disc'][(i / 1500 | 0) % 3]]; if (i > 3000) world.cones.length = 0; } }); } if (mine.length && any < 60) idle.push(id);
   }
-  assert(idle.length < 4, 'no use for their things: ' + idle); console.log('to each its own, for all', animals.length);
+  assert(idle.length < 2, 'no use for their things: ' + idle); console.log('to each its own, for all', animals.length);
 }

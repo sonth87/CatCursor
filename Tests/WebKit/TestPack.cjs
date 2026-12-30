@@ -124,16 +124,16 @@ if (MINUTES) {
   assert.deepEqual([...seen].sort(), ['hop', 'stay', 'turn', 'up']); assert(!used.husky, 'a box is for cats'); assert(two < 5, 'two in one box'); console.log('in and out of the box', Object.keys(used).join());
 }
 
-// ---- a bowl of food and one of water: one cat at each, on its own side, seen behind the rim; and whoever is hungry eats
+// ---- a bowl of food and one of water, for cats and dogs: one of them at each, on its own side, seen behind the rim; and whoever is hungry eats
 {
-  const pack = ['marmalade', 'siamese', 'midnight', 'husky'].map(page), more = { bowls: [L + 700, T + 500] }, used = {}; let two = 0, both = 0;
+  const pack = ['marmalade', 'siamese', 'husky', 'dachshund', 'mouse'].map(page), more = { bowls: [L + 700, T + 500] }, used = {}, far = {}; let two = 0, both = 0;
   for (let i = 0; i < 12 * 3600; i++) {
     if (i % 5400 === 0) for (const p of pack) p.S.hunger = p.S.thirst = 1; frame(pack, { more });
     const at = pack.filter((p) => ['eat', 'drink'].includes(task(p)) && p.S.task.t > 0.1); if (at.length > 1) { both++; if (task(at[0]) === task(at[1])) two++; }
-    for (const p of at) { const s = task(p) === 'eat' ? -1 : 1; used[p.id + ' ' + task(p)] = 1; assert(Math.abs(p.at[0] - 700 - s * 65) < 3 && Math.abs(p.at[1] - 501) < 3, 'not at its bowl: ' + p.at); assert(Math.abs(wrap(p.S.yaw + s * 1.45)) < 0.1, 'looks away from its bowl'); assert(p.run('lens.clip !== null'), 'the rim of the bowl is not in front of it'); }
+    for (const p of at) { const s = task(p) === 'eat' ? -1 : 1; used[p.id + ' ' + task(p)] = 1; const at = (p.at[0] - 700) * s, m = p.run('solveStyled(shown.pose, activeStyle).mouthAt'); if (['husky', 'dachshund'].includes(p.id)) { far[p.id] = at; if (p.S.task.t > 0.5) assert(Math.abs(p.S.G.x - L + m.x - 700 - s * 20) < 13, `${p.id}: its mouth is not over the bowl: ${m.x.toFixed(1)}`); } else assert(Math.abs(at - 65) < 3, 'not at its bowl: ' + p.at); assert(Math.abs(p.at[1] - 500) < 3, 'not at its bowl: ' + p.at); assert(Math.abs(wrap(p.S.yaw + s * 1.45)) < 0.1, 'looks away from its bowl'); assert(p.run('lens.clip !== null'), 'the rim of the bowl is not in front of it'); }
     for (const p of pack) if (!['eat', 'drink'].includes(task(p))) assert(!p.run('lens.clip'), 'still cut off by the bowl');
   }
-  console.log('at the bowls', Object.keys(used).join(', '), `| two at once ${both}, at the same one ${two}`); assert(Object.keys(used).length > 3 && !Object.keys(used).some((k) => k.startsWith('husky'))); assert.equal(two, 0, 'two at one bowl');
+  console.log('at the bowls', Object.keys(used).join(', '), `| two at once ${both}, at the same one ${two}`); for (const id of ['marmalade', 'siamese', 'husky', 'dachshund']) for (const n of ['eat', 'drink']) assert(used[id + ' ' + n], `${id} never: ${n}`); assert(!Object.keys(used).some((k) => k.startsWith('mouse'))); assert(far.dachshund > far.husky, 'a dachshund stands as near as a husky'); assert.equal(two, 0, 'two at one bowl');
 }
 
 // ---- what cats do: after a butterfly, along a house or a friend, claws on the floor, a long jump; and two of them wrestle
@@ -173,8 +173,8 @@ if (MINUTES) {
 {
   const met = {}; for (const [who, temper] of [['siamese', 'playful'], ['siamese', 'shy'], ['siamese', 'grumpy'], ['siamese', 'sweet'], ['siamese', 'lazy'], ['mouse', ''], ['chick', ''], ['corgi', ''], ['crab', '']]) {
     const key = temper || who, does = met[key] = {}; let jumps = 0, crept = 0, missed = 0;
-    for (let round = 0; round < 12 && jumps < 3; round++) {
-      const pack = ['marmalade', who].map(page), [p, q] = pack; p.run("CatRoam.TEMPERS.playful.w = Object.fromEntries(CatRoam.MENU.map((n) => [n, n === 'hunt' ? 1 : n === 'stroll' ? 1 : 0]))"); if (who !== 'siamese') q.run("for (const n in CatRoam.TEMPERS) CatRoam.TEMPERS[n].w = Object.fromEntries(CatRoam.MENU.map((m) => [m, m === 'sit' ? 1 : 0]))"); let sprung = 0;
+    for (let round = 0; round < 40 && jumps < 4; round++) { // it is a matter of luck how soon they meet
+      const pack = ['marmalade', who].map(page), [p, q] = pack; p.run("CatRoam.TEMPERS.playful.w = Object.fromEntries(CatRoam.MENU.map((n) => [n, n === 'hunt' ? 1 : n === 'stroll' ? 1 : 0]))"); /* whoever is busy does not answer */ q.run("for (const n in CatRoam.TEMPERS) CatRoam.TEMPERS[n].w = Object.fromEntries(CatRoam.MENU.map((m) => [m, m === 'sit' ? 1 : 0]))"); let sprung = 0;
       for (let i = 0; i < 100 * 60 && sprung < 90; i++) {
         p.S.energy = q.S.energy = 0.8; frame(pack, { temper: (o) => (o === p ? 'playful' : temper || 'curious') }); const T = p.S.task, on = p.S.pal && p.S.pal.game === 'ambush';
         if (on && T.k === 'creep' && T.t > 1) { crept++; assert(p.moved < 2.2, 'that is no creeping'); } if (on && p.S.pal.n && !sprung) { sprung = 1; if (gap(p, q) < 116) jumps++; else { missed++; assert(q.moved > 0.5, 'jumps short: ' + gap(p, q)); } } if (sprung) { sprung++; does[task(q)] = 1; }

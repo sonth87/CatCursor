@@ -107,7 +107,7 @@
       splootAct: [3.2, false, (t) => { const p = dreams(t); p.fx.zzz = 0; p.eyes.open = blink(t); p.head.y = 24; p.head.pitch = -0.1; pant(p, t); wag(p, t, 0.6, 2.6, 0.2); loose(p); return p; }],
     };
     const out = {}; for (const n in C) { const [duration, loop, f, next] = C[n]; out[n] = { duration, loop, next, at: f, pose: (u) => f(u * duration) }; }
-    return Object.assign(out, { _: { give, pounce, carry, gait, stand, howl, reach: 23 + snoutZ, stride: { walk: Lib.strideLength.walk * k, run: Lib.strideLength.run * k },
+    return Object.assign(out, { _: { give, pounce, carry, gait, stand, howl, wag, loose, reach: 23 + snoutZ, stride: { walk: Lib.strideLength.walk * k, run: Lib.strideLength.run * k },
       antics: { corgi: ['splootAct', 'bow', 'sit', 'shake', 'sniff'], husky: ['meow', 'bow', 'shake', 'sit', 'roll'], dachshund: ['roll', 'sniff', 'bow', 'sit', 'shake'], poodle: ['beg', 'bow', 'sit', 'shake', 'purr360'] }[species] } });
   }
 
@@ -171,7 +171,7 @@
     const o = {}; for (const k in b) o[k] = num(a[k], b[k], t); o.n = b.n.map((v, i) => mix(a.n[i], v, t)); o.head = { x: mix(a.head.x, b.head.x, t), y: mix(a.head.y, b.head.y, t), z: mix(a.head.z, b.head.z, t) };
     o.yaw = a.yaw + wrap(b.yaw - a.yaw) * t; o.t = b.t; o.paddle = b.paddle; o.face = b.face; return o;
   }
-  const CLOCKS = { t: 1, digPhase: 1, wheelTurn: 1 };
+  const CLOCKS = { t: 1, digPhase: 1, dripPhase: 1, wheelTurn: 1 };
   function blend(a, b, t) {
     if (t <= 0) return a; if (t >= 1) return b;
     const o = {}; for (const k in b) { if (k === 'serp') { o.serp = blendSerp(a.serp, b.serp, t); continue; } if (k === 'crab') { o.crab = blendCrab(a.crab, b.crab, t); continue; } const u = a[k] || b[k], v = b[k]; o[k] = {}; for (const c in v) o[k][c] = (k === 'root' && (c === 'yaw' || c === 'roll' || c === 'pitch')) ? (u[c] || 0) + wrap(v[c] - (u[c] || 0)) * t : num(u[c], v[c], t); }

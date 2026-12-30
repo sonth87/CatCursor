@@ -25,9 +25,9 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
   /// Who knows what to do with it, see `wishes` in pastimes.js and `decide` in roam.js.
   func suits(_ species: CatSpecies) -> Bool {
     switch self {
-    case .house, .carton, .bowls, .post, .board, .butterfly: species.family == .cat
+    case .house, .carton, .post, .board, .butterfly: species.family == .cat
     case .kennel, .ball, .bone, .disc: species.family == .dog
-    case .heap: species.family == .cat || species.family == .dog
+    case .bowls, .heap: species.family == .cat || species.family == .dog
     case .cones, .ramp, .garage: [.pickup, .vf3, .phantom, .motorbike, .truck].contains(species)
     }
   }

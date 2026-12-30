@@ -35,6 +35,35 @@
     const chew = (t) => { const p = clips().lieDown.at(min(t, 2.3)), k = ss(1.1, 1.9, t), b = abs(sin(S.clock * 8)); p.head.yaw += 0.34 * sin(t * 0.8) * k; p.head.roll += 0.26 * sin(t * 1.5) * k; p.head.y += (3 + 1.3 * b) * k; p.eyes.open = mix(p.eyes.open, 0.62 + 0.3 * sin(t * 0.6), k); p.tail.side += 0.35 * sin(t * 9) * k; return p; };
     const eager = (t) => { const C = clips(); return Mind.blend(C._.stand(t), C.bow.at(t), ss(0, 0.25, t) * (1 - ss(1.5, 1.8, t % 3.4))); };
 
+    // ================================================================ dogs: at the bowls
+    /* A cat crouches over its food, takes a bite and chews it. A dog stays on its feet, puts its head down and bolts it, wagging its tail, and licks
+       the bowl clean in the end; it scoops up the water with its whole tongue, and half of that ends up on the floor.
+       up: 0 its muzzle in the bowl .. 1 its head raised over it; y: how low its head has to go */
+    const bent = (t, y, up) => {
+      const L = clips()._, p = L.stand(t), q = L.stand(t); for (const [l, s] of [['legFL', 1], ['legFR', -1]]) { p[l].x = s * 9.5; p[l].z += 3; q[l].x = s * 9.5; q[l].z += 3; }
+      p.chest.y -= 6; Object.assign(p.head, { y, z: 32, pitch: 0.6 }); q.chest.y -= 2; Object.assign(q.head, { y: y + 19, z: 28, pitch: 0.12 }); return Mind.blend(p, q, up);
+    };
+    // every breed is built differently: how low the head has to go for the mouth to be in the bowl, and how far in front of it that is
+    const builds = new WeakMap(), DEEP_IN = 8;
+    function build() { let b = builds.get(activeStyle); if (!b) { b = { y: 22, far: 50 }; for (let i = 0; i < 4; i++) { const m = solveStyled(bent(0, b.y, 0), activeStyle).mouthAt; b.far = m.z; b.y += DEEP_IN - m.y; } builds.set(activeStyle, b); } return b; }
+    const chops = (p, t, k) => { const s = sin(t * 7.5); p.dog.jaw = max(p.dog.jaw, 0.2 * k); p.dog.tongue = mix(p.dog.tongue, 0.75 + 0.3 * abs(s), k); p.dog.tongueSide = 1.5 * s * k; p.head.roll += 0.07 * s * k; return p; };
+    const MEALS = {
+      eat(t, seed, sec) {
+        const left = sec - t, last = ss(2.4, 2, left), u = frac(t / 5.6 + 0.02), up = ss(0.68, 0.74, u) * (1 - ss(0.9, 0.96, u)) * (1 - last), g = sin(t * TAU * 2.7), p = bent(t, build().y + (1 - up) * (1.4 + 1.7 * g) * (1 - last), up), d = (1 - up) * (1 - last), lick = sin(t * TAU * 1.5);
+        clips()._.wag(p, t, 0.62, 2.8, 1.05); p.head.z += d * 1.6 * sin(t * TAU * 1.35) + last * 3 * lick; p.head.yaw += d * 0.13 * sin(t * 1.9 + seed) + up * 0.35 * sin(t * 1.1 + seed); p.head.roll += d * 0.1 * sin(t * 2.7 + seed) + last * 0.14 * sin(t * 2.2);
+        p.dog.jaw = mix(mix(0.1, 0.5, d * (0.5 + 0.5 * g)), 0.1 + 0.2 * abs(sin(t * 15)), up); p.dog.flop = 0.1 + 0.2 * d * abs(g); if (last > 0) { p.dog.jaw = mix(p.dog.jaw, 0.4, last); p.dog.tongue = last * (0.8 + 0.5 * lick); } p.eyes.open = up > 0.5 ? p.eyes.open : 0.75;
+        return up > 0 ? chops(p, t, up * ss(0.8, 0.84, u)) : p;
+      },
+      drink(t, seed) {
+        const u = frac(t / 6.4), up = ss(0.76, 0.81, u) * (1 - ss(0.94, 0.99, u)), d = 1 - up, g = sin(t * TAU * 3), p = bent(t, build().y + d * (1.6 + 1.5 * g), up);
+        clips()._.wag(p, t, 0.34, 1.5, 0.85); p.head.yaw += up * 0.5 * sin(seed + floor(t / 6.4) * 2.1); p.head.pitch += 0.05 * d * g; p.chest.y += 0.4 * d * g; p.dog.jaw = mix(0.34 + 0.16 * g, 0.42, up); p.dog.tongue = mix(0.85 + 0.5 * g, 1.05, up); p.dog.flop = 0.08 + 0.1 * abs(g);
+        p.dog.drip = max(up, 0.7 * ss(0.3, 0.8, t)); p.dog.dripPhase = frac(t * 1.5); p.dog.splash = d; p.eyes.open = up > 0.5 ? p.eyes.open : 0.72; return p;
+      },
+    };
+    const meal = (what, t, seed, sec) => MEALS[what](t, seed, sec), reach = () => Home.KINDS.bowls.gap + build().far;
+    // that was good
+    const after = (what) => (what === 'eat' ? [{ name: 'chops', cost: 0, begin() { this.long = between(1.1, 1.9); act((t) => chops(clips().idle.at(t), t, ss(0, 0.15, t))); }, step(dt, w, t) { return t > this.long; }, end() { act(null); } }, ...(dice() < 0.35 ? [once('bow', 1.5)] : [sit(between(4, 7))])] : dice() < 0.6 ? [once('shake', 1.1), pause(0.3)] : [sit(between(3, 5))]);
+
     // ================================================================ dogs: fetch
     // where the disc is going to be, twentieth by twentieth of a second
     function flight(Q, u) { const all = [], k = 0.6 + 0.4 * u, h = 1 / 20; let { x, y, h: z, vx, vy, up } = Q; for (let i = 1; i < 70 && z > 0; i++) { up += (-GLIDE.sink * k - up) * ease(h, GLIDE.slow); z += up * h; const d = exp(-GLIDE.drag * h); vx *= d; vy *= d; x += vx * h; y += vy * h; all.push({ t: i * h, x, y, h: z }); } return all; }
@@ -310,6 +339,6 @@
       const T = S.task; if (!heaped(w) || !T || T.led || T.firm || T.asleep || T.name === 'nap' || S.pal || S.carry || S.tired || S.energy < 0.25 || S.clock < S.heapAt - 14 || S.plan.some((q) => q.led || q.firm)) return;
       if (w.others.some((o) => o.d === 'heap' && o.m === 'foot') && span(w.heap, S.G, w) < 640 && dice() < dt * 0.3 * like('frolic')) { forget(); act(null); MENU.frolic(w); }
     }
-    return { MENU, OFF: { fetch: 1, snap: 1, gnaw: 1, bury: 1, unearth: 1, slalom: 1, ramp: 1, park: 1, heap: 1 }, wishes, tryOut, heed, join, carrying, biting, garaged, toGarage, loose, dog, land, seat, besides, thump };
+    return { MENU, OFF: { fetch: 1, snap: 1, gnaw: 1, bury: 1, unearth: 1, slalom: 1, ramp: 1, park: 1, heap: 1 }, wishes, tryOut, heed, join, carrying, biting, garaged, toGarage, loose, dog, meal, reach, after, land, seat, besides, thump };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

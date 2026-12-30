@@ -208,7 +208,7 @@ final class InputTests: XCTestCase {
     XCTAssertFalse(CatFurniture.offered.contains(.post))
     XCTAssertEqual(things(.cat), [.house, .carton, .bowls, .board, .butterfly, .heap])
     XCTAssertEqual(things(.sphynx), things(.cat))
-    for dog in [CatSpecies.husky, .corgi, .poodle, .dachshund] { XCTAssertEqual(things(dog), [.kennel, .ball, .bone, .disc, .heap]) }
+    for dog in [CatSpecies.husky, .corgi, .poodle, .dachshund] { XCTAssertEqual(things(dog), [.kennel, .bowls, .ball, .bone, .disc, .heap]) }
     for car in [CatSpecies.pickup, .vf3, .phantom, .motorbike, .truck] { XCTAssertEqual(things(car), [.cones, .ramp, .garage]) }
     for other in [CatSpecies.plane, .boat, .submarine, .snake, .chick, .lion, .mouse] { XCTAssertTrue(things(other).isEmpty) }
     XCTAssertTrue(CatFurniture.offered.allSatisfy { kind in CatSpecies.allCases.contains { kind.suits($0) } })

@@ -451,16 +451,16 @@
   const clawed = (w) => !kind() && Boolean(rough(w));
 
   // ---------------------------------------------------------------- at the bowls: food on the left, water on the right, and one of them at each
-  const dish = (w, s) => ({ x: w.bowls.x + s * Home.KINDS.bowls.reach * w.scale, y: w.bowls.y + w.scale });
-  const fed = (w, s) => !kind() && w.bowls && inside(dish(w, s), w.box, 22 * w.scale) && !w.others.some((o) => o.u === 'bowls' && o.s === s);
+  const dish = (w, s) => ({ x: w.bowls.x + s * (kind() ? More.reach() : Home.KINDS.bowls.reach) * w.scale, y: w.bowls.y + (kind() ? -1 : 1) * w.scale });
+  const fed = (w, s) => (!kind() || More.dog()) && w.bowls && inside(dish(w, s), w.box, 22 * w.scale) && !w.others.some((o) => o.u === 'bowls' && o.s === s);
   const meal = (what, sec) => { const s = what === 'eat' ? -1 : 1; return [go((w) => { S.side = s; if (!w.bowls) return S.H; const q = dish(w, s); return onFloor({ x: q.x + s * 12 * w.scale, y: q.y + 3 * w.scale }, w); }, 84),
     { name: what, use: 'bowls', led: true, cost: -0.002, begin(w) { this.t = 0; this.seed = floor(dice() * 99); this.gone = !fed(w, s); }, leave() { this.gone = true; }, end() { lens.clip = null; },
       pose(dt, w) {
         const P = w.bowls, u = w.scale; if (!P || this.gone || this.t > sec) return null; if (this.at) { S.G.x += P.x - this.at.x; S.G.y += P.y - this.at.y; } this.at = { x: P.x, y: P.y }; S.side = s;
         if (!this.here) { if (amble(dt, w, dish(w, s), -s * 1.45, 66)) { this.here = true; S.legs = 0; fadeFrom(0.32); } return gait(); }
         this.t += dt; const need = s < 0 ? 'hunger' : 'thirst'; S[need] = max(0, S[need] - dt / 9); this.rest = this.t > 1 ? 2 : 1; S.front = P.y + 1;
-        lens.clip = (c) => Home.rims(c, 240 + P.x - S.A.x, 240 + P.y - S.A.y, u); return Shape.POSTURES[what](this.t, this.seed);
-      } }, go((w) => onFloor(w.bowls ? { x: w.bowls.x + s * 74 * w.scale, y: w.bowls.y + 60 * SE * w.scale } : S.H, w), 78)]; };
+        lens.clip = (c) => Home.rims(c, 240 + P.x - S.A.x, 240 + P.y - S.A.y, u); return kind() ? More.meal(what, this.t, this.seed, sec) : Shape.POSTURES[what](this.t, this.seed);
+      } }, go((w) => onFloor(w.bowls ? { x: dish(w, s).x + s * 9 * w.scale, y: w.bowls.y + 60 * SE * w.scale } : S.H, w), 78)]; };
 
   // ---------------------------------------------------------------- rubs its side along something, to and fro
   // what stands behind it: how far it goes to either side, and how far in front of the foot of the thing it walks; in units on the screen
@@ -827,8 +827,8 @@
     rake: () => later(fuss('rake', 'rake', between(2.6, 5)), pause(0.3)),
     flutter: (w) => { if (w.fly && w.fly.low && span(w.fly, S.G, w) > 90 && !w.blocks.some((r) => cuts(S.G, w.fly, r))) later(prowl((q) => q.fly, 'fly')); else later(w.fly ? hawk() : w.flies ? pause(0.4) : [flutter(1 + floor(dice() * 2.6)), pause(0.3), sit(between(3, 6))]); },
     rub: (w) => { const all = rubbed(w), q = all[floor(dice() * all.length)]; later(q ? toBrush(...q) : pause(0.5)); },
-    eat: (w) => { later(fed(w, -1) ? meal('eat', between(6, 11)) : pause(0.5)); if (fed(w, 1) && dice() < 0.55) later(meal('drink', between(4, 7))); if (dice() < 0.6) later(clean(between(4, 8))); }, // and it washes afterwards
-    drink: (w) => later(fed(w, 1) ? meal('drink', between(4, 8)) : pause(0.5)),
+    eat: (w) => { later(fed(w, -1) ? meal('eat', between(6, 11)) : pause(0.5)); if (fed(w, 1) && dice() < 0.55) later(meal('drink', between(4, 7))); later(...(kind() ? More.after('eat') : dice() < 0.6 ? [clean(between(4, 8))] : [])); }, // and a cat washes afterwards
+    drink: (w) => later(fed(w, 1) ? [...meal('drink', between(4, 8)), ...(kind() ? More.after('drink') : [])] : pause(0.5)),
     zoom: () => { const sp = kind(); S.wildAt = isVehicle(sp) ? 0 : S.clock + between(35, 95); if (sp) { const how = wild(sp); later(how ? how() : pause(0.5), pause(0.3)); return; } later(frenzy(), pause(0.6), dice() < 0.6 ? clean(between(4, 8)) : sit(between(4, 8))); }, // and then it washes, as if nothing had happened
     play: () => later(play(between(7, 15)), pause(0.3)),
     ball: () => later(notice(ballAt), game()),
@@ -944,7 +944,7 @@
     if (n && over(n, 74, 150) && free(n)) { const K = Home.KINDS[n], dog = n === 'kennel'; return { n, x: 0, y: K.bed.z * SE * u, look: L.x < w[n].x ? -0.6 : 0.6, lift: K.bed.y, front: 1, clip: (k, P) => doorway(P, u, k, dog), go: () => [den(nap ? between(14, 24) : 0, between(9, 15), n, true)] }; }
     if (cat && over('carton', 62, 100) && free('carton')) return { n: 'carton', x: 0, y: Home.KINDS.carton.bed.z * SE * u, look: (L.x < w.carton.x ? -1 : 1) * between(0.3, 0.75), lift: Home.KINDS.carton.bed.y, front: 1, clip: (k, P) => (c) => Home.mouth(c, 240 + P.x - S.A.x, 240 + P.y - S.A.y, u), go: () => [crate(between(12, 20), nap ? 'sleep' : 'sit', true)] };
     const b = cat && ['board', 'post'].find((q) => over(q, 88, 80, 38)); if (b && taken(w, b).length < 2) { const o = taken(w, b)[0], side = o && o.s ? -o.s : L.x < w[b].x ? -1 : 1, low = b === 'board'; return { n: b, x: side * Home.KINDS[b].reach * u, y: (low ? -19 * SE : 3) * u, look: -side * (low ? 1.42 : 1.3), front: low ? 1 : null, go: () => { S.side = side; return [claw(b, between(4, 7), true), pause(0.3)]; } }; }
-    if (cat && over('bowls', 100, 60, 44)) { const first = L.x < w.bowls.x ? -1 : 1, s = [first, -first].find((q) => fed(w, q)); if (s) { const D = dish(w, s); return { n: 'bowls', x: D.x - w.bowls.x, y: D.y - w.bowls.y, look: -s * 1.45, front: 1, go: () => { S.side = s; return meal(s < 0 ? 'eat' : 'drink', between(6, 10)).slice(1); } }; } }
+    if ((cat || More.dog()) && over('bowls', 100, 60, 44)) { const first = L.x < w.bowls.x ? -1 : 1, s = [first, -first].find((q) => fed(w, q)); if (s) { const D = dish(w, s); return { n: 'bowls', x: D.x - w.bowls.x, y: D.y - w.bowls.y, look: -s * 1.45, front: 1, go: () => { S.side = s; const what = s < 0 ? 'eat' : 'drink'; return [...meal(what, between(6, 10)).slice(1), ...(cat ? [] : More.after(what))]; } }; } }
     return More.seat(w, L, over, free);
   }
   // what is seen of it as it comes down in there: p, its pose; f: how far down; k: how far in
