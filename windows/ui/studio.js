@@ -174,7 +174,7 @@
     },
     cursor: () => [
       slider(text('cursor.size'), global('size'), 20, 150, (v) => Math.round(v) + '%', null, 1), slider(text('cursor.opacity'), global('opacity'), 0.3, 1, percent, null, 0.01),
-      slider(text('cursor.gap'), global('gap'), 0, 60, (v) => Math.round(v) + ' px', null, 1),
+      slider(text('cursor.gap'), global('gap'), 0, 100, (v) => Math.round(v) + ' px', null, 1),
       h('div', {}, slider(text('cursor.speed'), global('speed'), 300, S.INSTANT, (v) => (v >= S.INSTANT ? say('Instant', 'Tức thì', '即时') : Math.round(v) + ' px/s'), null, 10), h('p', { className: 'note', textContent: text('cursor.speedHelp') })),
       !car() && h('div', {}, grid(word('toy.title'), data.toys.map((x) => tile(word('toy.' + x), () => settings.toy === x, () => { S.change({ toy: x }); if (x !== 'none') perform('play'); },
         (img) => picture(img, 'toy', { species: S.style().species, accent: S.style().accent }, x), { none: '∅', any: '?' }[x]))), h('p', { className: 'note', textContent: word('toy.note') })),

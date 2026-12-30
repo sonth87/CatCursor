@@ -530,13 +530,18 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     typingFade += ((typingHidden ? 0.0 : 1.0) - typingFade) * 0.18
     panel.alphaValue = typingFade * CGFloat(model.opacity)
 
-    let wasDragging = drag.dragging
-    let held = drag.sample(pointer, down: b & 1 != 0, at: time)
-    if held != wasDragging { panel.level = held ? draggingLevel : .statusBar }
+    let wasDragging = panel.level == draggingLevel
     let prefs = UserDefaults.standard
+    let gap = CatGap.clamp(prefs.double(forKey: CatPrefs.gap))
+    let held = drag.sample(pointer, down: b & 1 != 0, at: time) && gap <= CatGap.near
+    if held != wasDragging { panel.level = held ? draggingLevel : .statusBar }
     let p = follower.advance(
       to: pointer, at: time, speed: prefs.double(forKey: CatPrefs.speed), dragging: held)
-    panel.setFrameOrigin(NSPoint(x: p.x - 240, y: p.y - 240))
+    let half = CatGap.halfPanel(gap)
+    if panel.frame.width != 2 * half {
+      panel.setContentSize(NSSize(width: 2 * half, height: 2 * half))
+    }
+    panel.setFrameOrigin(NSPoint(x: p.x - half, y: p.y - half))
     if panel.isVisible { syncCursor() }
 
     let pressed = b & ~buttons & 7
@@ -586,7 +591,6 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     }
 
     let scale = min(1.5, max(0.2, prefs.double(forKey: CatPrefs.size) / 100))
-    let gap = min(60, max(0, prefs.double(forKey: CatPrefs.gap)))
     let orange = prefs.bool(forKey: CatPrefs.coat)
 
     // Anchor trail power strictly to the CAT's rendered hind paws & striking front paws (never the mouse pointer!)

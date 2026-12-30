@@ -79,12 +79,12 @@
     if (!settings.shown || s.own) return hide();
     fit();
     const k = window.devicePixelRatio || 1, scale = Math.min(1.5, Math.max(0.2, settings.size / 100));
-    const held = hold(s.x / k, s.y / k, (s.buttons & 1) !== 0, now), [x, y] = follow(s.x / k, s.y / k, dt, held), pressed = s.buttons & ~before & 7; before = s.buttons;
+    const held = hold(s.x / k, s.y / k, (s.buttons & 1) !== 0, now) && settings.gap <= NEAR, [x, y] = follow(s.x / k, s.y / k, dt, held), pressed = s.buttons & ~before & 7; before = s.buttons;
     let hit = 0; if (pressed) { hit = pressed & 4 ? 3 : pressed & 2 || s.ctrl ? 2 : 1; play(hit === 2 ? 'tapRight' : 'tapLeft'); }
     if (dirty) { dirty = false; setStyle(look); setConfig({ allowNaps: settings.naps, idleToy: settings.toy }); catCanvas.style.opacity = trailCanvas.style.opacity = settings.opacity; }
     const edge = s.right / k - x < 100 * scale ? 1 : x - s.left / k < 100 * scale ? -1 : 0;
     const next = paint(x + 100000, y + 100000, hit, !visible, false, scale, settings.gap, held, s.wheel[0], s.wheel[1], action, edge); action = '';
-    catCanvas.style.transform = 'translate(' + (x - 240) + 'px,' + (y - 240) + 'px)';
+    catCanvas.style.transform = 'translate(' + (x - 240 - room) + 'px,' + (y - 240 - room) + 'px)';
     if (!visible) { visible = true; catCanvas.style.visibility = 'visible'; }
     wipe();
     if (look.power !== 'none' && trail.step(x + (globalThis._catTrailX || 0), y + (globalThis._catTrailY || 0), dt, trailOptions(look, scale), hit ? [x + (globalThis._catPawX || 0), y + (globalThis._catPawY || 0)] : null)) {

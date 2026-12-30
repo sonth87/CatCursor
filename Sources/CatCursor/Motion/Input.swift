@@ -55,6 +55,15 @@ struct CatFollower {
   }
 }
 
+/// How far the animal keeps from the pointer. Beyond `near` it strikes where it stands
+/// and is not carried. Same rules as NEAR and setRoom in overlay.js.
+enum CatGap {
+  static let range = 0.0...100.0
+  static let near = 30.0
+  static func clamp(_ gap: Double) -> Double { min(range.upperBound, max(range.lowerBound, gap)) }
+  static func halfPanel(_ gap: Double) -> CGFloat { 240 + max(0, gap - 60).rounded(.up) }
+}
+
 // Read the output device only. No keyboard events or audio samples are captured.
 struct OutputVolume {
   private var last: Float32?

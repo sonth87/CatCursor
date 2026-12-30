@@ -158,6 +158,27 @@ func checkInput() {
   precondition(back)
   print("Background cursor hide & restore verified (wasInitiallyVisible=\(wasInitiallyVisible))")
 
+  // A wide gap: the panel grows around the pointer, and a held button does not bring the animal over.
+  let oldGap = defaults.double(forKey: CatPrefs.gap)
+  defaults.set(CatGap.range.upperBound, forKey: CatPrefs.gap)
+  agent.stop()
+  for i in 0...40 {
+    agent.updateOverlay(at: first, buttons: i >= 10 && i < 35 ? 1 : 0, time: 10 + Double(i) / 60)
+    while agent.busy { try await Task.sleep(for: .milliseconds(2)) }
+    precondition(agent.panel.level == .statusBar)
+    precondition(hypot(agent.panel.frame.midX - first.x, agent.panel.frame.midY - first.y) < 1)
+  }
+  precondition(agent.panel.frame.width == 560)
+  let wide = try await agent.web.evaluateJavaScript("[canvas.width, Math.hypot(_catPawX, _catPawY)]") as? [Double]
+  precondition(wide?[0] == 1120 && (wide?[1] ?? 0) > 70, "The animal should keep its distance: \(wide ?? [])")
+  let shot = try await agent.web.takeSnapshot(configuration: nil)
+  if let name = ProcessInfo.processInfo.environment["CAT_GAP_CAPTURE"], let tiff = shot.tiffRepresentation {
+    try NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: name))
+  }
+  defaults.set(oldGap, forKey: CatPrefs.gap)
+  agent.stop()
+  print("Wide gap on the live panel passed")
+
   agent.stop()
   agent.asleep = true
   defaults.removeObject(forKey: CatPrefs.speed)
@@ -171,7 +192,7 @@ func checkInput() {
       const states = new Set(), heights=[], pixels=new Set();
       for (let i=0; i<105; i++) {
         last=performance.now()-16.67;
-        states.add(paint(10000+i*3,10000,0,i===0,true,1.15,42,i>=26,0,0,'',0));
+        states.add(paint(10000+i*3,10000,0,i===0,true,1.15,30,i>=26,0,0,'',0));
         if(i<40)continue;
         const data=ctx.getImageData(468,468,24,24).data;
         if (!data.some(v=>v)) throw Error('Paws missed pointer');
@@ -319,7 +340,7 @@ func checkInput() {
     let ms = try await agent.web.evaluateJavaScript(
       """
       setStyle(\(agent.model.currentStyle.toJSONString()));
-      (()=>{ const run=(n)=>{ for(let i=0;i<n;i++) paint(4000+i*9,4000,0,i===0,false,1,42,false,0,0,'',0); };
+      (()=>{ const run=(n)=>{ for(let i=0;i<n;i++) paint(4000+i*9,4000,0,i===0,false,1,30,false,0,0,'',0); };
         run(60); const a=performance.now(); run(60); const ms=(performance.now()-a)/60;
         return ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v) ? ms : -1; })()
       """) as? Double ?? -1
@@ -331,7 +352,7 @@ func checkInput() {
     let ms = try await agent.web.evaluateJavaScript(
       """
       setStyle(\(b.toJSONString()));
-      (()=>{ const run=(n,drag)=>{ for(let i=0;i<n;i++) paint(4000+i*9,4000,i===3&&!drag?1:0,i===0,false,1,42,drag&&i>2,0,0,'',0); };
+      (()=>{ const run=(n,drag)=>{ for(let i=0;i<n;i++) paint(4000+i*9,4000,i===3&&!drag?1:0,i===0,false,1,30,drag&&i>2,0,0,'',0); };
         run(12,true); run(20,false); const a=performance.now(); run(20,false); const ms=(performance.now()-a)/20;
         return ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v) && renderThumbnail(\(b.toJSONString()),136).length>4000
           && ['yarn', 'fish'].every(t=>renderToy(\(b.toJSONString()),88,t).length>2000) && renderStatusHeadIcon(\(b.toJSONString()),88).length>2000 ? ms : -1; })()
@@ -348,7 +369,7 @@ func checkInput() {
       """
       setStyle(\(ship.toJSONString()));
       (()=>{ const real=performance.now; let now=real.call(performance), x=9000; performance.now=()=>now;
-        const step=(ms,first)=>{ now+=ms; paint(x,9000,0,first,false,1,42,false,0,0,'',0); };
+        const step=(ms,first)=>{ now+=ms; paint(x,9000,0,first,false,1,30,false,0,0,'',0); };
         try { step(16,true); for(let i=0;i<\(still)*20;i++) step(50,false); for(let i=0;i<260;i++) { x+=2; step(16.7,false); } } finally { delete performance.now; }
         const d=ctx.getImageData(0,0,canvas.width,canvas.height).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>200) n++; return n; })()
       """) as? Double ?? 0

@@ -3,11 +3,11 @@ for(const f of ['pose','rig','clips','controller'])require(require('path').resol
 let t=0, frame;
 const ctx={scale(){},clearRect(){}};
 require(require('path').resolve('Resources/trails.js'));
-const box={CatTrails,CatController,CatClips,CatPose,CatRig, document:{querySelector:()=>({getContext:()=>ctx})},matchMedia:()=>({matches:false}),performance:{now:()=>t}};
+const box={CatTrails,CatController,CatClips,CatPose,CatRig, document:{querySelector:()=>({style:{},getContext:()=>ctx})},matchMedia:()=>({matches:false}),performance:{now:()=>t}};
 CatRig.draw=(_,pose,opts)=>{frame={pose,...opts}};
 vm.runInNewContext(fs.readFileSync('Resources/overlay.js','utf8')+';this.paint=paint;this.paws=paws;this.setStyle=setStyle;this.setConfig=setConfig;this.stageConfigure=stageConfigure;this.stageStep=stageStep',box);
 let count=0;
-for(const scale of [.5,1,1.5])for(const gap of [0,60])for(const edge of [-1,0,1]){
+for(const scale of [.5,1,1.5])for(const gap of [0,30])for(const edge of [-1,0,1]){
  for(let i=0;i<130;i++){
   t+=16.67;
   const state=box.paint(100000+i*23,100000+Math.sin(i/3)*250,i===1?1:0,i===0,true,scale,gap,i>=4&&i<100,0,0,'',edge);
@@ -32,7 +32,7 @@ for(const [hit,scroll,action,expected] of [[1,0,'','pawLeft'],[2,0,'','pawRight'
 }
 
 // Lock only the two front paws. A translated still frame would pass the hotspot test.
-function traceDrag(vx,vy,{scale=1.15,gap=42,edge=0,hz=60,first=true,seconds=1.7}={}) {
+function traceDrag(vx,vy,{scale=1.15,gap=30,edge=0,hz=60,first=true,seconds=1.7}={}) {
  const rows=[];
  let x=first?100000:box.lastPoint.x,y=first?100000:box.lastPoint.y;
  for(let i=0;i<Math.ceil(seconds*hz);i++){
@@ -57,7 +57,7 @@ function range(rows,k) {
  return Math.max(...values)-Math.min(...values);
 }
 for(const [vx,vy,opts] of [[120,0,{}],[-120,0,{first:false}],[0,220,{}],[0,-200,{}],
-  [800,0,{scale:.5,hz:30}],[90,0,{edge:-1,scale:1.5,gap:60}],[-400,0,{edge:1,hz:120}]]){
+  [800,0,{scale:.5,hz:30}],[90,0,{edge:-1,scale:1.5,gap:30}],[-400,0,{edge:1,hz:120}]]){
  const rows=traceDrag(vx,vy,opts);
  for(const k of ['left','right','rearL','rearR']) assert(range(rows,k)>3,'Frozen hind leg '+k+' at '+vx+','+vy);
  assert(rows.some(r=>r.left>r.right+2) && rows.some(r=>r.right>r.left+2),'Hind legs should alternate');
@@ -71,20 +71,46 @@ console.log('Drag gait, reversal, stationary hold and hotspot checks passed');
 // Taking over a long chase must not leave the cat outside its 480 pt panel.
 for(let i=0;i<80;i++) {
  t+=1000/60;
- box.paint(1000+(i>=20 ? 1350 : 0),400,0,i===0,false,1.15,42,i>=20,0,0,'',0);
+ box.paint(1000+(i>=20 ? 1350 : 0),400,0,i===0,false,1.15,30,i>=20,0,0,'',0);
  assert(Math.abs(frame.x-240)<200 && Math.abs(frame.y-240)<200,'Cat outside panel on drag takeover');
 }
 for(const scale of [.5,1.15,1.5]) {
  let ran=0;
  for(let i=0;i<=240;i++) {
   t+=1000/60;
-  const state=box.paint(200+Math.min(i,120)*5,400,0,i===0,false,scale,42,false,0,0,'',0);
+  const state=box.paint(200+Math.min(i,120)*5,400,0,i===0,false,scale,30,false,0,0,'',0);
   if(state==='run' && i<120)ran++;
   if(i===240)assert(['idle','sit','lieDown'].includes(state));
  }
  assert(ran>45,'Limited follow speed should still animate running');
 }
 console.log('Run, catch-up from rest and long-distance grab passed');
+
+// Beyond 30 px the animal keeps its distance: a click or a held button is struck where it stands, and it stays on the canvas.
+for(const species of [null,'corgi']) for(const gap of [31,60,100]) for(const scale of [.2,1,1.5]) {
+ if(species) box.setStyle({id:species,species,pattern:'solid',fur:'EE8E35',fur2:'C55F14',inner:'EE8E35',eye:'FFF3D6',pupil:'1D0D04',power:'none',accessory:'none'});
+ const middle=240+Math.max(0,gap-60); let x=5000,at=null,struck=false;
+ const step=(hit,drag,reset)=>{t+=1000/60;return box.paint(x,5000,hit,reset,false,scale,gap,drag,0,0,'',0);};
+ const place=()=>[box._catTrailX,box._catTrailY];
+ for(let i=0;i<60;i++){x+=8;step(0,false,i===0);}
+ for(let i=0;i<40;i++)step(0,false,false);
+ at=place(); assert(Math.hypot(...at)>gap-50*scale,'Too close at gap '+gap);
+ for(let i=0;i<60;i++){
+  const state=step(i===0?1:0,i>14,false); struck||=state==='pawLeft'; assert.notEqual(state,'stretch');
+  const p=place(); assert(Math.hypot(p[0]-at[0],p[1]-at[1])<30*scale+2,`Left its place by ${p} from ${at}, gap ${gap}, scale ${scale}`);
+ }
+ assert(struck,'No strike');
+ for(let i=0;i<240;i++){x+=(i>>5&1?-1:1)*6;step(0,false,false);const p=place();assert(Math.abs(p[0])<middle&&Math.abs(p[1])<middle,'Off the canvas');}
+}
+box.setStyle(null);
+// Standing at a distance it faces the pointer's side, and turns there without a jerk.
+for(const [vx,vy] of [[8,0],[-8,0],[6,3],[-6,-3]]) {
+ let x=9000,y=9000,yaw,seen; const step=(first)=>{t+=1000/60;box.paint(x,y,0,first,false,1,100,false,0,0,'',0);return frame.pose.root.yaw;};
+ step(true); for(let i=0;i<90;i++){x+=vx;y+=vy;yaw=step(false);}
+ for(let i=0;i<150;i++){const now=step(false);assert(Math.abs(CatPose.wrap(now-yaw))<.35,'Turned with a jerk: '+(now-yaw));yaw=now;}
+ assert(Math.abs(box._catTrailX)>30&&Math.sin(yaw)*-Math.sign(box._catTrailX)>.45,`Looks away from the pointer: ${yaw}, standing at ${box._catTrailX}`);
+}
+console.log('Wide gaps: strikes in place and faces the pointer passed');
 
 // Verify original Marmalade uses CatRig's genuine 'orange' tabby coat,
 // 60-second idle toy play has ZERO zzz, and cat sleeps with zzz after 60s!

@@ -5,7 +5,7 @@ ctx.scale(2, 2);
 let cat, catFrame, last, px, py, dragging = false, pull = 0, facing = 0, gap = 0;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Exposed cat world-offset anchors (relative to hotspot 240,240) so Swift anchors trails to the CAT, never the mouse!
+// Exposed cat world-offset anchors (relative to the pointer, the middle of the canvas) so Swift anchors trails to the CAT, never the mouse!
 globalThis._catTrailX = 0;
 globalThis._catTrailY = 0;
 globalThis._catPawX = 0;
@@ -1730,7 +1730,45 @@ const Whirl = {
   },
 };
 
-function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY, action, edge) {
+// Up to NEAR the gap is only drawn: the animal lunges at the pointer to strike it, and is carried by it. A wider gap is
+// a rod between the pointer and the spot the animal follows: it walks at that distance and strikes where it stands.
+const NEAR = 30;
+let rodX = 0.87, rodY = -0.5, room = 0; // room: how much further than 240 the canvas reaches each way
+
+// At rest every animal turns its face to the viewer, mostly to the left. At a distance that is often away from the pointer,
+// so there it turns round the spot it stands at until it faces the pointer's side, and head and eyes do the rest.
+const Regard = {
+  still: 0, w: 0, side: -1, yaw: null,
+  turn(c, moved, dt) { // how far to turn, and how far the head has to go beyond that
+    this.still = moved ? 0 : this.still + dt;
+    const to = Math.atan2(-rodX, -rodY / Math.sin(CatRig.ELEVATION)), s = Math.sin(to), whirls = c.state === 'spinFall' || c.state === 'purr360' || c.state === 'roll';
+    if (Math.abs(s) > 0.12) this.side = Math.sign(s);
+    const want = this.side * Math.max(0.5, Math.min(1.35, this.side * to > 0 ? Math.abs(to) : 0)); // further round there is no face to see
+    this.yaw = this.yaw === null ? want : this.yaw + (want - this.yaw) * (1 - Math.exp(-dt / 0.1));
+    this.w = Math.max(0, Math.min(1, this.w + dt / (this.still > 0.12 && !whirls ? 0.35 : -0.25)));
+    const k = smooth01(this.w);
+    return { by: CatPose.wrap(this.yaw - poseYaw(c.pose)) * k, side: this.side * k, look: Math.max(-0.65, Math.min(0.65, CatPose.wrap(to - this.yaw))) * k, up: Math.max(-0.6, Math.min(0.6, rodY)) * k };
+  },
+};
+
+function setRoom(more) {
+  if (more === room) return;
+  room = more;
+  const side = 480 + 2 * room;
+  canvas.style.width = canvas.style.height = side + 'px';
+  canvas.width = canvas.height = side * 2; ctx.scale(2, 2);
+}
+
+function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, scrollX, scrollY, action, edge) {
+  const far = distance > NEAR, rod = far ? distance : 0;
+  setRoom(Math.max(0, Math.ceil(rod - 60)));
+  if (far) { distance = 0; drag = false; }
+  if (Number.isFinite(paint.pointerX) && !reset) { // the near end moves with the pointer, the far end is towed behind it
+    const ox = rodX * paint.rod + paint.pointerX - pointerX, oy = rodY * paint.rod + paint.pointerY - pointerY, l = Math.hypot(ox, oy);
+    if (far && l > 1) { rodX = ox / l; rodY = oy / l; }
+  }
+  paint.pointerX = pointerX; paint.pointerY = pointerY; paint.rod = rod;
+  const x = pointerX + rodX * rod, y = pointerY + rodY * rod;
   const now = performance.now();
   const jump = Math.hypot(x - px, y - py) > 145;
   const species = critterOf(activeStyle);
@@ -1759,7 +1797,7 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     cat.pointerMove(x, y, now);
     if (drag || reset || (catFrame && catFrame.state === 'spinFall')) {
       Whirl.clear(); Whirl.until = drag || reset ? 0 : now + Whirl.rest;
-    } else if (Whirl.add(x, y, now)) { cat.trigger('spinFall'); Whirl.clear(); }
+    } else if (Whirl.add(pointerX, pointerY, now)) { cat.trigger('spinFall'); Whirl.clear(); }
     if (moveDist > 2) {
       if (idleTimer >= PLAY_START_SEC) {
         chosenRandomToy = REAL_TOYS[Math.floor(Math.random() * REAL_TOYS.length)];
@@ -1802,12 +1840,29 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
   const c = catFrame = cat.update(dt, now);
   pull = motion.matches ? +drag : Math.max(0, Math.min(1, pull + dt * (drag ? 12 : -6)));
   const w = pull * pull * (3 - 2 * pull);
-  const interaction = hit || c.state.startsWith('paw');
+  const interaction = !far && (hit || c.state.startsWith('paw'));
   gap += ((interaction ? 0 : distance) - gap) * (1 - Math.exp(-dt / 0.065));
   const length = Math.hypot(c.x - x, c.y - y);
   let dx = c.x - x + gap * (length > 2 ? (c.x - x) / length : 1);
   let dy = c.y - y + gap * (length > 2 ? (c.y - y) / length : 0);
   let pose = c.pose;
+
+  if (far && !isVehicle(species)) { // a car does not turn on the spot
+    const r = Regard.turn(c, moved, dt), asleep = c.state === 'sleep' || c.state === 'lieDown';
+    pose = clonePose(pose);
+    if (pose.crab) { // always its face to the viewer: only the eyes go
+      if (pose.crab.eyes) pose.crab.eyes = { ...pose.crab.eyes, lookX: (pose.crab.eyes.lookX || 0) * (1 - Math.abs(r.side)) + r.side };
+    } else if (!pose.serp) {
+      const e = Math.sin(CatRig.ELEVATION), co = Math.cos(r.by), si = Math.sin(r.by), z = dy / e;
+      dy = (z * co - dx * si) * e; dx = dx * co + z * si;
+      pose.root.yaw += r.by;
+      if (!asleep && pose.head) pose.head.yaw = (pose.head.yaw || 0) + r.look;
+      if (!asleep && pose.eyes) {
+        pose.eyes.lookX = Math.max(-1, Math.min(1, (pose.eyes.lookX || 0) + r.look * 1.4));
+        pose.eyes.lookY = Math.max(-1, Math.min(1, (pose.eyes.lookY || 0) + r.up));
+      }
+    }
+  } else { Regard.w = 0; Regard.yaw = null; }
 
   if (w > 0 && species) { // carried in the mouth; the crab hangs on by a claw, an ape by a hand
     pose = clonePose(pose); if (c.pose.crab) pose.crab = c.pose.crab;
@@ -1837,6 +1892,8 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     dy = dy * (1 - w) - anchor.y * scale * w;
   }
 
+  dx += x - pointerX; dy += y - pointerY; // from here on relative to the pointer itself
+
   let activeToy = null, toySpot = null, toyAlpha = 0;
   if (activeStyle && cfgToy !== 'none' && !drag && !busyReaction && idleTimer >= PLAY_START_SEC && idleTimer <= PLAY_END_SEC + 0.5) {
     toyClock += dt;
@@ -1853,18 +1910,19 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     }
   }
 
-  ctx.clearRect(0, 0, 480, 480);
+  const middle = 240 + room, side = 2 * middle;
+  ctx.clearRect(0, 0, side, side);
 
   let skRendered = null;
   if (!activeStyle) {
     prepareRigForStyle(null);
-    skRendered = CatRig.draw(ctx, pose, { x: 240 + dx, y: 240 + dy, scale, coat: orange ? 'orange' : 'black' });
+    skRendered = CatRig.draw(ctx, pose, { x: middle + dx, y: middle + dy, scale, coat: orange ? 'orange' : 'black' });
   } else {
     skRendered = drawStyledCat(ctx, pose, {
-      x: 240 + dx,
-      y: 240 + dy,
+      x: middle + dx,
+      y: middle + dy,
       scale,
-      view: [12, 12, 468, 468],
+      view: [12, 12, side - 12, side - 12],
     }, activeStyle, {
       speedMag: moveDist / dt,
       toy: activeToy,
@@ -1873,7 +1931,7 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     });
   }
 
-  // Record exact rendered CAT hind-paws & front-paws offsets (relative to 240,240) so trails attach to the CAT!
+  // Record exact rendered CAT hind-paws & front-paws offsets (relative to the pointer) so trails attach to the CAT!
   const skAnchor = skRendered || solveStyled(pose, activeStyle);
   const bl = CatRig.project(skAnchor.legBL.foot), br = CatRig.project(skAnchor.legBR.foot);
   const fl = CatRig.project(skAnchor.legFL.foot), fr = CatRig.project(skAnchor.legFR.foot);
