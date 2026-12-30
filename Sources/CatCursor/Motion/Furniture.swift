@@ -2,6 +2,7 @@ import AppKit
 
 /// What there can be on the desktop for an animal that goes its own way.
 enum CatFurniture: String, CaseIterable, Identifiable, Codable {
+  case tower, catbed, tunnel, feather, mousie, catnip, cushion, rope, hydrant
   case house, carton, bowls, post, board, butterfly, heap, kennel, ball, bone, disc, cones, ramp, garage
   // those of all the other animals, see lands.js for what they look like and haunts.js for what is done with them
   case pond, spring, mud, sand, rock, log, hay, veggies, grain, meat, bananas, cheese, wheel, nest, fence, tyre, drum, mirror, basket, jar
@@ -14,16 +15,16 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
   /// What the picker shows. The post has made way for the board; one that already stands on a desktop stays.
   static let offered: [CatFurniture] = allCases.filter { $0 != .post }
   /// What stands on the floor and can be put elsewhere. For the butterfly see WindController, for the others LooseToysController.
-  static let standing: [CatFurniture] = allCases.filter { ![.butterfly, .ball, .bone, .disc, .cones, .pearl].contains($0) }
+  static let standing: [CatFurniture] = allCases.filter { ![.butterfly, .ball, .bone, .disc, .rope, .mousie, .cones, .pearl].contains($0) }
   /// Part of these moves along with whoever uses them, and is left out of the picture meanwhile; the campfire burns up. In the order of
   /// `MOVING` in lands.js.
-  static let moving: [CatFurniture] = [.wheel, .tyre, .campfire]
+  static let moving: [CatFurniture] = [.wheel, .tyre, .campfire, .feather, .tower]
   /// It lies on the floor, below everybody. `flat` in lands.js.
-  var isFlat: Bool { [.pond, .spring, .mud, .sand, .grain, .helipad, .runway].contains(self) }
+  var isFlat: Bool { [.pond, .spring, .mud, .sand, .grain, .helipad, .runway, .cushion].contains(self) }
   var note: String {
     switch self {
     case .butterfly: CatLang.tr("furniture.wind")
-    case .ball, .bone, .disc: CatLang.tr("furniture.toy")
+    case .ball, .bone, .disc, .rope, .mousie: CatLang.tr("furniture.toy")
     case .pearl: CatLang.tr("furniture.pearl")
     default: CatLang.tr("furniture.note")
     }
@@ -37,25 +38,27 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
     let fowl: [CatSpecies] = [.chick, .hen, .rooster, .turkey, .peacock, .ostrich], apes: [CatSpecies] = [.monkey, .chimp, .gorilla]
     let hooves: [CatSpecies] = [.horse, .unicorn, .goat, .sheep], ships: [CatSpecies] = [.boat, .submarine, .titanic]
     return switch self {
-    case .house, .carton, .post, .board, .butterfly: species.family == .cat
-    case .kennel, .ball, .bone, .disc: species.family == .dog
+    case .house, .carton, .post, .board, .butterfly, .tower, .catbed, .feather, .mousie: species.family == .cat
+    case .kennel, .ball, .bone, .disc, .cushion, .rope, .hydrant: species.family == .dog
+    case .tunnel: species.family == .cat || species.family == .dog || [.mouse, .hamster].contains(species)
+    case .catnip: species.family == .cat || bigCats.contains(species)
     case .bowls, .heap: species.family == .cat || species.family == .dog
     case .cones, .ramp, .garage: [.pickup, .vf3, .phantom, .motorbike, .truck].contains(species)
-    case .pond: (bigCats + cattle + hooves + [.capybara, .ostrich, .crab, .octopus]).contains(species)
+    case .pond: species.family == .dog || (bigCats + cattle + hooves + [.capybara, .ostrich, .crab, .octopus]).contains(species)
     case .spring: [.capybara, .monkey].contains(species)
-    case .mud: [.buffalo, .gaur, .pig, .boar].contains(species)
-    case .sand: [.crab, .ostrich, .octopus].contains(species)
+    case .mud: [.buffalo, .gaur, .pig, .boar, .capybara, .crab].contains(species)
+    case .sand: [.crab, .ostrich, .octopus, .hen, .chick, .rooster, .turkey, .horse, .unicorn].contains(species)
     case .rock: [.lion, .cheetah, .goat, .yak, .snake].contains(species)
-    case .log: (bigCats + [.snake, .boar]).contains(species)
+    case .log: (bigCats + [.snake, .boar, .pig]).contains(species)
     case .hay: (cattle + hooves).contains(species)
-    case .veggies: (hooves + [.capybara, .hamster, .pig, .boar, .gorilla]).contains(species)
+    case .veggies: (hooves + [.cow, .dairycow, .buffalo, .capybara, .hamster, .pig, .boar, .gorilla]).contains(species)
     case .grain: (fowl + [.mouse, .hamster]).contains(species)
     case .meat: (bigCats + [.eurodragon]).contains(species)
     case .bananas: apes.contains(species)
     case .cheese: species == .mouse
     case .wheel: [.hamster, .mouse].contains(species)
     case .nest: [.hen, .chick, .rooster, .turkey, .ostrich, .mouse, .hamster].contains(species)
-    case .fence: (hooves + [.rooster, .hen, .peacock]).contains(species)
+    case .fence: species.family == .dog || (hooves + [.rooster, .hen, .peacock]).contains(species)
     case .tyre: [.monkey, .chimp].contains(species)
     case .drum: apes.contains(species)
     case .mirror: [.peacock, .turkey, .rooster, .monkey, .chimp].contains(species)
@@ -79,6 +82,13 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
     // so far across the screen, and so many units up
     func along(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: ground.minX + ground.width * x, y: ground.minY + min(y * scale, ground.height * 0.6)) }
     return switch self {
+    case .tower: right(110, 230)
+    case .catbed: right(300, 210)
+    case .tunnel: along(0.42, 150)
+    case .feather: right(470, 220)
+    case .catnip: right(780, 60)
+    case .cushion: left(150, 190)
+    case .hydrant: left(470, 50)
     case .house: right(112, 44)
     case .carton: right(300, 44)
     case .bowls: right(480, 44)
@@ -88,7 +98,7 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
     case .garage: left(130, 300)
     case .cones: CGPoint(x: ground.midX, y: ground.minY + min(230 * scale, ground.height * 0.4))
     case .ramp: CGPoint(x: ground.minX + ground.width * 0.4, y: ground.minY + min(400 * scale, ground.height * 0.6))
-    case .butterfly, .ball, .bone, .disc, .pearl: CGPoint(x: ground.midX, y: ground.midY)
+    case .butterfly, .ball, .bone, .disc, .rope, .mousie, .pearl: CGPoint(x: ground.midX, y: ground.midY)
     case .pond: along(0.5, 70)
     case .spring: along(0.66, 260)
     case .mud: along(0.3, 80)

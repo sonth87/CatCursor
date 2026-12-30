@@ -2,12 +2,12 @@ import AppKit
 
 /// What a hand can throw and a mouth can carry. Their numbers are those of `TOY` in pastimes.js.
 enum LooseToyKind: Int, CaseIterable {
-  case ball, bone, disc, pearl
+  case ball, bone, disc, pearl, mousie, rope
   var name: String { furniture.rawValue }
-  var furniture: CatFurniture { [.ball, .bone, .disc, .pearl][rawValue] }
+  var furniture: CatFurniture { [.ball, .bone, .disc, .pearl, .mousie, .rope][rawValue] }
 }
 
-/// A ball, a bone, a flying disc or the dragon's pearl, which never comes down. It has a spot on the floor and a height above that, as everything here that leaves the floor.
+/// A ball, a bone, a flying disc, a rope, a cloth mouse or the dragon's pearl, which never comes down. It has a spot on the floor and a height above that, as everything here that leaves the floor.
 /// Screen axes, y upwards. How a disc glides is known to pastimes.js too: a dog has to be where it comes down.
 struct LooseToy: Equatable {
   enum Hold: Equatable { case free, hand, mouth(Int), buried }
@@ -125,7 +125,9 @@ struct LooseToy: Equatable {
     switch kind {
     case .pearl: break
     case .ball: turn += velocity.dx * dt / (8.4 * scale)
-    case .bone: if air { turn += velocity.dx * dt * 0.016 } else { turn += (((turn / .pi).rounded() * .pi) - turn) * (1 - exp(-dt / 0.06)) }
+    case .bone, .rope, .mousie:  // it tumbles, and lies flat in the end: the mouse on its feet
+      let half = kind == .mousie ? 2 * Double.pi : .pi
+      if air { turn += velocity.dx * dt * 0.016 } else { turn += (((turn / half).rounded() * half) - turn) * (1 - exp(-dt / 0.06)) }
     case .disc: turn = air ? max(-0.32, min(0.32, velocity.dx * 0.0005)) : 0
     }
     if hypot(velocity.dx, velocity.dy) < 4 { velocity = .zero }

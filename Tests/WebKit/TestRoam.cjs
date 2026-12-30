@@ -41,13 +41,13 @@ const MINUTES = Number(process.env.ROAM_MINUTES) || 12;
   console.log(MINUTES + ' minutes alone:', Object.entries(begun).filter(([n]) => n !== 'between').map(([n, k]) => `${n} ${k}`).join(', '));
 }
 // ---- it rests the way it came: no turning round to the viewer, whether it stands, sits, washes or sleeps
-const turned = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180 / Math.PI, STILL = ['pause', 'sit', 'wash', 'stretch', 'stalk', 'play', 'nap', 'seek', 'meow'];
+const turned = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180 / Math.PI, STILL = ['pause', 'sit', 'wash', 'stretch', 'stalk', 'play', 'nap', 'seek', 'meow'], ROUND = new Set(['turnabout', 'tailchase', 'purr360', 'sidle', 'roll', 'rollover', 'hop']); // but it may run after its own tail
 {
   const seen = {}, away = {};
   for (const id of ['marmalade', 'siamese', 'husky', 'tiger', 'crab', 'snake', 'asiandragon', 'octopus', 'rooster', 'truck']) {
     dress(id); before = null; let task = null, last = 0, sum = 0, t = 0;
     for (let i = 0; i < 60 * 60 * Math.max(3, MINUTES / 3); i++) {
-      step(700, 400); const yaw = run('poseYaw(shown.pose)'), now = S.mode === 'foot' ? S.task : null; if (now !== task) { task = now; sum = t = 0; }
+      step(700, 400); const yaw = run('poseYaw(shown.pose)'), now = S.mode === 'foot' ? S.task : null; if (now !== task || now && ROUND.has(now.f)) { task = now; sum = t = 0; }
       if (now && STILL.includes(now.name) && ++t > 45) { sum += turned(yaw, last); seen[now.name] = true; if (Math.cos(yaw) < -0.3) away[now.name] = true; assert(sum < 14, `${id} turns ${sum.toFixed(0)} degrees while busy with ${now.name}`); } // it may finish the last step
       last = yaw;
     }

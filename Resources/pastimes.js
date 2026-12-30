@@ -9,7 +9,7 @@
  * -5, toy, x, y: buried there; -6, toy: dug up; -7, cone, speed x, y: knocked over; -9, how many, x, y: that many leaves fly up from there */
 (function (g) {
   const { sin, cos, abs, min, max, PI, hypot, atan2, atan, floor, exp, sqrt } = Math, TAU = PI * 2;
-  const TOY = ['ball', 'bone', 'disc'], LIE = { free: 0, hand: 1, mouth: 2, earth: 3 }, GLIDE = { sink: 80, slow: 0.7, drag: 0.85 }; // how a disc comes down: as in LooseToys.swift
+  const TOY = ['ball', 'bone', 'disc', 'rope'], NUMBER = { ball: 0, bone: 1, disc: 2, pearl: 3, mousie: 4, rope: 5 }, LIE = { free: 0, hand: 1, mouth: 2, earth: 3 }, GLIDE = { sink: 80, slow: 0.7, drag: 0.85 }; // how a disc comes down: as in LooseToys.swift
   g.CatPastimes = (R) => {
     const { S, SE, CE, clamp, mix, frac, ss, ease, wrap, Lib, CP, Shape, Home, Mind, Kit, dice, between, pick, later, go, pause, once, sit, clean, act, fadeFrom, hunt, legs, amble, gait, standing, blendOf, notice, turn, turnTo, watch, onFloor, inside, cuts, span, spot, taken, kind, nature, forget, jump, bound, crouch, clear } = R;
     const dog = () => { const sp = kind(); return !!sp && (Kit.SPECIES[sp] || {}).kind === 'dog'; }, land = () => { const sp = kind(); return !!sp && isVehicle(sp) && !!Mind.clips(sp)._.land; };
@@ -25,7 +25,7 @@
       if (!S.carry) { lens.held = null; return; } const Q = w.toys[S.carry]; S.carryT += dt;
       if (!Q || S.carryT > 0.4 && !(Q.st === LIE.mouth && Q.by === S.me)) { S.carry = null; lens.held = null; return; } // it is gone, or somebody else was quicker
       if (S.mode !== 'foot' || ![S.task, ...S.plan].some((o) => o && o.keep)) { loose(w); return; }
-      const m = S.jaws || ahead(MOUTH, w); if (!S.swat) S.swat = [-3, S.carry === 'pearl' ? 3 : TOY.indexOf(S.carry), m.x, m.y]; lens.held = { kind: S.carry, tint: w.tint };
+      const m = Object.assign({}, S.jaws || ahead(MOUTH, w)); if (S.paws) { m.x = S.paws.x; m.y = S.paws.y; } if (!S.swat) S.swat = [-3, NUMBER[S.carry], m.x, m.y]; lens.held = S.paws || S.tight ? null : { kind: S.carry, tint: w.tint };
     }
     const biting = (p) => (S.carry && p.dog ? Object.assign({}, p, { dog: Object.assign({}, p.dog, { jaw: S.chew ? 0.2 + 0.28 * abs(sin(S.clock * 8)) : 0.24, tongue: 0 }), mouth: Object.assign({}, p.mouth, { open: 0 }) }) : p);
 
@@ -104,6 +104,7 @@
         if (this.k === 'have') {
           if (!S.carry) { this.to('run'); return false; }
           if (n === 'bone') { later(...keepBone(w)); return true; }
+          if (n === 'rope' && this.tosses < 1) { S.toyAt.rope = S.clock + between(16, 46); later(...rope(w)); return true; }
           if (S.energy < 0.1) { S.tired = true; later(lieWith()); return true; }
           if (this.tosses > 0) { this.tosses--; this.to('toss'); act((t) => { const p = clips()._.stand(S.clock), e = ss(0, 0.16, t) * (1 - ss(0.2, 0.3, t)), f = ss(0.2, 0.28, t) * (1 - ss(0.4, 0.6, t)); p.head.y += -12 * e + 7 * f; p.head.pitch += 0.4 * e - 0.55 * f; p.chest.y += -4 * e + 2 * f; return p; }); return false; }
           if (self && dice() < 0.45) { later(lieWith()); return true; }
@@ -136,19 +137,31 @@
     // ---------------------------------------------------------------- the bone
     const gnaw = (sec) => ({ name: 'gnaw', use: of('bone'), keep: true, cost: -0.001, begin() { act(chew); S.chew = true; }, step: (dt, w, t) => t > sec || !S.carry, end() { S.chew = false; act(null); } });
     const lug = (to, speed) => Object.assign(go(to, speed), { name: 'fetch', use: of('bone'), keep: true });
+    // the rope: shaken to death, carried past everybody, or somebody takes the other end of it
+    const shaking = (t) => { const p = clips()._.stand(t), e = ss(0, 0.12, t), f = sin(t * 27); p.head.y -= 9 * e; p.head.z += 3 * e; p.head.yaw = 0.52 * f * e; p.head.roll = 0.3 * sin(t * 27 + 0.7) * e; p.chest.roll = 0.09 * f * e; p.pelvis.roll = -0.05 * f * e; p.dog.flop = e; p.dog.jaw = 0.2; clips()._.wag(p, t, 0.5, 3, 0.7); p.eyes.open = 0.5; return p; };
+    const shaken = (sec) => ({ name: 'shaking', use: of('rope'), keep: true, cost: 0.008, begin() { act(shaking); }, step: (dt, w, t) => t > sec || !S.carry, end() { act(null); } });
+    function rope(w, how) {
+      const all = w.others.filter((o) => R.free(o) && R.matches('tug', o)), o = all.sort((a, b) => span(a, S.G, w) - span(b, S.G, w))[0], what = how || pick({ shake: 2, tug: o ? 5 * S.energy : 0, run: 1, chew: 1.2, bring: 0.8 }), end = () => (dice() < 0.6 ? [lieWith(), lay(), pause(0.3)] : [lay(), pause(0.4)]);
+      if (what === 'tug') return [Object.assign(R.meet('tug', o.i, true), { keep: true, use: of('rope') }), Object.assign(pause(0.1), { keep: true })]; if (what === 'run') return [Object.assign(lug((q) => spot(q, 260, 900), 330), { use: of('rope') }), ...(dice() < 0.5 ? [shaken(between(0.8, 2))] : []), ...end()];
+      if (what === 'chew') return end(); if (what === 'bring') return [Object.assign(lug((q) => home(q), 200), { use: of('rope') }), lay(), once('bow', 1.6)]; return [shaken(Math.exp(between(-0.1, 1.2))), ...(dice() < 0.35 && o ? rope(w, 'tug') : dice() < 0.4 ? rope(w, 'run') : end())];
+    }
     const quiet = (w) => { let best = null, bv = -1; for (let i = 0; i < 9; i++) { const q = spot(w, 150, 620), v = min(500, ...w.others.map((o) => span(o, q, w))) - 0.3 * span(q, S.G, w); if (v > bv || !best) { bv = v; best = q; } } return best; };
     const lay = () => ({ name: 'fetch', keep: true, begin() { act((t) => stoop(S.clock, ss(0, 0.2, t) * (1 - ss(0.4, 0.62, t)))); }, step(dt, w, t) { if (S.carry && t > 0.28) loose(w); return t > 0.62; }, end() { act(null); } });
     function keepBone(w) { S.toyAt.bone = S.clock + between(30, 70); const near = w.others.some((o) => span(o, S.G, w) < 150); return [...(near ? [lug(quiet, 150)] : [pause2(0.2)]), gnaw(between(11, 22)), ...(dice() < 0.7 ? bury() : [lay(), pause(0.4)])]; }
     const pause2 = (sec) => Object.assign(pause(sec), { keep: true });
     // a hole for it where nobody is looking, and the earth back over it with its nose
     const bury = () => [lug(quiet, 170), pause2(0.4), { name: 'bury', use: of('bone'), keep: true, firm: true, cost: 0.006, begin() { this.long = between(1.9, 2.8); act((t) => clips().roll.at(t)); }, step(dt, w, t) { return t > this.long || !S.carry; }, end() { act(null); } },
-      { name: 'bury', use: of('bone'), keep: true, firm: true, begin() { act(nosing); }, step(dt, w, t) { if (S.carry && t > 0.3) { const m = ahead(MOUTH + 3, w); S.swat = [-5, TOY.indexOf('bone'), m.x, m.y]; S.carry = null; lens.held = null; S.digAt = S.clock + between(45, 110); } return t > 1.7; }, end() { act(null); } }, pause(0.4), once('sniff', 1.2)];
+      { name: 'bury', use: of('bone'), keep: true, firm: true, begin() { act(nosing); }, step(dt, w, t) { if (S.carry && t > 0.3) { const m = ahead(MOUTH + 3, w); S.swat = [-5, NUMBER.bone, m.x, m.y]; S.carry = null; lens.held = null; S.digAt = S.clock + between(45, 110); } return t > 1.7; }, end() { act(null); } }, pause(0.4), once('sniff', 1.2)];
     const unearth = () => [go((w) => (w.toys.bone ? onFloor(w.toys.bone, w) : S.H), 105), { name: 'unearth', use: of('bone'), firm: true, cost: 0.006, begin() { this.k = 0; this.long = between(1.7, 2.6); this.at = null; },
-      step(dt, w, t) { const Q = w.toys.bone; if (!Q || Q.st !== LIE.earth && !this.k) return true; if (!this.k) { if ((turn(dt, w, Q, this) || t > 1.5) && t > 0.3) { this.k = t; act((q) => (q < 1 ? nosing(q) : clips().roll.at(q))); } return false; } if (t < this.k + 1 + this.long) return false; if (Q.st === LIE.earth) S.swat = [-6, TOY.indexOf('bone'), 0, 0]; later(pause(0.25), fetch('bone')); return true; }, end() { act(null); } }];
+      step(dt, w, t) { const Q = w.toys.bone; if (!Q || Q.st !== LIE.earth && !this.k) return true; if (!this.k) { if ((turn(dt, w, Q, this) || t > 1.5) && t > 0.3) { this.k = t; act((q) => (q < 1 ? nosing(q) : clips().roll.at(q))); } return false; } if (t < this.k + 1 + this.long) return false; if (Q.st === LIE.earth) S.swat = [-6, NUMBER.bone, 0, 0]; later(pause(0.25), fetch('bone')); return true; }, end() { act(null); } }];
 
+    function teased(w) { // the cat's mouse comes flying, or dances about in front of its nose
+      const Q = w.toys.mousie, T = S.task, k = !Q ? '' : Q.st === LIE.hand ? 'hand' : Q.st === LIE.free && (hypot(Q.vx, Q.vy) > 130 || Q.h > 30 * w.scale) ? 'fly' : '', was = S.toyWas.mousie; S.toyWas.mousie = k; if (!k || k === was || !T || T.firm || S.carry || S.pal || S.tired || S.energy < 0.12 || (T.asleep || T.name === 'nap') && span(Q, S.G, w) > 130 || span(Q, S.G, w) > 760 || dice() > 0.8 * (nature().w.hunt === undefined ? 1 : max(0.35, nature().w.hunt))) return;
+      const up = [notice((q) => q.toys.mousie), R.mousing()]; if (T.led) { T.leave(true); S.plan = up; } else { forget(); act(null); later(...up); }
+    }
     /* Is there something to run after? What is thrown, or waved about in front of its nose */
     function heed(dt, w) {
-      if (!dog()) return; const T = S.task, asleep = T && (T.name === 'nap' || T.asleep), N = nature();
+      if (!kind()) { teased(w); return; } if (!dog()) return; const T = S.task, asleep = T && (T.name === 'nap' || T.asleep), N = nature();
       for (const n of TOY) {
         const Q = w.toys[n], k = !Q ? '' : Q.st === LIE.hand ? 'hand' : Q.st === LIE.free && S.clock > (S.toss || 0) && (hypot(Q.vx, Q.vy) > 110 || Q.h > 24 * w.scale) ? 'fly' : '', was = S.toyWas[n]; S.toyWas[n] = k; if (!k || k === was) continue;
         if (T && (T.firm || T.name === 'gnaw' && S.chew) || S.carry || S.pal || S.tired || S.energy < 0.12 || asleep && span(Q, S.G, w) > 130 || span(Q, S.G, w) > 1100 || dice() > (N.w.fetch === undefined ? 1 : N.w.fetch) + 0.25) continue;
@@ -309,6 +322,7 @@
     }
     // it lands on a toy, or among the cones: these are no places to sit in
     function besides(w) {
+      const m = !kind() && !S.tired && w.toys.mousie; if (m && m.st === LIE.free && m.h < 20 * w.scale && hypot(m.x - S.G.x, 1.5 * (m.y - S.G.y)) < 75 * w.scale) return [R.mousing()];
       if (dog() && !S.tired) { const n = TOY.find((k) => w.toys[k] && w.toys[k].st === LIE.free && w.toys[k].h < 20 * w.scale && hypot(w.toys[k].x - S.G.x, 1.5 * (w.toys[k].y - S.G.y)) < 75 * w.scale); if (n) return [fetch(n, true)]; }
       if (land() && w.cones && w.cones.length > 1 && !some('cones', w).length && S.G.x > w.cones[0].x - 70 * w.scale && S.G.x < w.cones[w.cones.length - 1].x + 70 * w.scale && abs(S.G.y - w.cones[0].y) < 34 * w.scale && course(w)) { S.coneAt = S.clock + between(25, 60); return toCones(w); }
       return null;
@@ -321,12 +335,12 @@
     // how much each of them would like to do it now: added to the weights in `decide`
     function wishes(w) {
       const E = S.energy, D = dog(), B = w.toys.bone, at = (n) => D && w.toys[n] && w.toys[n].st === LIE.free && S.clock > (S.toyAt[n] || 0) && inside(w.toys[n], w.box, 20 * w.scale) && !S.tired && !some(of(n), w).length, cars = land();
-      return { fetch: (at('ball') || at('disc')) && E > 0.25 ? 2.6 * E : 0, bone: at('bone') ? 1.8 : 0, unearth: D && B && B.st === LIE.earth && S.clock > S.digAt && !some(of('bone'), w).length ? 1.6 : 0, frolic: heaped(w) && E > 0.25 && S.clock > S.heapAt ? 3 * E : 0,
+      return { rope: at('rope') && E > 0.2 ? 2.4 * E : 0, fetch: (at('ball') || at('disc')) && E > 0.25 ? 2.6 * E : 0, bone: at('bone') ? 1.8 : 0, unearth: D && B && B.st === LIE.earth && S.clock > S.digAt && !some(of('bone'), w).length ? 1.6 : 0, frolic: heaped(w) && E > 0.25 && S.clock > S.heapAt ? 3 * E : 0,
         slalom: cars && w.cones && S.clock > S.coneAt && !some('cones', w).length && course(w) ? 2.6 : 0, ramp: cars && w.ramp && S.clock > S.rampAt && !some('ramp', w).length && run(w) ? 2.6 : 0, park: garaged(w) ? 0.45 : 0 };
     }
     const MENU = {
       fetch: (w) => { const n = ['ball', 'disc'].filter((k) => w.toys[k] && w.toys[k].st === LIE.free && S.clock > (S.toyAt[k] || 0)); later(...(n.length ? [notice((q) => q.toys[n[0]]), fetch(n[floor(dice() * n.length)], true)] : [pause(0.4)])); },
-      bone: () => later(notice((q) => q.toys.bone), fetch('bone')), unearth: () => later(...unearth()),
+      rope: () => later(notice((q) => q.toys.rope), fetch('rope')), bone: () => later(notice((q) => q.toys.bone), fetch('bone')), unearth: () => later(...unearth()),
       slalom: (w) => { S.coneAt = S.clock + between(25, 60); later(...toCones(w)); }, ramp: (w) => { S.rampAt = S.clock + between(25, 60); later(...toRamp(w)); }, park: (w) => later(...(toGarage(w, between(16, 34)) || [pause(0.5)])),
       frolic: (w) => { S.heapAt = S.clock + between(16, 45); later(...frolic(w, between(7, 15))); },
     };
@@ -339,6 +353,6 @@
       const T = S.task; if (!heaped(w) || !T || T.led || T.firm || T.asleep || T.name === 'nap' || S.pal || S.carry || S.tired || S.energy < 0.25 || S.clock < S.heapAt - 14 || S.plan.some((q) => q.led || q.firm)) return;
       if (w.others.some((o) => o.d === 'heap' && o.m === 'foot') && span(w.heap, S.G, w) < 640 && dice() < dt * 0.3 * like('frolic')) { forget(); act(null); MENU.frolic(w); }
     }
-    return { MENU, OFF: { fetch: 1, snap: 1, gnaw: 1, bury: 1, unearth: 1, slalom: 1, ramp: 1, park: 1, heap: 1 }, wishes, tryOut, heed, join, carrying, biting, garaged, toGarage, loose, dog, meal, reach, after, land, seat, besides, thump, course: { units, bend, straight, way, roll, car, last, take, loose } };
+    return { MENU, OFF: { fetch: 1, snap: 1, gnaw: 1, bury: 1, unearth: 1, slalom: 1, ramp: 1, park: 1, heap: 1 }, wishes, tryOut, heed, join, carrying, biting, garaged, toGarage, loose, dog, meal, reach, after, land, seat, besides, thump, take, rope, course: { units, bend, straight, way, roll, car, last, take, loose } };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

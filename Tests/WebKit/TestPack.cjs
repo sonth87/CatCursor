@@ -143,7 +143,7 @@ if (MINUTES) {
   for (let i = 0; i < 14 * 3600; i++) {
     for (const p of pack) p.S.energy = 0.8; frame(pack, { more, temper: () => 'playful' });
     for (const p of pack) {
-      const t = task(p); if (t !== last[p.id]) { if (t in want) { want[t]++; if (p.id === 'husky' && !['tilt', 'stretch', 'pounce'].includes(t)) assert.fail('a dog does as a cat: ' + t); } last[p.id] = t; }
+      const f = p.S.task && p.S.task.f, t = f in want ? f : task(p); if (t !== last[p.id]) { if (t in want) { want[t]++; if (p.id === 'husky' && !['tilt', 'stretch', 'pounce'].includes(t)) assert.fail('a dog does as a cat: ' + t); } last[p.id] = t; }
       if (t === 'flutter') { flew++; high = Math.max(high, p.run('shown.pose.root.y || 0')); assert(p.run('lens.fly === null || Number.isFinite(lens.fly.x + lens.fly.y)')); } else if (p.S.fly) assert(p.S.fly.alpha < 1, 'the butterfly stays');
       if (t === 'rub' && p.S.task.k === 'along') assert(Math.abs(Math.sin(p.S.yaw)) > 0.8 || p.S.task.on < 0.6, 'does not go along it');
     }
@@ -188,12 +188,12 @@ if (MINUTES) {
 
 // ---- every kind lets off steam in its own way, or not at all, and has habits of its own; what is for cats is for cats
 {
-  const calm = ['capybara', 'buffalo', 'cow', 'dairycow', 'holstein', 'gaur', 'yak', 'snake', 'gorilla', 'turkey', 'peacock'], cats = ['midnight', 'marmalade', 'siamese', 'scottish', 'sphynx'], dogs = ['corgi', 'husky', 'poodle', 'dachshund'], ways = {}, FELINE = ['prowl', 'hawk', 'flutter', 'romp', 'knead', 'frenzy', 'rub', 'rake', 'eat', 'drink', 'hiss', 'stretch', 'belly'];
+  const calm = ['capybara', 'buffalo', 'cow', 'dairycow', 'holstein', 'gaur', 'yak', 'snake', 'gorilla', 'turkey', 'peacock'], cats = ['midnight', 'marmalade', 'siamese', 'scottish', 'sphynx'], dogs = ['corgi', 'husky', 'poodle', 'dachshund'], ways = {}, FELINE = ['prowl', 'hawk', 'flutter', 'romp', 'knead', 'frenzy', 'rub', 'rake', 'eat', 'drink', 'hiss']; // they all stretch and roll about, each in its own way
   for (const { id } of animals) {
-    const p = page(id, 0), air = wind({ fly: true, leaves: 3 }), did = new Set(); let fast = 0; p.run("CatRoam.TEMPERS.playful.w = Object.fromEntries(CatRoam.MENU.map((n) => [n, { zoom: 2, habit: 2, hunt: 1, petal: 1, flutter: 1, knead: 1, stretch: 1, belly: 1, rake: 1 }[n] || 0]))");
-    for (let i = 0; i < 40 * 60; i++) { p.S.energy = 0.8; frame([p], { more: air.more(), temper: () => 'playful' }); air.step([p]); did.add(task(p)); if (i > 300 && p.mode === 'foot') fast = Math.max(fast, p.moved * 60); }
-    did.delete(''); ways[id] = [...did].filter((n) => !['walk', 'pause', 'run', 'sit'].includes(n)).join(' '); const own = FELINE.filter((n) => did.has(n)); if (!cats.includes(id)) assert.deepEqual(own, [], id + ' behaves like a cat'); else assert(own.length, id + ' does nothing a cat does');
-    if (calm.includes(id)) assert(fast < 130, `${id} runs about at ${fast}`); assert.equal(did.has('laps'), dogs.includes(id), id + ' and running rings'); assert(ways[id], id + ' has no habits');
+    const p = page(id, 0), air = wind({ fly: true, leaves: 3 }), did = new Set(), still = new Set(); let fast = 0; p.run("CatRoam.TEMPERS.playful.w = Object.fromEntries(CatRoam.MENU.map((n) => [n, { zoom: 2, habit: 2, hunt: 1, petal: 1, flutter: 1, knead: 1, stretch: 1, belly: 1, rake: 1 }[n] || 0]))");
+    for (let i = 0; i < 40 * 60; i++) { p.S.energy = 0.8; frame([p], { more: air.more(), temper: () => 'playful' }); air.step([p]); did.add(task(p)); if (p.S.task && p.S.task.f) still.add(p.S.task.f); if (i > 300 && p.mode === 'foot') fast = Math.max(fast, p.moved * 60); }
+    did.delete(''); ways[id] = [...did, ...still].filter((n, i, all) => all.indexOf(n) === i && !['walk', 'pause', 'run', 'sit'].includes(n)).join(' '); const own = FELINE.filter((n) => did.has(n)); if (!cats.includes(id)) assert.deepEqual(own, [], id + ' behaves like a cat'); else assert(own.length, id + ' does nothing a cat does');
+    if (calm.includes(id)) assert(fast < 130, `${id} runs about at ${fast}`); assert.equal(did.has('laps'), dogs.includes(id), id + ' and running rings'); assert(ways[id], id + ' has no habits'); if (p.run('Boolean(CatMoves.of(critterOf(activeStyle)))')) assert(still.size > 1, id + ' only ever sits: ' + [...still]);
   }
   console.log('each in its own way:', ['husky', 'mouse', 'tiger', 'cow', 'pig', 'horse', 'hen', 'snake', 'crab', 'truck'].map((k) => `${k}: ${ways[k]}`).join(' | '));
 }

@@ -1,7 +1,7 @@
 'use strict';
 /* What the app does with the toys, the cones and the leaves, as in LooseToys.swift: for the tests, which have no app. World(scale) -> { more, hear, tick } */
 (function (g) {
-  const NAMES = ['ball', 'bone', 'disc', 'pearl'], SE = 0.374607;
+  const NAMES = ['ball', 'bone', 'disc', 'pearl', 'mousie', 'rope'], SE = 0.374607;
   g.World = (u = 1, box = { l: 1e5, t: 1e5, r: 1e5 + 1512, b: 1e5 + 900 }) => {
     const toys = {}, cones = [], leaves = [], stand = {}, log = [], used = {}; let id = 0; // used: the wheel, the tyre, the fire, and for how much longer
     const W = { toys, cones, leaves, stand, log, used, tint: '#C23A54',
@@ -17,7 +17,7 @@
         else if (a === -5 && mine) { log.push(who + ' buries it'); Object.assign(mine[1], { st: 3, by: -1, x: c, y: d, h: 0 }); }
         else if (a === -6) { const q = toys[NAMES[b]]; if (q && q.st === 3) { log.push(who + ' digs it up'); Object.assign(q, { st: 0, up: 230 * u, h: 1 }); } }
         else if (a === -7) { const q = cones[b]; if (q && !q.down) { log.push(who + ' knocks a cone over'); q.down = 18; q.vx = c; q.vy = d; } }
-        else if (a === -11) { const n = ['wheel', 'tyre', 'campfire'][b]; if (!(used[n] > 0)) log.push(who + ' uses the ' + n); used[n] = 0.45; }
+        else if (a === -11) { const n = ['wheel', 'tyre', 'campfire', 'feather', 'tower'][b]; if (!(used[n] > 0)) log.push(who + ' uses the ' + n); used[n] = 0.45; }
         else if (a === -9) { log.push('leaves fly'); for (let i = 0; i < b && leaves.length < 12; i++) leaves.push({ id: ++id, x: c, y: d, h: 30 * u, vx: 200 * (Math.random() - 0.5), vy: 90 * (Math.random() - 0.5), up: 200 + 250 * Math.random(), life: 8, age: 0 }); }
       },
       tick(dt) {

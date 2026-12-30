@@ -1783,9 +1783,9 @@ function butterfly(c, f) {
 // a ball, a bone or a disc between its teeth: before it, or behind it when it looks away. From a picture of its own, or its layers would be put behind one by one
 const bite = { key: '', art: null };
 function inItsMouth(sk, pose, dx, dy, scale) {
-  const { kind, tint } = lens.held, T = CatHome.TOYS[kind], key = kind + tint + scale, at = CatRig.project(sk.mouthAt || sk.head), a = poseYaw(pose) + (pose.head.yaw || 0), s = Math.sin(a), c = Math.cos(a), out = kind === 'disc' ? 10 : kind === 'ball' ? 4 : 1;
+  const { kind, tint } = lens.held, T = CatHome.TOYS[kind], key = kind + tint + scale, at = CatRig.project(sk.mouthAt || sk.head), a = poseYaw(pose) + (pose.head.yaw || 0), s = Math.sin(a), c = Math.cos(a), cat = !sk.mouthAt, pitch = cat ? pose.head.pitch || 0 : 0, out = cat ? 16 * Math.cos(pitch) : kind === 'disc' ? 10 : kind === 'ball' ? 4 : 1; // the cat's rig knows no mouth: a hand's breadth before the middle of its head, and below it
   if (bite.key !== key) { bite.key = key; bite.art = document.createElement('canvas'); bite.art.width = bite.art.height = Math.ceil(T.side * scale * 2); const b = bite.art.getContext('2d'); b.scale(2 * scale, 2 * scale); b.translate(T.side / 2, T.side / 2); T.draw(b, normHex(tint, '#C23A54')); }
-  ctx.save(); if (c < -0.3) ctx.globalCompositeOperation = 'destination-over'; ctx.translate(240 + dx + (at.x + s * out) * scale, 240 + dy + (at.y + c * out * 0.37 + 0.5) * scale); ctx.scale(scale, scale);
+  ctx.save(); if (c < -0.3) ctx.globalCompositeOperation = 'destination-over'; ctx.translate(240 + dx + (at.x + s * out) * scale, 240 + dy + (at.y + c * out * 0.37 + (cat ? 7 + 15 * Math.sin(pitch) : 0.5)) * scale); ctx.scale(scale, scale);
   if (kind === 'bone') { ctx.rotate(-0.5 * s * c - (pose.head.roll || 0)); ctx.scale(0.62 + 0.38 * Math.abs(c), 1); } else if (kind === 'disc') ctx.rotate(0.22 * s - (pose.head.roll || 0));
   ctx.drawImage(bite.art, -T.side / 2, -T.side / 2, T.side, T.side); ctx.restore();
 }

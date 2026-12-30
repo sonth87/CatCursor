@@ -212,12 +212,12 @@ final class InputTests: XCTestCase {
   func testEveryThingIsOfferedOnlyToThoseWhoUseIt() {
     func things(_ s: CatSpecies) -> Set<CatFurniture> { Set(CatFurniture.offered.filter { $0.suits(s) }) }
     XCTAssertFalse(CatFurniture.offered.contains(.post))
-    XCTAssertEqual(things(.cat), [.house, .carton, .bowls, .board, .butterfly, .heap])
+    XCTAssertEqual(things(.cat), [.house, .carton, .bowls, .board, .butterfly, .heap, .tower, .catbed, .tunnel, .feather, .mousie, .catnip])
     XCTAssertEqual(things(.sphynx), things(.cat))
-    for dog in [CatSpecies.husky, .corgi, .poodle, .dachshund] { XCTAssertEqual(things(dog), [.kennel, .bowls, .ball, .bone, .disc, .heap]) }
+    for dog in [CatSpecies.husky, .corgi, .poodle, .dachshund] { XCTAssertEqual(things(dog), [.kennel, .bowls, .ball, .bone, .disc, .heap, .cushion, .rope, .hydrant, .tunnel, .pond, .fence]) }
     for car in [CatSpecies.pickup, .vf3, .phantom, .motorbike, .truck] { XCTAssertEqual(things(car), [.cones, .ramp, .garage]) }
-    XCTAssertEqual(things(.capybara), [.pond, .spring, .veggies])
-    XCTAssertEqual(things(.hamster), [.wheel, .nest, .veggies, .grain])
+    XCTAssertEqual(things(.capybara), [.pond, .spring, .veggies, .mud])
+    XCTAssertEqual(things(.hamster), [.wheel, .nest, .veggies, .grain, .tunnel])
     XCTAssertEqual(things(.octopus), [.pond, .sand, .jar])
     XCTAssertEqual(things(.snake), [.rock, .log, .basket])
     XCTAssertEqual(things(.asiandragon), [.cloud, .pearl, .hoop])
