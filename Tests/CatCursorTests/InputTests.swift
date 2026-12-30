@@ -98,9 +98,9 @@ final class InputTests: XCTestCase {
     model.selectedStyleId = "midnight"
     XCTAssertEqual(model.pack, ["marmalade", "husky"], "one that was not out takes nobody's place")
 
-    // a handful and no more
-    for id in ["siamese", "mouse", "corgi", "boat", "duck"] { model.invite(id, true) }
-    XCTAssertEqual(model.friends.count, CatModel.packLimit)
+    // six in all and no more
+    for id in ["siamese", "mouse", "corgi", "boat", "lion", "capybara"] { model.invite(id, true) }
+    XCTAssertEqual(model.friends.count + 1, 6)
     model.invite("husky", false)
     XCTAssertFalse(model.isOut("husky"))
 
@@ -140,7 +140,13 @@ final class InputTests: XCTestCase {
     model.furniture.remove(.post)
     XCTAssertEqual(CatModel(defaults: defaults).furniture, [.house])
 
+    // clicks go right through them, once that is wanted
+    XCTAssertFalse(model.clickThrough)
+    model.clickThrough = true
+    XCTAssertTrue(CatModel(defaults: defaults).clickThrough)
+
     model.resetCursorToDefault()
+    XCTAssertFalse(model.clickThrough)
     XCTAssertEqual(model.manner, .follow)
     XCTAssertTrue(CatModel(defaults: defaults).furniture.isEmpty)
   }
@@ -210,7 +216,14 @@ final class InputTests: XCTestCase {
     XCTAssertEqual(things(.sphynx), things(.cat))
     for dog in [CatSpecies.husky, .corgi, .poodle, .dachshund] { XCTAssertEqual(things(dog), [.kennel, .bowls, .ball, .bone, .disc, .heap]) }
     for car in [CatSpecies.pickup, .vf3, .phantom, .motorbike, .truck] { XCTAssertEqual(things(car), [.cones, .ramp, .garage]) }
-    for other in [CatSpecies.plane, .boat, .submarine, .snake, .chick, .lion, .mouse] { XCTAssertTrue(things(other).isEmpty) }
+    XCTAssertEqual(things(.capybara), [.pond, .spring, .veggies])
+    XCTAssertEqual(things(.hamster), [.wheel, .nest, .veggies, .grain])
+    XCTAssertEqual(things(.octopus), [.pond, .sand, .jar])
+    XCTAssertEqual(things(.snake), [.rock, .log, .basket])
+    XCTAssertEqual(things(.asiandragon), [.cloud, .pearl, .hoop])
+    XCTAssertEqual(things(.plane), [.runway, .hoop])
+    for ship in [CatSpecies.boat, .submarine, .titanic] { XCTAssertEqual(things(ship), [.pier, .lighthouse, .iceberg]) }
+    for species in CatSpecies.allCases { XCTAssertTrue(things(species).count > 1, "\(species) has nothing to do") }
     XCTAssertTrue(CatFurniture.offered.allSatisfy { kind in CatSpecies.allCases.contains { kind.suits($0) } })
     // the leaves of an older version are a heap now, and nobody is afraid of a name it does not know
     XCTAssertEqual(["house", "leaves", "heap", "piano"].map(CatFurniture.stored), [.house, .heap, .heap, nil])

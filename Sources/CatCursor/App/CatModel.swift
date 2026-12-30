@@ -31,6 +31,7 @@ enum CatPrefs {
   static let themeLook = "cat.themeLook"
   static let language = "cat.language"
   static let manner = "cat.manner"
+  static let clickThrough = "cat.clickThrough"
   static let furniture = "cat.furniture"
   static let pack = "cat.pack"
   static let tempers = "cat.tempers"
@@ -1344,6 +1345,13 @@ final class CatModel: ObservableObject {
       onMannerChange?()
     }
   }
+  /// While they go their own way: clicks go through them and their things, so that they are never in the way of any work.
+  @Published var clickThrough: Bool {
+    didSet {
+      guard !syncingDefaults, clickThrough != oldValue else { return }
+      defaults.set(clickThrough, forKey: CatPrefs.clickThrough)
+    }
+  }
   /// What has been put on the desktop for it.
   @Published var furniture: Set<CatFurniture> {
     didSet {
@@ -1461,6 +1469,7 @@ final class CatModel: ObservableObject {
     self.idleToy = CatIdleToy(rawValue: defaults.string(forKey: CatPrefs.idleToy) ?? "") ?? .yarn
     self.look = ThemeLook(rawValue: defaults.string(forKey: CatPrefs.themeLook) ?? "") ?? .yarn
     self.manner = CatManner(rawValue: defaults.string(forKey: CatPrefs.manner) ?? "") ?? .follow
+    self.clickThrough = defaults.bool(forKey: CatPrefs.clickThrough)
     self.pack = defaults.stringArray(forKey: CatPrefs.pack) ?? []
     self.furniture = Set((defaults.stringArray(forKey: CatPrefs.furniture) ?? []).compactMap(CatFurniture.stored))
     self.tempers = (defaults.dictionary(forKey: CatPrefs.tempers) ?? [:]).compactMapValues { ($0 as? String).flatMap(CatTemper.init) }
@@ -1495,8 +1504,10 @@ final class CatModel: ObservableObject {
 
   var currentStyle: CatStyle { style(selectedStyleId) ?? CatStyle.builtins[0] }
 
-  /// Each of them has a page and a window of its own: a handful is company enough, for the Mac as well.
-  static let packLimit = 5
+  /// Each of them has a page and a window of its own: six at a time are company enough, for the Mac as well.
+  static let companyLimit = 6
+  /// So many besides the chosen one.
+  static let packLimit = companyLimit - 1
 
   /// Those that are out with the chosen one while it goes its own way.
   var friends: [CatStyle] { pack.filter { $0 != selectedStyleId }.prefix(Self.packLimit).compactMap(style) }
@@ -1694,6 +1705,7 @@ final class CatModel: ObservableObject {
 
   func resetCursorToDefault() {
     manner = .follow
+    clickThrough = false
     furniture = []
     pack = []
     tempers = [:]

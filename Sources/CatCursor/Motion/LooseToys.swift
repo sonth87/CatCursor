@@ -2,12 +2,12 @@ import AppKit
 
 /// What a hand can throw and a mouth can carry. Their numbers are those of `TOY` in pastimes.js.
 enum LooseToyKind: Int, CaseIterable {
-  case ball, bone, disc
-  var name: String { ["ball", "bone", "disc"][rawValue] }
-  var furniture: CatFurniture { [.ball, .bone, .disc][rawValue] }
+  case ball, bone, disc, pearl
+  var name: String { furniture.rawValue }
+  var furniture: CatFurniture { [.ball, .bone, .disc, .pearl][rawValue] }
 }
 
-/// A ball, a bone or a flying disc. It has a spot on the floor and a height above that, as everything here that leaves the floor.
+/// A ball, a bone, a flying disc or the dragon's pearl, which never comes down. It has a spot on the floor and a height above that, as everything here that leaves the floor.
 /// Screen axes, y upwards. How a disc glides is known to pastimes.js too: a dog has to be where it comes down.
 struct LooseToy: Equatable {
   enum Hold: Equatable { case free, hand, mouth(Int), buried }
@@ -21,7 +21,7 @@ struct LooseToy: Equatable {
   private(set) var turn = 0.0
   /// How hard it has just hit the floor.
   private(set) var bump = 0.0
-  private var age = 0.0
+  private var age = 0.0, clock = 0.0
 
   init(_ kind: LooseToyKind, at spot: CGPoint, height: Double = 0) {
     self.kind = kind
@@ -30,7 +30,7 @@ struct LooseToy: Equatable {
   }
 
   var isInTheAir: Bool { height > 0 || climb > 0 }
-  var isResting: Bool { hold == .buried || (hold == .free && !isInTheAir && velocity == .zero) }
+  var isResting: Bool { hold == .buried || (hold == .free && kind != .pearl && !isInTheAir && velocity == .zero) }
   /// Where it is seen: it lies on the floor, not in it.
   func middle(_ scale: Double) -> CGPoint { CGPoint(x: spot.x, y: spot.y + (hold == .buried ? 4 : height + 8 * scale)) }
 
@@ -95,6 +95,15 @@ struct LooseToy: Equatable {
       if age > 0.5 { hold = .free }  // whoever had it is gone
     }
     guard hold == .free, !isResting else { return }
+    if kind == .pearl {  // it hangs in the air, bobbing up and down
+      clock += dt
+      climb += (((64 + 7 * sin(clock * 1.7)) * scale - height) * 11 - climb * 4) * dt
+      height = max(4, height + climb * dt)
+      let slow = exp(-dt * 0.9)
+      velocity = CGVector(dx: velocity.dx * slow, dy: velocity.dy * slow)
+      move(dt, in: ground)
+      return
+    }
     let air = isInTheAir
     if air {
       if kind == .disc {
@@ -112,14 +121,19 @@ struct LooseToy: Equatable {
     let slow = exp(-dt * (air ? (kind == .disc ? 0.85 : 0.35) : kind == .ball ? 1 : 5))
     velocity.dx *= slow
     velocity.dy *= slow
-    spot.x += velocity.dx * dt
-    spot.y += velocity.dy * dt
+    move(dt, in: ground)
     switch kind {
+    case .pearl: break
     case .ball: turn += velocity.dx * dt / (8.4 * scale)
     case .bone: if air { turn += velocity.dx * dt * 0.016 } else { turn += (((turn / .pi).rounded() * .pi) - turn) * (1 - exp(-dt / 0.06)) }
     case .disc: turn = air ? max(-0.32, min(0.32, velocity.dx * 0.0005)) : 0
     }
     if hypot(velocity.dx, velocity.dy) < 4 { velocity = .zero }
+  }
+
+  private mutating func move(_ dt: Double, in ground: CGRect) {
+    spot.x += velocity.dx * dt
+    spot.y += velocity.dy * dt
     let field = Self.field(ground)
     if spot.x < field.minX || spot.x > field.maxX { velocity.dx *= -0.6 }
     if spot.y < field.minY || spot.y > field.maxY { velocity.dy *= -0.6 }
@@ -134,24 +148,16 @@ struct LooseToy: Equatable {
 /// A small window with a picture that can be taken hold of. What is transparent lets a click through.
 @MainActor
 final class ToyPane {
-  let panel: NSPanel
+  private(set) var panel = NSPanel.sheet()
   private let view = ToyView(frame: .zero)
   var onGrab: (() -> Void)?
   var onDismiss: (() -> Void)?
   private(set) var side: CGFloat = 0
 
+  /// No click ever lands on it.
+  var through = false { didSet { if through != oldValue { panel = panel.renewed(through: through) } } }
+
   init() {
-    panel = NSPanel(
-      contentRect: NSRect(x: 0, y: 0, width: 48, height: 48), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
-      defer: false)
-    panel.isOpaque = false
-    panel.backgroundColor = .clear  // never set ignoresMouseEvents, that would end the click-through beside the drawing
-    panel.hasShadow = false
-    panel.hidesOnDeactivate = false
-    panel.isReleasedWhenClosed = false
-    panel.level = .statusBar
-    panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
-    panel.animationBehavior = .none
     panel.contentView = view
     view.onGrab = { [weak self] in self?.onGrab?() }
     view.onDismiss = { [weak self] in self?.onDismiss?() }
@@ -280,6 +286,18 @@ final class LooseToysController {
   private let key = "cat.cones.place"
 
   var render: WindController.Render?
+  /// Nobody can take hold of them.
+  var through = false {
+    didSet {
+      guard through != oldValue else { return }
+      for (pane, _) in panes.values { pane.through = through }
+      for pane in conePanes { pane.through = through }
+      if through {
+        held = nil
+        rowGrip = nil
+      }
+    }
+  }
   var onDismiss: ((CatFurniture) -> Void)?
   var onThrow: (() -> Void)?
 
@@ -407,6 +425,7 @@ final class LooseToysController {
     let own = panes[kind] ?? (ToyPane(), WindPane())
     if panes[kind] == nil {
       panes[kind] = own
+      own.0.through = through
       own.0.onGrab = { [weak self] in self?.grab(kind, at: NSEvent.mouseLocation) }
       own.0.onDismiss = { [weak self] in self?.onDismiss?(kind.furniture) }
     }
@@ -453,6 +472,7 @@ final class LooseToysController {
     guard let rowAt else { return }
     while conePanes.count < ConeRow.count {
       let pane = ToyPane()
+      pane.through = through
       pane.onGrab = { [weak self] in self?.grabCones(at: NSEvent.mouseLocation) }
       pane.onDismiss = { [weak self] in self?.onDismiss?(.cones) }
       conePanes.append(pane)

@@ -25,7 +25,7 @@
       if (!S.carry) { lens.held = null; return; } const Q = w.toys[S.carry]; S.carryT += dt;
       if (!Q || S.carryT > 0.4 && !(Q.st === LIE.mouth && Q.by === S.me)) { S.carry = null; lens.held = null; return; } // it is gone, or somebody else was quicker
       if (S.mode !== 'foot' || ![S.task, ...S.plan].some((o) => o && o.keep)) { loose(w); return; }
-      const m = ahead(MOUTH, w); if (!S.swat) S.swat = [-3, TOY.indexOf(S.carry), m.x, m.y]; lens.held = { kind: S.carry, tint: w.tint };
+      const m = S.jaws || ahead(MOUTH, w); if (!S.swat) S.swat = [-3, S.carry === 'pearl' ? 3 : TOY.indexOf(S.carry), m.x, m.y]; lens.held = { kind: S.carry, tint: w.tint };
     }
     const biting = (p) => (S.carry && p.dog ? Object.assign({}, p, { dog: Object.assign({}, p.dog, { jaw: S.chew ? 0.2 + 0.28 * abs(sin(S.clock * 8)) : 0.24, tongue: 0 }), mouth: Object.assign({}, p.mouth, { open: 0 }) }) : p);
 
@@ -339,6 +339,6 @@
       const T = S.task; if (!heaped(w) || !T || T.led || T.firm || T.asleep || T.name === 'nap' || S.pal || S.carry || S.tired || S.energy < 0.25 || S.clock < S.heapAt - 14 || S.plan.some((q) => q.led || q.firm)) return;
       if (w.others.some((o) => o.d === 'heap' && o.m === 'foot') && span(w.heap, S.G, w) < 640 && dice() < dt * 0.3 * like('frolic')) { forget(); act(null); MENU.frolic(w); }
     }
-    return { MENU, OFF: { fetch: 1, snap: 1, gnaw: 1, bury: 1, unearth: 1, slalom: 1, ramp: 1, park: 1, heap: 1 }, wishes, tryOut, heed, join, carrying, biting, garaged, toGarage, loose, dog, meal, reach, after, land, seat, besides, thump };
+    return { MENU, OFF: { fetch: 1, snap: 1, gnaw: 1, bury: 1, unearth: 1, slalom: 1, ramp: 1, park: 1, heap: 1 }, wishes, tryOut, heed, join, carrying, biting, garaged, toGarage, loose, dog, meal, reach, after, land, seat, besides, thump, course: { units, bend, straight, way, roll, car, last, take, loose } };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

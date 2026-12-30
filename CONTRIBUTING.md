@@ -14,7 +14,7 @@ Use macOS 14 or newer and Xcode 26 or newer. The Swift package has no third-part
 - `Tests/` covers pointer motion and rendering.
 - `scripts/` builds, verifies and packages the app.
 
-Run `swift test`, `node Tests/WebKit/TestOverlay.cjs`, `node Tests/WebKit/TestCompanions.cjs`, `node Tests/WebKit/TestTrails.cjs`, `node Tests/WebKit/TestRoam.cjs`, `node Tests/WebKit/TestPack.cjs`, `node Tests/WebKit/TestYard.cjs` (Node 22+) and `./scripts/build.sh`. In a graphical macOS session, run `./scripts/smoke.sh` to test the panel and live rendering. Use `LANG_CODE=zh-Hans ./scripts/smoke.sh` for Chinese. The smoke test uses an isolated app bundle and settings domain. Launch the packaged app with `open "dist/Cat Cursor.app" --args --settings`. If you use Xcode, open Package.swift for editing. The bundle script is required to assemble the resources.
+Run `swift test`, `node Tests/WebKit/TestOverlay.cjs`, `node Tests/WebKit/TestCompanions.cjs`, `node Tests/WebKit/TestTrails.cjs`, `node Tests/WebKit/TestRoam.cjs`, `node Tests/WebKit/TestPack.cjs`, `node Tests/WebKit/TestYard.cjs`, `node Tests/WebKit/TestHaunts.cjs` (Node 22+) and `./scripts/build.sh`. In a graphical macOS session, run `./scripts/smoke.sh` to test the panel and live rendering. Use `LANG_CODE=zh-Hans ./scripts/smoke.sh` for Chinese. The smoke test uses an isolated app bundle and settings domain. Launch the packaged app with `open "dist/Cat Cursor.app" --args --settings`. If you use Xcode, open Package.swift for editing. The bundle script is required to assemble the resources.
 
 ## Manual checks
 

@@ -3,6 +3,9 @@ import AppKit
 /// What there can be on the desktop for an animal that goes its own way.
 enum CatFurniture: String, CaseIterable, Identifiable, Codable {
   case house, carton, bowls, post, board, butterfly, heap, kennel, ball, bone, disc, cones, ramp, garage
+  // those of all the other animals, see lands.js for what they look like and haunts.js for what is done with them
+  case pond, spring, mud, sand, rock, log, hay, veggies, grain, meat, bananas, cheese, wheel, nest, fence, tyre, drum, mirror, basket, jar
+  case cloud, pearl, gold, campfire, hoop, helipad, runway, pier, lighthouse, iceberg
   var id: String { rawValue }
 
   /// What is kept in the settings. There used to be leaves that drifted about, where there is a heap of them now.
@@ -11,24 +14,61 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
   /// What the picker shows. The post has made way for the board; one that already stands on a desktop stays.
   static let offered: [CatFurniture] = allCases.filter { $0 != .post }
   /// What stands on the floor and can be put elsewhere. For the butterfly see WindController, for the others LooseToysController.
-  static let standing: [CatFurniture] = [.house, .carton, .bowls, .post, .board, .heap, .kennel, .ramp, .garage]
+  static let standing: [CatFurniture] = allCases.filter { ![.butterfly, .ball, .bone, .disc, .cones, .pearl].contains($0) }
+  /// Part of these moves along with whoever uses them, and is left out of the picture meanwhile; the campfire burns up. In the order of
+  /// `MOVING` in lands.js.
+  static let moving: [CatFurniture] = [.wheel, .tyre, .campfire]
+  /// It lies on the floor, below everybody. `flat` in lands.js.
+  var isFlat: Bool { [.pond, .spring, .mud, .sand, .grain, .helipad, .runway].contains(self) }
   var note: String {
     switch self {
     case .butterfly: CatLang.tr("furniture.wind")
     case .ball, .bone, .disc: CatLang.tr("furniture.toy")
+    case .pearl: CatLang.tr("furniture.pearl")
     default: CatLang.tr("furniture.note")
     }
   }
 
   func label(for species: CatSpecies) -> String { CatLang.tr("menu.\(rawValue)", for: species) }
 
-  /// Who knows what to do with it, see `wishes` in pastimes.js and `decide` in roam.js.
+  /// Who knows what to do with it, see `wishes` in pastimes.js, `decide` in roam.js and `PLACES` in haunts.js.
   func suits(_ species: CatSpecies) -> Bool {
-    switch self {
+    let bigCats: [CatSpecies] = [.tiger, .panther, .leopard, .jaguar, .cheetah, .lion], cattle: [CatSpecies] = [.cow, .dairycow, .buffalo, .gaur, .yak]
+    let fowl: [CatSpecies] = [.chick, .hen, .rooster, .turkey, .peacock, .ostrich], apes: [CatSpecies] = [.monkey, .chimp, .gorilla]
+    let hooves: [CatSpecies] = [.horse, .unicorn, .goat, .sheep], ships: [CatSpecies] = [.boat, .submarine, .titanic]
+    return switch self {
     case .house, .carton, .post, .board, .butterfly: species.family == .cat
     case .kennel, .ball, .bone, .disc: species.family == .dog
     case .bowls, .heap: species.family == .cat || species.family == .dog
     case .cones, .ramp, .garage: [.pickup, .vf3, .phantom, .motorbike, .truck].contains(species)
+    case .pond: (bigCats + cattle + hooves + [.capybara, .ostrich, .crab, .octopus]).contains(species)
+    case .spring: [.capybara, .monkey].contains(species)
+    case .mud: [.buffalo, .gaur, .pig, .boar].contains(species)
+    case .sand: [.crab, .ostrich, .octopus].contains(species)
+    case .rock: [.lion, .cheetah, .goat, .yak, .snake].contains(species)
+    case .log: (bigCats + [.snake, .boar]).contains(species)
+    case .hay: (cattle + hooves).contains(species)
+    case .veggies: (hooves + [.capybara, .hamster, .pig, .boar, .gorilla]).contains(species)
+    case .grain: (fowl + [.mouse, .hamster]).contains(species)
+    case .meat: (bigCats + [.eurodragon]).contains(species)
+    case .bananas: apes.contains(species)
+    case .cheese: species == .mouse
+    case .wheel: [.hamster, .mouse].contains(species)
+    case .nest: [.hen, .chick, .rooster, .turkey, .ostrich, .mouse, .hamster].contains(species)
+    case .fence: (hooves + [.rooster, .hen, .peacock]).contains(species)
+    case .tyre: [.monkey, .chimp].contains(species)
+    case .drum: apes.contains(species)
+    case .mirror: [.peacock, .turkey, .rooster, .monkey, .chimp].contains(species)
+    case .basket: species == .snake
+    case .jar: species == .octopus
+    case .cloud: [.asiandragon, .unicorn].contains(species)
+    case .pearl: species == .asiandragon
+    case .gold: species == .eurodragon
+    case .campfire: ([.eurodragon] + apes).contains(species)
+    case .hoop: [.asiandragon, .eurodragon, .plane, .helicopter].contains(species)
+    case .helipad: species == .helicopter
+    case .runway: species == .plane
+    case .pier, .lighthouse, .iceberg: ships.contains(species)
     }
   }
 
@@ -36,6 +76,8 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
   func start(in ground: CGRect, scale: Double) -> CGPoint {
     func right(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: ground.maxX - x * scale, y: ground.minY + y * scale) }
     func left(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: ground.minX + x * scale, y: ground.minY + y * scale) }
+    // so far across the screen, and so many units up
+    func along(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: ground.minX + ground.width * x, y: ground.minY + min(y * scale, ground.height * 0.6)) }
     return switch self {
     case .house: right(112, 44)
     case .carton: right(300, 44)
@@ -46,7 +88,36 @@ enum CatFurniture: String, CaseIterable, Identifiable, Codable {
     case .garage: left(130, 300)
     case .cones: CGPoint(x: ground.midX, y: ground.minY + min(230 * scale, ground.height * 0.4))
     case .ramp: CGPoint(x: ground.minX + ground.width * 0.4, y: ground.minY + min(400 * scale, ground.height * 0.6))
-    case .butterfly, .ball, .bone, .disc: CGPoint(x: ground.midX, y: ground.midY)
+    case .butterfly, .ball, .bone, .disc, .pearl: CGPoint(x: ground.midX, y: ground.midY)
+    case .pond: along(0.5, 70)
+    case .spring: along(0.66, 260)
+    case .mud: along(0.3, 80)
+    case .sand: along(0.22, 80)
+    case .rock: along(0.74, 60)
+    case .log: along(0.24, 280)
+    case .hay: along(0.86, 250)
+    case .veggies: along(0.64, 60)
+    case .grain: along(0.6, 70)
+    case .meat: along(0.36, 60)
+    case .bananas: along(0.88, 60)
+    case .cheese: along(0.9, 60)
+    case .wheel: along(0.78, 60)
+    case .nest: along(0.13, 60)
+    case .fence: along(0.45, 330)
+    case .tyre: along(0.17, 60)
+    case .drum: along(0.33, 60)
+    case .mirror: along(0.76, 270)
+    case .basket: along(0.14, 60)
+    case .jar: along(0.8, 60)
+    case .cloud: along(0.34, 420)
+    case .gold: along(0.86, 70)
+    case .campfire: along(0.56, 240)
+    case .hoop: along(0.5, 420)
+    case .helipad: along(0.2, 330)
+    case .runway: along(0.5, 110)
+    case .pier: along(0.14, 70)
+    case .lighthouse: along(0.84, 300)
+    case .iceberg: along(0.62, 400)
     }
   }
 }
@@ -58,26 +129,35 @@ final class FurnitureController {
   struct Picture {
     var image: NSImage
     var foot: CGPoint
+    /// Of one of them.
+    var size: NSSize
+    /// So many of them side by side in the picture, shown one after the other.
+    var count = 1
 
     /// What `renderHome` of the page answers.
     init?(_ raw: Any?) {
-      guard let a = raw as? [Any], a.count == 5, let url = a[0] as? String, let comma = url.firstIndex(of: ","),
+      guard let a = raw as? [Any], a.count == 5 || a.count == 6, let url = a[0] as? String, let comma = url.firstIndex(of: ","),
         let data = Data(base64Encoded: String(url[url.index(after: comma)...])), let image = NSImage(data: data)
       else { return nil }
       let n = a.dropFirst().map { ($0 as? NSNumber)?.doubleValue ?? 0 }
       guard n.allSatisfy(\.isFinite), n[0] > 0, n[1] > 0 else { return nil }
-      image.size = NSSize(width: n[0], height: n[1])
+      if n.count > 4 { count = max(1, Int(n[4])) }
+      image.size = NSSize(width: n[0] * Double(count), height: n[1])
+      size = NSSize(width: n[0], height: n[1])
       self.image = image
       foot = CGPoint(x: n[2], y: n[3])
     }
   }
 
   let kind: CatFurniture
-  let panel: NSPanel
+  private(set) var panel = NSPanel.sheet(64)
   private let view = FurnitureView(frame: .zero)
   private let defaults: UserDefaults
-  private var picture: Picture?
-  private var drawn = "", wanted = ""
+  /// As it stands there, and while somebody uses it.
+  private var pictures: [Picture?] = [nil, nil]
+  private var drawn = ["", ""], wanted = ""
+  private var usedUntil = 0.0
+  private var picture: Picture? { inUse ? pictures[1] ?? pictures[0] : pictures[0] }
   private var home: CGPoint?  // where the user has put it, whatever screens there are at the moment
   private var grip: CGPoint?
   /// The point on the floor it stands on, on the screen.
@@ -90,6 +170,15 @@ final class FurnitureController {
   private(set) var way = 1
 
   var isPresent: Bool { panel.isVisible }
+  private var inUse: Bool { usedUntil > ProcessInfo.processInfo.systemUptime }
+  /// No click ever lands on it.
+  var through = false {
+    didSet {
+      guard through != oldValue else { return }
+      if through { drop() }
+      panel = panel.renewed(through: through)
+    }
+  }
   /// What the pages have to know of it.
   var words: String {
     let q = PageSpace.point(foot)
@@ -100,17 +189,6 @@ final class FurnitureController {
   init(_ kind: CatFurniture, defaults: UserDefaults = .standard) {
     self.kind = kind
     self.defaults = defaults
-    panel = NSPanel(
-      contentRect: NSRect(x: 0, y: 0, width: 64, height: 64), styleMask: [.borderless, .nonactivatingPanel],
-      backing: .buffered, defer: false)
-    panel.isOpaque = false
-    panel.backgroundColor = .clear  // a click beside the drawing goes through: never set ignoresMouseEvents, that would end it
-    panel.hasShadow = false
-    panel.hidesOnDeactivate = false
-    panel.isReleasedWhenClosed = false
-    panel.level = .statusBar
-    panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
-    panel.animationBehavior = .none
     panel.contentView = view
     if let saved = defaults.string(forKey: key) {
       let p = NSPointFromString(saved)
@@ -126,30 +204,38 @@ final class FurnitureController {
     view.onDismiss = { [weak self] in self?.onDismiss?() }
   }
 
-  /// Keeps it drawn at this size and in this colour, and on a screen.
-  func show(scale: Double, accentHex: String, ground: (CGPoint) -> CGRect) {
+  /// Whoever uses it says so again with every frame it draws.
+  func use(_ on: Bool) { usedUntil = on ? ProcessInfo.processInfo.systemUptime + 0.45 : 0 }
+
+  /// Keeps it drawn at this size and in this colour, and on a screen. `others`: where other things stand; it does not start on top of them.
+  func show(scale: Double, accentHex: String, others: [CGPoint] = [], ground: (CGPoint) -> CGRect) {
     if kind == .ramp && grip == nil && foot != .zero { way = foot.x < ground(foot).midX ? 1 : -1 }
-    let look = "'\(kind.rawValue)',\(scale),'#\(accentHex)',\(way)"
-    if look != drawn && wanted.isEmpty {
+    for state in 0..<(CatFurniture.moving.contains(kind) ? 2 : 1) {
+      let look = "'\(kind.rawValue)',\(scale),'#\(accentHex)',\(way),\(state)"
+      guard look != drawn[state] && wanted.isEmpty else { continue }
       wanted = look
       render?("renderHome(\(look))") { [weak self] raw in
         guard let self else { return }
-        let look = self.wanted
+        self.drawn[state] = self.wanted  // also if it failed: there is no use in asking sixty times a second
         self.wanted = ""
-        self.drawn = look  // also if it failed: there is no use in asking sixty times a second
         guard let picture = Picture(raw) else {
           NSLog("No drawing of the %@", self.kind.rawValue)
           return
         }
-        self.picture = picture
-        self.view.image = picture.image
-        self.panel.setContentSize(picture.image.size)
+        self.pictures[state] = picture
         self.settle()
       }
     }
     guard let picture else { return }
+    if view.image !== picture.image {
+      view.image = picture.image
+      view.count = picture.count
+      settle()
+    }
+    view.index = picture.count > 1 ? Int(ProcessInfo.processInfo.systemUptime * 7) % picture.count : 0
     if grip == nil {
       let main = NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
+      if home == nil && foot == .zero && !others.isEmpty { home = Self.free(near: kind.start(in: main, scale: scale), of: others, in: main, scale: scale) }
       let p = home ?? kind.start(in: main, scale: scale)
       let to = Self.inside(ground(p), p, scale: scale, side: max(60, picture.foot.x / scale - 30))
       if to != foot {
@@ -158,6 +244,21 @@ final class FurnitureController {
       }
     }
     if !panel.isVisible { panel.orderFrontRegardless() }
+  }
+
+  /// The nearest place to `p` with nothing else standing there, if there is any.
+  static func free(near p: CGPoint, of others: [CGPoint], in ground: CGRect, scale: Double) -> CGPoint {
+    let step = CGSize(width: 110 * scale, height: 90 * scale)
+    let field = ground.insetBy(dx: min(110 * scale, ground.width / 3), dy: min(44 * scale, ground.height / 4))
+    func clear(_ q: CGPoint) -> Bool { !others.contains { hypot(($0.x - q.x) / (200 * scale), ($0.y - q.y) / (120 * scale)) < 1 } }
+    var best = p, far = CGFloat.infinity
+    for i in -8...8 {
+      for j in -4...4 {
+        let q = CGPoint(x: p.x + CGFloat(i) * step.width, y: p.y + CGFloat(j) * step.height), d = hypot(q.x - p.x, 1.6 * (q.y - p.y))
+        if d < far && (d == 0 || field.contains(q)) && clear(q) { (best, far) = (q, d) }
+      }
+    }
+    return best
   }
 
   func hide() {
@@ -194,12 +295,15 @@ final class FurnitureController {
 
   private func settle() {
     guard let picture else { return }
-    panel.setFrameOrigin(NSPoint(x: foot.x - picture.foot.x, y: foot.y - (picture.image.size.height - picture.foot.y)))
+    if panel.frame.size != picture.size { panel.setContentSize(picture.size) }
+    panel.setFrameOrigin(NSPoint(x: foot.x - picture.foot.x, y: foot.y - (picture.size.height - picture.foot.y)))
   }
 }
 
 private final class FurnitureView: NSView {
   var image: NSImage? { didSet { needsDisplay = true } }
+  var count = 1
+  var index = 0 { didSet { if index != oldValue { needsDisplay = true } } }
   var onGrab: (() -> Void)?
   var onDrag: (() -> Void)?
   var onDrop: (() -> Void)?
@@ -213,5 +317,9 @@ private final class FurnitureView: NSView {
   override func mouseDragged(with event: NSEvent) { onDrag?() }
   override func mouseUp(with event: NSEvent) { onDrop?() }
   override func rightMouseDown(with event: NSEvent) { onDismiss?() }
-  override func draw(_ dirtyRect: NSRect) { image?.draw(in: bounds) }
+  override func draw(_ dirtyRect: NSRect) {
+    guard let image else { return }
+    let wide = image.size.width / CGFloat(count)
+    image.draw(in: bounds, from: NSRect(x: wide * CGFloat(index), y: 0, width: wide, height: image.size.height), operation: .sourceOver, fraction: 1)
+  }
 }

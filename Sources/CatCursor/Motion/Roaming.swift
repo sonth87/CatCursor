@@ -62,6 +62,7 @@ struct RoamFrame: Equatable {
     case -6: touch = .digUp(Int(n[22]))
     case -7: touch = .topple(Int(n[22]), CGVector(dx: n[23], dy: -n[24]))
     case -9: touch = .burst(Int(n[22]), PageSpace.screen(CGPoint(x: n[23], y: n[24])))
+    case -11: touch = .use(Int(n[22]), n[23] != 0)
     default: break
     }
   }

@@ -39,6 +39,7 @@ jobs:
           node Tests/WebKit/TestRoam.cjs
           node Tests/WebKit/TestPack.cjs
           node Tests/WebKit/TestYard.cjs
+          node Tests/WebKit/TestHaunts.cjs
       - name: Build the development app
         run: scripts/build.sh
 
@@ -66,4 +67,5 @@ jobs:
           node Tests/WebKit/TestRoam.cjs
           node Tests/WebKit/TestPack.cjs
           node Tests/WebKit/TestYard.cjs
+          node Tests/WebKit/TestHaunts.cjs
           scripts/build.sh

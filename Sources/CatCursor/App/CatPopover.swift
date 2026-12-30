@@ -160,6 +160,7 @@ struct CatMenuPopoverView: View {
 
           // Whose life it leads, and what it finds on the desktop then
           MannerPicker(model: model)
+          if model.enabled && model.manner != .follow { ClickThroughRow(model: model) }
           PackRow(model: model)
           FurnitureButtons(model: model)
 

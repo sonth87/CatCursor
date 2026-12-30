@@ -5,13 +5,14 @@
  *   CatHome.door(ctx, x, y, scale)        the way in, as a path: whoever is inside is seen through it
  *   CatHome.mouth(ctx, x, y, scale)       the same for the box: everything above its front edge
  *   CatHome.rims(ctx, x, y, scale)        the same for the bowls: everything but their front walls
- *   renderHome(kind, scale, accent, way)  a picture for the desktop and where in it the foot is: [png, width, height, x, y] in px. way -1: the other way round
+ *   renderHome(kind, scale, accent, way, state)  a picture for the desktop and where in it the foot is: [png, width, height, x, y, n] in px. way -1: the other way
+ *                                         round; state 1: somebody uses it, see MOVING in lands.js; n: so many pictures side by side, for what is never still
  * And what comes and goes by itself, drawn round its middle: petals and leaves that drift down, and the butterfly (its shape: overlay.js).
  *   CatHome.leaf(ctx, kind)               0 .. LEAVES - 1
  *   renderLeaf(kind, scale)               [png, side in px]
  *   renderWings(hue, scale)               the butterfly with its wings shut .. open, WINGS pictures side by side: [png, side in px, how many]
  *   renderThing(kind, scale, accent)        what can be thrown, or knocked over: see TOYS in yard.js. [png, side in px]
- * The things of the dogs and of the vehicles, and the board of the cats: yard.js. */
+ * The things of the dogs and of the vehicles, and the board of the cats: yard.js. Those of all the others: lands.js. */
 (function (g) {
   const E = g.CatRig.ELEVATION, SE = Math.sin(E), TAU = Math.PI * 2;
   /* box: left, top, right, bottom of the picture. floor: how far it takes up the floor, to the sides, to the back and to the
@@ -141,7 +142,7 @@
   };
 
   const ART = { house, carton, post, bowls }; // and what yard.js adds to it
-  const draw = (c, kind, accent, way = 1) => { c.save(); if (way < 0) c.scale(-1, 1); ART[kind](c, normHex(accent, '#C23A54')); c.restore(); };
+  const draw = (c, kind, accent, way = 1, state = 0, f = 0) => { c.save(); if (way < 0) c.scale(-1, 1); ART[kind](c, normHex(accent, '#C23A54'), { state, f }); c.restore(); };
   g.CatHome = { KINDS, ART, AIR, SE, LEAVES, draw, door, mouth, rims, leaf, brush: { oval, cut, halo, at, FELT, SEAM, ROPE, TWINE, PALE } };
   // for a button: the whole of it, square
   g.renderHomeIcon = (px, kind, accent) => {
@@ -156,9 +157,10 @@
   g.renderLeaf = (kind, scale) => tiles(1, LEAF, scale, (c) => leaf(c, kind));
   g.renderWings = (hue, scale) => [...tiles(WINGS, WING, scale, (c, i) => butterfly(c, { x: 0, y: 1, flap: i / (WINGS - 1), turn: 0, alpha: 1, hue })), WINGS];
   g.renderThing = (kind, scale, accent) => tiles(1, g.CatHome.TOYS[kind].side, scale, (c) => g.CatHome.TOYS[kind].draw(c, normHex(accent, '#C23A54')));
-  g.renderHome = (kind, scale, accent, way = 1) => {
-    const K = KINDS[kind], [l, t, r, b] = K.box, w = Math.ceil((r - l) * scale), h = Math.ceil((b - t) * scale), out = document.createElement('canvas'), c = out.getContext('2d');
-    out.width = w * 2; out.height = h * 2; c.scale(2 * scale, 2 * scale); c.translate(-l, -t); draw(c, kind, accent, way);
-    return [out.toDataURL('image/png'), w, h, -l * scale, -t * scale];
+  g.renderHome = (kind, scale, accent, way = 1, state = 0) => {
+    const K = KINDS[kind], [l, t, r, b] = K.box, w = Math.ceil((r - l) * scale), h = Math.ceil((b - t) * scale), out = document.createElement('canvas'), c = out.getContext('2d'), n = K.frames || 1;
+    out.width = w * 2 * n; out.height = h * 2;
+    for (let i = 0; i < n; i++) { c.save(); c.beginPath(); c.rect(w * 2 * i, 0, w * 2, h * 2); c.clip(); c.translate(w * 2 * i, 0); c.scale(2 * scale, 2 * scale); c.translate(-l, -t); draw(c, kind, accent, way, state, i / n); c.restore(); }
+    return [out.toDataURL('image/png'), w, h, -l * scale, -t * scale, n];
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1733,7 +1733,7 @@ const Whirl = {
 /* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
  * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
  * puff: how far a cat's fur stands on end. clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
-const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null };
+const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null };
 let shown = null; // the last pose drawn and where, from the middle of the canvas
 
 // A fresh animal at x, y. heading null: the way it always starts
@@ -1794,6 +1794,8 @@ function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   const species = critterOf(activeStyle);
   ctx.clearRect(0, 0, 480, 480);
   let sk = null;
+  const beside = (f) => { ctx.save(); ctx.translate(240 + dx, 240 + dy); ctx.scale(scale, scale); f(ctx); ctx.restore(); }; // part of a thing it uses, behind it and before it
+  if (lens.under) beside(lens.under);
   if (lens.clip) { ctx.save(); lens.clip(ctx); ctx.clip(); }
   if (!activeStyle) {
     prepareRigForStyle(null);
@@ -1805,6 +1807,7 @@ function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   if (lens.clip) ctx.restore();
   sk = sk || solveStyled(pose, activeStyle);
   if (lens.held && sk) inItsMouth(sk, pose, dx, dy, scale);
+  if (lens.prop) beside(lens.prop);
   if (lens.over || lens.mark || lens.fly || lens.rustle) {
     ctx.save(); ctx.translate(240 + dx, 240 + dy); ctx.scale(scale, scale);
     if (lens.over) CatRig.drawFx(ctx, { root: { y: 0 }, fx: lens.over }, { layer: 'front' }, sk);

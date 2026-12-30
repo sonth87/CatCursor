@@ -21,6 +21,8 @@ struct RoamScene {
   var opacity = 1.0
   /// They mind the pointer when it is near. They cannot be picked up then: every click goes to what is below them.
   var near = false
+  /// Clicks go through them, and through all of their things, to whatever is below.
+  var through = false
   /// The button that has just gone down, as for `paint`, and something that makes all of them react.
   var hit = 0
   var action = ""
@@ -167,7 +169,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
   func update(_ scene: RoamScene, inFront: Bool, others: [String], temper: CatTemper? = nil) {
     guard ready else { return }
     pointer = scene.pointer
-    mayBeHeld = !scene.near
+    mayBeHeld = !scene.near && !scene.through
     panel.alphaValue = CGFloat(scene.opacity)
     if scene.buttons & 1 == 0 && drag.origin != nil { letGo() }  // the button may be up before the event arrives
     let held = drag.sample(pointer, down: pressing, at: scene.time)
@@ -178,7 +180,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
       // in the hand it goes where the pointer goes, without waiting for the page
       if frame.held { place(frame.middle(pointer: pointer)) }
       // Clicks land on the animal itself and nowhere else in its square, and nothing that is being dragged past is kept from its goal
-      let open = !scene.near && (pressing || (scene.buttons == 0 && !frame.held && inFront))
+      let open = mayBeHeld && (pressing || (scene.buttons == 0 && !frame.held && inFront))
       if panel.ignoresMouseEvents == open { panel.ignoresMouseEvents = !open }
     }
 

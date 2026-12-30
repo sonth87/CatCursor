@@ -18,6 +18,13 @@ final class ScreenYarnBallController {
   /// Where it is and how fast it goes, for an animal that would like to have it.
   var state: (center: CGPoint, velocity: CGVector, held: Bool)? { panel == nil ? nil : (center, velocity, grabbed) }
   var window: NSPanel? { panel }
+  /// No click lands on it.
+  var through = false {
+    didSet {
+      panel?.ignoresMouseEvents = through
+      if through { grabbed = false }
+    }
+  }
   var isMoving: Bool { panel != nil && (grabbed || hypot(velocity.dx, velocity.dy) > 2.5) }
 
   func toss(from origin: CGPoint, accentHex: String, onBounceSound: (() -> Void)? = nil) {
@@ -30,7 +37,7 @@ final class ScreenYarnBallController {
       p.isOpaque = false
       p.backgroundColor = .clear
       p.hasShadow = false
-      p.ignoresMouseEvents = false
+      p.ignoresMouseEvents = through
       p.hidesOnDeactivate = false
       p.isReleasedWhenClosed = false
       p.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue - 1)

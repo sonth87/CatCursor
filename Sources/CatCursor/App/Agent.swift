@@ -536,10 +536,14 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   func furnish() {
     let shown = active && roaming
     yarnBall.mingle(shown)
+    yarnBall.through = shown && model.clickThrough
+    toys.through = model.clickThrough
     if !shown { order = [] }
     for piece in furniture {
       if shown && thumbReady && model.furniture.contains(piece.kind) {
-        piece.show(scale: catScale, accentHex: model.look.accentHex, ground: ground(near:))
+        piece.through = model.clickThrough
+        let others = furniture.filter { $0 !== piece && $0.isPresent }.map(\.foot)
+        piece.show(scale: catScale, accentHex: model.look.accentHex, others: others, ground: ground(near:))
       } else {
         piece.hide()
       }
@@ -562,7 +566,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
 
   /// Who stands lower on the screen stands in front. The windows are only touched when that changes.
   private func stack() {
-    var all: [(y: Double, window: NSPanel)] = furniture.filter(\.isPresent).map { (Double($0.foot.y), $0.panel) }
+    var all: [(y: Double, window: NSPanel)] = furniture.filter(\.isPresent).map { (Double($0.foot.y) + ($0.kind.isFlat ? 1e5 : 0), $0.panel) }
     if let ball = yarnBall.state, let window = yarnBall.window { all.append((Double(ball.center.y) - 13, window)) }
     all += wind.windows + toys.windows
     for pet in pets where pet.panel.isVisible && pet.panel.level == .statusBar { all.append((pet.frame.front, pet.panel)) }
@@ -585,6 +589,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       self.wind.hear(touch, ground: self.ground(near:))
       self.toys.hear(touch, from: number)
       if case .topple = touch { self.model.playSound(.tapLeft) }
+      if case .use(let i, let on) = touch, CatFurniture.moving.indices.contains(i) { self.furniture.first { $0.kind == CatFurniture.moving[i] }?.use(on) }
     }
   }
 
@@ -623,7 +628,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   func updateRoaming(at pointer: CGPoint, buttons b: Int, time: Double) {
     model.syncFromUserDefaultsIfNeeded()
     var scene = RoamScene(
-      pointer: pointer, buttons: b, time: time, scale: catScale, opacity: model.opacity, near: model.manner == .near,
+      pointer: pointer, buttons: b, time: time, scale: catScale, opacity: model.opacity, near: model.manner == .near, through: model.clickThrough,
       naps: model.allowNaps, toy: model.idleToy)
     scene.shown = { [weak self] in self.map { $0.active && $0.roaming } ?? false }
     scene.ground = { [weak self] in self?.ground(near: $0) ?? .zero }

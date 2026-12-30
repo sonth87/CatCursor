@@ -521,6 +521,22 @@ struct MannerPicker: View {
   }
 }
 
+/// Whether clicks land on the animals and their things or go through them to whatever is below.
+struct ClickThroughRow: View {
+  @ObservedObject var model: CatModel
+
+  var body: some View {
+    Toggle(isOn: $model.clickThrough) {
+      Text(CatLang.tr("through.title"))
+        .font(.system(size: 12.5, weight: .semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+    }
+    .toggleStyle(PlayfulToggleStyle(look: model.look, style: model.currentStyle))
+    .help(CatLang.tr("through.note"))
+  }
+}
+
 /// Furniture and toys to put on the desktop. Of no use while the animal is tied to the pointer.
 struct FurnitureButtons: View {
   @ObservedObject var model: CatModel

@@ -1327,6 +1327,11 @@ private struct CatCursorTabView: View {
           .foregroundStyle(.black.opacity(0.62))
           .fixedSize(horizontal: false, vertical: true)
         if model.manner != .follow {
+          ClickThroughRow(model: model)
+          Text(CatLang.tr("through.note"))
+            .font(.system(size: 11.5))
+            .foregroundStyle(.black.opacity(0.62))
+            .fixedSize(horizontal: false, vertical: true)
           PackRow(model: model, tile: look.tile)
           Text(CatLang.tr("pack.note"))
             .font(.system(size: 11.5))

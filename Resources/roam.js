@@ -20,7 +20,7 @@
  */
 (function (g) {
   const { sin, cos, abs, min, max, PI, hypot, atan2, sign, floor, exp, sqrt, random } = Math, TAU = PI * 2;
-  const CP = g.CatPose, Rig = g.CatRig, Lib = g.CatClips, SE = sin(Rig.ELEVATION), CE = cos(Rig.ELEVATION), wrap = CP.wrap, TUNE = g.CatController.TUNE, Home = g.CatHome, Shape = g.CatPostures, THINGS = ['house', 'carton', 'bowls', 'post', 'board', 'kennel', 'ramp', 'garage', 'heap'];
+  const CP = g.CatPose, Rig = g.CatRig, Lib = g.CatClips, SE = sin(Rig.ELEVATION), CE = cos(Rig.ELEVATION), wrap = CP.wrap, TUNE = g.CatController.TUNE, Home = g.CatHome, Shape = g.CatPostures, THINGS = ['house', 'carton', 'bowls', 'post', 'board', 'kennel', 'ramp', 'garage', 'heap', ...Object.keys(Home.KINDS).filter((n) => Home.KINDS[n].land)];
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), mix = (a, b, t) => a + (b - a) * t, frac = (x) => x - floor(x);
   const ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   const ease = (dt, s) => 1 - exp(-dt / s);
@@ -169,6 +169,7 @@
     mouse: { x: 0, y: 0, v: 0, eyed: 0, far: 0 }, dull: null, tired: false,  // the pointer: how fast, how long in sight, how far since it lay down; dull: where it was when it became boring
     keen: 1, had: false, mine: false, push: null, news: [], places: {}, me: 0, pal: null, heard: {}, seen: {}, asked: 0, shy: {}, wary: 0, side: 1, toll: 0,
     carry: null, carryT: 0, chew: false, toyAt: {}, toyWas: {}, digAt: 0, coneAt: 0, rampAt: 0, heapAt: 0, // carry: the toy in its mouth, and since when; the others: from when on it may care for them again
+    haunted: {}, ears: {}, louds: 0, loud: '', loudTill: 0, jaws: null, preyAt: 0, flauntAt: 0, guardAt: 0, // see haunts.js. haunted: from when on it may care for a place again; loud: what everybody can hear of it, ears: what it has heard already
     temper: '', M: { tail: 0, ears: 0, blink: 0 }, wink: null, winkAt: 5, cross: 0, puff: 0, hunger: 0.5, thirst: 0.5, fly: null, swat: null, up: 0, gaze: 0, sprung: {}, wild: {}, wildAt: 0, flyAt: 0, leafAt: 0, // how it looks: tail up, ears flat, a slow blink since; cross, puff: for how much longer it is put out, and its fur on end. fly: the butterfly that is with it, in px
     // swat: what it does to a leaf or the butterfly, see step(). up, gaze: how far it looks up, and wants to. sprung, wild: who has jumped at it, whose running about it has noticed. wildAt, flyAt, leafAt: when it may run wild, or care for them, again
     //                                                                 keen: on the ball. mine: it is me who made it roll. news: the things and friends that are new here.
@@ -186,7 +187,7 @@
   const later = (...tasks) => { S.plan.push(...tasks.flat()); };
   const inside = (p, b, m = 0) => p.x >= b.l - m && p.x <= b.r + m && p.y >= b.t - m && p.y <= b.b + m;
   // ---- things that stand about: nobody walks through them
-  const blocks = (w) => THINGS.filter((n) => w[n]).map((n) => { const [side, back, front] = Home.KINDS[n].floor, u = w.scale, p = w[n]; return { of: n, l: p.x - (side + 32) * u, r: p.x + (side + 32) * u, t: p.y - (back * SE + 8) * u, b: p.y + (front * SE + 12) * u }; }).concat((w.cones || []).map((p) => { const u = w.scale; return { of: 'cones', l: p.x - 40 * u, r: p.x + 40 * u, t: p.y - 13 * u, b: p.y + 13 * u }; }));
+  const blocks = (w) => THINGS.filter((n) => w[n] && Home.KINDS[n].flat !== 'dry').map((n) => { const [side, back, front] = Home.KINDS[n].floor, u = w.scale, p = w[n]; return { of: n, l: p.x - (side + 32) * u, r: p.x + (side + 32) * u, t: p.y - (back * SE + 8) * u, b: p.y + (front * SE + 12) * u }; }).concat((w.cones || []).map((p) => { const u = w.scale; return { of: 'cones', l: p.x - 40 * u, r: p.x + 40 * u, t: p.y - 13 * u, b: p.y + 13 * u }; }));
   const cuts = (a, b, R) => { // does the way from a to b lead through it?
     let t0 = 0, t1 = 1; for (const [p, d, lo, hi] of [[a.x, b.x - a.x, R.l, R.r], [a.y, b.y - a.y, R.t, R.b]]) { if (abs(d) < 1e-6) { if (p <= lo || p >= hi) return false; continue; } let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u]; t0 = max(t0, u); t1 = min(t1, v); } return t0 < t1;
   };
@@ -657,7 +658,7 @@
   // how far it is from p to q on the floor, in cat units
   const span = (p, q, w) => hypot(p.x - q.x, (p.y - q.y) / SE) / w.scale;
   const mate = (w) => (S.pal ? w.others.find((o) => o.i === S.pal.id) : null);
-  const OFF = { nap: 1, wake: 1, den: 1, scratch: 1, ball: 1, chase: 1, notice: 1, fright: 1, hiss: 1, rub: 1, flutter: 1, leap: 1, eat: 1, drink: 1, prowl: 1, frenzy: 1, laps: 1, hawk: 1, romp: 1, fetch: 1, snap: 1, gnaw: 1, bury: 1, unearth: 1, slalom: 1, ramp: 1, park: 1, heap: 1 };                     // it has other things to do
+  const OFF = { nap: 1, wake: 1, den: 1, scratch: 1, ball: 1, chase: 1, notice: 1, fright: 1, hiss: 1, rub: 1, flutter: 1, leap: 1, eat: 1, drink: 1, prowl: 1, frenzy: 1, laps: 1, hawk: 1, romp: 1, fetch: 1, snap: 1, gnaw: 1, bury: 1, unearth: 1, slalom: 1, ramp: 1, park: 1, heap: 1, haunt: 1 };           // it has other things to do
   const free = (o) => o.m === 'foot' && o.p < 0 && !OFF[o.d] && !o.u && !((S.shy[o.i] || 0) > S.clock);
   const feline = (o) => o.k === 'cat' || o.k === 'sphynx';
   const wheeled = (o) => isVehicle(o.k === 'cat' ? null : o.k), supple = (sp) => !sp || limp(sp), swivels = (sp) => !sp || !{ vehicle: 1, serpent: 1 }[(Kit.SPECIES[sp] || {}).kind];
@@ -759,7 +760,7 @@
   const snuggle = (q, sec) => [go((w) => onFloor({ x: q.x + q.side * 40 * w.scale, y: q.y }, w), 84), go((w) => ({ x: q.x - q.side * S.reach * w.scale, y: q.y }), 60), nap(sec), wake()];
 
   // what the others know of it
-  const card = () => JSON.stringify({ i: S.me, x: round1(S.G.x), y: round1(S.G.y), a: round1(S.yaw, 100), k: kind() || 'cat', m: S.mode, d: S.task ? S.task.name : '', f: S.task && S.task.f !== 'curl' && S.task.f || '', u: S.mode === 'foot' ? uses() : '', s: S.side, z: lens.clip ? 1 : 0, p: S.pal ? S.pal.id : -1, g: S.pal ? S.pal.game : '', n: S.pal ? S.pal.n : 0, q: S.asked });
+  const card = () => JSON.stringify({ i: S.me, x: round1(S.G.x), y: round1(S.G.y), a: round1(S.yaw, 100), k: kind() || 'cat', m: S.mode, d: S.task ? S.task.name : '', f: S.task && S.task.f !== 'curl' && S.task.f || '', u: S.mode === 'foot' ? uses() : '', s: S.side, z: lens.clip ? 1 : 0, p: S.pal ? S.pal.id : -1, g: S.pal ? S.pal.game : '', n: S.pal ? S.pal.n : 0, q: S.asked, e: S.clock < S.loudTill ? S.loud : '' });
   const round1 = (v, k = 10) => Math.round(v * k) / k;
   function hear(cards, dt, w) { // the cards of the others, and how fast each of them moves
     const box = { l: w.box.l - 90, r: w.box.r + 90, t: w.box.t - 160, b: w.box.b + 60 };
@@ -773,7 +774,7 @@
   function fright(p, w, who) {
     const N = nature(), cat = !kind(), up = cat && dice() < N.nerve[1], look = who === undefined ? pause(0.8) : watch((q) => q.others.find((f) => f.i === who), 1.2); S.wary = S.clock + (up ? 3 : 1.4); forget(); act(null);
     if (up && dice() < N.hiss) later(hissing(1.15)); else if (up) later({ name: 'fright', firm: true, begin() { act(Shape.POSTURES.arch); S.puff = 1.5; }, step: (dt, q, t) => t > 0.95, end() { act(null); } });
-    later(away(p, 105 * (S.temper === 'shy' ? 1.6 : 1), 340)); const hole = S.temper === 'shy' && cat && hide(w, between(9, 20), 320); if (hole) later(hole); else later(pause(0.3), look, ...(S.temper === 'grumpy' ? [cat ? settle('prim', between(4, 7)) : sit(between(3, 5))] : []));
+    later(away(p, 105 * (S.temper === 'shy' ? 1.6 : 1), 340)); const hole = S.temper === 'shy' && cat && hide(w, between(9, 20), 320) || !cat && Haunts.homely() && (S.temper === 'shy' || dice() < 0.5) && Haunts.refuge(w); if (hole) later(...[hole].flat()); else later(pause(0.3), look, ...(S.temper === 'grumpy' ? [cat ? settle('prim', between(4, 7)) : sit(between(3, 5))] : []));
     if (S.temper === 'grumpy') S.cross = 6;
   }
   // what the others do to it
@@ -806,6 +807,7 @@
 
   const More = g.CatPastimes({ S, SE, CE, clamp, mix, frac, ss, ease, wrap, Lib, CP, Shape, Home, Mind, Kit, dice: () => dice(), between, pick, later, go, pause, once, sit, clean, act, fadeFrom, hunt, legs, amble, gait, standing, blendOf, notice, turn, turnTo, watch, onFloor, inside, cuts, span, spot, taken, kind, nature, forget, jump, bound, crouch, clear, stalk, bumps,
     shakeOff: () => fuss('itch', 'itch', between(2, 3.2)) });
+  const Haunts = g.CatHaunts({ S, SE, CE, clamp, mix, frac, ss, ease, wrap, Home, Mind, Kit, dice: () => dice(), between, pick, later, go, pause, once, sit, act, fadeFrom, hunt, amble, gait, onFloor, inside, cuts, span, spot, taken, kind, nature, forget, trail, away, signal, watch, wake, course: More.course });
 
   const MENU = Object.assign({
     stroll: () => { const n = dice() < 0.4 ? 2 : 1; for (let i = 0; i < n; i++) later(go((w) => spot(w, 140, 620), between(62, 96)), pause(between(0.3, 0.9))); },
@@ -849,24 +851,24 @@
     wrestle: (w) => { const o = choose(w, 'wrestle'); later(o ? meet('wrestle', o.i, true) : pause(0.5)); },
     trail: (w) => { const o = choose(w, 'trail'); later(o ? trail(o.i, between(9, 20)) : pause(0.5)); },
     nap: (w) => {
-      const N = nature(), sec = between(28, 70) * N.nap, q = supple(kind()) && besides(w); if (More.garaged(w) && dice() < 0.9) { later(More.toGarage(w, sec)); return; } if (kind()) { later(q && dice() < 0.65 ? snuggle(q, sec) : roomy(w) && dice() < 0.9 ? visit(sec) : [nap(sec), wake()]); return; }
+      const N = nature(), sec = between(28, 70) * N.nap, q = supple(kind()) && besides(w); if (More.garaged(w) && dice() < 0.9) { later(More.toGarage(w, sec)); return; } const own = kind() && Haunts.bed(w); if (own) { later(...own); return; } if (kind()) { later(q && dice() < 0.65 ? snuggle(q, sec) : roomy(w) && dice() < 0.9 ? visit(sec) : [nap(sec), wake()]); return; }
       const bed = pick({ house: roomy(w) ? N.bed.house : 0, carton: boxed(w) ? N.bed.carton : 0, open: N.bed.open }); later(q && dice() < N.cuddle ? snuggle(q, sec) : bed === 'house' ? visit(sec) : bed === 'carton' ? intoBox(sec, 'sleep') : [...(dice() < 0.4 ? [knead(between(3.5, 7))] : []), ...[].concat(lie(pick(N.sleeps), sec))]);
       later(reach()); if (dice() < 0.5) later(clawed(w) ? sharpen(between(3, 5), w) : dice() < 0.6 ? fuss('rake', 'rake', between(2.4, 4)) : pause(0.2));
     },
-  }, More.MENU);
+  }, More.MENU, Haunts.MENU);
   function decide(w) {
     const E = S.energy, sp = kind(), wheels = isVehicle(sp), cat = !sp, toy = activeStyle && !wheels && activeConfig.idleToy && activeConfig.idleToy !== 'none', naps = activeConfig.allowNaps !== false, news = S.news.shift(), N = nature();
     if (news && news === lair() && roomy(w)) { later(visit(!naps ? 0 : E < 0.6 ? between(45, 90) : between(9, 16))); return; } // what is new has to be tried
     if (news === 'carton' && boxed(w)) { const tired = naps && E < 0.4; later(intoBox(tired ? between(45, 90) : between(9, 18), tired ? 'sleep' : S.temper === 'shy' ? 'hide' : 'sit')); return; }
     if ((news === 'post' || news === 'board') && clawed(w)) { MENU.scratch(w); return; }
-    if (news && More.tryOut(news, w)) return;
+    if (news && (More.tryOut(news, w) || Haunts.tryOut(news, w))) return;
     if (news === 'bowls' && (fed(w, -1) || fed(w, 1))) { MENU[fed(w, -1) ? 'eat' : 'drink'](w); return; }
     if (news && news.startsWith('friend')) { const o = w.others.find((f) => 'friend' + f.i === news); if (o && free(o) && dice() < 4 * (N.w.greet === undefined ? 1 : N.w.greet)) { later(meet('greet', o.i, true)); return; } }
     const friends = w.others.filter(free), pals = friends.filter((o) => supple(o.k === 'cat' ? null : o.k)).length, bird = sp && (Kit.SPECIES[sp] || {}).kind === 'bird';
     const W = { stroll: wheels ? 5 : 3, trot: wheels ? 3 : 1.5 * E, sit: 1.4, wash: cat ? 1.1 : 0, stretch: cat ? 0.4 : 0, hunt: cat ? 2.2 * E : 0, zoom: E > 0.55 && (cat || wild(sp)) && S.clock > S.wildAt ? 2 : 0, play: toy && !w.ball ? 1.3 * E : 0, ball: w.ball && playful() && S.keen > 0.35 && !S.tired ? 5 * S.keen : 0,
       scratch: clawed(w) ? 1.3 : 0, greet: friends.length ? 1.7 : 0, tag: friends.length && E > 0.3 && !wheels ? 3.4 * E : 0, spar: pals && supple(sp) && E > 0.3 ? 1.5 * E : 0, trail: friends.length ? (wheels || bird ? 2.2 : 0.5) : 0, talk: 0.3, roll: wheels || cat ? 0 : 0.2, nap: !naps ? 0 : E < 0.25 * N.top ? 9 : E < 0.45 * N.top ? 1 : 0.06,
       wrestle: cat && E > 0.3 && friends.some(feline) ? 2 * E : 0, rake: cat ? (clawed(w) ? 0.1 : 0.45) : 0, flutter: !cat || E < 0.2 || w.flies && (!w.fly || S.clock < S.flyAt) ? 0 : (w.fly ? 2 : 1.3) * E, petal: cat && S.clock > S.leafAt && loneLeaves(w).length ? 1.5 * E : 0, knead: cat ? 0.55 : 0, habit: cat ? 0 : 2, rub: cat && rubbed(w).length ? 0.55 : 0, eat: fed(w, -1) ? 0.1 + 3.2 * S.hunger ** 1.6 : 0, drink: fed(w, 1) ? 0.1 + 2.4 * S.thirst ** 1.6 : 0,
-      belly: cat ? 0.35 : 0, hide: boxed(w) || cat && roomy(w) ? 0.35 : 0, inspect: 0.35, court: w.near && N.w.court && !S.tired && !S.dull ? 1 : 0, ...More.wishes(w) };
+      belly: cat ? 0.35 : 0, hide: boxed(w) || cat && roomy(w) ? 0.35 : 0, inspect: 0.35, court: w.near && N.w.court && !S.tired && !S.dull ? 1 : 0, ...More.wishes(w), ...Haunts.wishes(w) };
     for (const n in W) if (N.w[n] !== undefined) W[n] *= N.w[n];
     S.past.forEach((n, i) => { W[n] *= i ? 0.5 : 0.1; });
     const what = pick(W); S.past = [what, S.past[0]].filter(Boolean); MENU[what](w);
@@ -945,7 +947,7 @@
     if (cat && over('carton', 62, 100) && free('carton')) return { n: 'carton', x: 0, y: Home.KINDS.carton.bed.z * SE * u, look: (L.x < w.carton.x ? -1 : 1) * between(0.3, 0.75), lift: Home.KINDS.carton.bed.y, front: 1, clip: (k, P) => (c) => Home.mouth(c, 240 + P.x - S.A.x, 240 + P.y - S.A.y, u), go: () => [crate(between(12, 20), nap ? 'sleep' : 'sit', true)] };
     const b = cat && ['board', 'post'].find((q) => over(q, 88, 80, 38)); if (b && taken(w, b).length < 2) { const o = taken(w, b)[0], side = o && o.s ? -o.s : L.x < w[b].x ? -1 : 1, low = b === 'board'; return { n: b, x: side * Home.KINDS[b].reach * u, y: (low ? -19 * SE : 3) * u, look: -side * (low ? 1.42 : 1.3), front: low ? 1 : null, go: () => { S.side = side; return [claw(b, between(4, 7), true), pause(0.3)]; } }; }
     if ((cat || More.dog()) && over('bowls', 100, 60, 44)) { const first = L.x < w.bowls.x ? -1 : 1, s = [first, -first].find((q) => fed(w, q)); if (s) { const D = dish(w, s); return { n: 'bowls', x: D.x - w.bowls.x, y: D.y - w.bowls.y, look: -s * 1.45, front: 1, go: () => { S.side = s; const what = s < 0 ? 'eat' : 'drink'; return [...meal(what, between(6, 10)).slice(1), ...(cat ? [] : More.after(what))]; } }; } }
-    return More.seat(w, L, over, free);
+    return Haunts.seat(w, L, over) || More.seat(w, L, over, free);
   }
   // what is seen of it as it comes down in there: p, its pose; f: how far down; k: how far in
   function within(p, w, f, k) {
@@ -1040,7 +1042,7 @@
 
   // ================================================================ on foot
   function afoot(dt, w, action) {
-    const cost = (S.task && S.task.cost) || 0.0025; S.energy = clamp(S.energy - dt * cost * (cost > 0 ? nature().burn : 1 / nature().nap), 0, nature().top); S.hunger = min(1, S.hunger + dt / 320); S.thirst = min(1, S.thirst + dt / 260); attend(dt, w); drift(dt, w); mingle(dt, w); trust(w); More.heed(dt, w); More.join(dt, w);
+    const cost = (S.task && S.task.cost) || 0.0025; S.energy = clamp(S.energy - dt * cost * (cost > 0 ? nature().burn : 1 / nature().nap), 0, nature().top); S.hunger = min(1, S.hunger + dt / 320); S.thirst = min(1, S.thirst + dt / 260); attend(dt, w); drift(dt, w); mingle(dt, w); trust(w); More.heed(dt, w); More.join(dt, w); Haunts.hears(w); Haunts.join(dt, w); Haunts.guards(w);
     for (const n of [...THINGS, 'cones']) { // something new here, or in a new place?
       const p = n === 'cones' ? w.cones && w.cones[0] : w[n], q = S.places[n]; if (!p) { delete S.places[n]; S.news = S.news.filter((k) => k !== n); continue; }
       if (!q || hypot(q.x - p.x, q.y - p.y) > 3) S.places[n] = { x: p.x, y: p.y, t: 0, moved: S.clock - S.since > 2 }; else if (q.moved && (q.t += dt) > 0.6) { q.moved = false; if (!S.news.includes(n)) S.news.push(n); if (S.task && S.task.name !== 'nap' && ![S.task, ...S.plan].some((o) => o.firm || o.led)) { forget(); act(null); } }
@@ -1078,7 +1080,7 @@
       if (S.fadeT < S.fade && S.from) q = blendOf(sp)(S.from, q, ss(0, 1, S.fadeT / S.fade));
       return q;
     };
-    const does = action || S.does || '', hit = S.hit; S.does = ''; S.hit = 0; if (does === 'meow' && !action) S.say = 'meow';
+    const does = action || S.does || '', hit = S.hit; S.does = ''; S.hit = 0; if (does === 'meow' && !action) { S.say = 'meow'; Haunts.voice(); }
     // Nobody teases it but the real pointer, once that is in its reach: its own ways to and fro are no strokes and no shaking
     TUNE.soft.lenMin = S.task && S.task.name === 'chase' && hypot(S.H.x - w.x, S.H.y - w.y) < 45 * w.scale ? WAY.len : Infinity;
     TUNE.faceAfter = Infinity; TUNE.sitAfter = lens.awake ? Infinity : WAY.sit; // it keeps the way it faces, and sits down only for a nap
@@ -1094,7 +1096,7 @@
   const WAY = { face: TUNE.faceAfter, sit: TUNE.sitAfter, len: TUNE.soft.lenMin };
   // a frame of a task that leads it by hand
   function byHand(dt, w, pose) {
-    const sp = kind(); pose.root.yaw = (pose.root.yaw || 0) + S.yaw;
+    const sp = kind(); if (!pose.world) pose = turnPose(pose, S.yaw);
     if (S.cry !== null) { S.cry += dt; if (S.cry > 1.1) S.cry = null; else Lib.scream(pose, Lib.meowAt(S.cry / 1.1), 1, S.cry); }
     pose = mien(dt, pose);
     if (S.love && pose.fx) lens.over = Object.assign({}, lens.over, { hearts: ss(0, 0.3, S.love), phase: frac(S.clock * 0.45) }); else if (!lens.clip) lens.over = null;
@@ -1130,7 +1132,7 @@
    *     fast up; -1, x, y: the butterfly is scared away that way; -2, x, y, height: that is where the butterfly should hover] */
   function step(x, y, hand, l, t, r, b, scale, action, more) {
     const now = performance.now(), dt = clamp((now - S.last) / 1000, 0.001, 0.05), o = more || {}, at = (p) => (p ? { x: p[0], y: p[1] } : null); S.last = now; S.clock += dt; S.say = ''; S.push = S.swat = null;
-    const m = 46 * scale, w = { x, y, scale, near: o.near, hit: o.hit || 0, ball: o.ball ? { x: o.ball[0], y: o.ball[1], vx: o.ball[2], vy: o.ball[3], held: o.ball[4] } : null, house: at(o.house), carton: at(o.carton), bowls: at(o.bowls), post: at(o.post), board: at(o.board), kennel: at(o.kennel), garage: at(o.garage), heap: at(o.heap), ramp: o.ramp ? { x: o.ramp[0], y: o.ramp[1], dir: o.ramp[2] < 0 ? -1 : 1 } : null,
+    const m = 46 * scale, w = { x, y, scale, near: o.near, hit: o.hit || 0, ball: o.ball ? { x: o.ball[0], y: o.ball[1], vx: o.ball[2], vy: o.ball[3], held: o.ball[4] } : null, ...Object.fromEntries(THINGS.map((n) => [n, at(o[n])])), ramp: o.ramp ? { x: o.ramp[0], y: o.ramp[1], dir: o.ramp[2] < 0 ? -1 : 1 } : null,
       cones: o.cones && o.cones.length ? o.cones.map(([x, y, down]) => ({ x, y, down: !!down })) : null, toys: Object.fromEntries((o.toys || []).map(([n, x, y, h, vx, vy, up, st, by]) => [n, { x, y, h, vx, vy, up, st, by }])), tint: o.tint, flies: !!o.fly, fly: o.fly ? { x: o.fly[0], y: o.fly[1], h: o.fly[2], low: !!o.fly[3] } : null, leaves: (o.leaves || []).map(([id, x, y, h]) => ({ id, x, y, h })), box: { l: l + m, r: max(l + m + 1, r - m), t: t + 100 * scale, b: max(t + 100 * scale + 1, b - 16 * scale) } };
     for (const n of THINGS) if (w[n] && !inside(w[n], w.box, 120 * scale)) w[n] = null; // on another screen
     if (w.cones && !w.cones.every((c) => inside(c, w.box, 60 * scale))) w.cones = null; for (const n in w.toys) if (!inside(w.toys[n], { l, t, r, b }, 40)) delete w.toys[n];
@@ -1141,7 +1143,7 @@
     if (hand === 1 && S.mode !== 'hand') pickUp(w); else if (hand !== 1 && S.mode === 'hand') letGo(w, now);
     if (hand === 2) pat();
     if (S.fly && !(S.mode === 'foot' && S.task && S.task.name === 'flutter')) { const F = S.fly; F.y -= 110 * scale * dt; F.flap = 0.5 + 0.5 * sin(S.clock * 33); if ((F.alpha -= dt * 2.4) <= 0) S.fly = null; } flying(w); // left alone it flies away
-    let state = S.mode; if (S.mode !== 'foot') { lens.mark = lens.over = lens.clip = lens.rustle = null; S.front = null; }
+    let state = S.mode; if (S.mode !== 'foot') { lens.mark = lens.over = lens.clip = lens.rustle = lens.under = lens.prop = S.jaws = null; S.front = null; }
     if (S.mode === 'hand') inHand(dt, w, now); else if (S.mode === 'air') inAir(dt, w); else if (S.mode === 'tumble') tumbling(dt, w); else if (S.mode === 'land') landing(dt, w); else state = afoot(dt, w, action) || S.mode; S.is = state; More.carrying(dt, w);
     const held = S.mode === 'hand', sk = shown.sk, body = ['pelvis', 'chest', 'head'].flatMap((k) => { const p = Rig.project(sk[k]); return [shown.dx + p.x * scale, shown.dy + p.y * scale]; });
     const lazy = S.mode === 'foot' && S.task && S.fadeT > S.fade && hypot(S.o.x, S.o.y) < 0.5 && !S.love && !S.fly && S.cry === null ? S.task.rest || 1 : 1,
@@ -1151,9 +1153,9 @@
     return [state, held ? S.o.x : S.A.x, held ? S.o.y : S.A.y, g._catTrailX || 0, g._catTrailY || 0, g._catPawX || 0, g._catPawY || 0, held ? 1 : 0, turns, S.say, ...body, sk.drowned ? 0 : 27 * scale, S.front || S.G.y, K.x, K.y, card(), ...(S.swat || [0, 0, 0, 0])];
   }
   function end() {
-    forget(); Object.assign(S, { on: false, mode: 'foot', act: null, from: null, does: '', cry: null, mark: null, love: 0, astray: false, front: null, fly: null }); Object.assign(lens, { on: false, x: 0, y: 0, pose: null, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, puff: 0 }); S.carry = null;
+    forget(); Object.assign(S, { on: false, mode: 'foot', act: null, from: null, does: '', cry: null, mark: null, love: 0, astray: false, front: null, fly: null }); Object.assign(lens, { on: false, x: 0, y: 0, pose: null, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, puff: 0 }); S.carry = S.jaws = null; S.haunted = {}; S.ears = {}; S.loudTill = S.preyAt = S.flauntAt = S.guardAt = 0;
     TUNE.faceAfter = WAY.face; TUNE.sitAfter = WAY.sit; TUNE.soft.lenMin = WAY.len;
   }
 
-  g.CatRoam = { step, end, POSES, TEMPERS, MENU: Object.keys(MENU), state: S, set dice(f) { dice = f; } };
+  g.CatRoam = { step, end, POSES, TEMPERS, MENU: Object.keys(MENU), haunts: Haunts, state: S, set dice(f) { dice = f; } };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

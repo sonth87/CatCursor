@@ -19,6 +19,8 @@ enum WindTouch: Equatable {
   case topple(Int, CGVector)
   /// So many leaves fly up from there.
   case burst(Int, CGPoint)
+  /// It uses, or no longer uses, one of `CatFurniture.moving`.
+  case use(Int, Bool)
 }
 
 /// A butterfly on the wing. It has a spot on the floor below it and a height above that, as everything here that leaves the floor.
