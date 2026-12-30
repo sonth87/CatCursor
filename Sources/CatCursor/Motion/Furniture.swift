@@ -2,33 +2,51 @@ import AppKit
 
 /// What there can be on the desktop for an animal that goes its own way.
 enum CatFurniture: String, CaseIterable, Identifiable, Codable {
-  case house, carton, bowls, post, butterfly, leaves
+  case house, carton, bowls, post, board, butterfly, heap, kennel, ball, bone, disc, cones, ramp, garage
   var id: String { rawValue }
 
-  /// What the picker shows. The post is out of it until it has been drawn anew; one that already stands on a desktop stays.
-  static let offered: [CatFurniture] = [.house, .carton, .bowls, .butterfly, .leaves]
-  /// What stands on the floor and can be put elsewhere. The others come and go by themselves, see WindController.
-  static let standing: [CatFurniture] = [.house, .carton, .bowls, .post]
-  var note: String { CatLang.tr(Self.standing.contains(self) ? "furniture.note" : "furniture.wind") }
+  /// What is kept in the settings. There used to be leaves that drifted about, where there is a heap of them now.
+  static func stored(_ name: String) -> CatFurniture? { CatFurniture(rawValue: name == "leaves" ? "heap" : name) }
 
-  func label(for species: CatSpecies) -> String { CatLang.tr("menu.\(rawValue)", for: species) }
-
-  /// Who knows what to do with it, see `roomy`, `boxed`, `fed`, `clawed`, `hawk` and `romp` in roam.js.
-  func suits(_ species: CatSpecies) -> Bool {
+  /// What the picker shows. The post has made way for the board; one that already stands on a desktop stays.
+  static let offered: [CatFurniture] = allCases.filter { $0 != .post }
+  /// What stands on the floor and can be put elsewhere. For the butterfly see WindController, for the others LooseToysController.
+  static let standing: [CatFurniture] = [.house, .carton, .bowls, .post, .board, .heap, .kennel, .ramp, .garage]
+  var note: String {
     switch self {
-    case .house: species != .asiandragon && ![.vehicle, .snake, .bird, .crab, .octopus].contains(species.family)
-    case .carton, .bowls, .post, .butterfly, .leaves: species.family == .cat
+    case .butterfly: CatLang.tr("furniture.wind")
+    case .ball, .bone, .disc: CatLang.tr("furniture.toy")
+    default: CatLang.tr("furniture.note")
     }
   }
 
-  /// Where it stands at first: from the lower right corner of the screen, at normal size.
-  var corner: CGPoint {
+  func label(for species: CatSpecies) -> String { CatLang.tr("menu.\(rawValue)", for: species) }
+
+  /// Who knows what to do with it, see `wishes` in pastimes.js and `decide` in roam.js.
+  func suits(_ species: CatSpecies) -> Bool {
     switch self {
-    case .house: CGPoint(x: 112, y: 44)
-    case .carton: CGPoint(x: 300, y: 44)
-    case .bowls: CGPoint(x: 480, y: 44)
-    case .post: CGPoint(x: 620, y: 44)
-    case .butterfly, .leaves: .zero
+    case .house, .carton, .bowls, .post, .board, .butterfly: species.family == .cat
+    case .kennel, .ball, .bone, .disc: species.family == .dog
+    case .heap: species.family == .cat || species.family == .dog
+    case .cones, .ramp, .garage: [.pickup, .vf3, .phantom, .motorbike, .truck].contains(species)
+    }
+  }
+
+  /// Where it stands at first: the cat's things along the right, the dog's and the car's on the left, and whatever needs a run-up further up.
+  func start(in ground: CGRect, scale: Double) -> CGPoint {
+    func right(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: ground.maxX - x * scale, y: ground.minY + y * scale) }
+    func left(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: ground.minX + x * scale, y: ground.minY + y * scale) }
+    return switch self {
+    case .house: right(112, 44)
+    case .carton: right(300, 44)
+    case .bowls: right(480, 44)
+    case .post, .board: right(630, 44)
+    case .kennel: left(120, 44)
+    case .heap: left(330, 60)
+    case .garage: left(130, 300)
+    case .cones: CGPoint(x: ground.midX, y: ground.minY + min(230 * scale, ground.height * 0.4))
+    case .ramp: CGPoint(x: ground.minX + ground.width * 0.4, y: ground.minY + min(400 * scale, ground.height * 0.6))
+    case .butterfly, .ball, .bone, .disc: CGPoint(x: ground.midX, y: ground.midY)
     }
   }
 }
@@ -68,7 +86,15 @@ final class FurnitureController {
   /// Asks the page for a drawing.
   var render: ((_ script: String, _ done: @escaping @MainActor (Any?) -> Void) -> Void)?
 
+  /// Which way a ramp goes up: towards the wider side of the screen.
+  private(set) var way = 1
+
   var isPresent: Bool { panel.isVisible }
+  /// What the pages have to know of it.
+  var words: String {
+    let q = PageSpace.point(foot)
+    return ",\(kind.rawValue):[\(q.x),\(q.y)\(kind == .ramp ? ",\(way)" : "")]"
+  }
   private var key: String { "cat.\(kind.rawValue).place" }
 
   init(_ kind: CatFurniture, defaults: UserDefaults = .standard) {
@@ -102,7 +128,8 @@ final class FurnitureController {
 
   /// Keeps it drawn at this size and in this colour, and on a screen.
   func show(scale: Double, accentHex: String, ground: (CGPoint) -> CGRect) {
-    let look = "'\(kind.rawValue)',\(scale),'#\(accentHex)'"
+    if kind == .ramp && grip == nil && foot != .zero { way = foot.x < ground(foot).midX ? 1 : -1 }
+    let look = "'\(kind.rawValue)',\(scale),'#\(accentHex)',\(way)"
     if look != drawn && wanted.isEmpty {
       wanted = look
       render?("renderHome(\(look))") { [weak self] raw in
@@ -120,11 +147,11 @@ final class FurnitureController {
         self.settle()
       }
     }
-    guard picture != nil else { return }
+    guard let picture else { return }
     if grip == nil {
       let main = NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
-      let p = home ?? CGPoint(x: main.maxX - kind.corner.x * scale, y: main.minY + kind.corner.y * scale)
-      let to = Self.inside(ground(p), p, scale: scale)
+      let p = home ?? kind.start(in: main, scale: scale)
+      let to = Self.inside(ground(p), p, scale: scale, side: max(60, picture.foot.x / scale - 30))
       if to != foot {
         foot = to
         settle()
@@ -158,8 +185,8 @@ final class FurnitureController {
   }
 
   /// All of it stays on the screen, with a little floor in front for the animal.
-  static func inside(_ ground: CGRect, _ p: CGPoint, scale: Double) -> CGPoint {
-    let side = 60 * scale
+  static func inside(_ ground: CGRect, _ p: CGPoint, scale: Double, side units: Double = 60) -> CGPoint {
+    let side = min(units * scale, ground.width / 2)
     return CGPoint(
       x: min(max(p.x, ground.minX + side), max(ground.minX + side, ground.maxX - side)),
       y: min(max(p.y, ground.minY + 28 * scale), max(ground.minY + 28 * scale, ground.maxY - 110 * scale)))

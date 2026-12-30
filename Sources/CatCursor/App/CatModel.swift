@@ -1462,7 +1462,7 @@ final class CatModel: ObservableObject {
     self.look = ThemeLook(rawValue: defaults.string(forKey: CatPrefs.themeLook) ?? "") ?? .yarn
     self.manner = CatManner(rawValue: defaults.string(forKey: CatPrefs.manner) ?? "") ?? .follow
     self.pack = defaults.stringArray(forKey: CatPrefs.pack) ?? []
-    self.furniture = Set((defaults.stringArray(forKey: CatPrefs.furniture) ?? []).compactMap { CatFurniture(rawValue: $0) })
+    self.furniture = Set((defaults.stringArray(forKey: CatPrefs.furniture) ?? []).compactMap(CatFurniture.stored))
     self.tempers = (defaults.dictionary(forKey: CatPrefs.tempers) ?? [:]).compactMapValues { ($0 as? String).flatMap(CatTemper.init) }
     settleTempers()
   }

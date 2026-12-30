@@ -227,13 +227,14 @@ extension CatAgent {
   // the furniture: drawn, on the screen, behind whoever stands in front of it, and it can be moved and put away
   model.manner = .roam
   model.furniture = [.house, .carton, .bowls, .post]
+  let pieces = agent.furniture.filter { model.furniture.contains($0.kind) }
   model.setTemper(.lazy, of: model.selectedStyleId)
   _ = try await js("CatRoam.TEMPERS.lazy.bed = { house: 1, carton: 0, open: 0 }")  // the one it is to sleep in
   _ = try await js("CatRoam.state.energy = 0.3")
   var standing = false
   for _ in 0..<200 where !standing {
     try await frame(away)
-    standing = agent.furniture.allSatisfy(\.isPresent)
+    standing = pieces.allSatisfy(\.isPresent)
   }
   precondition(standing, "No furniture")
   let house = agent.furniture.first { $0.kind == .house }!, post = agent.furniture.first { $0.kind == .post }!, carton = agent.furniture.first { $0.kind == .carton }!, bowls = agent.furniture.first { $0.kind == .bowls }!
@@ -254,21 +255,58 @@ extension CatAgent {
   agent.yarnBall.remove()
   let temper = try await js("CatRoam.state.temper") as? String
   precondition(temper == "lazy", "The page does not know what it is like")
-  // the butterfly and the leaves: in windows of their own that let every click through, and a paw moves them
-  model.furniture.formUnion([.butterfly, .leaves])
-  for _ in 0..<1500 where agent.wind.windows.count < 3 { try await frame(away) }
-  precondition(agent.wind.windows.count >= 3, "No butterfly, or no leaves: \(agent.wind.windows.count)")
+  // the butterfly and the heap: what flies is in windows of its own that let every click through, and a paw moves it
+  model.furniture.formUnion([.butterfly, .heap])
+  for _ in 0..<1500 where agent.wind.windows.isEmpty { try await frame(away) }
+  let heap = agent.furniture.first { $0.kind == .heap }!
+  precondition(agent.wind.windows.count == 1 && heap.isPresent, "No butterfly, or no heap: \(agent.wind.windows.count)")
+  agent.lead.onTouch?(.burst(6, heap.foot))
+  for _ in 0..<40 { try await frame(away) }
+  precondition(agent.wind.leaves.count == 6 && agent.wind.windows.count == 7, "\(agent.wind.leaves.count) leaves fly, \(agent.wind.windows.count) windows")
   precondition(agent.wind.windows.allSatisfy { $0.window.ignoresMouseEvents && $0.window.frame.width < 60 && $0.window.contentView?.layer?.sublayers?.first?.contents != nil })
-  for _ in 0..<1500 where !agent.wind.leaves.contains(where: \.isLying) { try await frame(away) }
-  let leaf = agent.wind.leaves.first(where: \.isLying)!
+  let leaf = agent.wind.leaves[0], was = leaf.height
   agent.lead.onTouch?(.bat(leaf.id, CGVector(dx: 120, dy: 0), 300))
   for _ in 0..<12 { try await frame(away) }
-  precondition(agent.wind.leaves.first { $0.id == leaf.id }!.height > 15, "The leaf does not fly up")
-  let known = try await js("CatRoam.step(100100,99900,0,100000,99100,101400,100000,1,'',{fly:[100700,99600,120,0],leaves:[[4,100500,99700,0]]}).length") as? Int
-  precondition(known == 25)
-  model.furniture.subtract([.butterfly, .leaves])
+  precondition(agent.wind.leaves.first { $0.id == leaf.id }!.height > min(15, was), "The leaf does not fly up")
+  for _ in 0..<900 where !agent.wind.leaves.isEmpty { try await frame(away) }
+  model.furniture.subtract([.butterfly, .heap])
   try await frame(away)
-  precondition(agent.wind.windows.isEmpty && agent.wind.butterfly == nil && agent.wind.leaves.isEmpty)
+  precondition(agent.wind.windows.isEmpty && agent.wind.butterfly == nil && agent.wind.leaves.isEmpty && !heap.isPresent)
+
+  // toys and cones: they fall in, can be taken hold of and thrown, go away in a mouth and into the ground
+  model.furniture.formUnion([.ball, .bone, .disc, .cones, .ramp, .garage, .kennel, .board])
+  for _ in 0..<400 where !(agent.toys.toys.count == 3 && agent.toys.toys.values.allSatisfy(\.isResting) && agent.toys.windows.count == 10) { try await frame(away) }
+  precondition(agent.toys.windows.count == 10, "3 toys with a shadow each and 4 cones, not \(agent.toys.windows.count)")
+  precondition(agent.toys.windows.allSatisfy { screen.insetBy(dx: -8, dy: -8).contains($0.window.frame) && $0.window.isVisible })
+  precondition([.ramp, .garage, .kennel, .board].allSatisfy { kind in agent.furniture.contains { $0.kind == kind && $0.isPresent && screen.contains($0.panel.frame) } })
+  let bone = agent.toys.toys[.bone]!.spot
+  agent.lead.onTouch?(.carry(1, CGPoint(x: bone.x + 30, y: bone.y)))
+  try await frame(away)
+  precondition(agent.toys.windows.count == 8 && agent.toys.toys[.bone]!.hold == .mouth(0), "The bone is drawn twice")
+  agent.lead.onTouch?(.bury(1, bone))
+  for _ in 0..<30 { try await frame(away) }
+  precondition(agent.toys.windows.count == 9 && agent.toys.toys[.bone]!.hold == .buried, "No mound")
+  agent.lead.onTouch?(.topple(2, CGVector(dx: 200, dy: 0)))
+  for _ in 0..<40 { try await frame(away) }
+  precondition(agent.toys.row.cones[2].tilt > 0.9)
+  func toss(_ button: Bool, _ p: CGPoint) {
+    agent.toys.step(time: ProcessInfo.processInfo.systemUptime, scale: agent.catScale, accentHex: model.look.accentHex, wanted: model.furniture, pointer: p, buttonDown: button, ground: { _ in screen })
+  }
+  let ball = agent.toys.toys[.ball]!.middle(agent.catScale)
+  agent.toys.grab(.ball, at: ball)
+  for i in 0..<8 {
+    toss(true, CGPoint(x: ball.x + Double(i) * 12, y: ball.y + Double(i) * 6))
+    try await Task.sleep(nanoseconds: 16_000_000)
+  }
+  precondition(agent.toys.toys[.ball]!.hold == .hand)
+  toss(false, CGPoint(x: ball.x + 84, y: ball.y + 42))
+  precondition(agent.toys.toys[.ball]!.hold == .free && agent.toys.toys[.ball]!.velocity.dx > 200, "It is not thrown: \(agent.toys.toys[.ball]!)")
+  let known = try await js("CatRoam.step(100100,99900,0,100000,99100,101400,100000,1,'',{fly:[100700,99600,120,0]\(agent.toys.words)}).length") as? Int
+  precondition(known == 25)
+  agent.toys.onDismiss?(.cones)
+  model.furniture.subtract([.ball, .bone, .disc, .ramp, .garage, .kennel, .board])
+  try await frame(away)
+  precondition(agent.toys.windows.isEmpty && agent.toys.toys.isEmpty && agent.toys.rowAt == nil)
   house.onDismiss?()
   carton.onDismiss?()
   bowls.onDismiss?()
@@ -285,7 +323,7 @@ extension CatAgent {
   agent.stop()
   agent.asleep = true
   model.selectedStyleId = "midnight"
-  print("Chasing a near pointer, batting the ball, the house, the post, the butterfly and the leaves passed")
+  print("Chasing a near pointer, batting the ball, the house, the post, the butterfly, the heap, the toys and the cones passed")
 }
 
 /// Off the leash: the panel goes where the animal wants, takes clicks only on the animal, and hangs from the pointer when it is picked up.

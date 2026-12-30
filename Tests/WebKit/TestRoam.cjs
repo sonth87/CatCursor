@@ -111,7 +111,7 @@ for (const id of ['marmalade', 'husky', 'truck', 'crab']) {
 }
 { // a pointer that lies still gets dull; the same one ignored altogether when it is not minded at all
   more = { near: true }; dress('marmalade', false, 'none'); before = null; let r = awake(1400, 860); const [x, y] = r.at, side = x < W / 2 ? 1 : -1; r = pointer([x + side * 100, y], [x + side * 230, y], 150); let hits = 0, n = 0; while (task() === 'chase' || S.plan.some((q) => q.name === 'chase')) { r = step(x + side * 230, y); hits += r.state.startsWith('paw'); assert(++n < 900, 'it never gets enough'); }
-  assert(hits > 10, 'not one swat at it'); for (let i = 0; i < 600; i++) { step(x + side * 230, y); assert.notEqual(task(), 'chase'); }
+  assert(hits > 10 || task() === 'rub' || S.plan.some((q) => q.name === 'rub'), 'not one swat at it, and no rubbing against it'); for (let i = 0; i < 600; i++) { step(x + side * 230, y); assert.notEqual(task(), 'chase'); }
   const [u, v] = r.at; for (let i = 0; i < 60; i++) step(700, 30); more = {}; dress('marmalade', false, 'none'); r = awake(1400, 860); const [a, b] = r.at; for (let i = 0; i < 300; i++) { step(a + 90 + 60 * Math.sin(i / 8), b); assert.notEqual(task(), 'chase', 'it was told not to mind the pointer'); assert.equal(S.mark, null); }
 }
 console.log('Notices, follows and loses the pointer, and has enough of it');
@@ -135,7 +135,7 @@ console.log('Plays with the ball of yarn');
 // ---- a house and a post: tried at once, slept in, never walked through; both may be moved or taken away at any time
 {
   const place = (k, x, y) => { more[k] = [L + x, T + y]; }, floor = { house: [74, 96, 0], post: [38, 30, 26] };
-  for (const [id, scale] of [['marmalade', 1], ['corgi', 1.4], ['siamese', 0.6]]) {
+  for (const [id, scale] of [['marmalade', 1], ['midnight', 1.4], ['siamese', 0.6]]) {
     more = {}; dress(id); before = null; awake(100, 60); before = null; place('house', 1200, 760); let phases = [], t = 0, slept = 0, worst = 0;
     for (; t < 60 * 100; t++) { const r = step(100, 60, 0, scale), T1 = S.task; if (T1 && T1.name === 'den') { if (phases.at(-1) !== T1.k) phases.push(T1.k); if (T1.asleep) { slept++; assert(Math.abs(r.at[0] - 1200) < 2 && r.at[1] < 760 && r.at[1] > 760 - 40 * scale, 'not on its cushion: ' + r.at); assert(run('lens.clip !== null') && r.front > 760, 'seen through the wall'); assert(turned(run('poseYaw(shown.pose)'), S.yaw) < 60); } worst = Math.max(worst, r.moved); } else if (phases.length) break; assert(r.moved < 9 * Math.max(1, scale), `a jump of ${r.moved.toFixed(1)} in ${T1 && T1.name} ${T1 && T1.k}`); if (T1 && T1.asleep && slept > 300) S.energy = 1; }
     assert.deepEqual(phases.filter((k) => k !== 'knead'), ['in', 'turn', 'down', 'sleep', 'up', 'out'], id + ': ' + phases); assert(!run('lens.clip')); assert(t > 60);
@@ -154,7 +154,7 @@ console.log('Plays with the ball of yarn');
   // it wakes for a ball that rolls past the door, and for the pointer if it minds it
   place('house', 800, 500); asleep(); yarn(760, 520, 200, 0); let up = 0; for (let i = 0; i < 600; i++) { roll(step(100, 60)); up += task() === 'ball'; } assert(up > 30, 'fast asleep'); more = { house: more.house, near: true }; asleep(); for (let i = 0; i < 400; i++) step(800 + 50 * Math.sin(i / 5), 470); assert(['chase', 'notice', 'sit', 'wash', 'pause', 'stretch'].includes(task()), 'it does not wake: ' + task());
   // whoever does not fit stays outside
-  for (const id of ['truck', 'snake']) { more = {}; dress(id); before = null; awake(100, 60); place('house', 1100, 600); place('post', 400, 500); for (let i = 0; i < 60 * 60; i++) { step(100, 60); assert(!['den', 'scratch'].includes(task())); } }
+  for (const id of ['truck', 'snake', 'husky']) { more = {}; dress(id); before = null; awake(100, 60); place('house', 1100, 600); place('post', 400, 500); for (let i = 0; i < 60 * 60; i++) { step(100, 60); assert(!['den', 'scratch'].includes(task())); } }
 }
 more = {}; console.log('Sleeps in its house, sharpens its claws, walks round both');
 

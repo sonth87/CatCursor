@@ -521,7 +521,7 @@ struct MannerPicker: View {
   }
 }
 
-/// Furniture to put on the desktop. Of no use while the animal is tied to the pointer.
+/// Furniture and toys to put on the desktop. Of no use while the animal is tied to the pointer.
 struct FurnitureButtons: View {
   @ObservedObject var model: CatModel
   var tile = Color.black.opacity(0.06)
@@ -529,11 +529,14 @@ struct FurnitureButtons: View {
 
   var body: some View {
     let look = model.look, species = model.currentStyle.species
-    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
-      ForEach(CatFurniture.offered) { kind in
+    // each thing only for those who use it, and whatever is out already, so that it can be put away
+    let out = [model.currentStyle] + (model.manner == .follow ? [] : model.friends)
+    let shown = CatFurniture.offered.filter { kind in model.furniture.contains(kind) || out.contains { kind.suits($0.species) } }
+    let small = shown.count > 8  // the popover has to fit on the screen of a laptop
+    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: shown.count > 6 ? 4 : 3), spacing: 6) {
+      ForEach(shown) { kind in
         let there = model.furniture.contains(kind)
-        let wanted = ([model.currentStyle] + model.friends).contains { kind.suits($0.species) }
-        let useful = model.enabled && model.manner != .follow && (there || wanted)
+        let useful = model.enabled && model.manner != .follow
         Button {
           if there { model.furniture.remove(kind) } else { model.furniture.insert(kind) }
         } label: {
@@ -545,17 +548,18 @@ struct FurnitureButtons: View {
                 Image(systemName: "house.fill")
               }
             }
-            .frame(width: 36, height: 36)
+            .frame(width: small ? 30 : 36, height: small ? 30 : 36)
             Text(kind.label(for: species))
               .font(.system(size: 11, weight: there ? .bold : .medium))
               .lineLimit(1)
               .minimumScaleFactor(0.75)
+              .frame(height: 14)
           }
-          .padding(.horizontal, 6)
-          .padding(.vertical, 5)
+          .padding(.horizontal, shown.count > 6 ? 4 : 6)
+          .padding(.vertical, small ? 3 : 5)
           .frame(maxWidth: .infinity)
           .overlay(alignment: .topTrailing) {
-            if there { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).padding(7) }
+            if there { Image(systemName: "checkmark").font(.system(size: shown.count > 6 ? 8 : 10, weight: .bold)).padding(shown.count > 6 ? 5 : 7) }
           }
           .foregroundStyle(there ? look.onAccentInk : .black)
           .background(RoundedRectangle(cornerRadius: 12).fill(there ? look.accent : tile))

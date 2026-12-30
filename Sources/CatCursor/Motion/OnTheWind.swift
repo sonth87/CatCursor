@@ -10,6 +10,15 @@ enum WindTouch: Equatable {
   case scare(CGVector)
   /// Somebody plays with the butterfly: it keeps to this spot over the floor, at this height.
   case tease(CGPoint, Double)
+  /// It has a toy in its mouth, over this spot; it lets go of it, this fast along the floor and up; buries it there; digs it up.
+  case carry(Int, CGPoint)
+  case drop(CGVector, Double)
+  case bury(Int, CGPoint)
+  case digUp(Int)
+  /// It has knocked a cone over.
+  case topple(Int, CGVector)
+  /// So many leaves fly up from there.
+  case burst(Int, CGPoint)
 }
 
 /// A butterfly on the wing. It has a spot on the floor below it and a height above that, as everything here that leaves the floor.
@@ -163,7 +172,7 @@ struct ButterflyFlight {
   static func clamp(_ p: CGPoint, _ r: CGRect) -> CGPoint { CGPoint(x: min(max(p.x, r.minX), r.maxX), y: min(max(p.y, r.minY), r.maxY)) }
 }
 
-/// A petal or a leaf: it drifts down, lies about, flies up when a paw hits it, and is gone after a while.
+/// A leaf out of the heap: it flies up, drifts down, lies about, flies up again when a paw hits it, and is gone after a while.
 struct DriftingLeaf: Identifiable {
   let id: Int
   let kind: Int
@@ -177,7 +186,10 @@ struct DriftingLeaf: Identifiable {
   private var velocity = CGVector.zero
   private var phase = Double.random(in: 0...6)
   private var tumble = 0.0
-  private var life = Double.random(in: 70...130)
+  private var life = Double.random(in: 7...11)
+  /// How long it has been there: a hit keeps it a little longer, but not for ever.
+  private var age = 0.0
+  static let oldest = 14.0
 
   init(id: Int, kind: Int, spot: CGPoint, height: Double) {
     self.id = id
@@ -197,12 +209,13 @@ struct DriftingLeaf: Identifiable {
     climb = up
     if up > 0 { height = max(height, 0.5) }
     tumble = 9
-    life = max(life, 20)
+    life = max(life, min(3, Self.oldest - age))
   }
 
   mutating func step(dt: Double, ground: CGRect, scale: Double) {
     life -= dt
-    alpha = life > 0 ? min(1, alpha + dt * 1.6) : max(0, alpha - dt * 0.6)
+    age += dt
+    alpha = life > 0 ? min(1, alpha + dt * 9) : max(0, alpha - dt * 0.6)
     if isLying { return }
     phase += dt
     if height > 0 {
@@ -305,21 +318,22 @@ final class WindPane {
   }
 }
 
-/// The butterfly and the leaves, while they are wanted: they need no care, and nobody can take hold of them.
+/// The butterfly, while it is wanted, and the leaves that fly out of the heap: they need no care, and nobody can take hold of them.
 @MainActor
 final class WindController {
   typealias Render = (_ script: String, _ done: @escaping @MainActor (Any?) -> Void) -> Void
-  static let kinds = 5, hues = 3, most = 5
+  static let kinds = [1, 3, 5, 6, 1, 3, 5, 4], hues = 3, most = 12
 
   private(set) var butterfly: ButterflyFlight?
   private(set) var leaves: [DriftingLeaf] = []
   private let wings = WindPane()
   private var panes: [Int: WindPane] = [:]
+  private var spare: [WindPane] = []
   private var art: [String: (image: CGImage, side: CGFloat, count: Int)] = [:]
   private var asked: Set<String> = []
   private var hue = Int.random(in: 0..<WindController.hues)
   private var scale = 0.0
-  private var next = 0.0, number = 0
+  private var number = 0
   private var last = 0.0, shine = 1.0
   /// Asks the page for a drawing.
   var render: Render?
@@ -350,16 +364,23 @@ final class WindController {
 
   func hear(_ touch: WindTouch, ground: (CGPoint) -> CGRect) {
     switch touch {
-    case .none: break
     case .bat(let id, let v, let up):
       if let i = leaves.firstIndex(where: { $0.id == id }) { leaves[i].bat(v, up: up) }
     case .scare, .tease:
       if let b = butterfly { butterfly?.hear(touch, ground: ground(b.spot), scale: scale) }
+    case .burst(let count, let p):
+      for _ in 0..<max(0, min(count, Self.most - leaves.count)) {
+        number += 1
+        var leaf = DriftingLeaf(id: number, kind: Self.kinds.randomElement()!, spot: CGPoint(x: p.x + .random(in: -34...34) * scale, y: p.y - 6 * scale), height: 30 * scale)
+        leaf.bat(CGVector(dx: .random(in: -190...190) * scale, dy: .random(in: -70...40) * scale), up: .random(in: 210...460) * scale)
+        leaves.append(leaf)
+      }
+    default: break
     }
   }
 
   /// One tick. `threats`: where the animals and the pointer are.
-  func step(time: Double, scale: Double, butterfly wanted: Bool, leaves falling: Bool, alpha: Double, threats: [CGPoint], ground: (CGPoint) -> CGRect) {
+  func step(time: Double, scale: Double, butterfly wanted: Bool, leaves flying: Bool, alpha: Double, threats: [CGPoint], ground: (CGPoint) -> CGRect) {
     let dt = min(0.05, max(0, time - last))
     last = time
     if scale != self.scale {  // drawn anew at the new size
@@ -368,6 +389,7 @@ final class WindController {
       asked = []
       for pane in panes.values { pane.hide() }
       panes = [:]
+      spare = []
       wings.hide()
     }
     let main = NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
@@ -387,26 +409,13 @@ final class WindController {
       wings.hide()
     }
 
-    if falling {
-      next -= dt
-      if next <= 0 && leaves.count < Self.most {
-        next = number < 2 ? .random(in: 1.5...4) : .random(in: 14...38)  // a few to begin with
-        number += 1
-        let field = ButterflyFlight.field(main, scale)
-        let p = CGPoint(x: .random(in: field.minX...max(field.minX + 1, field.maxX)), y: .random(in: field.minY...max(field.minY + 1, field.maxY)))
-        leaves.append(DriftingLeaf(id: number, kind: .random(in: 0..<Self.kinds), spot: p, height: min(main.maxY - p.y, 460)))
-      }
-    } else if !leaves.isEmpty {
-      leaves = []
-      next = 0
-      number = 0
-    }
+    if !flying { leaves = [] }
     let same = alpha == shine
     shine = alpha
     for i in leaves.indices {
       let still = leaves[i].isLying && leaves[i].alpha == 1
       leaves[i].step(dt: dt, ground: ground(leaves[i].spot), scale: scale)
-      let leaf = leaves[i], pane = panes[leaf.id] ?? WindPane()
+      let leaf = leaves[i], pane = panes[leaf.id] ?? spare.popLast() ?? WindPane()
       if panes[leaf.id] == nil { panes[leaf.id] = pane }
       guard !(still && same && pane.panel.isVisible && leaf.alpha == 1), picture("renderLeaf(\(leaf.kind),\(scale))", for: pane) != nil else { continue }
       pane.place(at: CGPoint(x: leaf.middle.x, y: leaf.middle.y + 3 * scale), turn: leaf.turn, narrow: leaf.face, alpha: leaf.alpha * alpha)
@@ -415,6 +424,7 @@ final class WindController {
     for (id, pane) in panes where !leaves.contains(where: { $0.id == id }) {
       pane.hide()
       panes[id] = nil
+      spare.append(pane)
     }
   }
 

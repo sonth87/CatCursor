@@ -200,11 +200,95 @@ final class InputTests: XCTestCase {
     CatLang.setLanguage("en")
     XCTAssertEqual(CatFurniture.house.label(for: .cat), "Cat House")
     XCTAssertEqual(CatFurniture.house.label(for: .husky), "House")
-    XCTAssertTrue(CatFurniture.house.suits(.husky) && CatFurniture.post.suits(.sphynx))
-    XCTAssertTrue(CatFurniture.carton.suits(.sphynx) && !CatFurniture.carton.suits(.husky) && !CatFurniture.bowls.suits(.husky) && CatFurniture.offered.contains(.bowls) && !CatFurniture.offered.contains(.post))
-    XCTAssertTrue(CatFurniture.butterfly.suits(.sphynx) && !CatFurniture.butterfly.suits(.husky) && !CatFurniture.leaves.suits(.chick))
-    XCTAssertEqual(CatFurniture.butterfly.note == CatFurniture.house.note, false)
-    XCTAssertFalse(CatFurniture.post.suits(.husky) || CatFurniture.house.suits(.truck) || CatFurniture.house.suits(.snake))
+    XCTAssertEqual(Set([CatFurniture.butterfly, .house, .ball].map(\.note)).count, 3)
+  }
+
+  func testEveryThingIsOfferedOnlyToThoseWhoUseIt() {
+    func things(_ s: CatSpecies) -> Set<CatFurniture> { Set(CatFurniture.offered.filter { $0.suits(s) }) }
+    XCTAssertFalse(CatFurniture.offered.contains(.post))
+    XCTAssertEqual(things(.cat), [.house, .carton, .bowls, .board, .butterfly, .heap])
+    XCTAssertEqual(things(.sphynx), things(.cat))
+    for dog in [CatSpecies.husky, .corgi, .poodle, .dachshund] { XCTAssertEqual(things(dog), [.kennel, .ball, .bone, .disc, .heap]) }
+    for car in [CatSpecies.pickup, .vf3, .phantom, .motorbike, .truck] { XCTAssertEqual(things(car), [.cones, .ramp, .garage]) }
+    for other in [CatSpecies.plane, .boat, .submarine, .snake, .chick, .lion, .mouse] { XCTAssertTrue(things(other).isEmpty) }
+    XCTAssertTrue(CatFurniture.offered.allSatisfy { kind in CatSpecies.allCases.contains { kind.suits($0) } })
+    // the leaves of an older version are a heap now, and nobody is afraid of a name it does not know
+    XCTAssertEqual(["house", "leaves", "heap", "piano"].map(CatFurniture.stored), [.house, .heap, .heap, nil])
+    let ground = CGRect(x: 0, y: 80, width: 1440, height: 790)
+    for kind in CatFurniture.allCases { XCTAssertTrue(ground.insetBy(dx: 60, dy: 40).contains(kind.start(in: ground, scale: 1)), kind.rawValue) }
+  }
+
+  func testAThrownBallBouncesRollsAndComesToRest() {
+    let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), dt = 1.0 / 60
+    func rest(_ q: inout LooseToy) -> (seconds: Double, high: Double, bumps: Int) {
+      var n = 0, high = 0.0, bumps = 0
+      while !q.isResting && n < 3600 {
+        q.step(dt: dt, ground: ground, scale: 1)
+        high = max(high, q.height)
+        bumps += q.bump > 130 ? 1 : 0
+        XCTAssertTrue(ground.contains(q.spot))
+        n += 1
+      }
+      return (Double(n) / 60, high, bumps)
+    }
+    var ball = LooseToy(.ball, at: CGPoint(x: 700, y: 300), height: 300)
+    let fall = rest(&ball)
+    XCTAssertTrue(fall.bumps >= 2 && fall.seconds < 4 && ball.spot.x == 700, "\(fall)")
+    XCTAssertEqual(ball.middle(1).y, 308, accuracy: 0.001)
+
+    // in the hand its middle is where the hand is; a hand at rest just puts it down
+    ball.carry(to: CGPoint(x: 500, y: 400), ground: ground, scale: 1)
+    XCTAssertTrue(ball.hold == .hand && ball.middle(1) == CGPoint(x: 500, y: 400) && !ball.isResting)
+    ball.letGo(.zero)
+    XCTAssertTrue(ball.hold == .free && ball.velocity == .zero && ball.climb == 0 && ball.height == 46)
+    _ = rest(&ball)
+    ball.carry(to: CGPoint(x: 300, y: 400), ground: ground, scale: 1)
+    ball.letGo(CGVector(dx: 900, dy: 300))
+    let throwing = rest(&ball)
+    XCTAssertTrue(throwing.high > 40 && throwing.seconds > 1 && throwing.seconds < 8 && ball.spot.x > 600, "\(throwing) to \(ball.spot)")
+
+    // the disc hangs in the air for long, the bone falls and stays
+    var disc = LooseToy(.disc, at: CGPoint(x: 100, y: 300), height: 40), bone = LooseToy(.bone, at: CGPoint(x: 100, y: 300), height: 40)
+    disc.carry(to: CGPoint(x: 100, y: 350), ground: ground, scale: 1)
+    disc.letGo(CGVector(dx: 700, dy: 200))
+    bone.carry(to: CGPoint(x: 100, y: 350), ground: ground, scale: 1)
+    bone.letGo(CGVector(dx: 700, dy: 200))
+    let glide = rest(&disc), drop = rest(&bone)
+    XCTAssertTrue(glide.seconds > 1.4 && glide.seconds < 5 && glide.seconds > 2 * drop.seconds - 0.8 && disc.spot.x > bone.spot.x + 200, "\(glide) \(drop)")
+    XCTAssertEqual(sin(bone.turn), 0, accuracy: 0.1, "it lies flat")
+  }
+
+  func testAToyBelongsToTheMouthThatHasIt() {
+    let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), at = CGPoint(x: 600, y: 300)
+    var bone = LooseToy(.bone, at: at)
+    XCTAssertTrue(bone.take(by: 2, at: at, scale: 1) && bone.take(by: 2, at: CGPoint(x: 610, y: 300), scale: 1))
+    XCTAssertFalse(bone.take(by: 0, at: at, scale: 1), "somebody else has it")
+    bone.drop(by: 0, CGVector(dx: 300, dy: 0), up: 200)
+    bone.bury(by: 0, at: at)
+    XCTAssertEqual(bone.hold, .mouth(2))
+    bone.bury(by: 2, at: CGPoint(x: 640, y: 290))
+    XCTAssertTrue(bone.hold == .buried && bone.isResting && !bone.take(by: 2, at: at, scale: 1))
+    bone.digUp(scale: 1)
+    XCTAssertTrue(bone.hold == .free && bone.isInTheAir && bone.spot == CGPoint(x: 640, y: 290))
+    XCTAssertTrue(bone.take(by: 2, at: at, scale: 1))
+    for _ in 0..<40 { bone.step(dt: 1.0 / 60, ground: ground, scale: 1) }
+    XCTAssertEqual(bone.hold, .free, "whoever had it has been sent home")
+    // the hand is stronger than a mouth
+    XCTAssertTrue(bone.take(by: 1, at: at, scale: 1))
+    bone.carry(to: at, ground: ground, scale: 1)
+    XCTAssertFalse(bone.take(by: 1, at: at, scale: 1))
+  }
+
+  func testAConeFallsOverAndStandsUpAgain() {
+    var row = ConeRow()
+    row.topple(2, CGVector(dx: -300, dy: 40))
+    row.topple(9, CGVector(dx: 1, dy: 0))
+    for _ in 0..<60 { row.step(dt: 1.0 / 60) }
+    XCTAssertTrue(row.cones[2].tilt > 0.9 && row.cones[2].way == -1 && row.cones[2].slid.dx < -30 && row.cones[2].slid.dx > -90, "\(row.cones[2])")
+    XCTAssertTrue(row.cones[0].isResting && row.cones[1].isResting && row.cones[3].isResting)
+    for _ in 0..<(20 * 60) { row.step(dt: 1.0 / 60) }
+    XCTAssertTrue(row.isResting)
+    XCTAssertEqual((0..<ConeRow.count).map { ConeRow.place($0, of: CGPoint(x: 700, y: 300), scale: 1).x }, [475, 625, 775, 925])
   }
 
   func testTheButterflyFliesSitsDownAndIsGoneBeforeAnybodyHasIt() {
@@ -245,12 +329,12 @@ final class InputTests: XCTestCase {
 
   func testALeafDriftsDownLiesThereFliesUpAndIsGoneInTheEnd() {
     let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), dt = 1.0 / 60
-    var leaf = DriftingLeaf(id: 3, kind: 1, spot: CGPoint(x: 500, y: 300), height: 400), falling = 0
+    var leaf = DriftingLeaf(id: 3, kind: 1, spot: CGPoint(x: 500, y: 300), height: 120), falling = 0
     while !leaf.isLying && falling < 3600 {
       leaf.step(dt: dt, ground: ground, scale: 1)
       falling += 1
     }
-    XCTAssertTrue(falling > 200 && falling < 900, "takes \(falling) frames")
+    XCTAssertTrue(falling > 60 && falling < 400, "takes \(falling) frames")
     XCTAssertTrue(leaf.isThere && leaf.height == 0 && abs(leaf.spot.x - 500) < 80)
     let at = leaf.spot
     leaf.bat(CGVector(dx: 200, dy: 30), up: 350)
@@ -273,6 +357,11 @@ final class InputTests: XCTestCase {
     XCTAssertEqual(try XCTUnwrap(RoamFrame(answer([4, 90, 30, 250]))).touch, .bat(4, CGVector(dx: 90, dy: -30), 250))
     XCTAssertEqual(try XCTUnwrap(RoamFrame(answer([-1, 200, -50, 0]))).touch, .scare(CGVector(dx: 200, dy: 50)))
     XCTAssertEqual(try XCTUnwrap(RoamFrame(answer([-2, 100700, 99600, 130]))).touch, .tease(CGPoint(x: 700, y: 400), 130))
+    let there = CGPoint(x: 700, y: 400), wishes: [([Double], WindTouch)] = [
+      ([-3, 1, 100700, 99600], .carry(1, there)), ([-4, 90, 30, 250], .drop(CGVector(dx: 90, dy: -30), 250)), ([-5, 1, 100700, 99600], .bury(1, there)),
+      ([-6, 1, 0, 0], .digUp(1)), ([-7, 3, 90, 30], .topple(3, CGVector(dx: 90, dy: -30))), ([-9, 6, 100700, 99600], .burst(6, there)), ([-8, 1, 1, 1], .none),
+    ]
+    for (raw, touch) in wishes { XCTAssertEqual(try XCTUnwrap(RoamFrame(answer(raw))).touch, touch) }
     XCTAssertNil(RoamFrame(answer([])))
   }
 

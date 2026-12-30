@@ -1733,7 +1733,7 @@ const Whirl = {
 /* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
  * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
  * puff: how far a cat's fur stands on end. clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
-const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null };
+const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null };
 let shown = null; // the last pose drawn and where, from the middle of the canvas
 
 // A fresh animal at x, y. heading null: the way it always starts
@@ -1780,6 +1780,16 @@ function butterfly(c, f) {
   c.restore();
 }
 
+// a ball, a bone or a disc between its teeth: before it, or behind it when it looks away. From a picture of its own, or its layers would be put behind one by one
+const bite = { key: '', art: null };
+function inItsMouth(sk, pose, dx, dy, scale) {
+  const { kind, tint } = lens.held, T = CatHome.TOYS[kind], key = kind + tint + scale, at = CatRig.project(sk.mouthAt || sk.head), a = poseYaw(pose) + (pose.head.yaw || 0), s = Math.sin(a), c = Math.cos(a), out = kind === 'disc' ? 10 : kind === 'ball' ? 4 : 1;
+  if (bite.key !== key) { bite.key = key; bite.art = document.createElement('canvas'); bite.art.width = bite.art.height = Math.ceil(T.side * scale * 2); const b = bite.art.getContext('2d'); b.scale(2 * scale, 2 * scale); b.translate(T.side / 2, T.side / 2); T.draw(b, normHex(tint, '#C23A54')); }
+  ctx.save(); if (c < -0.3) ctx.globalCompositeOperation = 'destination-over'; ctx.translate(240 + dx + (at.x + s * out) * scale, 240 + dy + (at.y + c * out * 0.37 + 0.5) * scale); ctx.scale(scale, scale);
+  if (kind === 'bone') { ctx.rotate(-0.5 * s * c - (pose.head.roll || 0)); ctx.scale(0.62 + 0.38 * Math.abs(c), 1); } else if (kind === 'disc') ctx.rotate(0.22 * s - (pose.head.roll || 0));
+  ctx.drawImage(bite.art, -T.side / 2, -T.side / 2, T.side, T.side); ctx.restore();
+}
+
 function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   const species = critterOf(activeStyle);
   ctx.clearRect(0, 0, 480, 480);
@@ -1794,11 +1804,13 @@ function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   if (lens.puff > 0.02 && !species && sk) bristle(sk, dx, dy, scale);
   if (lens.clip) ctx.restore();
   sk = sk || solveStyled(pose, activeStyle);
-  if (lens.over || lens.mark || lens.fly) {
+  if (lens.held && sk) inItsMouth(sk, pose, dx, dy, scale);
+  if (lens.over || lens.mark || lens.fly || lens.rustle) {
     ctx.save(); ctx.translate(240 + dx, 240 + dy); ctx.scale(scale, scale);
     if (lens.over) CatRig.drawFx(ctx, { root: { y: 0 }, fx: lens.over }, { layer: 'front' }, sk);
     if (lens.mark) drawCustomSpeechBubble(ctx, sk, lens.mark[1], 0.8, lens.mark[0]);
     if (lens.fly) butterfly(ctx, lens.fly);
+    if (lens.rustle) CatHome.rustle(ctx, lens.rustle);
     ctx.restore();
   }
   // Record exact rendered CAT hind-paws & front-paws offsets (relative to 240,240) so trails attach to the CAT!

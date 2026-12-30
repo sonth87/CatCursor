@@ -5,11 +5,13 @@
  *   CatHome.door(ctx, x, y, scale)        the way in, as a path: whoever is inside is seen through it
  *   CatHome.mouth(ctx, x, y, scale)       the same for the box: everything above its front edge
  *   CatHome.rims(ctx, x, y, scale)        the same for the bowls: everything but their front walls
- *   renderHome(kind, scale, accent)       a picture for the desktop and where in it the foot is: [png, width, height, x, y] in px
+ *   renderHome(kind, scale, accent, way)  a picture for the desktop and where in it the foot is: [png, width, height, x, y] in px. way -1: the other way round
  * And what comes and goes by itself, drawn round its middle: petals and leaves that drift down, and the butterfly (its shape: overlay.js).
  *   CatHome.leaf(ctx, kind)               0 .. LEAVES - 1
  *   renderLeaf(kind, scale)               [png, side in px]
- *   renderWings(hue, scale)               the butterfly with its wings shut .. open, WINGS pictures side by side: [png, side in px, how many] */
+ *   renderWings(hue, scale)               the butterfly with its wings shut .. open, WINGS pictures side by side: [png, side in px, how many]
+ *   renderThing(kind, scale, accent)        what can be thrown, or knocked over: see TOYS in yard.js. [png, side in px]
+ * The things of the dogs and of the vehicles, and the board of the cats: yard.js. */
 (function (g) {
   const E = g.CatRig.ELEVATION, SE = Math.sin(E), TAU = Math.PI * 2;
   /* box: left, top, right, bottom of the picture. floor: how far it takes up the floor, to the sides, to the back and to the
@@ -115,16 +117,18 @@
   }
 
   // ---------------------------------------------------------------- on the wind
-  const LEAVES = 5, WINGS = 5, LEAF = 38, WING = 46;
-  function leaf(c, kind) {
+  const LEAVES = 7, WINGS = 5, LEAF = 38, WING = 46;
+  // 0 petal, 1 orange, 2 blossom, 3 ginkgo, 4 green, 5 red, 6 brown. bare: without the pale rim, as they lie on one another in a heap
+  function leaf(c, kind, bare) {
+    const col = [['#F9BFD0', '#C8708B', '#EE9DB4'], ['#E98A3C', '#9A4E16', '#B9621F'], ['#F7D9E8', '#B9749A', '#F2C04A'], ['#F4CC4E', '#A97C14', '#D3A32A'], ['#A9BF5A', '#63762A', '#7F9638'], ['#D8563A', '#8A2A18', '#A93C26'], ['#C08A4E', '#7A4E22', '#95652F']][kind]; if (kind > 4) kind = 1;
     const shape = [
       () => { c.beginPath(); c.moveTo(0, 11); c.bezierCurveTo(-12, 4, -11, -10, -3.2, -11); c.quadraticCurveTo(-1, -10, 0, -7); c.quadraticCurveTo(1, -10, 3.2, -11); c.bezierCurveTo(11, -10, 12, 4, 0, 11); c.closePath(); }, // a cherry petal
       () => { c.beginPath(); c.moveTo(0, 12); c.bezierCurveTo(-10, 6, -9, -6, 0, -13); c.bezierCurveTo(9, -6, 10, 6, 0, 12); c.closePath(); },
       () => { c.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5, x = 6.4 * Math.cos(a), y = 6.4 * Math.sin(a); c.moveTo(x + 5.6, y); c.arc(x, y, 5.6, 0, TAU); } }, // a whole blossom
       () => { c.beginPath(); c.moveTo(0, 12); c.lineTo(-1.6, 5); c.bezierCurveTo(-7, 5, -13, 0, -13, -6); c.quadraticCurveTo(-7, -13, -0.8, -10.5); c.lineTo(0, -5.5); c.lineTo(0.8, -10.5); c.quadraticCurveTo(7, -13, 13, -6); c.bezierCurveTo(13, 0, 7, 5, 1.6, 5); c.closePath(); }, // ginkgo
       () => { c.beginPath(); c.moveTo(0, 12); c.bezierCurveTo(-10, 6, -9, -6, 0, -13); c.bezierCurveTo(9, -6, 10, 6, 0, 12); c.closePath(); },
-    ][kind], [fill, edge, vein] = [['#F9BFD0', '#C8708B', '#EE9DB4'], ['#E98A3C', '#9A4E16', '#B9621F'], ['#F7D9E8', '#B9749A', '#F2C04A'], ['#F4CC4E', '#A97C14', '#D3A32A'], ['#8CBF5E', '#47742A', '#5F9338']][kind];
-    c.save(); c.lineJoin = c.lineCap = 'round'; shape(); c.strokeStyle = PALE; c.lineWidth = 5.4; c.stroke(); if (kind === 2) { c.strokeStyle = edge; c.lineWidth = 2.4; c.stroke(); } c.fillStyle = fill; c.fill(); if (kind !== 2) { c.strokeStyle = edge; c.lineWidth = 1.3; c.stroke(); }
+    ][kind], [fill, edge, vein] = col;
+    c.save(); c.lineJoin = c.lineCap = 'round'; shape(); if (!bare) { c.strokeStyle = PALE; c.lineWidth = 5.4; c.stroke(); } if (kind === 2) { c.strokeStyle = edge; c.lineWidth = 2.4; c.stroke(); } c.fillStyle = fill; c.fill(); if (kind !== 2) { c.strokeStyle = edge; c.lineWidth = 1.3; c.stroke(); }
     c.strokeStyle = c.fillStyle = vein; c.lineWidth = 1.2; c.beginPath();
     if (kind === 2) { c.arc(0, 0, 3.4, 0, TAU); c.fill(); }
     else if (kind === 0) { c.moveTo(0, 8); c.lineTo(0, 0); c.moveTo(0, 8); c.lineTo(-3.4, 1); c.moveTo(0, 8); c.lineTo(3.4, 1); c.stroke(); }
@@ -134,14 +138,14 @@
   }
   const AIR = { // the pictures on their buttons
     butterfly: (c) => { c.scale(3.1, 3.1); butterfly(c, { x: 0, y: 1, flap: 1, turn: 0.2, alpha: 1, hue: 0 }); },
-    leaves: (c) => { for (const [k, x, y, a, z] of [[1, -17, 14, -0.7, 1.5], [3, 20, 17, 0.5, 1.35], [0, 13, -20, 0.6, 1.5], [2, -19, -21, 0, 1.45]]) { c.save(); c.translate(x, y); c.rotate(a); c.scale(z, z); leaf(c, k); c.restore(); } },
   };
 
-  const draw = (c, kind, accent) => { c.save(); ({ house, carton, post, bowls })[kind](c, normHex(accent, '#C23A54')); c.restore(); };
-  g.CatHome = { KINDS, SE, LEAVES, draw, door, mouth, rims, leaf };
+  const ART = { house, carton, post, bowls }; // and what yard.js adds to it
+  const draw = (c, kind, accent, way = 1) => { c.save(); if (way < 0) c.scale(-1, 1); ART[kind](c, normHex(accent, '#C23A54')); c.restore(); };
+  g.CatHome = { KINDS, ART, AIR, SE, LEAVES, draw, door, mouth, rims, leaf, brush: { oval, cut, halo, at, FELT, SEAM, ROPE, TWINE, PALE } };
   // for a button: the whole of it, square
   g.renderHomeIcon = (px, kind, accent) => {
-    if (AIR[kind]) { const out = document.createElement('canvas'), c = out.getContext('2d'); out.width = out.height = px * 2; c.translate(px, px); c.scale(px * 2 / 104, px * 2 / 104); AIR[kind](c); return out.toDataURL('image/png'); }
+    if (AIR[kind]) { const out = document.createElement('canvas'), c = out.getContext('2d'); out.width = out.height = px * 2; c.translate(px, px); c.scale(px * 2 / 104, px * 2 / 104); AIR[kind](c, normHex(accent, '#C23A54')); return out.toDataURL('image/png'); }
     const [l, t, r, b] = KINDS[kind].box, k = px * 2 / Math.max(r - l, b - t), out = document.createElement('canvas'), c = out.getContext('2d');
     out.width = out.height = px * 2; c.translate(px, px); c.scale(k, k); c.translate(-(l + r) / 2, -(t + b) / 2); draw(c, kind, accent); return out.toDataURL('image/png');
   };
@@ -151,9 +155,10 @@
   };
   g.renderLeaf = (kind, scale) => tiles(1, LEAF, scale, (c) => leaf(c, kind));
   g.renderWings = (hue, scale) => [...tiles(WINGS, WING, scale, (c, i) => butterfly(c, { x: 0, y: 1, flap: i / (WINGS - 1), turn: 0, alpha: 1, hue })), WINGS];
-  g.renderHome = (kind, scale, accent) => {
+  g.renderThing = (kind, scale, accent) => tiles(1, g.CatHome.TOYS[kind].side, scale, (c) => g.CatHome.TOYS[kind].draw(c, normHex(accent, '#C23A54')));
+  g.renderHome = (kind, scale, accent, way = 1) => {
     const K = KINDS[kind], [l, t, r, b] = K.box, w = Math.ceil((r - l) * scale), h = Math.ceil((b - t) * scale), out = document.createElement('canvas'), c = out.getContext('2d');
-    out.width = w * 2; out.height = h * 2; c.scale(2 * scale, 2 * scale); c.translate(-l, -t); draw(c, kind, accent);
+    out.width = w * 2; out.height = h * 2; c.scale(2 * scale, 2 * scale); c.translate(-l, -t); draw(c, kind, accent, way);
     return [out.toDataURL('image/png'), w, h, -l * scale, -t * scale];
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

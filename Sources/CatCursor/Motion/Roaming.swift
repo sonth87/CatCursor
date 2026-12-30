@@ -25,7 +25,7 @@ struct RoamFrame: Equatable {
   var front = 0.0
   /// The speed its paw has given the ball of yarn.
   var kick = CGVector.zero
-  /// What it does to a leaf or the butterfly.
+  /// What it does to a leaf, the butterfly, a toy or a cone.
   var touch = WindTouch.none
   /// What the pages of the other animals should know of it, in the words of roam.js.
   var card = ""
@@ -56,6 +56,12 @@ struct RoamFrame: Equatable {
     case 1...: touch = .bat(Int(n[21]), CGVector(dx: n[22], dy: -n[23]), n[24])
     case -1: touch = .scare(CGVector(dx: n[22], dy: -n[23]))
     case -2: touch = .tease(PageSpace.screen(CGPoint(x: n[22], y: n[23])), n[24])
+    case -3: touch = .carry(Int(n[22]), PageSpace.screen(CGPoint(x: n[23], y: n[24])))
+    case -4: touch = .drop(CGVector(dx: n[22], dy: -n[23]), n[24])
+    case -5: touch = .bury(Int(n[22]), PageSpace.screen(CGPoint(x: n[23], y: n[24])))
+    case -6: touch = .digUp(Int(n[22]))
+    case -7: touch = .topple(Int(n[22]), CGVector(dx: n[23], dy: -n[24]))
+    case -9: touch = .burst(Int(n[22]), PageSpace.screen(CGPoint(x: n[23], y: n[24])))
     default: break
     }
   }

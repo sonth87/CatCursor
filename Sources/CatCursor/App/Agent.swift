@@ -62,6 +62,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   let yarnBall = ScreenYarnBallController()
   let furniture = CatFurniture.standing.map { FurnitureController($0) }
   let wind = WindController()
+  let toys = LooseToysController()
 
   var follower = CatFollower()
   /// Whether roam.js leads it: it then goes where it likes, though it may well take an interest in the pointer.
@@ -315,6 +316,9 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       self.thumbWeb.evaluateJavaScript(script) { result, _ in done(result) }
     }
     wind.render = draw
+    toys.render = draw
+    toys.onDismiss = { [weak self] in self?.model.furniture.remove($0) }
+    toys.onThrow = { [weak self] in self?.model.playSound(.yarn) }
     for piece in furniture {
       piece.render = draw
       piece.onDismiss = { [weak self, weak piece] in
@@ -540,11 +544,17 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
         piece.hide()
       }
     }
-    guard shown && thumbReady else { return wind.hide() }
+    guard shown && thumbReady else {
+      wind.hide()
+      return toys.hide()
+    }
     let pointer = NSEvent.mouseLocation
+    toys.step(
+      time: now, scale: catScale, accentHex: model.look.accentHex, wanted: model.furniture, pointer: pointer,
+      buttonDown: NSEvent.pressedMouseButtons & 1 != 0, ground: ground(near:))
     let threats = pets.filter(\.panel.isVisible).map { CGPoint(x: $0.frame.center.x, y: $0.frame.front) } + [CGPoint(x: pointer.x, y: pointer.y - 12)]
     wind.step(
-      time: now, scale: catScale, butterfly: model.furniture.contains(.butterfly), leaves: model.furniture.contains(.leaves),
+      time: now, scale: catScale, butterfly: model.furniture.contains(.butterfly), leaves: model.furniture.contains(.heap),
       alpha: model.opacity, threats: threats, ground: ground(near:))
   }
 
@@ -554,7 +564,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   private func stack() {
     var all: [(y: Double, window: NSPanel)] = furniture.filter(\.isPresent).map { (Double($0.foot.y), $0.panel) }
     if let ball = yarnBall.state, let window = yarnBall.window { all.append((Double(ball.center.y) - 13, window)) }
-    all += wind.windows
+    all += wind.windows + toys.windows
     for pet in pets where pet.panel.isVisible && pet.panel.level == .statusBar { all.append((pet.frame.front, pet.panel)) }
     all.sort { $0.y > $1.y }
     let numbers = all.map(\.window.windowNumber)
@@ -569,9 +579,12 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       self?.yarnBall.kick(v)
       if hypot(v.dx, v.dy) > 200 { self?.model.playSound(.yarn) }
     }
+    let number = pet.number
     pet.onTouch = { [weak self] touch in
       guard let self else { return }
       self.wind.hear(touch, ground: self.ground(near:))
+      self.toys.hear(touch, from: number)
+      if case .topple = touch { self.model.playSound(.tapLeft) }
     }
   }
 
@@ -625,11 +638,8 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       let q = PageSpace.point(ball.center)
       scene.things += ",ball:[\(q.x),\(q.y),\(ball.velocity.dx),\(-ball.velocity.dy),\(ball.held)]"
     }
-    for piece in furniture where piece.isPresent {
-      let q = PageSpace.point(piece.foot)
-      scene.things += ",\(piece.kind.rawValue):[\(q.x),\(q.y)]"
-    }
-    scene.things += wind.words
+    for piece in furniture where piece.isPresent { scene.things += piece.words }
+    scene.things += wind.words + toys.words
 
     let all = pets
     // of two that lie over each other the hand gets the one in front
