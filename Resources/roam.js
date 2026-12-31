@@ -701,9 +701,10 @@
       if (game === 'tag') return this.tag(dt, w, t, o, d);
       // side by side as one sees them, or the one would hide the other
       const near = (Pairs.GAMES[game] ? Pairs.GAMES[game].near : game === 'wrestle' ? 52 : game === 'spar' ? 60 : 66) + (wheeled(o) || isVehicle(kind()) ? 30 : 0), side = this.side || (this.side = S.G.x < o.x ? -1 : 1), off = S.reach * w.scale, beside = abs(S.G.y - o.y) < 9 * w.scale && abs(S.G.x - o.x) > 0.7 * near * w.scale;
-      const face = () => { const l = hypot(S.G.x - o.x, (S.G.y - o.y) / SE) || 1, k = near * w.scale - off; return onFloor({ x: o.x + (S.G.x - o.x) / l * k, y: o.y + (S.G.y - o.y) / l * k }, w); };
+      const face = () => { const l = hypot(S.G.x - o.x, (S.G.y - o.y) / SE) || 1, k = near * w.scale + (this.out ? off : -off); return onFloor({ x: o.x + (S.G.x - o.x) / l * k, y: o.y + (S.G.y - o.y) / l * k }, w); };
       // first round to the other, then to the right distance: led straight across its own feet it would back off instead
-      const look = (v) => { const e = abs(turnTo(o)); if (e > (this.at ? 0.25 : 0.7)) { if (turn(dt, w, o, this)) this.at = null; /* it has shifted meanwhile: measure anew */ } else { this.at = null; hunt(dt, w, face(), v); } };
+      // too close, it gets out first: the body stays behind the lure, so that has to go as much further
+      const look = (v) => { this.out = d < (this.out ? 0.85 : 0.5) * near; if (this.out) { this.at = null; hunt(dt, w, face(), v); return; } const e = abs(turnTo(o)); if (e > (this.at ? 0.25 : 0.7)) { if (turn(dt, w, o, this)) this.at = null; /* it has shifted meanwhile: measure anew */ } else { this.at = null; hunt(dt, w, face(), v); } };
       if (this.k === 'come') { // the host walks up to the guest, who turns to it
         if (host) {
           if (!this.lane && beside) this.lane = true; const to = this.lane ? { x: o.x + side * (near * w.scale - off), y: o.y + 2 } : { x: o.x + side * (near + 34) * w.scale, y: o.y + 2 }, q = onFloor(to, w); if (abs(q.x - to.x) > 20 * w.scale && !this.flip) { this.flip = true; this.side = -side; this.lane = false; }

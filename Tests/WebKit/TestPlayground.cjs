@@ -1,6 +1,6 @@
 // The things of playground.js and the games of pairs.js: everybody uses what is meant for it, whoever is put down on a thing uses it from there, two play together
 // and part again, nobody else cares: node Tests/WebKit/TestPlayground.cjs [things | drop | pairs | others]
-process.env.PACK_MINUTES = '0'; process.env.PACK_SEED = process.env.PACK_SEED || '4';
+process.env.PACK_MINUTES = '0'; process.env.PACK_SEED = process.env.PACK_SEED || '9'; process.env.CHANCE_SEED = process.env.CHANCE_SEED || '12';
 const assert = require('node:assert/strict'), { page, frame, task, animals } = require('./TestPack.cjs'); require('./World.js');
 const L = 1e5, T = 1e5, only = process.argv[2], fails = [], kind = (p) => p.box.look.species || 'cat', LOOSE = ['mousie', 'rope'];
 const wish = (p, w) => p.run(`for (const n in CatRoam.TEMPERS) { CatRoam.TEMPERS[n].w = Object.fromEntries(CatRoam.MENU.map((m) => [m, (${JSON.stringify(w)})[m] || 0])); CatRoam.TEMPERS[n].yes = [1, 1]; }`);

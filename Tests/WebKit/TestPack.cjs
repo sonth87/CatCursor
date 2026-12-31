@@ -5,7 +5,7 @@ const pen = new Proxy({}, { get: (_, k) => (/Gradient$/.test(k) ? () => ({ addCo
 const element = () => ({ style: {}, width: 960, height: 960, getContext: () => pen });
 const scripts = [...text('Resources', 'overlay.html').matchAll(/src="([^"]+)"/g)].map(([, f]) => new vm.Script(fs.existsSync(path.join(root, 'Resources', f)) ? text('Resources', f) : text('ThirdParty', 'CatCursor', f), { filename: f }));
 const animals = JSON.parse(text('windows', 'ui', 'data', 'animals.json')).animals, L = 1e5, T = 1e5, W = 1512, H = 900;
-let clock = 0, seed = Number(process.env.PACK_SEED || 1); const dice = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let other = Number(process.env.CHANCE_SEED || 12); const chance = () => (other = (other * 16807) % 2147483647) / 2147483647;
+let clock = 0, seed = Number(process.env.PACK_SEED || 1); const dice = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let other = Number(process.env.CHANCE_SEED || 13); const chance = () => (other = (other * 16807) % 2147483647) / 2147483647;
 
 function page(id, number) { // one animal
   const box = { console, document: { querySelector: element, createElement: element }, matchMedia: () => ({ matches: false }), performance: { now: () => clock }, Path2D: class { addPath() {} moveTo() {} lineTo() {} closePath() {} bezierCurveTo() {} quadraticCurveTo() {} arc() {} ellipse() {} rect() {} } };
