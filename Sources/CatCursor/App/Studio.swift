@@ -1,0 +1,515 @@
+import AppKit
+import SwiftUI
+
+/// The window where everything is set: one page for the animal, one for the pointer, and what concerns the whole app behind the gear.
+struct CatSettings: View {
+  enum Page: String, CaseIterable { case animal, pointer }
+
+  @ObservedObject var model: CatModel
+  @ObservedObject var thumbs = CatThumbStore.shared
+
+  @State private var page: Page
+  @State private var animalOpen: Bool
+  @State private var animalPart: AnimalPart
+  @State private var pointerOpen: Bool
+  @State private var pointerPart: PointerPart
+  @State private var showGeneral = false
+
+  /// `initialPart` and `pointerPart` open the settings of their page at once.
+  init(model: CatModel? = nil, page: Page = .animal, initialPart: AnimalPart? = nil, pointerPart: PointerPart? = nil) {
+    self.model = model ?? CatSharedModel.instance
+    _page = State(initialValue: page)
+    _animalOpen = State(initialValue: initialPart != nil)
+    _animalPart = State(initialValue: initialPart ?? .coat)
+    _pointerOpen = State(initialValue: pointerPart != nil)
+    _pointerPart = State(initialValue: pointerPart ?? .pointer)
+  }
+
+  var body: some View {
+    let look = model.look
+    let _ = model.language  // Re-render live when language changes
+
+    VStack(spacing: 10) {
+      topBar
+      switch page {
+      case .animal: AnimalPage(model: model, open: $animalOpen, part: $animalPart)
+      case .pointer: PointerPage(model: model, open: $pointerOpen, part: $pointerPart)
+      }
+    }
+    .padding(.horizontal, 18)
+    .padding(.bottom, 16)
+    .ignoresSafeArea(edges: .top)
+    .frame(minWidth: 910, minHeight: 713)
+    .background(look.page)
+    .foregroundStyle(.black)
+    .preferredColorScheme(.light)
+    .tint(look.accent)
+  }
+
+  private var topBar: some View {
+    let look = model.look, style = model.currentStyle
+    return ZStack {
+      HStack(spacing: 8) {
+        Image(nsImage: thumbs.statusBarIcon(for: style))
+          .resizable()
+          .interpolation(.high)
+          .scaledToFit()
+          .frame(width: 24, height: 24)
+          .accessibilityHidden(true)
+        Text("Cat Cursor")
+          .font(.system(size: 16, weight: .bold, design: .rounded))
+        Spacer()
+        Toggle(isOn: $model.enabled) {
+          Text(CatLang.tr(model.enabled ? "state.on" : "state.off"))
+            .font(.system(size: 13, weight: .semibold))
+        }
+        .toggleStyle(PlayfulToggleStyle(look: look, style: style, compact: true))
+        .help("⌃⌥⌘C")
+
+        Button {
+          showGeneral.toggle()
+        } label: {
+          Image(systemName: "gearshape")
+            .font(.system(size: 14, weight: .semibold))
+            .frame(width: 32, height: 32)
+            .background(Circle().fill(look.card))
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(CatLang.tr("general.title"))
+        .accessibilityLabel(CatLang.tr("general.title"))
+        .popover(isPresented: $showGeneral, arrowEdge: .bottom) { GeneralSettings(model: model) }
+      }
+      pageSwitch
+        .padding(.trailing, 62)
+    }
+    .padding(.leading, 62)  // beside the buttons of the window
+    .padding(.top, 9)
+  }
+
+  /// The animal or the pointer.
+  private var pageSwitch: some View {
+    HStack(spacing: 2) {
+      ForEach(Page.allCases, id: \.self) { item in
+        let active = page == item
+        Button {
+          page = item
+        } label: {
+          StudioFace(page: item)
+          .frame(width: 52, height: 30)
+          .background(
+            Capsule()
+              .fill(active ? .white : .clear)
+              .shadow(color: .black.opacity(active ? 0.18 : 0), radius: 1.5, y: 0.5)
+          )
+          .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(CatLang.tr("page.\(item.rawValue)"))
+        .accessibilityLabel(CatLang.tr("page.\(item.rawValue)"))
+        .accessibilityAddTraits(active ? .isSelected : [])
+      }
+    }
+    .padding(2)
+    .background(Capsule().fill(.black.opacity(0.08)))
+  }
+}
+
+// MARK: - The whole app
+
+private struct GeneralSettings: View {
+  @ObservedObject var model: CatModel
+
+  private func heading(_ key: String) -> some View {
+    Text(CatLang.tr(key))
+      .font(.system(size: 13, weight: .bold))
+  }
+
+  private func toggle(_ key: String, _ binding: Binding<Bool>) -> some View {
+    Toggle(isOn: binding) {
+      Text(CatLang.tr(key))
+        .font(.system(size: 12.5, weight: .medium))
+    }
+    .toggleStyle(PlayfulToggleStyle(look: model.look, style: model.currentStyle))
+  }
+
+  var body: some View {
+    let look = model.look
+    ScrollView {
+      VStack(alignment: .leading, spacing: 12) {
+        heading("look.title")
+        HStack(spacing: 8) {
+          ForEach(ThemeLook.allCases) { themeButton($0) }
+        }
+
+        Divider()
+        heading("language.title")
+        CatLanguageGrid(model: model)
+
+        Divider()
+        toggle(
+          "cursor.sounds",
+          Binding(
+            get: { model.sounds },
+            set: {
+              model.sounds = $0
+              if $0 { model.playSound(.meow) }
+            }))
+        PlayfulSlider(
+          label: CatLang.tr("cursor.volume"),
+          iconKind: .volume, look: look, style: model.currentStyle,
+          range: 0.05...1.0, value: $model.soundVolume,
+          onEnded: { model.playSound(.meow) }
+        )
+        .disabled(!model.sounds)
+        .opacity(model.sounds ? 1.0 : 0.45)
+
+        Divider()
+        heading("general.mac")
+        toggle("cursor.menuColor", $model.coloredMenuIcon)
+        toggle("cursor.login", Binding(get: { model.launchAtLogin }, set: { model.launchAtLogin = $0 }))
+        if let err = model.loginError {
+          Text(err)
+            .font(.system(size: 11))
+            .foregroundStyle(.red)
+        }
+        Text(CatLang.tr("cursor.shortcut"))
+          .font(.system(size: 11.5))
+          .foregroundStyle(look.softText)
+          .fixedSize(horizontal: false, vertical: true)
+
+        Divider()
+        heading("thanks.title")
+        thanks("thanks.cats", "@bitan_builds", "https://x.com/bitan_builds")
+        thanks("thanks.pointers", "Fletch", "https://github.com/dttdrv/fletch")
+      }
+      .padding(16)
+    }
+    .frame(width: 330, height: 590)
+    .background(look.card)
+    .foregroundStyle(.black)
+    .preferredColorScheme(.light)
+    .tint(look.accent)
+  }
+
+  private func themeButton(_ item: ThemeLook) -> some View {
+    let look = model.look, active = look == item
+    return Button {
+      withAnimation(.easeOut(duration: 0.16)) { model.look = item }
+    } label: {
+      HStack(spacing: 7) {
+        if item == .yarn {
+          YarnBallIcon(side: 24)
+        } else {
+          CatPartIconView(kind: .ears, progress: 0.8, style: model.currentStyle, side: 26)
+        }
+        Text(CatLang.tr("look.\(item.rawValue)"))
+          .font(.system(size: 12, weight: active ? .bold : .medium))
+          .lineLimit(1)
+          .minimumScaleFactor(0.8)
+      }
+      .frame(maxWidth: .infinity)
+      .frame(height: 40)
+      .background(RoundedRectangle(cornerRadius: 11).fill(item.page))
+      .overlay(RoundedRectangle(cornerRadius: 11).stroke(active ? look.accent : .clear, lineWidth: 2.5))
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(active ? .isSelected : [])
+  }
+
+  private func thanks(_ key: String, _ name: String, _ link: String) -> some View {
+    VStack(alignment: .leading, spacing: 1) {
+      if let url = URL(string: link) {
+        Link(name, destination: url)
+          .font(.system(size: 12, weight: .semibold))
+      }
+      Text(CatLang.tr(key))
+        .font(.system(size: 11.5))
+        .foregroundStyle(look.softText)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+  private var look: ThemeLook { model.look }
+}
+
+// MARK: - What both pages are made of
+
+/// The card on top of a page: what is chosen now.
+struct StudioHero<Content: View>: View {
+  static var height: CGFloat { 236 }
+  let look: ThemeLook
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    HStack(spacing: 14) { content }
+      .padding(12)
+      .frame(height: Self.height)
+      .background(RoundedRectangle(cornerRadius: 20).fill(look.card))
+  }
+}
+
+/// All there is to choose from, and the settings beside it, out of sight. A button floating over the corner of each side slides the
+/// other one in.
+struct SlidingDesk<Choices: View, Details: View>: View {
+  let look: ThemeLook
+  @Binding var open: Bool
+  /// The way back to the list.
+  let listIcon: StudioIcon
+  let listTitle: String
+  @ViewBuilder let choices: Choices
+  @ViewBuilder let details: Details
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    GeometryReader { geo in
+      let width = geo.size.width, gap: CGFloat = 18
+      HStack(spacing: gap) {
+        choices
+          .frame(width: width)
+          .overlay(alignment: .bottomTrailing) {
+            DeskButton(title: CatLang.tr("desk.settings"), look: look, slide: slide) {
+              Image(systemName: "slider.horizontal.3").font(.system(size: 13, weight: .semibold))
+            }
+            .padding(.bottom, 6)
+          }
+          .disabled(open)
+          .accessibilityHidden(open)
+        details
+          .frame(width: width)
+          .overlay(alignment: .bottomLeading) {
+            DeskButton(title: listTitle, look: look, slide: slide) { StudioIconView(icon: listIcon, side: 19) }
+              .padding(10)
+          }
+          .disabled(!open)
+          .accessibilityHidden(!open)
+      }
+      .frame(height: geo.size.height)
+      .offset(x: open ? -(width + gap) : 0)
+    }
+    .clipped()
+  }
+
+  private func slide() {
+    withAnimation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.1)) { open.toggle() }
+  }
+}
+
+private struct DeskButton<Icon: View>: View {
+  let title: String
+  let look: ThemeLook
+  let slide: () -> Void
+  @ViewBuilder let icon: Icon
+  @State private var hovering = false
+
+  var body: some View {
+    Button(action: slide) {
+      HStack(spacing: 7) {
+        icon
+        Text(title)
+          .font(.system(size: 13, weight: .semibold))
+          .lineLimit(1)
+          .fixedSize()
+      }
+      .foregroundStyle(hovering ? .black : look.softText)
+      .padding(.horizontal, 16)
+      .floating()
+    }
+    .buttonStyle(.plain)
+    .onHover { hovering = $0 }
+  }
+}
+
+extension View {
+  /// Over the list, which shines through.
+  fileprivate func floating() -> some View {
+    frame(height: 42)
+      .background(Capsule().fill(.white.opacity(0.55)))
+      .background(.ultraThinMaterial, in: Capsule())
+      .overlay(Capsule().strokeBorder(.black.opacity(0.07), lineWidth: 1))
+      .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
+      .contentShape(Capsule())
+  }
+}
+
+/// Settings in parts: an icon for each on the left, and the chosen one beside them.
+struct PartedSettings<Part: Hashable, Content: View>: View {
+  struct Item {
+    let part: Part
+    let title: String
+    let icon: StudioIcon
+  }
+  let look: ThemeLook
+  /// Parts that belong together, with a line between one group and the next.
+  let groups: [[Item]]
+  @Binding var part: Part
+  let reset: () -> Void
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    HStack(spacing: 0) {
+      VStack(spacing: 1) {
+        ForEach(groups.indices, id: \.self) { i in
+          if i > 0 {
+            Rectangle()
+              .fill(.black.opacity(0.1))
+              .frame(width: 26, height: 1)
+              .padding(.vertical, 4)
+          }
+          ForEach(groups[i], id: \.part) { item in
+            IconTab(icon: item.icon, title: item.title, look: look, active: item.part == part) { part = item.part }
+          }
+        }
+        Spacer(minLength: 0)
+      }
+      .padding(.top, 10)
+      .frame(width: 66)
+      .zIndex(1)  // the names lie over the settings
+
+      Rectangle()
+        .fill(.black.opacity(0.08))
+        .frame(width: 1)
+
+      VStack(spacing: 0) {
+        HStack {
+          Text(groups.joined().first { $0.part == part }?.title ?? "")
+            .font(.system(size: 15, weight: .bold))
+          Spacer()
+          Button(action: reset) {
+            Label(CatLang.tr("action.default"), systemImage: "arrow.counterclockwise")
+          }
+          .buttonStyle(PlayfulPillButtonStyle(look: look, customFill: look.tile))
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+
+        ScrollView {
+          content
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+            .padding(.bottom, 64)  // clear of the button that floats there
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .id(part)
+      }
+    }
+    .background(RoundedRectangle(cornerRadius: 18).fill(look.card))
+    .clipShape(RoundedRectangle(cornerRadius: 18))
+  }
+}
+
+enum StudioGrid {
+  /// Small pictures to choose from.
+  static let tiles = [GridItem(.adaptive(minimum: 86, maximum: 130), spacing: 6)]
+  /// Sliders and colours side by side.
+  static let pairs = [GridItem(.flexible(), spacing: 22, alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
+}
+
+/// The list under the card: six in a row, as wide as the window lets them.
+enum ChoiceGrid {
+  static let columns = [GridItem(.adaptive(minimum: 132), spacing: 14)]
+  static let spacing: CGFloat = 14
+}
+
+/// A choice in the list under the card: its picture on a plate, its name below.
+struct ChoiceTile<Picture: View>: View {
+  let title: String
+  let look: ThemeLook
+  let active: Bool
+  let choose: () -> Void
+  @ViewBuilder let picture: Picture
+  @State private var hovering = false
+
+  var body: some View {
+    Button(action: choose) {
+      VStack(spacing: 6) {
+        picture
+          .scaleEffect(hovering ? 1.12 : 1)
+          .animation(.spring(duration: 0.35, bounce: 0.1), value: hovering)
+          .frame(maxWidth: .infinity)
+          .frame(height: 104)
+          .background(RoundedRectangle(cornerRadius: 14).fill(active ? look.accent.opacity(0.1) : look.plate))
+          .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(active ? look.accent : .clear, lineWidth: 2))
+        Text(title)
+          .font(.system(size: 12, weight: active ? .bold : .medium))
+          .lineLimit(1)
+          .minimumScaleFactor(0.8)
+      }
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .onHover { hovering = $0 }
+    .help(title)
+    .accessibilityLabel(title)
+    .accessibilityAddTraits(active ? .isSelected : [])
+  }
+}
+
+/// All there is to choose from, fading out towards the top and the bottom, with the field to search in floating over it.
+struct ChoiceList<Content: View>: View {
+  let look: ThemeLook
+  let prompt: String
+  @Binding var search: String
+  let isEmpty: Bool
+  /// What to bring into view when the list appears.
+  let chosen: String
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    ScrollViewReader { proxy in
+      ZStack(alignment: .bottom) {
+        if isEmpty {
+          Text(CatLang.tr("gallery.nothing"))
+            .font(.system(size: 12.5))
+            .foregroundStyle(look.softText)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+          ScrollView {
+            LazyVGrid(columns: ChoiceGrid.columns, spacing: ChoiceGrid.spacing) { content }
+              .padding(.top, 10)
+              .padding(.bottom, 62)
+          }
+          .mask {
+            VStack(spacing: 0) {
+              LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 12)
+              Color.black
+              LinearGradient(colors: [.black, .black.opacity(0.12)], startPoint: .top, endPoint: .bottom).frame(height: 74)
+            }
+          }
+          .onAppear {
+            DispatchQueue.main.async { proxy.scrollTo(chosen, anchor: .center) }
+          }
+        }
+        field
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+  }
+
+  private var field: some View {
+    HStack(spacing: 9) {
+      Image(systemName: "magnifyingglass")
+        .font(.system(size: 13, weight: .medium))
+        .foregroundStyle(look.softText)
+      TextField(prompt, text: $search)
+        .textFieldStyle(.plain)
+        .font(.system(size: 13.5))
+      if !search.isEmpty {
+        Button {
+          search = ""
+        } label: {
+          Image(systemName: "xmark.circle.fill")
+            .font(.system(size: 13))
+            .foregroundStyle(look.softText)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(CatLang.tr("search.clear"))
+      }
+    }
+    .padding(.horizontal, 17)
+    .floating()
+    .frame(width: 460)
+    .padding(.bottom, 6)
+  }
+}

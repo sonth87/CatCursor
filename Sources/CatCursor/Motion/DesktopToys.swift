@@ -347,7 +347,7 @@ final class ClickDotOverlayController {
     if let drawn, (drawn.pack, drawn.color, drawn.scale) != (next.pack, next.color, next.scale) { sprites = [:] }
     guard
       let sprite = sprites[next]
-        ?? PointerPacks.sprite(pack, next.role, color: color, scale: scale, density: next.density, still: next.still)
+        ?? PointerPacks.sprite(pack, next.role, color: color, scale: scale, density: next.density, frame: next.still ? 0 : nil)
     else { return false }
     sprites[next] = sprite
     drawn = next

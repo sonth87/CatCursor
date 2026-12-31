@@ -428,7 +428,7 @@ function ensureCoatBuffer() {
     coatCanvas = document.createElement('canvas');
     coatCanvas.width = COAT_N;
     coatCanvas.height = COAT_N;
-    coatCtx = coatCanvas.getContext('2d');
+    coatCtx = coatCanvas.getContext('2d', globalThis.sheetKind);
     if (coatCtx && typeof coatCtx.createImageData === 'function') {
       coatImg = coatCtx.createImageData(COAT_N, COAT_N);
     }
@@ -2096,6 +2096,37 @@ function stageConfigure(opts) {
   return 'ok';
 }
 
+const stageHeading = (critter, heading) => heading + (critter === 'crab' ? 0.6 : 0); // the crab is at its best seen from the front
+
+/* How the animal holds itself t seconds into an act. The clip is given for the acts that are one, to know when it ends. */
+function actPose(act, t, heading, critter, toy) {
+  if (act === 'play' && !isVehicle(critter)) {
+    const toyName = !toy || toy === 'none' || toy === 'any' ? 'yarn' : toy;
+    const played = critter ? Mind.play(critter, heading, toyName, t) : buildAwakePlayPoseAndSpot(heading, toyName, t);
+    return { pose: played.pose, clip: null, toyName, toySpot: played.spot };
+  }
+  if (act === 'drag' && critter) {
+    return { pose: turnPose(clipFor(activeStyle, critter === 'crab' ? 'stretch' : 'haul').at(t), heading), clip: null, toyName: null, toySpot: null };
+  }
+  if (act === 'drag') {
+    const walkP = CatClips.clips.walk.pose((t / 0.72) % 1);
+    const reach = CatClips.stretchAt((t / 2.8) % 1, 2);
+    const pose = clonePose(walkP);
+    pose.pelvis = Object.assign({}, reach.pelvis, { y: walkP.pelvis.y + 3 });
+    pose.chest = Object.assign({}, reach.chest);
+    pose.head = Object.assign({}, reach.head);
+    pose.legFL = Object.assign({}, reach.legFL);
+    pose.legFR = Object.assign({}, reach.legFR);
+    pose.root.yaw = heading;
+    return { pose, clip: null, toyName: null, toySpot: null };
+  }
+  const clip = clipFor(activeStyle, act), u = t / clip.duration;
+  const phase = clip.loop ? (u % 1) : Math.min(1, u);
+  // an animal's own clips run on without a seam; cut into laps they would hitch once a lap
+  const pose = turnPose(critter && clip.loop && clip.at ? clip.at(t) : clip.pose(phase, heading), heading);
+  return { pose, clip, toyName: null, toySpot: null };
+}
+
 function stageStep(forcedDt) {
   const width = (typeof innerWidth !== 'undefined' && innerWidth) || 420;
   const height = (typeof innerHeight !== 'undefined' && innerHeight) || 320;
@@ -2114,46 +2145,21 @@ function stageStep(forcedDt) {
   stageState.t += dt;
 
   const act = stageState.act, critter = critterOf(activeStyle);
-  const heading = stageState.heading + (critter === 'crab' ? 0.6 : 0); // the crab is at its best seen from the front
-  let pose, toyName = null, toySpot = null;
-  if (act === 'play' && !isVehicle(critter)) {
-    toyName = stageState.toy === 'none' ? 'yarn' : stageState.toy;
-    const played = critter ? Mind.play(critter, heading, toyName, stageState.t) : buildAwakePlayPoseAndSpot(heading, toyName, stageState.t);
-    pose = played.pose;
-    toySpot = played.spot;
-  } else if (act === 'drag' && critter) {
-    const clip = clipFor(activeStyle, critter === 'crab' ? 'stretch' : 'haul');
-    pose = turnPose(clip.at(stageState.t), heading);
-  } else if (act === 'drag') {
-    const walkP = CatClips.clips.walk.pose((stageState.t / 0.72) % 1);
-    const reach = CatClips.stretchAt((stageState.t / 2.8) % 1, 2);
-    pose = clonePose(walkP);
-    pose.pelvis = Object.assign({}, reach.pelvis, { y: walkP.pelvis.y + 3 });
-    pose.chest = Object.assign({}, reach.chest);
-    pose.head = Object.assign({}, reach.head);
-    pose.legFL = Object.assign({}, reach.legFL);
-    pose.legFR = Object.assign({}, reach.legFR);
-    pose.root.yaw = stageState.heading;
-  } else {
-    const clip = clipFor(activeStyle, act);
-    const u = stageState.t / clip.duration;
-    const phase = clip.loop ? (u % 1) : Math.min(1, u);
-    // an animal's own clips run on without a seam; cut into laps they would hitch once a lap
-    pose = turnPose(critter && clip.loop && clip.at ? clip.at(stageState.t) : clip.pose(phase, heading), heading);
-    if (!clip.loop && u >= 1.15) {
-      stageState.act = clip.next || 'idle';
-      stageState.t = 0;
-    }
+  const heading = stageHeading(critter, stageState.heading);
+  const { pose, clip, toyName, toySpot } = actPose(act, stageState.t, heading, critter, stageState.toy);
+  if (clip && !clip.loop && stageState.t / clip.duration >= 1.15) {
+    stageState.act = clip.next || 'idle';
+    stageState.t = 0;
   }
 
   ctx.clearRect(0, 0, width, height);
   const cx = width / 2, cy = height * 0.68;
-  const stageScale = 1.75;
+  const fits = Math.min(1, width / 330, height / 290), stageScale = 1.75 * fits; // smaller on a small stage
   if (ctx.save) {
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.055)';
     ctx.beginPath();
-    ctx.ellipse(cx, cy + 8, 128, 48, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + 8 * fits, 128 * fits, 48 * fits, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -2204,6 +2210,101 @@ function startStageLoop() {
     stageLoopId = requestAnimationFrame(step);
   };
   stageLoopId = requestAnimationFrame(step);
+  return 'started';
+}
+
+// ---------------------------------------------------------------- All acts at once, small, in a grid
+/* Working out one animal takes some milliseconds, too much for all of them all the time. So every act is a strip of film: its pictures are
+   drawn a few at a time, first every eighth, then those between, and from then on they are only shown again. */
+const FILM_FPS = 20, FILM_ROW = 10, FILM_BUDGET = 7;
+const moves = { acts: [], cols: 6, gap: 6, label: 18, toy: 'yarn', key: '', films: [], todo: [], t: 0, shown: -1, lastMs: 0, id: 0 };
+
+/* acts: their names in the order of the grid; cols, gap and label (the room for the name below each) as the studio lays its buttons out. */
+function movesConfigure(opts) {
+  // WebKit mixes up the colours when a sheet on the GPU is filled and copied many times for one picture.
+  globalThis.sheetKind = { willReadFrequently: true };
+  activeStyle = opts.style;
+  Object.assign(moves, { acts: opts.acts, cols: opts.cols, gap: opts.gap, label: opts.label, toy: opts.toy });
+  return 'ok';
+}
+
+function movesLayout() {
+  const width = innerWidth, height = innerHeight, rows = Math.ceil(moves.acts.length / moves.cols);
+  const w = Math.floor((width - moves.gap * (moves.cols - 1)) / moves.cols), h = Math.floor((height - moves.gap * (rows - 1)) / rows - moves.label);
+  if (!(w > 4 && h > 4)) return null;
+  const key = JSON.stringify([width, height, activeStyle, moves.acts, moves.toy]);
+  if (key !== moves.key) {
+    moves.key = key; moves.shown = -1;
+    if (canvas.width !== width * 2 || canvas.height !== height * 2) {
+      canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+      canvas.width = width * 2; canvas.height = height * 2;
+    }
+    const critter = critterOf(activeStyle), before = moves.films;
+    moves.films = moves.acts.map((act) => {
+      const { clip } = actPose(act, 0, 0, critter, moves.toy);
+      // what goes round is filmed for whole laps, what ends rests a moment before it starts again; four steps make 2.88 s of dragging
+      const seconds = Math.min(5, !clip ? (act === 'play' ? 5 : 2.88) : clip.loop ? clip.duration * Math.max(1, Math.ceil(1.2 / clip.duration)) : clip.duration + 0.9);
+      const count = Math.max(1, Math.round(seconds * FILM_FPS)), old = before.find((f) => f.act === act && f.w === w && f.h === h);
+      // the last look of it stays until there is a picture of the new one
+      return { act, seconds, count, w, h, done: new Uint8Array(count), strip: null, old: old && (old.strip ? { strip: old.strip, done: old.done, count: old.count, w, h } : old.old) };
+    });
+    moves.todo = [];
+    for (const step of [8, 4, 2, 1]) {
+      const longest = Math.max(...moves.films.map((f) => f.count));
+      for (let n = 0; n < longest; n += step) if (step === 8 || n % (step * 2)) for (const film of moves.films) if (n < film.count) moves.todo.push([film, n]);
+    }
+  }
+  return { colW: (width - moves.gap * (moves.cols - 1)) / moves.cols + moves.gap, rowH: (height + moves.gap) / rows };
+}
+
+function filmPicture(film, n) {
+  const { w, h } = film, side = Math.min(w, h), critter = critterOf(activeStyle);
+  if (!film.strip) {
+    film.strip = document.createElement('canvas');
+    film.strip.width = w * 2 * Math.min(FILM_ROW, film.count); film.strip.height = h * 2 * Math.ceil(film.count / FILM_ROW);
+  }
+  const g = film.strip.getContext('2d'), fit = FIT[critter || (activeStyle && activeStyle.species)] || [0.52, 0.77, 1];
+  const { pose, toyName, toySpot } = actPose(film.act, n / film.count * film.seconds, stageHeading(critter, -0.78), critter, moves.toy);
+  g.save();
+  g.setTransform(2, 0, 0, 2, (n % FILM_ROW) * w * 2, Math.floor(n / FILM_ROW) * h * 2);
+  g.beginPath(); g.rect(0, 0, w, h); g.clip();
+  drawStyledCat(g, pose, { x: (w - side) / 2 + side * fit[0], y: (h - side) / 2 + side * (fit[1] + 0.03), scale: side / 122 * fit[2] * 0.96, view: [0, 0, w, h] },
+    activeStyle, { speedMag: 0, toy: toyName, toySpot, toyAlpha: 1 });
+  g.restore();
+  film.done[n] = 1; film.old = null;
+}
+
+/* Returns how many pictures are still to be drawn. */
+function movesStep(forcedDt) {
+  const now = performance.now();
+  moves.t += forcedDt || Math.min(0.1, (now - (moves.lastMs || now)) / 1000);
+  moves.lastMs = now;
+  const at = moves.acts.length ? movesLayout() : null, tick = Math.floor(moves.t * FILM_FPS);
+  if (!at) return 0;
+  let k = 0;
+  while (k < moves.todo.length && performance.now() - now < FILM_BUDGET) filmPicture(...moves.todo[k++]);
+  if (k) moves.todo.splice(0, k);
+  if (tick === moves.shown) return moves.todo.length;
+  moves.shown = tick;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  moves.films.forEach((film, i) => {
+    const from = film.old || film; let n = (tick + i * 7) % from.count; // not all in step
+    while (n > 0 && !from.done[n]) n--;
+    if (!from.done[n]) return;
+    const w = film.w * 2, h = film.h * 2;
+    ctx.drawImage(from.strip, (n % FILM_ROW) * w, Math.floor(n / FILM_ROW) * h, w, h, Math.round((i % moves.cols) * at.colW * 2), Math.round(Math.floor(i / moves.cols) * at.rowH * 2), w, h);
+  });
+  return moves.todo.length;
+}
+
+function startMovesLoop() {
+  if (moves.id) return 'running';
+  const step = () => {
+    movesStep();
+    moves.id = requestAnimationFrame(step);
+  };
+  moves.id = requestAnimationFrame(step);
   return 'started';
 }
 

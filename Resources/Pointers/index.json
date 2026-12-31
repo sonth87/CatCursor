@@ -1,145 +1,5 @@
 [
  {
-  "id": "aquarium",
-  "name": "Aquarium",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "bubblegum",
-  "name": "Bubblegum",
-  "category": "playful",
-  "author": "Kenney, Fletch",
-  "license": "CC0-1.0",
-  "source": "https://opengameart.org/content/cursor-pack-1",
-  "color": "#FF8AC4"
- },
- {
-  "id": "gauntlet",
-  "name": "Gauntlet",
-  "category": "playful",
-  "author": "Kenney, Fletch",
-  "license": "CC0-1.0",
-  "source": "https://opengameart.org/content/cursor-pack-1"
- },
- {
-  "id": "chocolate",
-  "name": "Chocolate",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "blossom",
-  "name": "Blossom",
-  "category": "playful",
-  "author": "Dan (XDanfr)",
-  "license": "MIT",
-  "source": "https://github.com/XDanfr/M3E-Cursors",
-  "color": "#6750A4"
- },
- {
-  "id": "cathedral",
-  "name": "Cathedral",
-  "category": "classic",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "foil",
-  "name": "Foil",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "knit",
-  "name": "Knit",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "katana",
-  "name": "Katana",
-  "category": "classic",
-  "author": "Delapouite, Fletch",
-  "license": "CC-BY-3.0",
-  "source": "https://github.com/game-icons/icons"
- },
- {
-  "id": "beacon",
-  "name": "Beacon",
-  "category": "minimal",
-  "author": "Kenney, Fletch",
-  "license": "CC0-1.0",
-  "source": "https://opengameart.org/content/cursor-pack-1",
-  "color": "#E4FF1A"
- },
- {
-  "id": "spectrum",
-  "name": "Spectrum",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "magma",
-  "name": "Magma",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "origami",
-  "name": "Origami",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#F4694F"
- },
- {
-  "id": "hackneyed",
-  "name": "Hackneyed",
-  "category": "classic",
-  "author": "Richard Ferreira",
-  "license": "X11",
-  "source": "https://gitlab.com/Enthymeme/hackneyed-x11-cursors"
- },
- {
-  "id": "unicorn",
-  "name": "Unicorn",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "squid",
-  "name": "Squid",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "pizza",
-  "name": "Pizza",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "synthwave",
-  "name": "Synthwave",
-  "category": "playful",
-  "author": "Kenney, Fletch",
-  "license": "CC0-1.0",
-  "source": "https://opengameart.org/content/cursor-pack-1"
- },
- {
   "id": "paws",
   "name": "Paws",
   "category": "playful",
@@ -173,6 +33,637 @@
  {
   "id": "paper",
   "name": "Paper",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "aquarium",
+  "name": "Aquarium",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "blossom",
+  "name": "Blossom",
+  "category": "playful",
+  "author": "Dan (XDanfr)",
+  "license": "MIT",
+  "source": "https://github.com/XDanfr/M3E-Cursors",
+  "color": "#6750A4"
+ },
+ {
+  "id": "bubblegum",
+  "name": "Bubblegum",
+  "category": "playful",
+  "author": "Kenney, Fletch",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/cursor-pack-1",
+  "color": "#FF8AC4"
+ },
+ {
+  "id": "chocolate",
+  "name": "Chocolate",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "foil",
+  "name": "Foil",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "gauntlet",
+  "name": "Gauntlet",
+  "category": "playful",
+  "author": "Kenney, Fletch",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/cursor-pack-1"
+ },
+ {
+  "id": "knit",
+  "name": "Knit",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "magma",
+  "name": "Magma",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "origami",
+  "name": "Origami",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#F4694F"
+ },
+ {
+  "id": "pizza",
+  "name": "Pizza",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "spectrum",
+  "name": "Spectrum",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "squid",
+  "name": "Squid",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "synthwave",
+  "name": "Synthwave",
+  "category": "playful",
+  "author": "Kenney, Fletch",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/cursor-pack-1"
+ },
+ {
+  "id": "unicorn",
+  "name": "Unicorn",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "amethyst",
+  "name": "Amethyst",
+  "category": "playful",
+  "author": "Lorc, Fletch",
+  "license": "CC-BY-3.0",
+  "source": "https://github.com/game-icons/icons"
+ },
+ {
+  "id": "beads",
+  "name": "Beads",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "bento",
+  "name": "Bento",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "birthday",
+  "name": "Birthday",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "blaze",
+  "name": "Blaze",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "block",
+  "name": "Block",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#7CE0B0"
+ },
+ {
+  "id": "candy-shop",
+  "name": "Candy Shop",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji"
+ },
+ {
+  "id": "cardboard",
+  "name": "Cardboard",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#D3A671"
+ },
+ {
+  "id": "carrot",
+  "name": "Carrot",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "cheese",
+  "name": "Cheese",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#FFCF3F"
+ },
+ {
+  "id": "chili",
+  "name": "Chili",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji",
+  "color": "#DD2E44"
+ },
+ {
+  "id": "circuit",
+  "name": "Circuit",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "clay",
+  "name": "Clay",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#F07F5A"
+ },
+ {
+  "id": "coffee",
+  "name": "Coffee",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "constellation",
+  "name": "Constellation",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "cosmos",
+  "name": "Cosmos",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "crayon",
+  "name": "Crayon",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#2F6FE4"
+ },
+ {
+  "id": "cross-stitch",
+  "name": "Cross Stitch",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "cumulus",
+  "name": "Cumulus",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "dagger",
+  "name": "Dagger",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "dolphin",
+  "name": "Dolphin",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji",
+  "color": "#4289C1"
+ },
+ {
+  "id": "dragon",
+  "name": "Dragon",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji"
+ },
+ {
+  "id": "duck",
+  "name": "Duck",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji"
+ },
+ {
+  "id": "felt",
+  "name": "Felt",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#3FA7A0"
+ },
+ {
+  "id": "fiesta",
+  "name": "Fiesta",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "first-aid",
+  "name": "First Aid",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji"
+ },
+ {
+  "id": "foam-finger",
+  "name": "Foam Finger",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#2456E6"
+ },
+ {
+  "id": "gelato",
+  "name": "Gelato",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji"
+ },
+ {
+  "id": "gingerbread",
+  "name": "Gingerbread",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "glacier",
+  "name": "Glacier",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#BDE8FA"
+ },
+ {
+  "id": "graffiti",
+  "name": "Graffiti",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "hazard",
+  "name": "Hazard",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#FFCF1A"
+ },
+ {
+  "id": "honeycomb",
+  "name": "Honeycomb",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#F29A0C"
+ },
+ {
+  "id": "jigsaw",
+  "name": "Jigsaw",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "leopard",
+  "name": "Leopard",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "lipstick",
+  "name": "Lipstick",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "low-poly",
+  "name": "Low Poly",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "marquee",
+  "name": "Marquee",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "meadow",
+  "name": "Meadow",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "neon",
+  "name": "Neon",
+  "category": "playful",
+  "author": "Kenney, Fletch",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/cursor-pack-1"
+ },
+ {
+  "id": "north-pole",
+  "name": "North Pole",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "painter",
+  "name": "Painter",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji"
+ },
+ {
+  "id": "party",
+  "name": "Party",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "pencil-case",
+  "name": "Pencil Case",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "pop-art",
+  "name": "Pop Art",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "quilt",
+  "name": "Quilt",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "ramen",
+  "name": "Ramen",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "red-cyan",
+  "name": "Red Cyan",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "reef",
+  "name": "Reef",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji"
+ },
+ {
+  "id": "riso",
+  "name": "Riso",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "robot",
+  "name": "Robot",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "rockstar",
+  "name": "Rock Star",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji"
+ },
+ {
+  "id": "shark",
+  "name": "Shark",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "spooky",
+  "name": "Spooky",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "sprinkles",
+  "name": "Sprinkles",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#FF8FC0"
+ },
+ {
+  "id": "squiggle",
+  "name": "Squiggle",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "strawberry",
+  "name": "Strawberry",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "t-rex",
+  "name": "T-Rex",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji",
+  "color": "#77B255"
+ },
+ {
+  "id": "takeoff",
+  "name": "Takeoff",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji"
+ },
+ {
+  "id": "thunder",
+  "name": "Thunder",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "toolbox",
+  "name": "Toolbox",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "tulip",
+  "name": "Tulip",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "umbrella",
+  "name": "Umbrella",
+  "category": "playful",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji",
+  "color": "#9266CC"
+ },
+ {
+  "id": "watercolor",
+  "name": "Watercolor",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "watermelon",
+  "name": "Watermelon",
+  "category": "playful",
+  "author": "Kenney, Fletch",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/cursor-pack-1"
+ },
+ {
+  "id": "white-glove",
+  "name": "White Glove",
+  "category": "playful",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "wizard",
+  "name": "Wizard",
+  "category": "playful",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji"
+ },
+ {
+  "id": "x-ray",
+  "name": "X-Ray",
   "category": "playful",
   "author": "Fletch",
   "license": "CC0-1.0"
@@ -232,12 +723,13 @@
   "license": "CC0-1.0"
  },
  {
-  "id": "amethyst",
-  "name": "Amethyst",
-  "category": "playful",
-  "author": "Lorc, Fletch",
-  "license": "CC-BY-3.0",
-  "source": "https://github.com/game-icons/icons"
+  "id": "beacon",
+  "name": "Beacon",
+  "category": "minimal",
+  "author": "Kenney, Fletch",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/cursor-pack-1",
+  "color": "#E4FF1A"
  },
  {
   "id": "anchor-points",
@@ -246,6 +738,240 @@
   "author": "Fletch",
   "license": "CC0-1.0",
   "color": "#DCE9FF"
+ },
+ {
+  "id": "barcode",
+  "name": "Barcode",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "baton",
+  "name": "Baton",
+  "category": "minimal",
+  "author": "Delapouite, Fletch",
+  "license": "CC-BY-3.0",
+  "source": "https://github.com/game-icons/icons",
+  "color": "#111114"
+ },
+ {
+  "id": "blinds",
+  "name": "Blinds",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#0F1D3A"
+ },
+ {
+  "id": "capsule",
+  "name": "Capsule",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#1F2A44"
+ },
+ {
+  "id": "carbon",
+  "name": "Carbon",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "corner",
+  "name": "Corner",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#16181D"
+ },
+ {
+  "id": "crest",
+  "name": "Crest",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "crossfade",
+  "name": "Crossfade",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "echo",
+  "name": "Echo",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "eclipse",
+  "name": "Eclipse",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "fishbone",
+  "name": "Fishbone",
+  "category": "minimal",
+  "author": "Lorc, Fletch",
+  "license": "CC-BY-3.0",
+  "source": "https://github.com/game-icons/icons"
+ },
+ {
+  "id": "hollow",
+  "name": "Hollow",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#101318"
+ },
+ {
+  "id": "hypno",
+  "name": "Hypno",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "ivory-keys",
+  "name": "Ivory Keys",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "marching-ants",
+  "name": "Marching Ants",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "mercury",
+  "name": "Mercury",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "monoline",
+  "name": "Monoline",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#FFFFFF"
+ },
+ {
+  "id": "notch",
+  "name": "Notch",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#0F4C5C"
+ },
+ {
+  "id": "paper-clip",
+  "name": "Paper Clip",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "pebble",
+  "name": "Pebble",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "perforated",
+  "name": "Perforated",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#20242C"
+ },
+ {
+  "id": "petal",
+  "name": "Petal",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#FF5470"
+ },
+ {
+  "id": "slab",
+  "name": "Slab",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#FFD400"
+ },
+ {
+  "id": "staircase",
+  "name": "Staircase",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#5B5BD6"
+ },
+ {
+  "id": "tangram",
+  "name": "Tangram",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "terrazzo",
+  "name": "Terrazzo",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "triad",
+  "name": "Triad",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#123B3A"
+ },
+ {
+  "id": "turntable",
+  "name": "Turntable",
+  "category": "minimal",
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "color": "#17181C"
+ },
+ {
+  "id": "cathedral",
+  "name": "Cathedral",
+  "category": "classic",
+  "author": "Fletch",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "hackneyed",
+  "name": "Hackneyed",
+  "category": "classic",
+  "author": "Richard Ferreira",
+  "license": "X11",
+  "source": "https://gitlab.com/Enthymeme/hackneyed-x11-cursors"
+ },
+ {
+  "id": "katana",
+  "name": "Katana",
+  "category": "classic",
+  "author": "Delapouite, Fletch",
+  "license": "CC-BY-3.0",
+  "source": "https://github.com/game-icons/icons"
  },
  {
   "id": "arcana",
@@ -285,67 +1011,6 @@
   "color": "#174A36"
  },
  {
-  "id": "barcode",
-  "name": "Barcode",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "baton",
-  "name": "Baton",
-  "category": "minimal",
-  "author": "Delapouite, Fletch",
-  "license": "CC-BY-3.0",
-  "source": "https://github.com/game-icons/icons",
-  "color": "#111114"
- },
- {
-  "id": "beads",
-  "name": "Beads",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "bento",
-  "name": "Bento",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "birthday",
-  "name": "Birthday",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "blaze",
-  "name": "Blaze",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "blinds",
-  "name": "Blinds",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#0F1D3A"
- },
- {
-  "id": "block",
-  "name": "Block",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#7CE0B0"
- },
- {
   "id": "blueprint",
   "name": "Blueprint",
   "category": "classic",
@@ -360,45 +1025,6 @@
   "author": "Fletch",
   "license": "CC0-1.0",
   "color": "#D9A441"
- },
- {
-  "id": "candy-shop",
-  "name": "Candy Shop",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji"
- },
- {
-  "id": "capsule",
-  "name": "Capsule",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#1F2A44"
- },
- {
-  "id": "carbon",
-  "name": "Carbon",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "cardboard",
-  "name": "Cardboard",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#D3A671"
- },
- {
-  "id": "carrot",
-  "name": "Carrot",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
  },
  {
   "id": "cave-painting",
@@ -425,55 +1051,9 @@
   "source": "https://github.com/game-icons/icons"
  },
  {
-  "id": "cheese",
-  "name": "Cheese",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#FFCF3F"
- },
- {
-  "id": "chili",
-  "name": "Chili",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji",
-  "color": "#DD2E44"
- },
- {
-  "id": "circuit",
-  "name": "Circuit",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "clay",
-  "name": "Clay",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#F07F5A"
- },
- {
-  "id": "coffee",
-  "name": "Coffee",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
   "id": "compass",
   "name": "Compass",
   "category": "classic",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "constellation",
-  "name": "Constellation",
-  "category": "playful",
   "author": "Fletch",
   "license": "CC0-1.0"
  },
@@ -483,66 +1063,6 @@
   "category": "classic",
   "author": "Fletch",
   "license": "CC0-1.0"
- },
- {
-  "id": "corner",
-  "name": "Corner",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#16181D"
- },
- {
-  "id": "cosmos",
-  "name": "Cosmos",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "crayon",
-  "name": "Crayon",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#2F6FE4"
- },
- {
-  "id": "crest",
-  "name": "Crest",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "cross-stitch",
-  "name": "Cross Stitch",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "crossfade",
-  "name": "Crossfade",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "cumulus",
-  "name": "Cumulus",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "dagger",
-  "name": "Dagger",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
  },
  {
   "id": "deco",
@@ -561,82 +1081,11 @@
   "color": "#3E6496"
  },
  {
-  "id": "dolphin",
-  "name": "Dolphin",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji",
-  "color": "#4289C1"
- },
- {
   "id": "dot-matrix",
   "name": "Dot Matrix",
   "category": "classic",
   "author": "Fletch",
   "license": "CC0-1.0"
- },
- {
-  "id": "dragon",
-  "name": "Dragon",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji"
- },
- {
-  "id": "duck",
-  "name": "Duck",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji"
- },
- {
-  "id": "echo",
-  "name": "Echo",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "eclipse",
-  "name": "Eclipse",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "felt",
-  "name": "Felt",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#3FA7A0"
- },
- {
-  "id": "fiesta",
-  "name": "Fiesta",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "first-aid",
-  "name": "First Aid",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji"
- },
- {
-  "id": "fishbone",
-  "name": "Fishbone",
-  "category": "minimal",
-  "author": "Lorc, Fletch",
-  "license": "CC-BY-3.0",
-  "source": "https://github.com/game-icons/icons"
  },
  {
   "id": "fleuron",
@@ -646,92 +1095,9 @@
   "license": "CC0-1.0"
  },
  {
-  "id": "foam-finger",
-  "name": "Foam Finger",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#2456E6"
- },
- {
-  "id": "gelato",
-  "name": "Gelato",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji"
- },
- {
-  "id": "gingerbread",
-  "name": "Gingerbread",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "glacier",
-  "name": "Glacier",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#BDE8FA"
- },
- {
-  "id": "graffiti",
-  "name": "Graffiti",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "hazard",
-  "name": "Hazard",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#FFCF1A"
- },
- {
-  "id": "hollow",
-  "name": "Hollow",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#101318"
- },
- {
-  "id": "honeycomb",
-  "name": "Honeycomb",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#F29A0C"
- },
- {
-  "id": "hypno",
-  "name": "Hypno",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "ivory-keys",
-  "name": "Ivory Keys",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
   "id": "jade",
   "name": "Jade",
   "category": "classic",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "jigsaw",
-  "name": "Jigsaw",
-  "category": "playful",
   "author": "Fletch",
   "license": "CC0-1.0"
  },
@@ -746,28 +1112,6 @@
   "id": "leather",
   "name": "Leather",
   "category": "classic",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "leopard",
-  "name": "Leopard",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "lipstick",
-  "name": "Lipstick",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "low-poly",
-  "name": "Low Poly",
-  "category": "playful",
   "author": "Fletch",
   "license": "CC0-1.0"
  },
@@ -787,55 +1131,11 @@
   "license": "CC0-1.0"
  },
  {
-  "id": "marching-ants",
-  "name": "Marching Ants",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "marquee",
-  "name": "Marquee",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "meadow",
-  "name": "Meadow",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "mercury",
-  "name": "Mercury",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "monoline",
-  "name": "Monoline",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#FFFFFF"
- },
- {
   "id": "mosaic",
   "name": "Mosaic",
   "category": "classic",
   "author": "Fletch",
   "license": "CC0-1.0"
- },
- {
-  "id": "neon",
-  "name": "Neon",
-  "category": "playful",
-  "author": "Kenney, Fletch",
-  "license": "CC0-1.0",
-  "source": "https://opengameart.org/content/cursor-pack-1"
  },
  {
   "id": "newsprint",
@@ -852,81 +1152,11 @@
   "license": "CC0-1.0"
  },
  {
-  "id": "north-pole",
-  "name": "North Pole",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "notch",
-  "name": "Notch",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#0F4C5C"
- },
- {
   "id": "one-bit",
   "name": "One Bit",
   "category": "classic",
   "author": "Fletch",
   "license": "CC0-1.0"
- },
- {
-  "id": "painter",
-  "name": "Painter",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji"
- },
- {
-  "id": "paper-clip",
-  "name": "Paper Clip",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "party",
-  "name": "Party",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "pebble",
-  "name": "Pebble",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "pencil-case",
-  "name": "Pencil Case",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "perforated",
-  "name": "Perforated",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#20242C"
- },
- {
-  "id": "petal",
-  "name": "Petal",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#FF5470"
  },
  {
   "id": "pharaoh",
@@ -959,13 +1189,6 @@
   "license": "CC0-1.0"
  },
  {
-  "id": "pop-art",
-  "name": "Pop Art",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
   "id": "porcelain",
   "name": "Porcelain",
   "category": "classic",
@@ -987,48 +1210,12 @@
   "license": "CC0-1.0"
  },
  {
-  "id": "quilt",
-  "name": "Quilt",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "ramen",
-  "name": "Ramen",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
   "id": "raven",
   "name": "Raven",
   "category": "classic",
   "author": "Lorc, Fletch",
   "license": "CC-BY-3.0",
   "source": "https://github.com/game-icons/icons"
- },
- {
-  "id": "red-cyan",
-  "name": "Red Cyan",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "reef",
-  "name": "Reef",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji"
- },
- {
-  "id": "riso",
-  "name": "Riso",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
  },
  {
   "id": "rivet",
@@ -1038,34 +1225,11 @@
   "license": "CC0-1.0"
  },
  {
-  "id": "robot",
-  "name": "Robot",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "rockstar",
-  "name": "Rock Star",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji"
- },
- {
   "id": "rope",
   "name": "Rope",
   "category": "classic",
   "author": "Fletch",
   "license": "CC0-1.0"
- },
- {
-  "id": "shark",
-  "name": "Shark",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
  },
  {
   "id": "skeleton-key",
@@ -1083,59 +1247,12 @@
   "license": "CC0-1.0"
  },
  {
-  "id": "slab",
-  "name": "Slab",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#FFD400"
- },
- {
-  "id": "spooky",
-  "name": "Spooky",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "sprinkles",
-  "name": "Sprinkles",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#FF8FC0"
- },
- {
-  "id": "squiggle",
-  "name": "Squiggle",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "staircase",
-  "name": "Staircase",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#5B5BD6"
- },
- {
   "id": "stencil",
   "name": "Stencil",
   "category": "classic",
   "author": "Fletch",
   "license": "CC0-1.0",
   "color": "#23272E"
- },
- {
-  "id": "strawberry",
-  "name": "Strawberry",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
  },
  {
   "id": "sumi",
@@ -1146,15 +1263,6 @@
   "color": "#15151A"
  },
  {
-  "id": "t-rex",
-  "name": "T-Rex",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji",
-  "color": "#77B255"
- },
- {
   "id": "tailor",
   "name": "Tailor",
   "category": "classic",
@@ -1163,57 +1271,11 @@
   "source": "https://github.com/jdecked/twemoji"
  },
  {
-  "id": "takeoff",
-  "name": "Takeoff",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji"
- },
- {
-  "id": "tangram",
-  "name": "Tangram",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "terrazzo",
-  "name": "Terrazzo",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "thunder",
-  "name": "Thunder",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "toolbox",
-  "name": "Toolbox",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
   "id": "treasure-map",
   "name": "Treasure Map",
   "category": "classic",
   "author": "Fletch",
   "license": "CC0-1.0"
- },
- {
-  "id": "triad",
-  "name": "Triad",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#123B3A"
  },
  {
   "id": "trident",
@@ -1224,66 +1286,11 @@
   "source": "https://github.com/game-icons/icons"
  },
  {
-  "id": "tulip",
-  "name": "Tulip",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
- },
- {
-  "id": "turntable",
-  "name": "Turntable",
-  "category": "minimal",
-  "author": "Fletch",
-  "license": "CC0-1.0",
-  "color": "#17181C"
- },
- {
   "id": "typewriter",
   "name": "Typewriter",
   "category": "classic",
   "author": "Fletch",
   "license": "CC0-1.0"
- },
- {
-  "id": "umbrella",
-  "name": "Umbrella",
-  "category": "playful",
-  "author": "Twemoji contributors, Fletch",
-  "license": "CC-BY-4.0",
-  "source": "https://github.com/jdecked/twemoji",
-  "color": "#9266CC"
- },
- {
-  "id": "watercolor",
-  "name": "Watercolor",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "watermelon",
-  "name": "Watermelon",
-  "category": "playful",
-  "author": "Kenney, Fletch",
-  "license": "CC0-1.0",
-  "source": "https://opengameart.org/content/cursor-pack-1"
- },
- {
-  "id": "white-glove",
-  "name": "White Glove",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
- },
- {
-  "id": "wizard",
-  "name": "Wizard",
-  "category": "playful",
-  "author": "Microsoft, Fletch",
-  "license": "MIT",
-  "source": "https://github.com/microsoft/fluentui-emoji"
  },
  {
   "id": "woodcut",
@@ -1292,12 +1299,5 @@
   "author": "Fletch",
   "license": "CC0-1.0",
   "color": "#1A1512"
- },
- {
-  "id": "x-ray",
-  "name": "X-Ray",
-  "category": "playful",
-  "author": "Fletch",
-  "license": "CC0-1.0"
  }
 ]

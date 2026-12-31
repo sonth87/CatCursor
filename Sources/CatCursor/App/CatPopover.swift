@@ -162,7 +162,7 @@ struct CatMenuPopoverView: View {
           MannerPicker(model: model)
           if model.enabled && model.manner != .follow { ClickThroughRow(model: model) }
           PackRow(model: model)
-          FurnitureButtons(model: model)
+          FurnitureButtons(model: model, strip: true)
 
           // Quick Size yarn slider
           PlayfulSlider(

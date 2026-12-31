@@ -541,53 +541,75 @@ struct ClickThroughRow: View {
 struct FurnitureButtons: View {
   @ObservedObject var model: CatModel
   var tile = Color.black.opacity(0.06)
+  /// In the menu: every animal that is out brings things of its own, and the menu may not grow with them. More than two rows run sideways,
+  /// out to the edges, `margin` away.
+  var strip = false
+  var margin: CGFloat = 16
   @ObservedObject var thumbs = CatThumbStore.shared
 
   var body: some View {
-    let look = model.look, species = model.currentStyle.species
     // each thing only for those who use it, and whatever is out already, so that it can be put away
     let out = [model.currentStyle] + (model.manner == .follow ? [] : model.friends)
     let shown = CatFurniture.offered.filter { kind in model.furniture.contains(kind) || out.contains { kind.suits($0.species) } }
-    let small = shown.count > 8  // the popover has to fit on the screen of a laptop
-    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: shown.count > 6 ? 4 : 3), spacing: 6) {
-      ForEach(shown) { kind in
-        let there = model.furniture.contains(kind)
-        let useful = model.enabled && model.manner != .follow
-        Button {
-          if there { model.furniture.remove(kind) } else { model.furniture.insert(kind) }
-        } label: {
-          VStack(spacing: 2) {
-            Group {
-              if let image = thumbs.furnitureImage(kind, for: model.currentStyle, accentHex: look.accentHex) {
-                Image(nsImage: image).resizable().interpolation(.high)
-              } else {
-                Image(systemName: "house.fill")
-              }
-            }
-            .frame(width: small ? 30 : 36, height: small ? 30 : 36)
-            Text(kind.label(for: species))
-              .font(.system(size: 11, weight: there ? .bold : .medium))
-              .lineLimit(1)
-              .minimumScaleFactor(0.75)
-              .frame(height: 14)
-          }
-          .padding(.horizontal, shown.count > 6 ? 4 : 6)
-          .padding(.vertical, small ? 3 : 5)
-          .frame(maxWidth: .infinity)
-          .overlay(alignment: .topTrailing) {
-            if there { Image(systemName: "checkmark").font(.system(size: shown.count > 6 ? 8 : 10, weight: .bold)).padding(shown.count > 6 ? 5 : 7) }
-          }
-          .foregroundStyle(there ? look.onAccentInk : .black)
-          .background(RoundedRectangle(cornerRadius: 12).fill(there ? look.accent : tile))
-          .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!useful)
-        .opacity(useful ? 1 : 0.4)
-        .help(kind.note)
-        .accessibilityAddTraits(there ? .isSelected : [])
+    if !strip {
+      LazyVGrid(columns: StudioGrid.tiles, spacing: 6) {
+        ForEach(shown) { button($0, small: false) }
       }
+    } else if shown.count <= 8 {
+      let columns = shown.count > 6 ? 4 : 3
+      LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: columns), spacing: 6) {
+        ForEach(shown) { button($0, small: columns == 4) }
+      }
+    } else {
+      ScrollView(.horizontal, showsIndicators: false) {
+        LazyHGrid(rows: [GridItem(.fixed(52), spacing: 6), GridItem(.fixed(52))], spacing: 6) {
+          // narrow enough for half a tile to show at the edge: there is more
+          ForEach(shown) { button($0, small: true).frame(width: 58) }
+        }
+        .padding(.horizontal, margin)
+        .background(WheelAcross())
+      }
+      .frame(height: 110)
+      .padding(.horizontal, -margin)
     }
+  }
+
+  private func button(_ kind: CatFurniture, small: Bool) -> some View {
+    let look = model.look, there = model.furniture.contains(kind)
+    let useful = model.enabled && model.manner != .follow
+    return Button {
+      if there { model.furniture.remove(kind) } else { model.furniture.insert(kind) }
+    } label: {
+      VStack(spacing: 2) {
+        Group {
+          if let image = thumbs.furnitureImage(kind, for: model.currentStyle, accentHex: look.accentHex) {
+            Image(nsImage: image).resizable().interpolation(.high)
+          } else {
+            Image(systemName: "house.fill")
+          }
+        }
+        .frame(width: small ? 30 : 36, height: small ? 30 : 36)
+        Text(kind.label(for: model.currentStyle.species))
+          .font(.system(size: 11, weight: there ? .bold : .medium))
+          .lineLimit(1)
+          .minimumScaleFactor(0.75)
+          .frame(height: 14)
+      }
+      .padding(.horizontal, small ? 4 : 6)
+      .padding(.vertical, small ? 3 : 5)
+      .frame(maxWidth: .infinity)
+      .overlay(alignment: .topTrailing) {
+        if there { Image(systemName: "checkmark").font(.system(size: small ? 8 : 10, weight: .bold)).padding(small ? 5 : 7) }
+      }
+      .foregroundStyle(there ? look.onAccentInk : .black)
+      .background(RoundedRectangle(cornerRadius: 12).fill(there ? look.accent : tile))
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .disabled(!useful)
+    .opacity(useful ? 1 : 0.4)
+    .help(kind.note)
+    .accessibilityAddTraits(there ? .isSelected : [])
   }
 }
 

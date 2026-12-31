@@ -83,7 +83,11 @@ func checkInput() {
   m.editCurrentStyle { $0.head = 1.3; $0.accessory = .santa }
   m.resetShapeToDefault()
   precondition(abs(m.currentStyle.head - 1.0) < 0.001)
-  m.resetExtrasToDefault()
+  m.editCurrentStyle { $0.power = .fire }
+  m.resetAccessoryToDefault()
+  precondition(m.currentStyle.power == .fire)
+  m.resetTrailToDefault()
+  precondition(m.currentStyle.power == .none)
   precondition(m.currentStyle.accessory == .none)
 
   m.pointerStyle = .paw
@@ -103,6 +107,15 @@ func checkInput() {
 
 /// Every pointer from Fletch can be drawn, and every click effect plays and ends.
 @MainActor func checkPointers() async throws {
+  // found in every language, also without the accents
+  precondition(PointerPacks.all.count > 100)
+  for pack in PointerPacks.all {
+    precondition(StudioSearch.words(for: pack).unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }, "\(pack.id) has no words")
+  }
+  for (query, id) in [("dâu tây", "strawberry"), ("dau tay", "strawberry"), ("草莓", "strawberry"), ("cá mập", "shark"), ("Pizza", "pizza")] {
+    let found = StudioSearch.filter(PointerPacks.all, by: query) { StudioSearch.words(for: $0) }.map(\.id)
+    precondition(found.contains(id) && found.count < 5, "\(query): \(found)")
+  }
   precondition(PointerPacks.all.count > 150 && Set(PointerPacks.all.map(\.id)).count == PointerPacks.all.count)
   for pack in PointerPacks.all {
     for role in PointerRole.allCases {
@@ -670,12 +683,10 @@ extension CatAgent {
       for e in species.earStyles { precondition(s["ears.\(e.rawValue)"] != nil) }
     }
     for b in CatStyle.builtins { precondition(s["style.\(b.id)"] != nil, "\(code) \(b.id)") }
-    for f in CatSpecies.Family.allCases { precondition(s["sign.\(f.rawValue)"] != nil) }
     for species in CatSpecies.allCases {
       precondition(!species.localizedWord.hasPrefix("word."), "\(code) \(species)")
       if species.family != .cat {
-        precondition(
-          s["reacts.summary.\(species.family.rawValue)"] != nil && s["move.roll.\(species.family.rawValue)"] != nil)
+        precondition(s["move.roll.\(species.family.rawValue)"] != nil)
       }
     }
   }
@@ -721,14 +732,14 @@ extension CatAgent {
   window.isReleasedWhenClosed = false
   window.ignoresMouseEvents = true
   if let code = ProcessInfo.processInfo.environment["CAT_STUDIO_LANG"] { agent.model.language = code }
-  let shots: [(String, Int, String)] = [
-    ("midnight", 2, "classic"), ("marmalade", 0, "coat-random"), ("scottish", 2, "ears-scottish"),
-    ("sphynx", 0, "sphynx"), ("corgi", 0, "corgi"), ("husky", 2, "husky"),
-    ("poodle", 0, "poodle"), ("dachshund", 6, "dachshund"), ("crab", 2, "crab"), ("octopus", 0, "octopus"),
-    ("pickup", 0, "pickup"), ("vf3", 0, "vf3"), ("phantom", 2, "phantom"), ("motorbike", 1, "motorbike-lights"), ("truck", 2, "truck"), ("boat", 3, "boat"), ("capybara", 3, "capybara"),
-    ("hamster", 0, "hamster"), ("tiger", 6, "tiger"), ("asiandragon", 2, "asiandragon"), ("peacock", 0, "peacock"),
+  let shots: [(String, AnimalPart, String)] = [
+    ("midnight", .shape, "classic"), ("marmalade", .coat, "coat-random"), ("scottish", .shape, "ears-scottish"),
+    ("sphynx", .coat, "sphynx"), ("corgi", .coat, "corgi"), ("husky", .shape, "husky"),
+    ("poodle", .coat, "poodle"), ("dachshund", .life, "dachshund"), ("crab", .shape, "crab"), ("octopus", .coat, "octopus"),
+    ("pickup", .coat, "pickup"), ("vf3", .coat, "vf3"), ("phantom", .shape, "phantom"), ("motorbike", .face, "motorbike-lights"), ("truck", .shape, "truck"), ("boat", .extras, "boat"), ("capybara", .extras, "capybara"),
+    ("hamster", .coat, "hamster"), ("tiger", .life, "tiger"), ("asiandragon", .shape, "asiandragon"), ("peacock", .coat, "peacock"),
   ]
-  for (id, tab, name) in shots {
+  for (id, part, name) in shots {
     agent.model.selectedStyleId = id
     if name == "coat-random" {
       for _ in 0..<3 {
@@ -737,7 +748,7 @@ extension CatAgent {
       }
       agent.model.rollRandomPattern()
     }
-    window.contentView = NSHostingView(rootView: CatSettings(model: agent.model, initialTab: tab))
+    window.contentView = NSHostingView(rootView: CatSettings(model: agent.model, initialPart: part))
     window.contentView?.wantsLayer = true
     window.contentView?.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
     window.orderBack(nil)
@@ -779,7 +790,6 @@ extension CatAgent {
     print("\(b.id) \(String(format: "%.1f", ms))", terminator: ", ")
   }
   print("ms per frame")
-  try await checkWheel(window, lists: 2)
   // The Titanic: her whole story to the bottom of the sea on a clock of its own, then the pointer calls her up again
   let ship = CatStyle.builtins.first { $0.id == "titanic" }!
   for still in [48.0, 57.0, 63.0, 131.0] {
@@ -884,7 +894,7 @@ extension CatAgent {
       $0.power = power
       $0.powerColor = i == 6 ? "8E4FD0" : ""
     }
-    window.contentView = NSHostingView(rootView: CatSettings(model: agent.model, initialTab: 3))
+    window.contentView = NSHostingView(rootView: CatSettings(model: agent.model, initialPart: .trail))
     window.contentView?.wantsLayer = true
     window.contentView?.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
     window.orderBack(nil)
@@ -975,7 +985,7 @@ extension CatAgent {
   agent.model.pointerBorderColor = "FFFFFF"
   agent.model.pointerSize = 20.0
   agent.model.pointerOpacity = 0.90
-  studioWindow.contentView = NSHostingView(rootView: CatSettings(model: agent.model, initialTab: 5))
+  studioWindow.contentView = NSHostingView(rootView: CatSettings(model: agent.model, initialPart: .extras))
   studioWindow.contentView?.wantsLayer = true
   studioWindow.contentView?.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
   studioWindow.orderBack(nil)
@@ -1052,7 +1062,7 @@ extension CatAgent {
   defaults.set(false, forKey: CatPrefs.hideCursor)
   precondition(!agent.wantsHiddenCursor)
   window.orderOut(nil)
-  print("Popover, Studio 6-tab settings, images, toggle and live stage passed")
+  print("Popover, the studio, images, toggle and live stage passed")
 }
 
 checkInput()

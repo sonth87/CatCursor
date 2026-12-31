@@ -50,12 +50,17 @@ enum ThemeLook: String, CaseIterable, Identifiable, Codable {
 
   var id: String { rawValue }
   var accentHex: String { self == .yarn ? "C23A54" : "E5B437" }
-  var pageHex: String { self == .yarn ? "EDC5C3" : "F1E0B2" }
+  /// Pale pink and buttercup, both a little dusty: clean pastels glare over a whole window.
+  var pageHex: String { self == .yarn ? "F1DAD9" : "F2E8CB" }
   var accent: Color { .catHex(accentHex) }
   var page: Color { .catHex(pageHex) }
-  var card: Color { self == .yarn ? .catHex("FBF1E6") : .catHex("FFFAEC") }
-  var tile: Color { self == .yarn ? .white : .catHex("F7EBC8") }
+  var card: Color { self == .yarn ? .catHex("FAF3EC") : .catHex("FBF6E8") }
+  var tile: Color { self == .yarn ? .catHex("F3E6E0") : .catHex("F3EACF") }
   var softText: Color { self == .yarn ? .catHex("7B4349") : .catHex("6E5A2B") }
+  /// Behind the pictures of a long list: hardly there, or every picture would sit in a box.
+  var plate: Color { .white.opacity(0.38) }
+  /// The accent, dark enough for small letters on a card.
+  var accentInk: Color { self == .yarn ? accent : .catHex("8A6200") }
   var onAccentInk: Color { self == .yarn ? .white : .black }
 }
 
@@ -92,7 +97,6 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
   enum Family: String, CaseIterable, Identifiable, Sendable {
     case rat, ox, tiger, cat, dragon, snake, horse, goat, monkey, bird, dog, pig, crab, octopus, vehicle
     var id: String { rawValue }
-    var label: String { CatLang.tr("sign.\(rawValue)") }
     var order: Int { Self.allCases.firstIndex(of: self) ?? 0 }
   }
   var family: Family {
@@ -912,7 +916,7 @@ final class CatThumbStore: ObservableObject {
   var onHeadIconReady: ((CatStyle, NSImage) -> Void)?
 
   func image(for style: CatStyle, side: CGFloat = 72) -> NSImage {
-    let bucket = 136
+    let bucket = 192
     let key = "body|\(bucket)|\(style.visualCacheKey)"
     if let img = rendered[key] { return img }
     requestRender(style: style, bucket: bucket, picture: .body, key: key)
@@ -1734,10 +1738,15 @@ final class CatModel: ObservableObject {
     }
   }
 
-  func resetExtrasToDefault() {
+  func resetAccessoryToDefault() {
     editCurrentStyle {
       $0.accessory = .none
       $0.accessoryColor = "D8392F"
+    }
+  }
+
+  func resetTrailToDefault() {
+    editCurrentStyle {
       $0.power = .none
       $0.powerOpacity = 0.85
       $0.powerLength = 1.0
@@ -1758,6 +1767,11 @@ final class CatModel: ObservableObject {
   }
 
   func resetPointerToDefault() {
+    resetPointerShapeToDefault()
+    resetClickToDefault()
+  }
+
+  func resetPointerShapeToDefault() {
     hideCursor = true
     pointerStyle = .dot
     pointerColor = "333333"
@@ -1767,30 +1781,35 @@ final class CatModel: ObservableObject {
     pointerPack = ""
     pointerPackColor = ""
     pointerPackScale = 1.0
+  }
+
+  func resetClickToDefault() {
     clickEffect = .ring
     clickColor = ""
     clickSize = 1.0
   }
 
-  func resetCursorToDefault() {
+  func resetFollowToDefault() {
+    size = 100.0
+    opacity = 1.0
+    gap = 0.0
+    speed = CatFollower.instant
+    hideTyping = false
+  }
+
+  func resetLifeToDefault() {
     manner = .follow
     clickThrough = false
     furniture = []
     pack = []
     tempers = [:]
-    size = 100.0
-    opacity = 1.0
-    gap = 0.0
-    speed = CatFollower.instant
+  }
+
+  func resetReactionsToDefault() {
     idleToy = .yarn
-    hideCursor = true
-    hideTyping = false
     allowNaps = true
     reactVolume = true
     reactLaunch = true
-    coloredMenuIcon = true
-    sounds = true
-    soundVolume = 0.6
   }
 
   static func makeCopyName(from base: String) -> String {

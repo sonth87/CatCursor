@@ -285,7 +285,7 @@
     } else { const a = Wx - q.C.x, b = Wy - q.C.y, d = Wz - q.C.z; q.shade((a * q.X.x + b * q.X.y + d * q.X.z) / q.rx, (a * q.Y.x + b * q.Y.y + d * q.Y.z) / q.ry, (a * q.Z.x + b * q.Z.y + d * q.Z.z) / q.rz); }
   }
   function paintCells(fine, quick) {
-    if (!sheet) { if (typeof document === 'undefined' || !document.createElement) return false; sheet = document.createElement('canvas'); sheetCtx = sheet.getContext('2d'); }
+    if (!sheet) { if (typeof document === 'undefined' || !document.createElement) return false; sheet = document.createElement('canvas'); sheetCtx = sheet.getContext('2d', globalThis.sheetKind); }
     if (sheet.width < gw || sheet.height < gh) { sheet.width = max(sheet.width, gw + 24); sheet.height = max(sheet.height, gh + 24); img = null; }
     if (!img || img.width < gw || img.height < gh) img = sheetCtx.createImageData(sheet.width, sheet.height);
     const D = img.data, iw = img.width, todo = [], S = sum, ID = id, Z = zb, Q = prims, W = gw, H = gh, OX = gx, OY = gy, G = gs, ink = px, FACE = facet; D.fill(0, 0, gh * iw * 4);

@@ -17,6 +17,24 @@ final class InputTests: XCTestCase {
     XCTAssertTrue(gesture.sample(CGPoint(x: 0, y: 12), down: true, at: 2.01))
   }
 
+  func testSearchInThreeLanguages() {
+    func animals(_ query: String) -> Set<String> {
+      Set(StudioSearch.filter(CatStyle.builtins, by: query) { StudioSearch.words(for: $0) }.map(\.id))
+    }
+    XCTAssertEqual(animals("  ").count, CatStyle.builtins.count)
+    // the same animals in every language, with the accents and without, and by their sign
+    let cats = animals("mèo")
+    XCTAssertTrue(cats.isSuperset(of: ["midnight", "marmalade", "siamese", "sphynx"]) && !cats.contains("husky"))
+    for query in ["meo", "MÈO", "me\u{300}o", "mão", "mao", "猫", "cat"] { XCTAssertEqual(animals(query), cats) }
+    XCTAssertEqual(animals("tuất"), animals("chó"))
+    XCTAssertEqual(animals("tý"), ["mouse", "hamster", "capybara"])
+    XCTAssertEqual(animals("tỵ"), ["snake"])
+    XCTAssertTrue(animals("ty").isSuperset(of: ["mouse", "snake"]))
+    XCTAssertEqual(animals("may bay"), animals("máy bay"))
+    XCTAssertTrue(animals("飞机").contains("plane") && animals("dieu").contains("ostrich") && animals("xe").contains("vf3"))
+    XCTAssertTrue(animals("không có đâu").isEmpty)
+  }
+
   func testSpeedCapAndDragTakeover() {
     for hz in [30, 60, 120] {
       for speed in [300.0, 600, 1200, 2400] {
@@ -114,7 +132,7 @@ final class InputTests: XCTestCase {
     XCTAssertTrue(model.isOut(own))
     model.deleteStyle(model.style(own)!)
     XCTAssertEqual(model.pack, ["mouse"])
-    model.resetCursorToDefault()
+    model.resetLifeToDefault()
     XCTAssertTrue(model.pack.isEmpty)
   }
 
@@ -145,7 +163,7 @@ final class InputTests: XCTestCase {
     model.clickThrough = true
     XCTAssertTrue(CatModel(defaults: defaults).clickThrough)
 
-    model.resetCursorToDefault()
+    model.resetLifeToDefault()
     XCTAssertFalse(model.clickThrough)
     XCTAssertEqual(model.manner, .follow)
     XCTAssertTrue(CatModel(defaults: defaults).furniture.isEmpty)
@@ -178,7 +196,7 @@ final class InputTests: XCTestCase {
     model.invite("husky", false)
     model.invite("husky", true)
     XCTAssertEqual(model.tempers["husky"], kept, "it is still the same dog")
-    model.resetCursorToDefault()
+    model.resetLifeToDefault()
     XCTAssertTrue(CatModel(defaults: defaults).tempers.isEmpty)
   }
 

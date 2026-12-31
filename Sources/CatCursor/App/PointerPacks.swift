@@ -2,12 +2,20 @@ import AppKit
 
 /// What the system pointer is saying at the moment. The names are those of the files in Resources/Pointers.
 enum PointerRole: String, CaseIterable, Decodable {
-  case arrow, text, link, grab, grabbing, crosshair
+  // in the order they are shown
+  case arrow, link, text
+  case verticalText = "vertical-text"
+  case grab, grabbing, busy, wait, copy, alias
   case notAllowed = "not-allowed"
+  case remove
+  case contextMenu = "context-menu"
+  case help, crosshair, cell, move
   case resizeX = "resize-x"
   case resizeY = "resize-y"
   case resizeNWSE = "resize-nwse"
   case resizeNESW = "resize-nesw"
+  case zoomIn = "zoom-in"
+  case zoomOut = "zoom-out"
 }
 
 /// One set of pointers from Fletch, as the gallery lists it. scripts/dev/pointers.py makes the files.
@@ -63,31 +71,48 @@ enum PointerPacks {
 
   static func pack(_ id: String) -> PointerPack? { id.isEmpty ? nil : all.first { $0.id == id } }
 
-  /// The pack in use and the last one looked at.
-  private static var bodies: [(id: String, body: PointerPack.Body)] = []
+  /// The pack in use and the last one looked at. `waiting` holds the two pointers that turn, opened when they are first needed.
+  private static var bodies: [(id: String, body: PointerPack.Body, waiting: [String: PointerPack.Cursor]?)] = []
 
   private static func body(_ id: String) -> PointerPack.Body? {
     if let known = bodies.first(where: { $0.id == id }) { return known.body }
-    guard let url = folder?.appendingPathComponent(id + ".json"), let data = try? Data(contentsOf: url),
-      let body = try? JSONDecoder().decode(PointerPack.Body.self, from: data)
-    else { return nil }
-    bodies = bodies.suffix(1) + [(id, body)]
+    guard let body = read(PointerPack.Body.self, id + ".deflate", .zlib) else { return nil }
+    bodies = bodies.suffix(1) + [(id, body, nil)]
     return body
   }
+
+  private static func read<Value: Decodable>(_ type: Value.Type, _ name: String, _ how: NSData.CompressionAlgorithm) -> Value? {
+    guard let url = folder?.appendingPathComponent(name), let data = try? NSData(contentsOf: url).decompressed(using: how) else { return nil }
+    return try? JSONDecoder().decode(type, from: data as Data)
+  }
+
+  private static func cursor(_ id: String, _ role: PointerRole) -> PointerPack.Cursor? {
+    guard let body = body(id) else { return nil }
+    if role == .busy || role == .wait, let i = bodies.firstIndex(where: { $0.id == id }) {
+      let waiting = bodies[i].waiting ?? read([String: PointerPack.Cursor].self, id + ".xz", .lzma) ?? [:]
+      bodies[i].waiting = waiting
+      if let cursor = waiting[role.rawValue] { return cursor }
+    }
+    return body.cursors[role.rawValue] ?? body.cursors[PointerRole.arrow.rawValue]
+  }
+
+  static func frameCount(_ pack: PointerPack, _ role: PointerRole) -> Int { cursor(pack.id, role)?.frames.count ?? 0 }
 
   /// - Parameters:
   ///   - color: a hex colour, or empty for the pack's own.
   ///   - density: pixels per point.
-  static func sprite(_ pack: PointerPack, _ role: PointerRole, color: String = "", scale: Double = 1, density: Double = 2, still: Bool = false)
+  ///   - frame: only this picture of those that move, or all of them.
+  static func sprite(_ pack: PointerPack, _ role: PointerRole, color: String = "", scale: Double = 1, density: Double = 2, frame: Int? = nil)
     -> PointerSprite?
   {
-    guard let body = body(pack.id), let cursor = body.cursors[role.rawValue] ?? body.cursors[PointerRole.arrow.rawValue],
+    guard let body = body(pack.id), let cursor = cursor(pack.id, role),
       cursor.size.count == 2, cursor.hotspot.count == 2
     else { return nil }
     let recolor = color.isEmpty ? nil : PointerRecolor(from: pack.color, to: "#" + color)
     let margin = body.shadow.map { ($0.blur + abs($0.y)) * scale } ?? 0
     let size = CGSize(width: cursor.size[0] * scale + 2 * margin, height: cursor.size[1] * scale + 2 * margin)
-    let images = (still ? cursor.frames.prefix(1) : cursor.frames[...]).compactMap { frame -> CGImage? in
+    let wanted = frame.map { cursor.frames.indices.contains($0) ? cursor.frames[$0...$0] : [] } ?? cursor.frames[...]
+    let images = wanted.compactMap { frame -> CGImage? in
       let data = frame.hasPrefix("base64:") ? Data(base64Encoded: String(frame.dropFirst(7))) : recolor?(Data(frame.utf8)) ?? Data(frame.utf8)
       guard let data, let picture = NSImage(data: data),
         let c = CGContext(
@@ -120,11 +145,12 @@ enum PointerPacks {
   private static var tiles: [String: NSImage] = [:]
 
   /// The arrow of a pack, for the gallery.
-  static func tile(_ pack: PointerPack) -> NSImage? {
-    if let known = tiles[pack.id] { return known }
-    guard let sprite = sprite(pack, .arrow, still: true), let image = sprite.images.first else { return nil }
+  static func tile(_ pack: PointerPack, color: String = "") -> NSImage? {
+    let key = pack.id + color
+    if let known = tiles[key] { return known }
+    guard let sprite = sprite(pack, .arrow, color: color, scale: 1.45, frame: 0), let image = sprite.images.first else { return nil }
     let tile = NSImage(cgImage: image, size: sprite.size)
-    tiles[pack.id] = tile
+    if color.isEmpty { tiles[key] = tile }
     return tile
   }
 }
@@ -146,17 +172,21 @@ final class SystemPointerWatcher {
       (.text, .iBeam), (.link, .pointingHand), (.grab, .openHand), (.grabbing, .closedHand), (.crosshair, .crosshair),
       (.notAllowed, .operationNotAllowed), (.resizeX, .resizeLeftRight), (.resizeX, .resizeLeft), (.resizeX, .resizeRight),
       (.resizeY, .resizeUpDown), (.resizeY, .resizeUp), (.resizeY, .resizeDown),
+      (.verticalText, .iBeamCursorForVerticalLayout), (.copy, .dragCopy), (.alias, .dragLink), (.contextMenu, .contextualMenu),
+      (.remove, .disappearingItem),
     ]
-    // those at the edges of windows have no public name before macOS 15
+    // these have no public name, those at the edges of windows not before macOS 15
     for (role, name) in [
       (PointerRole.resizeX, "_windowResizeEastWestCursor"), (.resizeY, "_windowResizeNorthSouthCursor"),
       (.resizeNWSE, "_windowResizeNorthWestSouthEastCursor"), (.resizeNESW, "_windowResizeNorthEastSouthWestCursor"),
+      (.help, "_helpCursor"), (.busy, "busyButClickableCursor"),  // others, such as _moveCursor, only pretend to be there and throw
     ] {
       let selector = NSSelectorFromString(name)
       if NSCursor.responds(to: selector), let cursor = NSCursor.perform(selector)?.takeUnretainedValue() as? NSCursor {
         cursors.append((role, cursor))
       }
     }
+    if #available(macOS 15, *) { cursors += [(.zoomIn, .zoomIn), (.zoomOut, .zoomOut)] }
     return cursors.compactMap { role, cursor in cursor.image.tiffRepresentation.map { (role, $0) } }
   }()
 

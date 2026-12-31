@@ -1,115 +1,134 @@
 Pointer packs from Fletch, https://github.com/dttdrv/fletch, commit 3510618ce09e2b7212fe37cef243dca56695665a.
-Changed for Cat Cursor: some of the cursors of each pack are left out and the files are joined into one per pack.
+Changed for Cat Cursor: the files of each pack are joined into two and compressed.
+
+Paws by Fletch (CC0-1.0)
+Sticker by Fletch (CC0-1.0)
+Gel by Fletch (CC0-1.0)
+Pixel by Fletch (CC0-1.0)
+Paper by Fletch (CC0-1.0)
+Ink by Fletch (CC0-1.0)
+Dot by Fletch (CC0-1.0)
+Line by Fletch (CC0-1.0)
+Wedge by Fletch (CC0-1.0)
+Needle by Fletch (CC0-1.0)
+Frost by Fletch (CC0-1.0)
+Bauhaus by Fletch (CC0-1.0)
+  Drawn for Fletch. Given to the public domain under CC0 1.0.
 
 Aquarium by Fletch (CC0-1.0)
 Chocolate by Fletch (CC0-1.0)
-Cathedral by Fletch (CC0-1.0)
 Foil by Fletch (CC0-1.0)
 Knit by Fletch (CC0-1.0)
-Spectrum by Fletch (CC0-1.0)
 Magma by Fletch (CC0-1.0)
 Origami by Fletch (CC0-1.0)
-Anchor Points by Fletch (CC0-1.0)
-Archer by Fletch (CC0-1.0)
-Art Nouveau by Fletch (CC0-1.0)
-Bamboo by Fletch (CC0-1.0)
-Banknote by Fletch (CC0-1.0)
-Barcode by Fletch (CC0-1.0)
+Spectrum by Fletch (CC0-1.0)
 Beads by Fletch (CC0-1.0)
 Birthday by Fletch (CC0-1.0)
 Blaze by Fletch (CC0-1.0)
-Blinds by Fletch (CC0-1.0)
 Block by Fletch (CC0-1.0)
-Blueprint by Fletch (CC0-1.0)
-Brass by Fletch (CC0-1.0)
-Capsule by Fletch (CC0-1.0)
-Carbon by Fletch (CC0-1.0)
 Cardboard by Fletch (CC0-1.0)
-Chalkboard by Fletch (CC0-1.0)
 Cheese by Fletch (CC0-1.0)
 Circuit by Fletch (CC0-1.0)
 Clay by Fletch (CC0-1.0)
 Coffee by Fletch (CC0-1.0)
-Compass by Fletch (CC0-1.0)
 Constellation by Fletch (CC0-1.0)
-Contour by Fletch (CC0-1.0)
-Corner by Fletch (CC0-1.0)
 Crayon by Fletch (CC0-1.0)
-Crest by Fletch (CC0-1.0)
 Cross Stitch by Fletch (CC0-1.0)
-Crossfade by Fletch (CC0-1.0)
 Cumulus by Fletch (CC0-1.0)
-Deco by Fletch (CC0-1.0)
-Denim by Fletch (CC0-1.0)
-Dot Matrix by Fletch (CC0-1.0)
-Echo by Fletch (CC0-1.0)
-Eclipse by Fletch (CC0-1.0)
 Felt by Fletch (CC0-1.0)
-Fleuron by Fletch (CC0-1.0)
 Foam Finger by Fletch (CC0-1.0)
 Gingerbread by Fletch (CC0-1.0)
 Glacier by Fletch (CC0-1.0)
 Graffiti by Fletch (CC0-1.0)
 Hazard by Fletch (CC0-1.0)
-Hollow by Fletch (CC0-1.0)
 Honeycomb by Fletch (CC0-1.0)
-Hypno by Fletch (CC0-1.0)
-Ivory Keys by Fletch (CC0-1.0)
-Jade by Fletch (CC0-1.0)
 Jigsaw by Fletch (CC0-1.0)
-Kintsugi by Fletch (CC0-1.0)
-Leather by Fletch (CC0-1.0)
 Leopard by Fletch (CC0-1.0)
 Low Poly by Fletch (CC0-1.0)
-Lumber by Fletch (CC0-1.0)
-Marble by Fletch (CC0-1.0)
-Marching Ants by Fletch (CC0-1.0)
 Marquee by Fletch (CC0-1.0)
 Meadow by Fletch (CC0-1.0)
-Mercury by Fletch (CC0-1.0)
-Monoline by Fletch (CC0-1.0)
-Mosaic by Fletch (CC0-1.0)
-Newsprint by Fletch (CC0-1.0)
-Nib by Fletch (CC0-1.0)
-Notch by Fletch (CC0-1.0)
-One Bit by Fletch (CC0-1.0)
-Paper Clip by Fletch (CC0-1.0)
-Pebble by Fletch (CC0-1.0)
-Perforated by Fletch (CC0-1.0)
-Petal by Fletch (CC0-1.0)
-Phosphor by Fletch (CC0-1.0)
-Plaid by Fletch (CC0-1.0)
-Playing Card by Fletch (CC0-1.0)
 Pop Art by Fletch (CC0-1.0)
-Porcelain by Fletch (CC0-1.0)
-Push Button by Fletch (CC0-1.0)
-Quill by Fletch (CC0-1.0)
 Quilt by Fletch (CC0-1.0)
 Ramen by Fletch (CC0-1.0)
 Red Cyan by Fletch (CC0-1.0)
 Riso by Fletch (CC0-1.0)
-Rivet by Fletch (CC0-1.0)
 Robot by Fletch (CC0-1.0)
-Rope by Fletch (CC0-1.0)
-Sketch by Fletch (CC0-1.0)
-Slab by Fletch (CC0-1.0)
 Sprinkles by Fletch (CC0-1.0)
 Squiggle by Fletch (CC0-1.0)
-Staircase by Fletch (CC0-1.0)
-Stencil by Fletch (CC0-1.0)
-Sumi by Fletch (CC0-1.0)
-Tangram by Fletch (CC0-1.0)
-Terrazzo by Fletch (CC0-1.0)
-Treasure Map by Fletch (CC0-1.0)
-Triad by Fletch (CC0-1.0)
-Turntable by Fletch (CC0-1.0)
-Typewriter by Fletch (CC0-1.0)
 Watercolor by Fletch (CC0-1.0)
 White Glove by Fletch (CC0-1.0)
-Woodcut by Fletch (CC0-1.0)
 X-Ray by Fletch (CC0-1.0)
+Anchor Points by Fletch (CC0-1.0)
+Barcode by Fletch (CC0-1.0)
+Blinds by Fletch (CC0-1.0)
+Capsule by Fletch (CC0-1.0)
+Carbon by Fletch (CC0-1.0)
+Corner by Fletch (CC0-1.0)
+Crest by Fletch (CC0-1.0)
+Crossfade by Fletch (CC0-1.0)
+Echo by Fletch (CC0-1.0)
+Eclipse by Fletch (CC0-1.0)
+Hollow by Fletch (CC0-1.0)
+Hypno by Fletch (CC0-1.0)
+Ivory Keys by Fletch (CC0-1.0)
+Marching Ants by Fletch (CC0-1.0)
+Mercury by Fletch (CC0-1.0)
+Monoline by Fletch (CC0-1.0)
+Notch by Fletch (CC0-1.0)
+Paper Clip by Fletch (CC0-1.0)
+Pebble by Fletch (CC0-1.0)
+Perforated by Fletch (CC0-1.0)
+Petal by Fletch (CC0-1.0)
+Slab by Fletch (CC0-1.0)
+Staircase by Fletch (CC0-1.0)
+Tangram by Fletch (CC0-1.0)
+Terrazzo by Fletch (CC0-1.0)
+Triad by Fletch (CC0-1.0)
+Turntable by Fletch (CC0-1.0)
+Cathedral by Fletch (CC0-1.0)
+Archer by Fletch (CC0-1.0)
+Art Nouveau by Fletch (CC0-1.0)
+Bamboo by Fletch (CC0-1.0)
+Banknote by Fletch (CC0-1.0)
+Blueprint by Fletch (CC0-1.0)
+Brass by Fletch (CC0-1.0)
+Chalkboard by Fletch (CC0-1.0)
+Compass by Fletch (CC0-1.0)
+Contour by Fletch (CC0-1.0)
+Deco by Fletch (CC0-1.0)
+Denim by Fletch (CC0-1.0)
+Dot Matrix by Fletch (CC0-1.0)
+Fleuron by Fletch (CC0-1.0)
+Jade by Fletch (CC0-1.0)
+Kintsugi by Fletch (CC0-1.0)
+Leather by Fletch (CC0-1.0)
+Lumber by Fletch (CC0-1.0)
+Marble by Fletch (CC0-1.0)
+Mosaic by Fletch (CC0-1.0)
+Newsprint by Fletch (CC0-1.0)
+Nib by Fletch (CC0-1.0)
+One Bit by Fletch (CC0-1.0)
+Phosphor by Fletch (CC0-1.0)
+Plaid by Fletch (CC0-1.0)
+Playing Card by Fletch (CC0-1.0)
+Porcelain by Fletch (CC0-1.0)
+Push Button by Fletch (CC0-1.0)
+Quill by Fletch (CC0-1.0)
+Rivet by Fletch (CC0-1.0)
+Rope by Fletch (CC0-1.0)
+Sketch by Fletch (CC0-1.0)
+Stencil by Fletch (CC0-1.0)
+Sumi by Fletch (CC0-1.0)
+Treasure Map by Fletch (CC0-1.0)
+Typewriter by Fletch (CC0-1.0)
+Woodcut by Fletch (CC0-1.0)
   Original drawing for Fletch, December 2026. Given to the public domain under CC0 1.0.
   Licence: Text 1 below.
+
+Blossom by Dan (XDanfr) (MIT)
+  Converted from https://github.com/XDanfr/M3E-Cursors, commit 406fa120bbe26d6b562804f43cc0262b8b242d70, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
+  Changed: the purple variant with new waiting animations.
+  Licence: Text 2 below.
 
 Bubblegum by Kenney, Fletch (CC0-1.0)
   Made from the vector files of Kenney's Cursor Pack 1.1, https://opengameart.org/content/cursor-pack-1 (also https://kenney.nl/assets/cursor-pack), December 2026.
@@ -167,18 +186,140 @@ Gauntlet by Kenney, Fletch (CC0-1.0)
   	Follow on Twitter for updates:
   	http://twitter.com/KenneyNL
 
-Blossom by Dan (XDanfr) (MIT)
-  Converted from https://github.com/XDanfr/M3E-Cursors, commit 406fa120bbe26d6b562804f43cc0262b8b242d70, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
-  Changed: the purple variant with new waiting animations.
-  Licence: Text 2 below.
+Pizza by Microsoft, Fletch (MIT)
+Squid by Microsoft, Fletch (MIT)
+Unicorn by Microsoft, Fletch (MIT)
+Bento by Microsoft, Fletch (MIT)
+Carrot by Microsoft, Fletch (MIT)
+Cosmos by Microsoft, Fletch (MIT)
+Dagger by Microsoft, Fletch (MIT)
+Fiesta by Microsoft, Fletch (MIT)
+Lipstick by Microsoft, Fletch (MIT)
+North Pole by Microsoft, Fletch (MIT)
+Party by Microsoft, Fletch (MIT)
+Pencil Case by Microsoft, Fletch (MIT)
+Shark by Microsoft, Fletch (MIT)
+Spooky by Microsoft, Fletch (MIT)
+Strawberry by Microsoft, Fletch (MIT)
+Thunder by Microsoft, Fletch (MIT)
+Toolbox by Microsoft, Fletch (MIT)
+Tulip by Microsoft, Fletch (MIT)
+Wizard by Microsoft, Fletch (MIT)
+  Made from pictures of Fluent Emoji (3D), https://github.com/microsoft/fluentui-emoji, commit 1ffb34c752ecf5d402f04cfb4b392c77f57c54bc, December 2026.
+  Changed: turned, scaled and put together as pointers. The text, resize and other plain cursors and the badges are drawn new for this pack, under the same license.
+  Licence: Text 3 below.
 
-Katana by Delapouite, Fletch (CC-BY-3.0)
-  Icons made by Delapouite: katana.
+Synthwave by Kenney, Fletch (CC0-1.0)
+  Made from the vector files of Kenney's Cursor Pack 1.1, https://opengameart.org/content/cursor-pack-1 (also https://kenney.nl/assets/cursor-pack), December 2026.
+  Changed: new colors and drawing style for Synthwave, and badges put next to the arrow.
+  
+  	
+  
+  	Cursor Pack (1.1)
+  
+  	Created/distributed by Kenney (www.kenney.nl)
+  	Creation date: 05-06-2024
+  
+  			------------------------------
+  
+  	License: (Creative Commons Zero, CC0)
+  	http://creativecommons.org/publicdomain/zero/1.0/
+  
+  	This content is free to use in personal, educational and commercial projects.
+  
+  	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+  
+  			------------------------------
+  
+  	Donate:   http://support.kenney.nl
+  	Patreon:  http://patreon.com/kenney/
+  
+  	Follow on Twitter for updates:
+  	http://twitter.com/KenneyNL
+
+Amethyst by Lorc, Fletch (CC-BY-3.0)
+  Icons made by Lorc: crystal-wand.
   From https://game-icons.net (https://github.com/game-icons/icons, commit 82d948812bfe3f269ef8f731dcdb07b08160edc4),
   licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
   Hands, beams, arrows and badges were drawn for Fletch.
   This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
+  Licence: Text 4 below.
+
+Candy Shop by Twemoji contributors, Fletch (CC-BY-4.0)
+Chili by Twemoji contributors, Fletch (CC-BY-4.0)
+Dolphin by Twemoji contributors, Fletch (CC-BY-4.0)
+Dragon by Twemoji contributors, Fletch (CC-BY-4.0)
+Duck by Twemoji contributors, Fletch (CC-BY-4.0)
+First Aid by Twemoji contributors, Fletch (CC-BY-4.0)
+Gelato by Twemoji contributors, Fletch (CC-BY-4.0)
+Painter by Twemoji contributors, Fletch (CC-BY-4.0)
+Reef by Twemoji contributors, Fletch (CC-BY-4.0)
+Rock Star by Twemoji contributors, Fletch (CC-BY-4.0)
+T-Rex by Twemoji contributors, Fletch (CC-BY-4.0)
+Takeoff by Twemoji contributors, Fletch (CC-BY-4.0)
+Umbrella by Twemoji contributors, Fletch (CC-BY-4.0)
+Tailor by Twemoji contributors, Fletch (CC-BY-4.0)
+  Graphics from Twemoji (https://github.com/jdecked/twemoji, commit b6b55fef1e8636b540a6d016a4729ca8cdf2e60b),
+  Copyright 2019 Twitter, Inc and other contributors, licensed under CC-BY 4.0.
+  Turned, scaled, outlined and animated for Fletch, December 2026. Hands, beams, arrows and badges were drawn for Fletch.
+  This whole pack is available under the same license, CC-BY 4.0. Its text follows.
+  Licence: Text 5 below.
+
+Neon by Kenney, Fletch (CC0-1.0)
+  Made from the vector files of Kenney's Cursor Pack 1.1, https://opengameart.org/content/cursor-pack-1 (also https://kenney.nl/assets/cursor-pack), December 2026.
+  Changed: new colors and drawing style for Neon, and badges put next to the arrow.
+  
+  	
+  
+  	Cursor Pack (1.1)
+  
+  	Created/distributed by Kenney (www.kenney.nl)
+  	Creation date: 05-06-2024
+  
+  			------------------------------
+  
+  	License: (Creative Commons Zero, CC0)
+  	http://creativecommons.org/publicdomain/zero/1.0/
+  
+  	This content is free to use in personal, educational and commercial projects.
+  
+  	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+  
+  			------------------------------
+  
+  	Donate:   http://support.kenney.nl
+  	Patreon:  http://patreon.com/kenney/
+  
+  	Follow on Twitter for updates:
+  	http://twitter.com/KenneyNL
+
+Watermelon by Kenney, Fletch (CC0-1.0)
+  Made from the vector files of Kenney's Cursor Pack 1.1, https://opengameart.org/content/cursor-pack-1 (also https://kenney.nl/assets/cursor-pack), December 2026.
+  Changed: new colors and drawing style for Watermelon, and badges put next to the arrow.
+  
+  	
+  
+  	Cursor Pack (1.1)
+  
+  	Created/distributed by Kenney (www.kenney.nl)
+  	Creation date: 05-06-2024
+  
+  			------------------------------
+  
+  	License: (Creative Commons Zero, CC0)
+  	http://creativecommons.org/publicdomain/zero/1.0/
+  
+  	This content is free to use in personal, educational and commercial projects.
+  
+  	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+  
+  			------------------------------
+  
+  	Donate:   http://support.kenney.nl
+  	Patreon:  http://patreon.com/kenney/
+  
+  	Follow on Twitter for updates:
+  	http://twitter.com/KenneyNL
 
 Beacon by Kenney, Fletch (CC0-1.0)
   Made from the vector files of Kenney's Cursor Pack 1.1, https://opengameart.org/content/cursor-pack-1 (also https://kenney.nl/assets/cursor-pack), December 2026.
@@ -207,6 +348,22 @@ Beacon by Kenney, Fletch (CC0-1.0)
   
   	Follow on Twitter for updates:
   	http://twitter.com/KenneyNL
+
+Baton by Delapouite, Fletch (CC-BY-3.0)
+  Icons made by Delapouite: musical-notes.
+  From https://game-icons.net (https://github.com/game-icons/icons, commit 82d948812bfe3f269ef8f731dcdb07b08160edc4),
+  licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
+  Hands, beams, arrows and badges were drawn for Fletch.
+  This whole pack is available under the same license, CC BY 3.0. Its text follows.
+  Licence: Text 4 below.
+
+Fishbone by Lorc, Fletch (CC-BY-3.0)
+  Icons made by Lorc: fish-corpse.
+  From https://game-icons.net (https://github.com/game-icons/icons, commit 82d948812bfe3f269ef8f731dcdb07b08160edc4),
+  licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
+  Hands, beams, arrows and badges were drawn for Fletch.
+  This whole pack is available under the same license, CC BY 3.0. Its text follows.
+  Licence: Text 4 below.
 
 Hackneyed by Richard Ferreira (X11)
   Converted from https://gitlab.com/Enthymeme/hackneyed-x11-cursors, commit 34c411d27d033ad45b565fd6f2de271b58f501d0, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
@@ -237,78 +394,13 @@ Hackneyed by Richard Ferreira (X11)
   holders shall not be used in advertising or otherwise to promote the sale,
   use or other dealings in this Software without prior written authorization.
 
-Unicorn by Microsoft, Fletch (MIT)
-Squid by Microsoft, Fletch (MIT)
-Pizza by Microsoft, Fletch (MIT)
-Bento by Microsoft, Fletch (MIT)
-Carrot by Microsoft, Fletch (MIT)
-Cosmos by Microsoft, Fletch (MIT)
-Dagger by Microsoft, Fletch (MIT)
-Fiesta by Microsoft, Fletch (MIT)
-Lipstick by Microsoft, Fletch (MIT)
-North Pole by Microsoft, Fletch (MIT)
-Party by Microsoft, Fletch (MIT)
-Pencil Case by Microsoft, Fletch (MIT)
-Shark by Microsoft, Fletch (MIT)
-Spooky by Microsoft, Fletch (MIT)
-Strawberry by Microsoft, Fletch (MIT)
-Thunder by Microsoft, Fletch (MIT)
-Toolbox by Microsoft, Fletch (MIT)
-Tulip by Microsoft, Fletch (MIT)
-Wizard by Microsoft, Fletch (MIT)
-  Made from pictures of Fluent Emoji (3D), https://github.com/microsoft/fluentui-emoji, commit 1ffb34c752ecf5d402f04cfb4b392c77f57c54bc, December 2026.
-  Changed: turned, scaled and put together as pointers. The text, resize and other plain cursors and the badges are drawn new for this pack, under the same license.
-  Licence: Text 4 below.
-
-Synthwave by Kenney, Fletch (CC0-1.0)
-  Made from the vector files of Kenney's Cursor Pack 1.1, https://opengameart.org/content/cursor-pack-1 (also https://kenney.nl/assets/cursor-pack), December 2026.
-  Changed: new colors and drawing style for Synthwave, and badges put next to the arrow.
-  
-  	
-  
-  	Cursor Pack (1.1)
-  
-  	Created/distributed by Kenney (www.kenney.nl)
-  	Creation date: 05-06-2024
-  
-  			------------------------------
-  
-  	License: (Creative Commons Zero, CC0)
-  	http://creativecommons.org/publicdomain/zero/1.0/
-  
-  	This content is free to use in personal, educational and commercial projects.
-  
-  	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
-  
-  			------------------------------
-  
-  	Donate:   http://support.kenney.nl
-  	Patreon:  http://patreon.com/kenney/
-  
-  	Follow on Twitter for updates:
-  	http://twitter.com/KenneyNL
-
-Paws by Fletch (CC0-1.0)
-Sticker by Fletch (CC0-1.0)
-Gel by Fletch (CC0-1.0)
-Pixel by Fletch (CC0-1.0)
-Paper by Fletch (CC0-1.0)
-Ink by Fletch (CC0-1.0)
-Dot by Fletch (CC0-1.0)
-Line by Fletch (CC0-1.0)
-Wedge by Fletch (CC0-1.0)
-Needle by Fletch (CC0-1.0)
-Frost by Fletch (CC0-1.0)
-Bauhaus by Fletch (CC0-1.0)
-  Drawn for Fletch. Given to the public domain under CC0 1.0.
-
-Amethyst by Lorc, Fletch (CC-BY-3.0)
-  Icons made by Lorc: crystal-wand.
+Katana by Delapouite, Fletch (CC-BY-3.0)
+  Icons made by Delapouite: katana.
   From https://game-icons.net (https://github.com/game-icons/icons, commit 82d948812bfe3f269ef8f731dcdb07b08160edc4),
   licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
   Hands, beams, arrows and badges were drawn for Fletch.
   This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
+  Licence: Text 4 below.
 
 Arcana by Lorc and Caro Asercion, Fletch (CC-BY-3.0)
   Icons made by Lorc and Caro Asercion: plain-dagger (Lorc), heraldic-sun (Caro Asercion).
@@ -316,35 +408,7 @@ Arcana by Lorc and Caro Asercion, Fletch (CC-BY-3.0)
   licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
   Hands, beams, arrows and badges were drawn for Fletch.
   This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
-
-Baton by Delapouite, Fletch (CC-BY-3.0)
-  Icons made by Delapouite: musical-notes.
-  From https://game-icons.net (https://github.com/game-icons/icons, commit 82d948812bfe3f269ef8f731dcdb07b08160edc4),
-  licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
-  Hands, beams, arrows and badges were drawn for Fletch.
-  This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
-
-Candy Shop by Twemoji contributors, Fletch (CC-BY-4.0)
-Chili by Twemoji contributors, Fletch (CC-BY-4.0)
-Dolphin by Twemoji contributors, Fletch (CC-BY-4.0)
-Dragon by Twemoji contributors, Fletch (CC-BY-4.0)
-Duck by Twemoji contributors, Fletch (CC-BY-4.0)
-First Aid by Twemoji contributors, Fletch (CC-BY-4.0)
-Gelato by Twemoji contributors, Fletch (CC-BY-4.0)
-Painter by Twemoji contributors, Fletch (CC-BY-4.0)
-Reef by Twemoji contributors, Fletch (CC-BY-4.0)
-Rock Star by Twemoji contributors, Fletch (CC-BY-4.0)
-T-Rex by Twemoji contributors, Fletch (CC-BY-4.0)
-Tailor by Twemoji contributors, Fletch (CC-BY-4.0)
-Takeoff by Twemoji contributors, Fletch (CC-BY-4.0)
-Umbrella by Twemoji contributors, Fletch (CC-BY-4.0)
-  Graphics from Twemoji (https://github.com/jdecked/twemoji, commit b6b55fef1e8636b540a6d016a4729ca8cdf2e60b),
-  Copyright 2019 Twitter, Inc and other contributors, licensed under CC-BY 4.0.
-  Turned, scaled, outlined and animated for Fletch, December 2026. Hands, beams, arrows and badges were drawn for Fletch.
-  This whole pack is available under the same license, CC-BY 4.0. Its text follows.
-  Licence: Text 5 below.
+  Licence: Text 4 below.
 
 Cave Painting by Lorc, Fletch (CC-BY-3.0)
   Icons made by Lorc: sun.
@@ -352,7 +416,7 @@ Cave Painting by Lorc, Fletch (CC-BY-3.0)
   licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
   Hands, beams, arrows and badges were drawn for Fletch.
   This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
+  Licence: Text 4 below.
 
 Checkmate by Skoll, Fletch (CC-BY-3.0)
   Icons made by Skoll: chess-bishop, chess-knight.
@@ -360,43 +424,7 @@ Checkmate by Skoll, Fletch (CC-BY-3.0)
   licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
   Hands, beams, arrows and badges were drawn for Fletch.
   This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
-
-Fishbone by Lorc, Fletch (CC-BY-3.0)
-  Icons made by Lorc: fish-corpse.
-  From https://game-icons.net (https://github.com/game-icons/icons, commit 82d948812bfe3f269ef8f731dcdb07b08160edc4),
-  licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
-  Hands, beams, arrows and badges were drawn for Fletch.
-  This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
-
-Neon by Kenney, Fletch (CC0-1.0)
-  Made from the vector files of Kenney's Cursor Pack 1.1, https://opengameart.org/content/cursor-pack-1 (also https://kenney.nl/assets/cursor-pack), December 2026.
-  Changed: new colors and drawing style for Neon, and badges put next to the arrow.
-  
-  	
-  
-  	Cursor Pack (1.1)
-  
-  	Created/distributed by Kenney (www.kenney.nl)
-  	Creation date: 05-06-2024
-  
-  			------------------------------
-  
-  	License: (Creative Commons Zero, CC0)
-  	http://creativecommons.org/publicdomain/zero/1.0/
-  
-  	This content is free to use in personal, educational and commercial projects.
-  
-  	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
-  
-  			------------------------------
-  
-  	Donate:   http://support.kenney.nl
-  	Patreon:  http://patreon.com/kenney/
-  
-  	Follow on Twitter for updates:
-  	http://twitter.com/KenneyNL
+  Licence: Text 4 below.
 
 Pharaoh by Lorc, Fletch (CC-BY-3.0)
   Icons made by Lorc: scarab-beetle.
@@ -404,7 +432,7 @@ Pharaoh by Lorc, Fletch (CC-BY-3.0)
   licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
   Hands, beams, arrows and badges were drawn for Fletch.
   This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
+  Licence: Text 4 below.
 
 Raven by Lorc, Fletch (CC-BY-3.0)
   Icons made by Lorc: raven.
@@ -412,7 +440,7 @@ Raven by Lorc, Fletch (CC-BY-3.0)
   licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
   Hands, beams, arrows and badges were drawn for Fletch.
   This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
+  Licence: Text 4 below.
 
 Skeleton Key by Lorc, Fletch (CC-BY-3.0)
   Icons made by Lorc: skeleton-key.
@@ -420,7 +448,7 @@ Skeleton Key by Lorc, Fletch (CC-BY-3.0)
   licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
   Hands, beams, arrows and badges were drawn for Fletch.
   This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
+  Licence: Text 4 below.
 
 Trident by Lorc, Fletch (CC-BY-3.0)
   Icons made by Lorc: trident.
@@ -428,35 +456,7 @@ Trident by Lorc, Fletch (CC-BY-3.0)
   licensed under CC BY 3.0. Turned, scaled, repainted and animated for Fletch, December 2026.
   Hands, beams, arrows and badges were drawn for Fletch.
   This whole pack is available under the same license, CC BY 3.0. Its text follows.
-  Licence: Text 3 below.
-
-Watermelon by Kenney, Fletch (CC0-1.0)
-  Made from the vector files of Kenney's Cursor Pack 1.1, https://opengameart.org/content/cursor-pack-1 (also https://kenney.nl/assets/cursor-pack), December 2026.
-  Changed: new colors and drawing style for Watermelon, and badges put next to the arrow.
-  
-  	
-  
-  	Cursor Pack (1.1)
-  
-  	Created/distributed by Kenney (www.kenney.nl)
-  	Creation date: 05-06-2024
-  
-  			------------------------------
-  
-  	License: (Creative Commons Zero, CC0)
-  	http://creativecommons.org/publicdomain/zero/1.0/
-  
-  	This content is free to use in personal, educational and commercial projects.
-  
-  	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
-  
-  			------------------------------
-  
-  	Donate:   http://support.kenney.nl
-  	Patreon:  http://patreon.com/kenney/
-  
-  	Follow on Twitter for updates:
-  	http://twitter.com/KenneyNL
+  Licence: Text 4 below.
 
 
 ===== Text 1 =====
@@ -610,6 +610,31 @@ SOFTWARE.
 
 
 ===== Text 3 =====
+
+    MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+
+
+===== Text 4 =====
 
 Creative Commons Legal Code
 
@@ -930,31 +955,6 @@ Creative Commons Notice
     this trademark restriction does not form part of this License.
 
     Creative Commons may be contacted at https://creativecommons.org/.
-
-
-===== Text 4 =====
-
-    MIT License
-
-    Copyright (c) Microsoft Corporation.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
 
 
 ===== Text 5 =====
