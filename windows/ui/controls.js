@@ -28,6 +28,7 @@ globalThis.CatControls = function (engine) {
     search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20', close: 'M6 6l12 12M18 6L6 18', check: 'M5 12.5l4.5 4.5L19 7', plus: 'M12 5v14M5 12h14', undo: 'M5 5v5h5M5.5 9.5A7.5 7.5 0 1 1 4.6 14', power: 'M12 3v9M6.5 6.5a8 8 0 1 0 11 0', save: 'M12 4v10M8 10.5l4 4 4-4M5 16v3h14v-3', next: 'M9 5l7 7-7 7',
     brush: 'M20 4c-5 2-9 6-11 9l2.5 2.5C14.500 13.500 18 9 20 4zM8 14c-2.500 0-3 2-3 3.500 0 1-.5 1.500-1.500 2 3 1 7 0 7-3z', talk: 'M4 5h11v8H9l-3 3v-3H4zM18 9h2v8h-1.500v2.500L16 17h-4v-1',
     gear: 'M12 8.700a3.300 3.300 0 1 0 0 6.600 3.300 3.300 0 0 0 0-6.600zM10.700 3h2.600l.5 2.300 1.700.7 2-1.200 1.800 1.800-1.200 2 .7 1.700 2.300.5v2.600l-2.300.5-.7 1.700 1.200 2-1.800 1.800-2-1.200-1.700.7-.5 2.300h-2.600l-.5-2.300-1.700-.7-2 1.200-1.800-1.800 1.200-2-.7-1.700L3 13.300v-2.600l2.300-.5.7-1.700-1.200-2 1.800-1.800 2 1.200 1.700-.7z',
+    'floor-all': 'M3 5h18v14H3zM3 9h18', 'floor-bar': 'M3 5h18v14H3zM6.500 15.500h11',
     follow: 'M12 10l8.500 3.200-3.700 1.600-1.600 3.700zM3.500 8h5M3.500 12h4M5 16h4', near: 'M2.500 12c5-7.500 14-7.500 19 0-5 7.500-14 7.500-19 0zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', roam: 'M12 12c-3 0-5.500 3-5.500 5.300 0 3.200 3.200 1.700 5.500 1.700s5.500 1.500 5.500-1.700C17.500 15 15 12 12 12zM5.300 9.500v1.500M9.300 5.500V8M14.700 5.500V8M18.700 9.500v1.500',
   };
   function sign(name, side = 16, width = 1.9) {
@@ -164,6 +165,8 @@ globalThis.CatControls = function (engine) {
   // ---------------------------------------------------------------- how it lives
   const free = () => settings.shown && settings.manner !== 'follow';
   const manners = () => h('div', { className: 'manners' }, ['follow', 'near', 'roam'].map((m) => { const b = h('button', { title: text('manner.' + m + '.note'), on: { click: () => S.change({ manner: m }) } }, sign(m, 18), h('span', { textContent: text('manner.' + m) })); live(() => mark(b, settings.manner === m)); return b; }));
+  /** All over the screen, or only along the edge of the taskbar. */
+  const floors = () => h('div', { className: 'floors' }, [['all', false], ['bar', true]].map(([n, shelf]) => { const b = h('button', { title: text('floor.' + n + '.note'), on: { click: () => S.change({ shelf }) } }, sign('floor-' + n, 14, 2.2), h('span', { textContent: text('floor.' + n) })); live(() => mark(b, !!settings.shelf === shelf)); return b; }));
   const through = () => toggle(text('through.title'), [() => settings.through, (v) => S.change({ through: v })], { info: 'through.note' });
   /** On the tile of an animal, while the chosen one goes its own way: let this one out as well, or send it home. */
   function badge(id) {
@@ -210,5 +213,5 @@ globalThis.CatControls = function (engine) {
   const global = (key) => [() => settings[key], (v) => S.change({ [key]: v })], sounds = () => [() => settings.sounds, (v) => { S.change({ sounds: v }); if (v) S.play('meow'); }];
   const login = () => [() => !!settings.login, async (v) => { try { S.change({ login: S.invoke ? await S.invoke('login', { on: v }) : v }); } catch (e) { console.error(e); } }];
 
-  return { h, mark, fill, word, car, live, part, sign, icon, picture, ball, info, label, slider, toggle, swatch, tile, tiles, manners, through, badge, pack, furniture, tempers, dressPage, across, global, sounds, login, free, sheet, still, COLORFUL };
+  return { h, mark, fill, word, car, live, part, sign, icon, picture, ball, info, label, slider, toggle, swatch, tile, tiles, manners, floors, through, badge, pack, furniture, tempers, dressPage, across, global, sounds, login, free, sheet, still, COLORFUL };
 };

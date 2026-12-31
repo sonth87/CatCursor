@@ -20,7 +20,7 @@
  */
 (function (g) {
   const { sin, cos, abs, min, max, PI, hypot, atan2, sign, floor, exp, sqrt, random } = Math, TAU = PI * 2;
-  const CP = g.CatPose, Rig = g.CatRig, Lib = g.CatClips, SE = sin(Rig.ELEVATION), CE = cos(Rig.ELEVATION), wrap = CP.wrap, TUNE = g.CatController.TUNE, Home = g.CatHome, Shape = g.CatPostures, THINGS = ['house', 'carton', 'bowls', 'post', 'board', 'kennel', 'ramp', 'garage', 'heap', ...Object.keys(Home.KINDS).filter((n) => Home.KINDS[n].land)];
+  const CP = g.CatPose, Rig = g.CatRig, Lib = g.CatClips, SE = sin(Rig.ELEVATION), CE = cos(Rig.ELEVATION), wrap = CP.wrap, TUNE = g.CatController.TUNE, Home = g.CatHome, Shape = g.CatPostures, Shelf = g.CatShelf, THINGS = ['house', 'carton', 'bowls', 'post', 'board', 'kennel', 'ramp', 'garage', 'heap', ...Object.keys(Home.KINDS).filter((n) => Home.KINDS[n].land)];
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), mix = (a, b, t) => a + (b - a) * t, frac = (x) => x - floor(x);
   const ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   const ease = (dt, s) => 1 - exp(-dt / s);
@@ -186,7 +186,7 @@
 
   // ================================================================ what it feels like doing
   const later = (...tasks) => { S.plan.push(...tasks.flat()); };
-  const inside = (p, b, m = 0) => p.x >= b.l - m && p.x <= b.r + m && p.y >= b.t - m && p.y <= b.b + m;
+  const inside = (p, b, m = 0) => p.x >= b.l - m && p.x <= b.r + m && p.y >= b.t - m - (b.up || 0) && p.y <= b.b + m + (b.down || 0);
   // ---- things that stand about: nobody walks through them
   const blocks = (w) => THINGS.filter((n) => w[n] && Home.KINDS[n].flat !== 'dry').map((n) => { const [side, back, front] = Home.KINDS[n].floor, u = w.scale, p = w[n]; return { of: n, l: p.x - (side + 32) * u, r: p.x + (side + 32) * u, t: p.y - (back * SE + 8) * u, b: p.y + (front * SE + 12) * u }; }).concat((w.cones || []).map((p) => { const u = w.scale; return { of: 'cones', l: p.x - 40 * u, r: p.x + 40 * u, t: p.y - 13 * u, b: p.y + 13 * u }; }));
   const cuts = (a, b, R) => { // does the way from a to b lead through it?
@@ -194,13 +194,13 @@
   };
   function round(from, to, w) { // the next corner on the way to `to`, or `to` itself
     const u = w.scale, close = w.blocks.find((q) => inside(from, q) && !inside(to, q) && cuts(from, to, { l: q.l + 32 * u, r: q.r - 32 * u, t: q.t + 8 * u, b: q.b - 12 * u })); // right beside a thing, and it is in the way: away from it first
-    if (close) { const q = close, m = 9 * u, ways = [{ x: from.x, y: q.b + m }, { x: q.l - m, y: from.y }, { x: q.r + m, y: from.y }, { x: from.x, y: q.t - m }].filter((c) => inside(c, w.box)), far = (c) => hypot(c.x - from.x, (c.y - from.y) / SE); if (ways.length) return ways.sort((a, b) => far(a) - far(b))[0]; }
+    if (close) { const q = close, m = 9 * u, ways = [{ x: from.x, y: q.b + m }, { x: q.l - m, y: from.y }, { x: q.r + m, y: from.y }, { x: from.x, y: q.t - m }].filter((c) => inside(c, w.lane || w.box)), far = (c) => hypot(c.x - from.x, (c.y - from.y) / SE); if (ways.length) return ways.sort((a, b) => far(a) - far(b))[0]; }
     const all = [...w.blocks, ...w.folk].filter((q) => !inside(from, q) && !(S.pal && q.of === S.pal.id)); let R = all.find((q) => cuts(from, to, q)); if (!R || inside(to, R)) return to;
     for (let i = 0; i < all.length; i++) { // things that touch are gone round as one
       const q = all[i], U = { l: min(R.l, q.l), r: max(R.r, q.r), t: min(R.t, q.t), b: max(R.b, q.b) }; if (q.l < R.r && q.r > R.l && q.t < R.b && q.b > R.t && (U.l < R.l || U.r > R.r || U.t < R.t || U.b > R.b) && !inside(from, U) && !inside(to, U)) { R = U; i = -1; }
     }
     let best = null, bd = 1e9; const m = 7 * w.scale;
-    for (const c of [{ x: R.l - m, y: R.t - m }, { x: R.r + m, y: R.t - m }, { x: R.l - m, y: R.b + m }, { x: R.r + m, y: R.b + m }]) { const d = hypot(c.x - from.x, c.y - from.y), e = d + hypot(to.x - c.x, to.y - c.y) + (cuts(c, to, R) ? 160 : 0); if (d > 3 && inside(c, w.box) && !cuts(from, c, R) && e < bd) { bd = e; best = c; } }
+    for (const c of [{ x: R.l - m, y: R.t - m }, { x: R.r + m, y: R.t - m }, { x: R.l - m, y: R.b + m }, { x: R.r + m, y: R.b + m }]) { const d = hypot(c.x - from.x, c.y - from.y), e = d + hypot(to.x - c.x, to.y - c.y) + (cuts(c, to, R) ? 160 : 0); if (d > 3 && inside(c, w.lane || w.box) && !cuts(from, c, R) && e < bd) { bd = e; best = c; } }
     return best || to;
   }
   const spot = (w, near, far) => { // somewhere on the floor, not under the pointer: there is work going on
@@ -217,12 +217,13 @@
      run backwards for a while. A task that says where it wants to go is held up meanwhile. -> true while it turns */
   const DEXTROUS = () => swivels(kind()) && kind() !== 'crab'; // a car has to drive round, a snake winds, and sideways is how a crab goes
   function veer(p, top, w) {
-    const gx = p.x - S.G.x, gz = (p.y - S.G.y) / SE; if (S.astray || S.clock < S.round || !DEXTROUS() || hypot(gx, gz) < 0.4 * S.reach * w.scale || abs(wrap(atan2(gx, gz) - S.yaw)) < 1.15) return false;
-    S.pivot = { a: atan2(gx, gz), rate: top > 200 ? 9.5 : 5.5, t: 0 }; act(null); return true;
+    const car = w.shelf && isVehicle(kind());
+    const gx = p.x - S.G.x, gz = (p.y - S.G.y) / SE; if (S.astray || S.clock < S.round || !DEXTROUS() && !car || hypot(gx, gz) < 0.4 * S.reach * w.scale || abs(wrap(atan2(gx, gz) - S.yaw)) < 1.15) return false;
+    S.pivot = { a: atan2(gx, gz), rate: car ? 3.4 : top > 200 ? 9.5 : 5.5, t: 0, car }; act(null); return true;
   }
   function pivoting(dt, w) {
-    const Q = S.pivot, sp = kind(), e = wrap(Q.a - S.yaw); if (abs(e) < 0.12 || Q.t > 1.2) return null; Q.t += dt; const want = clamp(e * 9, -Q.rate, Q.rate); Q.v = (Q.v || 0) + clamp(want - (Q.v || 0), -70 * dt, 70 * dt); S.yaw = wrap(S.yaw + clamp(Q.v * dt, -abs(e), abs(e)));
-    const quick = Q.rate > 7, stride = sp ? Mind.clips(sp)._.stride.walk : Lib.strideLength.walk; S.ph += abs(Q.v) * (quick ? 9 : 11) / stride * dt; S.legs += (1 - S.legs) * ease(dt, 0.05); return gait();
+    const Q = S.pivot, sp = kind(), e = wrap(Q.a - S.yaw); if (abs(e) < 0.12 || Q.t > (Q.car ? 2.4 : 1.2)) return null; Q.t += dt; const want = clamp(e * 9, -Q.rate, Q.rate); Q.v = (Q.v || 0) + clamp(want - (Q.v || 0), -70 * dt, 70 * dt); S.yaw = wrap(S.yaw + clamp(Q.v * dt, -abs(e), abs(e)));
+    if (Q.car) return standing(sp, S.clock); const quick = Q.rate > 7, stride = sp ? Mind.clips(sp)._.stride.walk : Lib.strideLength.walk; S.ph += abs(Q.v) * (quick ? 9 : 11) / stride * dt; S.legs += (1 - S.legs) * ease(dt, 0.05); return gait();
   }
 
   /* A task: begin() once, then step(dt, w, t) until it says true. Speeds in cat units a second.
@@ -296,7 +297,7 @@
   function abreast(w, P, T) {
     const all = w.others.filter((o) => o.m === 'foot' && o.d === T.name), k = all.filter((o) => o.i < S.me).length, n = all.length + 1; if (n < 2) return P;
     const dx = P.x - (S.G.x + all.reduce((a, o) => a + o.x, 0)) / n, dy = (P.y - (S.G.y + all.reduce((a, o) => a + o.y, 0)) / n) / SE, d = hypot(dx, dy); if (d > 34 * w.scale || !T.row) T.row = { x: -dy / (d || 1), y: dx / (d || 1) };
-    const far = [0, 1, -1, 2, -2, 3][k] * 50 * w.scale; return onFloor({ x: P.x + T.row.x * far, y: P.y + T.row.y * far * SE }, w);
+    if (w.shelf) return onFloor(Shelf.row(k, P, w.scale), w); const far = [0, 1, -1, 2, -2, 3][k] * 50 * w.scale; return onFloor({ x: P.x + T.row.x * far, y: P.y + T.row.y * far * SE }, w);
   }
   const chase = () => ({ name: 'chase', firm: true,
     begin(w) { act(null); this.quiet = 0; this.next = between(0.9, 1.6); this.bore = between(4, 7) * nature().bore; this.rub = 0; this.fond = !kind() && dice() < nature().fond; S.pace = max(S.pace, 60); },
@@ -664,7 +665,7 @@
   // whom would it like best? Somebody near, and old habits die hard
   function choose(w, game) {
     const sp = kind(), dog = sp && (Kit.SPECIES[sp] || {}).kind === 'dog';
-    const all = w.others.filter((o) => free(o) && !(game === 'spar' && !(supple(o.k === 'cat' ? null : o.k))) && !(game === 'wrestle' && !feline(o)) && Pairs.fits(game, o)), like = (o) => { const kin = o.k === 'cat' || o.k === 'sphynx' ? 'cat' : (Kit.SPECIES[o.k] || {}).kind, prey = !sp && (o.k === 'mouse' || kin === 'bird') || dog && (kin === 'cat' || kin === 'vehicle'); return (game === 'tag' && prey ? 3 : 1) / (0.4 + span(o, S.G, w) / 500); };
+    const all = w.others.filter((o) => free(o) && !(game === 'spar' && !(supple(o.k === 'cat' ? null : o.k))) && !(game === 'wrestle' && !feline(o)) && Pairs.fits(game, o) && (!w.shelf || Shelf.allows(game))), like = (o) => { const kin = o.k === 'cat' || o.k === 'sphynx' ? 'cat' : (Kit.SPECIES[o.k] || {}).kind, prey = !sp && (o.k === 'mouse' || kin === 'bird') || dog && (kin === 'cat' || kin === 'vehicle'); return (game === 'tag' && prey ? 3 : 1) / (0.4 + span(o, S.G, w) / 500); };
     let r = dice() * all.reduce((a, o) => a + like(o), 0); for (const o of all) { r -= like(o); if (r <= 0) return o; } return all[0] || null;
   }
   // it turns to p where it stands: the lure goes round it in a circle
@@ -838,7 +839,7 @@
     rub: (w) => { const all = rubbed(w), q = all[floor(dice() * all.length)]; later(q ? toBrush(...q) : pause(0.5)); },
     eat: (w) => { later(...(fed(w, -1) ? meal('eat', Wits.long(4, 13)) : [pause(0.5)])); if (kind() && dice() < 0.5) later(...More.after('eat')); },
     drink: (w) => later(fed(w, 1) ? [...meal('drink', Wits.long(3, 9)), ...(kind() && dice() < 0.5 ? More.after('drink') : [])] : pause(0.5)),
-    zoom: () => { const sp = kind(); S.wildAt = isVehicle(sp) ? 0 : S.clock + between(35, 95); if (sp) { const how = wild(sp); later(how ? how() : pause(0.5), pause(0.3)); return; } later(frenzy()); },
+    zoom: (w) => { const sp = kind(); S.wildAt = isVehicle(sp) ? 0 : S.clock + between(35, 95); if (sp) { const how = w.shelf && (Kit.SPECIES[sp] || {}).kind === 'dog' ? () => Shelf.wild({ once, dash, pause, some, few, dice: () => dice() }) : wild(sp); later(how ? how() : pause(0.5), pause(0.3)); return; } later(frenzy()); },
     play: () => later(play(between(7, 15)), pause(0.3)),
     ball: () => later(notice(ballAt), game()),
     scratch: (w) => later(sharpen(between(3.5, 7), w)),
@@ -875,6 +876,7 @@
       scratch: clawed(w) ? 1.3 : 0, greet: friends.length ? 1.7 : 0, tag: friends.length && E > 0.3 && !wheels ? 2.6 * E * ({ ox: 0.25, big: 0.8, rat: 0.8, pig: 0.7 }[Pairs.group(sp)] || 1) : 0, spar: pals && supple(sp) && E > 0.3 ? 1.5 * E * ({ cat: 1, ape: 1, big: 0.7 }[Pairs.group(sp)] || 0.35) : 0, trail: friends.length ? (wheels || bird ? 2.2 : 0.5) : 0, talk: 0.3, roll: wheels || cat ? 0 : 0.2, nap: !naps ? 0 : E < 0.25 * N.top ? 9 : E < 0.45 * N.top ? 1 : 0.06,
       wrestle: cat && E > 0.3 && friends.some(feline) ? 2 * E : 0, rake: cat ? (clawed(w) ? 0.1 : 0.45) : 0, flutter: !cat || E < 0.2 || w.flies && (!w.fly || S.clock < S.flyAt) ? 0 : (w.fly ? 2 : 1.3) * E, petal: cat && S.clock > S.leafAt && loneLeaves(w).length ? 1.5 * E : 0, knead: cat ? 0.55 : 0, rub: cat && rubbed(w).length ? 0.55 : 0, eat: fed(w, -1) ? 0.1 + 3.2 * S.hunger ** 1.6 + 20 * max(0, S.hunger - 0.7) : 0, drink: fed(w, 1) ? 0.1 + 2.4 * S.thirst ** 1.6 + 20 * max(0, S.thirst - 0.7) : 0,
       belly: wheels || !supple(sp) ? 0 : 0.35, hide: boxed(w) || cat && roomy(w) ? 0.35 : 0, inspect: 0.35, court: w.near && N.w.court && !S.tired && !S.dull ? 1 : 0, ...More.wishes(w), ...Haunts.wishes(w), ...Play.wishes(w), ...Pairs.wishes(w) };
+    if (w.shelf) { Shelf.weigh(W); if (!inside(S.H, w.lane, 5 * w.scale)) return later(go(onFloor({ x: S.H.x + (S.H.x < S.G.x ? -1 : 1) * between(60, 160) * w.scale, y: S.H.y }, w), 80)); } // done with a thing: back to the ledge
     const what = pick(Wits.weigh(W, w)); S.past = [what, S.past[0]].filter(Boolean); if (dice() < 0.22) later(pause(Wits.long(0.2, 1.6))); MENU[what](w); Wits.chosen(what);
   }
   function forget() { S.tight = false; S.paws = null; if (S.task && S.task.end) S.task.end(); S.task = null; S.plan = []; S.pace = 0; S.pivot = null; Object.assign(lens, { toy: 'none', awake: false, nap: false }); }
@@ -932,6 +934,7 @@
   function letGo(w, now) { // the button went up since the last frame: that frame is not a rest of the hand
     S.lap = S.t;
     const v = speedOfHand(now - 1000 / 60), fast = hypot(v.x, v.y), k = min(1, 2600 / (fast || 1)), p = shown.pose.root.y * w.scale * CE;
+    if (w.shelf) { const feet = S.G.y - p; S.G.y = clamp(S.G.y, w.box.t, w.box.b); const high = max(0, S.G.y - feet); launch(Shelf.fall(v, k, high, feet - w.top - 90 * w.scale, GRAVITY), high); drop(w); return; }
     launch({ x: v.x * k * 0.85, y: v.y * k * (v.y < 0 ? 0.32 : 0.5), z: max(0, -v.y * k) * 0.5 + min(170, fast * 0.16) }, p); drop(w);
   }
   /* Put down on something of its own it makes use of that from there: a cat let go over the box falls into the box. Things further off than
@@ -1052,6 +1055,7 @@
       if (!q || hypot(q.x - p.x, q.y - p.y) > 3) S.places[n] = { x: p.x, y: p.y, t: 0, moved: S.clock - S.since > 2 }; else if (q.moved && (q.t += dt) > 0.6) { q.moved = false; if (!S.news.includes(n)) S.news.push(n); if (S.task && S.task.name !== 'nap' && ![S.task, ...S.plan].some((o) => o.firm || o.led)) { forget(); act(null); } }
     }
     const led = S.task && S.task.led;
+    if (w.shelf && w.box.t - S.G.y > 70 * w.scale) { const high = w.box.t - S.G.y; forget(); act(null); S.yaw = facing(); S.G = { x: clamp(S.G.x, w.box.l, w.box.r), y: w.box.t }; launch({ x: 0, y: 0, z: 0 }, high); return inAir(dt, w); } // the floor is gone: down it falls
     if (!led && !S.astray && !inside(S.H, w.box, 6) && !(S.task && S.task.home)) { // the screen has changed, or it was put down at the very edge
       const m = 8 + 20 * w.scale, q = { x: clamp(S.H.x, w.box.l + m, w.box.r - m), y: clamp(S.H.y, w.box.t + m, w.box.b - m) }; // well inside: a walk ends a little short of where it goes
       if (hypot(q.x - S.H.x, q.y - S.H.y) > 500) { forget(); act(null); appear(q, w); return inAir(dt, w); }
@@ -1138,7 +1142,7 @@
   function step(x, y, hand, l, t, r, b, scale, action, more) {
     const now = performance.now(), dt = clamp((now - S.last) / 1000, 0.001, 0.05), o = more || {}, at = (p) => (p ? { x: p[0], y: p[1] } : null); S.last = now; S.clock += dt; S.say = ''; S.push = S.swat = null;
     const m = 46 * scale, w = { x, y, scale, near: o.near, hit: o.hit || 0, ball: o.ball ? { x: o.ball[0], y: o.ball[1], vx: o.ball[2], vy: o.ball[3], held: o.ball[4] } : null, ...Object.fromEntries(THINGS.map((n) => [n, at(o[n])])), ramp: o.ramp ? { x: o.ramp[0], y: o.ramp[1], dir: o.ramp[2] < 0 ? -1 : 1 } : null,
-      cones: o.cones && o.cones.length ? o.cones.map(([x, y, down]) => ({ x, y, down: !!down })) : null, toys: Object.fromEntries((o.toys || []).map(([n, x, y, h, vx, vy, up, st, by]) => [n, { x, y, h, vx, vy, up, st, by }])), tint: o.tint, flies: !!o.fly, fly: o.fly ? { x: o.fly[0], y: o.fly[1], h: o.fly[2], low: !!o.fly[3] } : null, leaves: (o.leaves || []).map(([id, x, y, h]) => ({ id, x, y, h })), box: { l: l + m, r: max(l + m + 1, r - m), t: t + 100 * scale, b: max(t + 100 * scale + 1, b - 16 * scale) } };
+      cones: o.cones && o.cones.length ? o.cones.map(([x, y, down]) => ({ x, y, down: !!down })) : null, toys: Object.fromEntries((o.toys || []).map(([n, x, y, h, vx, vy, up, st, by]) => [n, { x, y, h, vx, vy, up, st, by }])), tint: o.tint, flies: !!o.fly, fly: o.fly ? { x: o.fly[0], y: o.fly[1], h: o.fly[2], low: !!o.fly[3] } : null, leaves: (o.leaves || []).map(([id, x, y, h]) => ({ id, x, y, h })), box: { l: l + m, r: max(l + m + 1, r - m), t: t + 100 * scale, b: max(t + 100 * scale + 1, b - 16 * scale) } }; w.shelf = !!o.shelf; if (w.shelf) { w.top = t; Shelf.edges(w.box, scale); w.lane = { l: w.box.l, r: w.box.r, t: w.box.t, b: w.box.b }; if (hand !== 1) Object.assign(w, Shelf.pointer(w)); } // on the Dock: see shelf.js
     for (const n of THINGS) if (w[n] && !inside(w[n], w.box, 120 * scale)) w[n] = null; // on another screen
     if (w.cones && !w.cones.every((c) => inside(c, w.box, 60 * scale))) w.cones = null; for (const n in w.toys) if (!inside(w.toys[n], { l, t, r, b }, 40)) delete w.toys[n];
     if (w.ball && !inside(w.ball, { l, t, r, b }, 30)) w.ball = null;
@@ -1149,7 +1153,7 @@
     if (hand === 1 && S.mode !== 'hand') pickUp(w); else if (hand !== 1 && S.mode === 'hand') letGo(w, now);
     if (hand === 2) pat();
     if (S.fly && !(S.mode === 'foot' && S.task && S.task.name === 'flutter')) { const F = S.fly; F.y -= 110 * scale * dt; F.flap = 0.5 + 0.5 * sin(S.clock * 33); if ((F.alpha -= dt * 2.4) <= 0) S.fly = null; } flying(w); // left alone it flies away
-    let state = S.mode; if (S.mode !== 'foot') { lens.mark = lens.over = lens.clip = lens.rustle = lens.under = lens.prop = S.jaws = null; S.front = null; }
+    let state = S.mode; if (S.mode !== 'foot') { lens.mark = lens.over = lens.clip = lens.rustle = lens.under = lens.prop = S.jaws = null; S.front = null; } else if (w.shelf && !S.front && !(S.task && S.task.led)) S.front = max(S.G.y, w.box.t + 4 * scale); // on the ledge one is in front of the things, whichever way one looks
     if (S.mode === 'hand') inHand(dt, w, now); else if (S.mode === 'air') inAir(dt, w); else if (S.mode === 'tumble') tumbling(dt, w); else if (S.mode === 'land') landing(dt, w); else state = afoot(dt, w, action) || S.mode; S.is = state; More.carrying(dt, w);
     const held = S.mode === 'hand', sk = shown.sk, body = ['pelvis', 'chest', 'head'].flatMap((k) => { const p = Rig.project(sk[k]); return [shown.dx + p.x * scale, shown.dy + p.y * scale]; });
     const lazy = S.mode === 'foot' && S.task && S.fadeT > S.fade && hypot(S.o.x, S.o.y) < 0.5 && !S.love && !S.fly && S.cry === null ? S.task.rest || 1 : 1,

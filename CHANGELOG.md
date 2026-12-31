@@ -2,6 +2,10 @@
 
 What changed in each version of Cat Cursor, newest first. The files of every version are on the [releases page](https://github.com/sonth87/CatCursor/releases).
 
+## Next version
+
+- **Only on the Dock, or on the taskbar**: animals that live by themselves can keep to its upper edge instead of the whole screen. They walk to and fro there, their things stand in a row and move sideways only, and whatever you let go of falls down onto it. *All Over the Screen* stays as it was.
+
 ## 3.0.0 · 31 December 2026
 
 **The animals have a life of their own.**

@@ -168,7 +168,15 @@ final class FurnitureController {
   private var drawn = ["", ""], wanted = ""
   private var usedUntil = 0.0
   private var picture: Picture? { inUse ? pictures[1] ?? pictures[0] : pictures[0] }
-  private var home: CGPoint?  // where the user has put it, whatever screens there are at the moment
+  /// Where the user has put it, whatever screens there are at the moment: on the desktop, and on the edge of the Dock.
+  private var homes: [Bool: CGPoint] = [:]
+  private var home: CGPoint? {
+    get { homes[shelf] }
+    set { homes[shelf] = newValue }
+  }
+  /// It stands on the edge of the Dock and is only moved sideways.
+  var shelf = false { didSet { if shelf != oldValue && home == nil { foot = .zero } } }
+  private var floor: CGFloat?
   private var grip: CGPoint?
   /// The point on the floor it stands on, on the screen.
   private(set) var foot = CGPoint.zero
@@ -200,16 +208,13 @@ final class FurnitureController {
     let q = PageSpace.point(foot)
     return "['\(kind.rawValue)',\(q.x),\(q.y),\(q.y),\(way),\(inUse && pictures[1] != nil ? 1 : 0),\(Double(view.index) / Double(picture.count))],"
   }
-  private var key: String { "cat.\(kind.rawValue).place" }
+  private func key(_ shelf: Bool) -> String { "cat.\(kind.rawValue).\(shelf ? "shelf" : "place")" }
 
   init(_ kind: CatFurniture, defaults: UserDefaults = .standard) {
     self.kind = kind
     self.defaults = defaults
     panel.contentView = view
-    if let saved = defaults.string(forKey: key) {
-      let p = NSPointFromString(saved)
-      if p != .zero && p.x.isFinite && p.y.isFinite { home = p }
-    }
+    for shelf in [false, true] { homes[shelf] = defaults.place(key(shelf)) }
     view.onGrab = { [weak self] in
       guard let self else { return }
       let mouse = NSEvent.mouseLocation
@@ -250,11 +255,13 @@ final class FurnitureController {
       settle()
     }
     view.index = picture.count > 1 ? Int(ProcessInfo.processInfo.systemUptime * 7) % picture.count : 0
+    floor = shelf ? Shelf.line(ground(grip == nil ? foot : NSEvent.mouseLocation), Shelf.foot(below: (picture.size.height - picture.foot.y) / scale), scale: scale) : nil
     if grip == nil {
       let main = NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
-      if home == nil && foot == .zero && !others.isEmpty { home = Self.free(near: kind.start(in: main, scale: scale), of: others, in: main, scale: scale) }
+      if home == nil && foot == .zero && !others.isEmpty { home = Self.free(near: kind.start(in: main, scale: scale), of: others, in: main, scale: scale, shelf: shelf) }
       let p = home ?? kind.start(in: main, scale: scale)
-      let to = Self.inside(ground(p), p, scale: scale, side: max(60, picture.foot.x / scale - 30))
+      var to = Self.inside(ground(p), p, scale: scale, side: max(60, picture.foot.x / scale - 30), shelf: shelf)
+      if shelf { to.y = Shelf.line(ground(p), Shelf.foot(below: (picture.size.height - picture.foot.y) / scale), scale: scale) }
       if to != foot {
         foot = to
         settle()
@@ -264,7 +271,13 @@ final class FurnitureController {
   }
 
   /// The nearest place to `p` with nothing else standing there, if there is any.
-  static func free(near p: CGPoint, of others: [CGPoint], in ground: CGRect, scale: Double) -> CGPoint {
+  static func free(near p: CGPoint, of others: [CGPoint], in ground: CGRect, scale: Double, shelf: Bool = false) -> CGPoint {
+    if shelf {  // side by side, as long as there is any room
+      let side = min(110 * scale, ground.width / 3), y = Shelf.line(ground, Shelf.thing, scale: scale)
+      func room(_ x: CGFloat) -> CGFloat { min(240 * scale, others.map { abs($0.x - x) }.min() ?? .infinity) }
+      let places = [p.x] + stride(from: ground.minX + side, through: ground.maxX - side, by: 20 * scale)
+      return CGPoint(x: places.max { (room($0), -abs($0 - p.x)) < (room($1), -abs($1 - p.x)) } ?? p.x, y: y)
+    }
     let step = CGSize(width: 110 * scale, height: 90 * scale)
     let field = ground.insetBy(dx: min(110 * scale, ground.width / 3), dy: min(44 * scale, ground.height / 4))
     func clear(_ q: CGPoint) -> Bool { !others.contains { hypot(($0.x - q.x) / (200 * scale), ($0.y - q.y) / (120 * scale)) < 1 } }
@@ -286,12 +299,12 @@ final class FurnitureController {
   /// Back to its corner.
   func forget() {
     home = nil
-    defaults.removeObject(forKey: key)
+    defaults.removeObject(forKey: key(shelf))
   }
 
   func drag(to mouse: CGPoint) {
     guard let grip else { return }
-    foot = CGPoint(x: mouse.x + grip.x, y: mouse.y + grip.y)
+    foot = CGPoint(x: mouse.x + grip.x, y: floor ?? mouse.y + grip.y)
     settle()
   }
 
@@ -299,21 +312,30 @@ final class FurnitureController {
     guard grip != nil else { return }
     grip = nil
     home = foot
-    defaults.set(NSStringFromPoint(foot), forKey: key)
+    defaults.set(NSStringFromPoint(foot), forKey: key(shelf))
   }
 
   /// All of it stays on the screen, with a little floor in front for the animal.
-  static func inside(_ ground: CGRect, _ p: CGPoint, scale: Double, side units: Double = 60) -> CGPoint {
+  static func inside(_ ground: CGRect, _ p: CGPoint, scale: Double, side units: Double = 60, shelf: Bool = false) -> CGPoint {
     let side = min(units * scale, ground.width / 2)
     return CGPoint(
       x: min(max(p.x, ground.minX + side), max(ground.minX + side, ground.maxX - side)),
-      y: min(max(p.y, ground.minY + 28 * scale), max(ground.minY + 28 * scale, ground.maxY - 110 * scale)))
+      y: shelf ? Shelf.line(ground, Shelf.thing, scale: scale) : min(max(p.y, ground.minY + 28 * scale), max(ground.minY + 28 * scale, ground.maxY - 110 * scale)))
   }
 
   private func settle() {
     guard let picture else { return }
     if panel.frame.size != picture.size { panel.setContentSize(picture.size) }
     panel.setFrameOrigin(NSPoint(x: foot.x - picture.foot.x, y: foot.y - (picture.size.height - picture.foot.y)))
+  }
+}
+
+extension UserDefaults {
+  /// A point on the screen that was noted down earlier.
+  func place(_ key: String) -> CGPoint? {
+    guard let saved = string(forKey: key) else { return nil }
+    let p = NSPointFromString(saved)
+    return p != .zero && p.x.isFinite && p.y.isFinite ? p : nil
   }
 }
 

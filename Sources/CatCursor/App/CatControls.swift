@@ -521,6 +521,38 @@ struct MannerPicker: View {
   }
 }
 
+/// All over the screen, or only along the edge of the Dock.
+struct FloorPicker: View {
+  @ObservedObject var model: CatModel
+  var tile = Color.black.opacity(0.06)
+
+  var body: some View {
+    let look = model.look
+    HStack(spacing: 6) {
+      ForEach([false, true], id: \.self) { shelf in
+        let active = model.shelf == shelf, title = CatLang.tr(shelf ? "floor.dock" : "floor.all")
+        Button {
+          model.shelf = shelf
+        } label: {
+          HStack(spacing: 5) {
+            Image(systemName: shelf ? "dock.rectangle" : "display").symbolRenderingMode(.monochrome).font(.system(size: 12, weight: .semibold))
+            Text(title).font(.system(size: 10.5, weight: active ? .bold : .medium)).lineLimit(1).minimumScaleFactor(0.75)
+          }
+          .padding(.horizontal, 6)
+          .frame(maxWidth: .infinity, minHeight: 28)
+          .foregroundStyle(active ? look.onAccentInk : .black)
+          .background(RoundedRectangle(cornerRadius: 10).fill(active ? look.accent : tile))
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(CatLang.tr(shelf ? "floor.dock.note" : "floor.all.note"))
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(active ? .isSelected : [])
+      }
+    }
+  }
+}
+
 /// Whether clicks land on the animals and their things or go through them to whatever is below.
 struct ClickThroughRow: View {
   @ObservedObject var model: CatModel

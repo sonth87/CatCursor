@@ -23,6 +23,7 @@
       ...(free ? [
         { id: 'things', text: say('On the desktop', 'Đồ trên màn hình', '桌面上的东西'), items: CatShared.things().map((k) => pick('thing:' + k, thing(k), settings.furniture.includes(k))) },
         { id: 'company', text: t('pack.title'), items: [...settings.styles.map((s) => s.id), ...data.animals.map((q) => q.id)].filter((i) => i !== settings.animal && (room || out.includes(i))).map((i) => pick('invite:' + i, name(i), out.includes(i))) },
+        { id: 'floors', text: t('floor.title'), items: [pick('floor:all', t('floor.all'), !settings.shelf), pick('floor:bar', t('floor.bar'), !!settings.shelf)] },
         pick('through', t('through.title'), settings.through),
       ] : []),
       pick('yarn', t(settings.yarn ? 'menu.yarnAway' : 'menu.yarnThrow'), settings.yarn), line,
@@ -48,6 +49,7 @@
     else if (what === 'call') { action = 'meow'; play('meow'); }
     else if (['size', 'density', 'opacity'].includes(what)) change({ [what]: Number(value) });
     else if (what === 'power' || what === 'manner') change({ [what]: value });
+    else if (what === 'floor') change({ shelf: value === 'bar' });
     else if (what === 'thing') CatShared.place(value, !settings.furniture.includes(value));
     else if (what === 'invite') CatShared.invite(value, !CatShared.friends().includes(value));
     else if (what === 'login') login(!settings.login);

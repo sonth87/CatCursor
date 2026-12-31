@@ -12,6 +12,8 @@ final class ScreenYarnBallController {
   private var grabbed: Bool = false
   private var lastPointer: CGPoint = .zero
   private let radius: CGFloat = 17
+  /// It falls down onto the edge of the Dock and bounces along there, instead of rolling all over the desktop.
+  var shelf = false
 
   var isPresent: Bool { panel != nil }
   var windowNumber: Int? { panel?.windowNumber }
@@ -88,7 +90,7 @@ final class ScreenYarnBallController {
   /// A paw has hit it.
   func kick(_ v: CGVector) {
     guard panel != nil, !grabbed else { return }
-    velocity = v
+    velocity = shelf ? CGVector(dx: v.dx, dy: min(420, abs(v.dy) * 0.6 + abs(v.dx) * 0.35)) : v
   }
 
   /// In front of the animal or behind it, instead of always below it, while the animal goes its own way.
@@ -136,14 +138,15 @@ final class ScreenYarnBallController {
         onBump?()
       }
 
+      if shelf { velocity.dy -= 1500 * d }
       center.x += velocity.dx * d
       center.y += velocity.dy * d
       spinAngle -= (velocity.dx * d) / radius
 
       let dragDecay = CGFloat(exp(-1.45 * dt))
       velocity.dx *= dragDecay
-      velocity.dy *= dragDecay
-      if hypot(velocity.dx, velocity.dy) < 2.5 {
+      if !shelf { velocity.dy *= dragDecay }
+      if !shelf && hypot(velocity.dx, velocity.dy) < 2.5 {
         velocity = .zero
       }
 
@@ -165,7 +168,11 @@ final class ScreenYarnBallController {
         }
         if center.y < bounds.minY {
           center.y = bounds.minY
-          velocity.dy = abs(velocity.dy) * 0.72
+          velocity.dy = abs(velocity.dy) * (shelf ? 0.6 : 0.72)
+          if shelf && velocity.dy < 70 {
+            velocity.dy = 0
+            if abs(velocity.dx) < 4 { velocity.dx = 0 }
+          }
         } else if center.y > bounds.maxY {
           center.y = bounds.maxY
           velocity.dy = -abs(velocity.dy) * 0.72

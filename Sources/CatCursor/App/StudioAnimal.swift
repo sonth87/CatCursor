@@ -374,6 +374,9 @@ private struct AnimalWays: View {
     MannerPicker(model: model, tile: tile)
     note(model.manner.note)
     if model.manner != .follow {
+      heading(CatLang.tr("floor.title"))
+      FloorPicker(model: model, tile: tile)
+      note(CatLang.tr(model.shelf ? "floor.dock.note" : "floor.all.note"))
       ClickThroughRow(model: model)
       PackRow(model: model, tile: tile)
       SettingLabel(title: CatLang.tr("temper.title"), info: "info.temper")

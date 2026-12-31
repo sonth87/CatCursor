@@ -50,6 +50,13 @@ struct ButterflyFlight {
     left = 0
   }
 
+  /// Along the edge of the Dock, and up and down above it.
+  mutating func keep(to line: CGFloat) {
+    spot.y = line
+    goal.y = line
+    velocity.dy = 0
+  }
+
   mutating func hear(_ touch: WindTouch, ground: CGRect, scale: Double) {
     switch touch {
     case .tease(let p, let h):
@@ -200,6 +207,12 @@ struct DriftingLeaf: Identifiable {
     self.height = height
   }
 
+  /// It comes down on the edge of the Dock, not in front of or behind it.
+  mutating func keep(to line: CGFloat) {
+    spot.y = line
+    velocity.dy = 0
+  }
+
   var isLying: Bool { height <= 0 && velocity == .zero }
   var isGone: Bool { life <= 0 && alpha <= 0 }
   /// Nobody goes after one that is about to vanish.
@@ -337,6 +350,8 @@ final class WindController {
   private var scale = 0.0
   private var number = 0
   private var last = 0.0, shine = 1.0
+  /// They stay above the edge of the Dock.
+  var shelf = false
   /// Asks the page for a drawing.
   var render: Render?
 
@@ -401,6 +416,7 @@ final class WindController {
         butterfly = ButterflyFlight(at: CGPoint(x: Bool.random() ? field.minX : field.maxX, y: .random(in: field.minY...field.maxY)), height: 170 * scale)
       }
       if let b = butterfly { butterfly?.step(dt: dt, ground: ground(b.spot), scale: scale, threats: threats) }
+      if shelf, let b = butterfly { butterfly?.keep(to: Shelf.line(ground(b.spot), Shelf.toy, scale: scale)) }
       if let b = butterfly, let art = picture("renderWings(\(hue),\(scale))", for: wings) {
         let frame = max(0, min(art.count - 1, Int((b.flap * Double(art.count - 1)).rounded())))
         wings.place(at: b.middle, frame: frame, of: art.count, turn: b.lean, alpha: alpha)
@@ -417,6 +433,7 @@ final class WindController {
     for i in leaves.indices {
       let still = leaves[i].isLying && leaves[i].alpha == 1
       leaves[i].step(dt: dt, ground: ground(leaves[i].spot), scale: scale)
+      if shelf { leaves[i].keep(to: Shelf.line(ground(leaves[i].spot), Shelf.toy, scale: scale)) }
       let leaf = leaves[i], pane = panes[leaf.id] ?? spare.popLast() ?? WindPane()
       if panes[leaf.id] == nil { panes[leaf.id] = pane }
       guard !(still && same && pane.panel.isVisible && leaf.alpha == 1), picture("renderLeaf(\(leaf.kind),\(scale))", for: pane) != nil else { continue }

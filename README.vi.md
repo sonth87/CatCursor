@@ -66,6 +66,7 @@ Mới có ở bản 3.0. Bạn chọn ngay trong menu cách bạn nhỏ cư xử
 
 **Đuổi khi ở gần.** Bạn nhỏ vẫn sống như vậy, cho đến khi thấy chuột động đậy ở gần thì đuổi theo. Chuột chạy nhanh và ra xa thì nó mất dấu, rồi quay về việc đang làm.
 
+- **Khắp màn hình, hoặc chỉ trên Dock hay thanh taskbar.** Khi đó chúng chỉ đi qua đi lại trên mép thanh, đồ đạc chỉ dời ngang, và thứ gì bạn thả tay ra sẽ rơi xuống đấy.
 - **Cùng lúc tối đa sáu con.** Bấm **+** trên một con vật để thả nó ra cùng. Chúng chào nhau, vật nhau, rượt nhau và kéo co.
 - **Sáu tính cách**: lười, tinh nghịch, tò mò, nhút nhát, tình cảm và khó tính.
 - **52 món đồ để bày ra**, từ bát ăn, ổ nằm, thùng giấy đến ao nước, đống lửa trại và chuột đồ chơi chạy loạng choạng theo hình số 8. Ứng dụng chỉ đưa ra món mà những con đang ở ngoài dùng được. Kéo để dời chỗ, món nào lăn được thì ném được.

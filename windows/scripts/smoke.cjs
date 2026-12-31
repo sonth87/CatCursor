@@ -79,6 +79,11 @@ async function page(name) {
     } assert(held, 'never'); await act('move 5 5');
   });
 
+  await check('only along the taskbar', async () => {
+    await main.run("CatShared.change({ shelf: true, furniture: ['tower', 'bowls', 'ball'] })"); await act('move 5 5'); await sleep(6000); await shot('taskbar'); const at = await main.run("return { pets: CatScene.pets.map((p) => p.frame.front), things: [...CatScene.standing.values()].map((q) => q.foot.y), high: innerHeight }"); await main.run('CatShared.change({ shelf: false })');
+    assert([...at.pets, ...at.things].every((y) => y > at.high - 200), JSON.stringify(at)); return JSON.stringify(at);
+  });
+
   await check('the arrow of Windows is replaced and comes back', async () => { await main.run("CatShared.change({ replace: true, pack: 'kitty' })"); await arrow(true); pictures.push(['arrow', await act('arrow')]); await main.run("CatShared.change({ replace: false })"); await arrow(false); });
   await check('opening at login', async () => {
     const entry = () => { try { return execFileSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', '/v', 'Cat Cursor'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } }, login = (on) => main.run(`return __TAURI__.core.invoke('login', { on: ${on} })`);

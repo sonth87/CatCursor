@@ -149,6 +149,7 @@ struct CatMenuPopoverView: View {
           // Whose life it leads, and only while it leads its own, who is out with it and what it finds on the desktop
           MannerPicker(model: model)
           if model.enabled && model.manner != .follow {
+            FloorPicker(model: model)
             ClickThroughRow(model: model)
             PackRow(model: model)
             FurnitureButtons(model: model, strip: true)

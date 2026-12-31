@@ -43,22 +43,39 @@ struct LooseToy: Equatable {
   /// Where it is seen: it lies on the floor, not in it.
   func middle(_ scale: Double) -> CGPoint { CGPoint(x: spot.x, y: spot.y + (hold == .buried ? 4 : height + 8 * scale)) }
 
-  /// In the hand, with its middle here.
-  mutating func carry(to p: CGPoint, ground: CGRect, scale: Double) {
+  /// Over the edge of the Dock there is no floor but that: whatever is higher up is in the air.
+  mutating func settle(on line: CGFloat) {
+    if hold != .buried { height = max(0, height + spot.y - line) }
+    spot.y = line
+    velocity.dy = 0
+  }
+
+  /// In the hand, with its middle here. `line`: the edge of the Dock, if it is not to leave that.
+  mutating func carry(to p: CGPoint, ground: CGRect, scale: Double, line: CGFloat? = nil) {
     hold = .hand
     velocity = .zero
     climb = 0
+    if let line {
+      spot = CGPoint(x: p.x, y: line)
+      height = max(0, p.y - 8 * scale - line)
+      return
+    }
     let low = p.y - 8 * scale
     height = min(max(0, low - ground.minY - 14), 46 * scale)
     spot = CGPoint(x: p.x, y: low - height)
   }
 
   /// The hand opens while it moves this fast, in points a second.
-  mutating func letGo(_ v: CGVector) {
+  mutating func letGo(_ v: CGVector, line: CGFloat? = nil) {
     guard hold == .hand else { return }
     hold = .free
     let fast = hypot(v.dx, v.dy), k = min(1, (kind == .disc ? 1200 : 2000) / max(fast, 1))
     guard fast > 60 else { return }
+    if line != nil {
+      velocity = CGVector(dx: v.dx * k * 0.85, dy: 0)
+      climb = v.dy * k * 0.6
+      return
+    }
     velocity = CGVector(dx: v.dx * k * 0.85, dy: v.dy * k * (v.dy > 0 ? 0.32 : 0.5))
     climb = max(0, v.dy * k) * 0.5 + min(170, fast * 0.16) + (kind == .disc ? 40 : 0)
   }
@@ -97,14 +114,19 @@ struct LooseToy: Equatable {
     climb = 230 * scale
   }
 
-  mutating func step(dt: Double, ground: CGRect, scale: Double) {
+  mutating func step(dt: Double, ground: CGRect, scale: Double, line: CGFloat? = nil) {
     bump = 0
     if case .mouth = hold {
       age += dt
       if age > 0.5 { hold = .free }  // whoever had it is gone
     }
+    if let line, hold == .free || hold == .buried { settle(on: line) }
     if kind == .mousie {
       scurry(dt: dt, ground: ground, scale: scale)
+      if let line, round != nil {  // of its eight only the to and fro is left
+        spot.y = line
+        velocity.dy = 0
+      }
       if round != nil { return }
     }
     guard hold == .free, !isResting else { return }
@@ -338,12 +360,14 @@ final class LooseToysController {
   private var look = ""
   private var scale = 1.0, accent = "", last = 0.0
   private var held: LooseToyKind?, grip = CGVector.zero, trace: [(t: Double, p: CGPoint)] = []
-  private var rowGrip: CGVector?, home: CGPoint?
+  private var rowGrip: CGVector?, home: CGPoint?, shelfHome: CGPoint?
   private let defaults: UserDefaults
-  private let key = "cat.cones.place"
+  private let key = "cat.cones.place", shelfKey = "cat.cones.shelf"
 
   var render: WindController.Render?
   private var alpha = 1.0
+  /// They stay on the edge of the Dock.
+  var shelf = false
   /// Nobody can take hold of them.
   var through = false {
     didSet {
@@ -361,10 +385,8 @@ final class LooseToysController {
 
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
-    if let saved = defaults.string(forKey: key) {
-      let p = NSPointFromString(saved)
-      if p != .zero && p.x.isFinite && p.y.isFinite { home = p }
-    }
+    home = defaults.place(key)
+    shelfHome = defaults.place(shelfKey)
   }
 
   /// Everything that is to be seen, with how far up the screen it belongs. What is in the hand is in front of all that anyway.
@@ -483,20 +505,21 @@ final class LooseToysController {
     var toy = toys[kind] ?? LooseToy(
       kind, at: CGPoint(x: main.minX + main.width * .random(in: 0.3...0.7), y: main.minY + main.height * .random(in: 0.18...0.42)),
       height: main.height * 0.4)
+    func line(_ p: CGPoint) -> CGFloat? { shelf ? Shelf.line(ground(p), Shelf.toy, scale: scale) : nil }
     if held == kind {
       if buttonDown {
         trace.append((time, pointer))
         trace.removeAll { time - $0.t > 0.09 }
-        toy.carry(to: CGPoint(x: pointer.x + grip.dx, y: pointer.y + grip.dy), ground: ground(pointer), scale: scale)
+        toy.carry(to: CGPoint(x: pointer.x + grip.dx, y: pointer.y + grip.dy), ground: ground(pointer), scale: scale, line: line(pointer))
       } else {
         held = nil
         var v = CGVector.zero
         if let a = trace.first, let b = trace.last, b.t > a.t { v = CGVector(dx: (b.p.x - a.p.x) / (b.t - a.t), dy: (b.p.y - a.p.y) / (b.t - a.t)) }
-        toy.letGo(v)
+        toy.letGo(v, line: line(pointer))
         if hypot(v.dx, v.dy) > 500 { onThrow?() }
       }
     }
-    toy.step(dt: dt, ground: ground(toy.spot), scale: scale)
+    toy.step(dt: dt, ground: ground(toy.spot), scale: scale, line: line(toy.spot))
     toys[kind] = toy
 
     let own = panes[kind] ?? (ToyPane(), WindPane())
@@ -536,16 +559,16 @@ final class LooseToysController {
       return
     }
     if let g = rowGrip {
-      rowAt = CGPoint(x: pointer.x + g.dx, y: pointer.y + g.dy)
+      rowAt = CGPoint(x: pointer.x + g.dx, y: shelf ? Shelf.line(ground(pointer), Shelf.thing, scale: scale) : pointer.y + g.dy)
       if !buttonDown, let p = rowAt {
         rowGrip = nil
-        home = p
-        defaults.set(NSStringFromPoint(p), forKey: key)
+        if shelf { shelfHome = p } else { home = p }
+        defaults.set(NSStringFromPoint(p), forKey: shelf ? shelfKey : key)
       }
     }
     if rowGrip == nil {
-      let p = home ?? CatFurniture.cones.start(in: main, scale: scale)
-      rowAt = FurnitureController.inside(ground(p), p, scale: scale, side: ConeRow.gap * Double(ConeRow.count - 1) / 2 + 40)
+      let p = (shelf ? shelfHome : home) ?? CatFurniture.cones.start(in: main, scale: scale)
+      rowAt = FurnitureController.inside(ground(p), p, scale: scale, side: ConeRow.gap * Double(ConeRow.count - 1) / 2 + 40, shelf: shelf)
     }
     row.step(dt: dt)
     guard let rowAt else { return }

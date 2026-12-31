@@ -8,6 +8,9 @@ globalThis.CatThings = (function () {
   const clamp = (p, f) => ({ x: inside(p.x, f.l, f.r), y: inside(p.y, f.t, f.b) }), holds = (f, p) => p.x >= f.l && p.x <= f.r && p.y >= f.t && p.y <= f.b;
   const midX = (g) => (g.l + g.r) / 2, midY = (g) => (g.t + g.b) / 2;
 
+  /** Life on the edge of the taskbar: how far above it things stand and toys lie, in units, see Shelf.swift. */
+  const SHELF = { toy: 14, thing: 24 }, edge = (g, units, u) => g.b - units * u, footing = (below) => max(SHELF.thing, below - 6); // a pond is not to hang over the taskbar
+
   // ---------------------------------------------------------------- toys
   const LOOSE = ['ball', 'bone', 'disc', 'pearl', 'mousie', 'rope'], ROUND = 4.2;
   /** What a hand can throw and a mouth can carry. hold: free, hand, mouth, buried. */
@@ -16,10 +19,14 @@ globalThis.CatThings = (function () {
     get inTheAir() { return this.height > 0 || this.climb > 0; }
     get resting() { return this.hold === 'buried' || this.hold === 'free' && this.kind !== 'pearl' && !this.inTheAir && !this.vx && !this.vy; }
     middle(u) { return { x: this.x, y: this.y - (this.hold === 'buried' ? 4 : this.height + 8 * u) }; }
-    carry(p, g, u) { this.hold = 'hand'; this.vx = this.vy = this.climb = 0; const low = p.y + 8 * u; this.height = min(max(0, g.b - 14 - low), 46 * u); this.x = p.x; this.y = low + this.height; }
+    /** There is no floor but the edge of the taskbar: whatever is higher up is in the air. */
+    settle(line) { if (this.hold !== 'buried') this.height = max(0, this.height + line - this.y); this.y = line; this.vy = 0; }
+    /** line: the edge, if it is not to leave that. */
+    carry(p, g, u, line) { this.hold = 'hand'; this.vx = this.vy = this.climb = 0; const low = p.y + 8 * u; if (line !== undefined) { this.x = p.x; this.y = line; this.height = max(0, line - low); return; } this.height = min(max(0, g.b - 14 - low), 46 * u); this.x = p.x; this.y = low + this.height; }
     /** The hand opens while it moves this fast. */
-    letGo(vx, vy) {
+    letGo(vx, vy, line) {
       if (this.hold !== 'hand') return; this.hold = 'free'; const disc = this.kind === 'disc', fast = hypot(vx, vy), k = min(1, (disc ? 1200 : 2000) / max(fast, 1)); if (fast <= 60) return;
+      if (line !== undefined) { this.vx = vx * k * 0.85; this.vy = 0; this.climb = -vy * k * 0.6; return; }
       this.vx = vx * k * 0.85; this.vy = vy * k * (vy < 0 ? 0.32 : 0.5); this.climb = max(0, -vy * k) * 0.5 + min(170, fast * 0.16) + (disc ? 40 : 0);
     }
     /** Somebody has it in its mouth, and says so again with every frame it draws. */
@@ -28,9 +35,10 @@ globalThis.CatThings = (function () {
     drop(who, vx, vy, up) { if (this.has(who)) Object.assign(this, { hold: 'free', by: -1, vx, vy, climb: up }); }
     bury(who, x, y) { if (this.has(who)) Object.assign(this, { hold: 'buried', by: -1, x, y, height: 0, turn: 0 }); }
     digUp(u) { if (this.hold === 'buried') Object.assign(this, { hold: 'free', height: 1, climb: 230 * u }); }
-    step(dt, g, u) {
+    step(dt, g, u, line) {
       this.bump = 0; if (this.hold === 'mouth' && (this.age += dt) > 0.5) { this.hold = 'free'; this.by = -1; } // whoever had it is gone
-      if (this.kind === 'mousie') { this.scurry(dt, g, u); if (this.round) return; }
+      if (line !== undefined && (this.hold === 'free' || this.hold === 'buried')) this.settle(line);
+      if (this.kind === 'mousie') { this.scurry(dt, g, u); if (line !== undefined && this.round) { this.y = line; this.vy = 0; } if (this.round) return; }
       if (this.hold !== 'free' || this.resting) return;
       if (this.kind === 'pearl') { // it hangs in the air, bobbing up and down
         this.clock += dt; this.climb += (((64 + 7 * sin(this.clock * 1.7)) * u - this.height) * 11 - this.climb * 4) * dt; this.height = max(4, this.height + this.climb * dt);
@@ -155,9 +163,9 @@ globalThis.CatThings = (function () {
   class Yarn {
     constructor(x, y) { Object.assign(this, { x, y, vx: between(380, 600) * (random() < 0.5 ? 1 : -1), vy: between(-290, 290), spin: 0, held: false, last: { x, y } }); }
     grab() { this.held = true; this.vx = this.vy = 0; }
-    kick(vx, vy) { if (!this.held) { this.vx = vx; this.vy = vy; } }
+    kick(vx, vy, shelf) { if (!this.held) { this.vx = vx; this.vy = shelf ? -min(420, abs(vy) * 0.6 + abs(vx) * 0.35) : vy; } }
     /** Returns whether the pointer has bumped into it. */
-    step(dt, p, down, g) {
+    step(dt, p, down, g, shelf) { // shelf: it falls onto the edge of the taskbar and bounces along there
       if (dt <= 0.0001) return false; const px = (p.x - this.last.x) / dt, py = (p.y - this.last.y) / dt; this.last = { x: p.x, y: p.y }; let bump = false;
       if (this.held) {
         if (down) { this.vx += (px - this.vx) * 0.36; this.vy += (py - this.vy) * 0.36; this.spin += (p.x - this.x) / R; this.x = p.x; this.y = p.y; }
@@ -166,10 +174,10 @@ globalThis.CatThings = (function () {
       }
       const ox = this.x - p.x, oy = this.y - p.y, d = hypot(ox, oy), fast = hypot(px, py);
       if (!down && d < R + 10 && fast > 320) { const n = max(d, 1), push = min(760, fast * 0.48); this.vx = ox / n * push * 0.42 + px / fast * push; this.vy = oy / n * push * 0.42 + py / fast * push; bump = true; }
-      this.x += this.vx * dt; this.y += this.vy * dt; this.spin += this.vx * dt / R; const slow = exp(-1.45 * dt); this.vx *= slow; this.vy *= slow; if (hypot(this.vx, this.vy) < 2.5) this.vx = this.vy = 0;
+      if (shelf) this.vy += 1500 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.spin += this.vx * dt / R; const slow = exp(-1.45 * dt); this.vx *= slow; if (!shelf) this.vy *= slow; if (!shelf && hypot(this.vx, this.vy) < 2.5) this.vx = this.vy = 0;
       const e = R + 2;
       if (this.x < g.l + e) { this.x = g.l + e; this.vx = abs(this.vx) * 0.72; } else if (this.x > g.r - e) { this.x = g.r - e; this.vx = -abs(this.vx) * 0.72; }
-      if (this.y < g.t + e) { this.y = g.t + e; this.vy = abs(this.vy) * 0.72; } else if (this.y > g.b - e) { this.y = g.b - e; this.vy = -abs(this.vy) * 0.72; }
+      if (this.y < g.t + e) { this.y = g.t + e; this.vy = abs(this.vy) * 0.72; } else if (this.y > g.b - e) { this.y = g.b - e; this.vy = -abs(this.vy) * (shelf ? 0.6 : 0.72); if (shelf && this.vy > -70) { this.vy = 0; if (abs(this.vx) < 4) this.vx = 0; } }
       return bump;
     }
   }
@@ -198,9 +206,13 @@ globalThis.CatThings = (function () {
     if (ALONG[kind]) return { x: g.l + (g.r - g.l) * ALONG[kind][0], y: g.b - min(ALONG[kind][1] * u, (g.b - g.t) * 0.6) }; return { x: midX(g), y: midY(g) };
   }
   /** All of it stays on the screen, with a little floor in front for the animal. */
-  function within(g, p, u, units = 60) { const side = min(units * u, (g.r - g.l) / 2); return { x: inside(p.x, g.l + side, g.r - side), y: max(min(g.t + 110 * u, g.b - 28 * u), min(p.y, g.b - 28 * u)) }; }
+  function within(g, p, u, units = 60, shelf = false) { const side = min(units * u, (g.r - g.l) / 2); return { x: inside(p.x, g.l + side, g.r - side), y: shelf ? edge(g, SHELF.thing, u) : max(min(g.t + 110 * u, g.b - 28 * u), min(p.y, g.b - 28 * u)) }; }
   /** The nearest place to p with nothing else standing there, if there is any. */
-  function free(p, others, g, u) {
+  function free(p, others, g, u, shelf) {
+    if (shelf) { // side by side, as long as there is any room
+      const side = min(110 * u, (g.r - g.l) / 3), room = (x) => min(240 * u, ...others.map((o) => abs(o.x - x))); let best = p.x;
+      for (let x = g.l + side; x <= g.r - side; x += 20 * u) if (room(x) > room(best) || room(x) === room(best) && abs(x - p.x) < abs(best - p.x)) best = x; return { x: best, y: edge(g, SHELF.thing, u) };
+    }
     const dx = min(110 * u, (g.r - g.l) / 3), dy = min(44 * u, (g.b - g.t) / 4), f = { l: g.l + dx, r: g.r - dx, t: g.t + dy, b: g.b - dy }; let best = p, far = Infinity;
     for (let i = -8; i <= 8; i++) for (let j = -4; j <= 4; j++) { const q = { x: p.x + i * 110 * u, y: p.y + j * 90 * u }, d = hypot(q.x - p.x, 1.6 * (q.y - p.y)); if (d < far && (!d || holds(f, q)) && !others.some((o) => hypot((o.x - q.x) / (200 * u), (o.y - q.y) / (120 * u)) < 1)) { best = q; far = d; } }
     return best;
@@ -208,7 +220,7 @@ globalThis.CatThings = (function () {
   /** The monitor a point is on, or the nearest one. */
   function monitor(all, p) { const away = ({ l, t, r, b }) => hypot(max(l - p.x, 0, p.x - r), max(t - p.y, 0, p.y - b)); return all.reduce((a, m) => (away(m.all) < away(a.all) ? m : a)); }
 
-  return { LOOSE, Toy, Cones, CONES, GAP, Butterfly, Leaf, MOST, burst, Yarn, drawYarn, start, within, free, monitor, midX, midY, between };
+  return { SHELF, edge, footing, LOOSE, Toy, Cones, CONES, GAP, Butterfly, Leaf, MOST, burst, Yarn, drawYarn, start, within, free, monitor, midX, midY, between };
 })();
 /** A held button is a drag: resolved without delaying short clicks. */
 globalThis.CatGrip = () => ({
