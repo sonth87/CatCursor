@@ -28,6 +28,7 @@ enum CatPrefs {
   static let clickEffect = "cat.clickEffect"
   static let clickColor = "cat.clickColor"
   static let clickSize = "cat.clickSize"
+  static let clickOpacity = "cat.clickOpacity"
   static let hideTyping = "cat.hideTyping"
   static let allowNaps = "cat.allowNaps"
   static let reactVolume = "cat.reactVolume"
@@ -1307,11 +1308,18 @@ final class CatModel: ObservableObject {
     }
   }
   /// Empty: the effect keeps its own colours.
+  /// A hex colour, ClickEffectArtwork.colorful, or empty for that of the effect.
   @Published var clickColor: String {
     didSet {
       guard !syncingDefaults else { return }
       defaults.set(clickColor, forKey: CatPrefs.clickColor)
       onConfigChange?()
+    }
+  }
+  @Published var clickOpacity: Double {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(clickOpacity, forKey: CatPrefs.clickOpacity)
     }
   }
   @Published var clickSize: Double {
@@ -1435,7 +1443,8 @@ final class CatModel: ObservableObject {
   var onLanguageChange: (() -> Void)?
 
   static let packScales = 0.6...3.0
-  static let clickSizes = 0.5...2.0
+  static let clickSizes = 0.15...2.0
+  static let clickOpacities = 0.1...1.0
 
   /// The ring takes the colour of the studio, everything else brings its own.
   var clickHex: String { clickColor.isEmpty && clickEffect == .ring ? look.accentHex : clickColor }
@@ -1467,6 +1476,7 @@ final class CatModel: ObservableObject {
       CatPrefs.pointerPackScale: 1.0,
       CatPrefs.clickColor: "",
       CatPrefs.clickSize: 1.0,
+      CatPrefs.clickOpacity: 1.0,
       CatPrefs.hideTyping: false,
       CatPrefs.allowNaps: true,
       CatPrefs.reactVolume: true,
@@ -1533,6 +1543,7 @@ final class CatModel: ObservableObject {
     let hadRing = defaults.bool(forKey: CatPrefs.pointerClickPulse) && defaults.bool(forKey: CatPrefs.hideCursor) && resolvedPointerStyle != .none
     self.clickEffect = CatClickEffect(rawValue: defaults.string(forKey: CatPrefs.clickEffect) ?? "") ?? (hadRing ? .ring : .none)
     self.clickColor = defaults.string(forKey: CatPrefs.clickColor) ?? ""
+    self.clickOpacity = max(Self.clickOpacities.lowerBound, min(Self.clickOpacities.upperBound, defaults.double(forKey: CatPrefs.clickOpacity)))
     self.clickSize = max(Self.clickSizes.lowerBound, min(Self.clickSizes.upperBound, defaults.double(forKey: CatPrefs.clickSize)))
     self.hideTyping = defaults.bool(forKey: CatPrefs.hideTyping)
     self.allowNaps = defaults.bool(forKey: CatPrefs.allowNaps)
@@ -1794,6 +1805,7 @@ final class CatModel: ObservableObject {
     clickEffect = .ring
     clickColor = ""
     clickSize = 1.0
+    clickOpacity = 1.0
   }
 
   func resetFollowToDefault() {

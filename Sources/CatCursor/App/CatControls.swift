@@ -909,6 +909,8 @@ struct ColorSwatchBar: View {
   @Binding var hex: String
   /// Names the choice of no colour at all (an empty hex), where there is one.
   var natural: String? = nil
+  /// Names the choice of all colours at once.
+  var colorful: String? = nil
 
   static let presets = [
     "050505", "FAF8F5", "8A5A3C", "EE8E35", "F3CB57", "D8392F", "F2A0B5", "8E4FD0", "3E86D0",
@@ -921,24 +923,13 @@ struct ColorSwatchBar: View {
           .font(.system(size: 12.5, weight: .semibold))
         if let natural {
           Spacer(minLength: 0)
-          Button {
-            hex = ""
-          } label: {
-            Text(natural)
-              .font(.system(size: 11, weight: hex.isEmpty ? .bold : .medium))
-              .foregroundStyle(hex.isEmpty ? look.onAccentInk : .black)
-              .padding(.horizontal, 10)
-              .padding(.vertical, 4)
-              .background(Capsule().fill(hex.isEmpty ? look.accent : look.tile))
-              .contentShape(Capsule())
-          }
-          .buttonStyle(.plain)
-          .accessibilityAddTraits(hex.isEmpty ? .isSelected : [])
+          pill(natural, "")
+          if let colorful { pill(colorful, ClickEffectArtwork.colorful) }
         }
       }
       HStack(spacing: 5) {
         Button {
-          ActiveColorPickerController.shared.open(initialHex: hex.isEmpty ? "FF8F1F" : hex) { newHex in
+          ActiveColorPickerController.shared.open(initialHex: isPlain ? "FF8F1F" : hex) { newHex in
             hex = newHex
           }
         } label: {
@@ -950,7 +941,7 @@ struct ColorSwatchBar: View {
                   center: .center)
               )
             Circle()
-              .fill(hex.isEmpty ? Color.white : Color.catHex(hex))
+              .fill(isPlain ? Color.white : Color.catHex(hex))
               .padding(5)
               .overlay(Circle().stroke(.white, lineWidth: 1.5).padding(5))
           }
@@ -987,6 +978,25 @@ struct ColorSwatchBar: View {
         }
       }
     }
+  }
+
+  private var isPlain: Bool { hex.isEmpty || hex == ClickEffectArtwork.colorful }
+
+  private func pill(_ title: String, _ value: String) -> some View {
+    let active = hex == value
+    return Button {
+      hex = value
+    } label: {
+      Text(title)
+        .font(.system(size: 11, weight: active ? .bold : .medium))
+        .foregroundStyle(active ? look.onAccentInk : .black)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(Capsule().fill(active ? look.accent : look.tile))
+        .contentShape(Capsule())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(active ? .isSelected : [])
   }
 }
 

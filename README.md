@@ -46,7 +46,7 @@ Cat Cursor lives in your menu bar, or in the tray on Windows. Move slowly to tak
 - **Things to wear**: a tangerine, a duckling, hats, glasses, a siren for the roof and more.
 - **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
 - **171 pointers** from [Fletch](https://github.com/dttdrv/fletch), and simple shapes in any colour, instead of the system arrow (Mac).
-- **14 click effects**: water ripples, cracked ground, shockwave, splash, hearts, confetti and more (Mac).
+- **22 click effects**: water ripples, cracked ground, rays, swirling streamers, maple leaves, twigs, hearts, confetti and more (Mac).
 - **A studio**: change the coat, eyes, ears, tail, accessories and speech bubble, throw a random coat and keep the ones you like.
 
 The idea, the original cats and their animation engine come from [@bitan_builds](https://x.com/bitan_builds) and the [Cat cursor playground](https://cat-cursor-xi.vercel.app/#play).

@@ -687,7 +687,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   }
 
   private func playClick(at pointer: CGPoint, time: Double) {
-    clicks.click(model.clickEffect, at: pointer, hex: model.clickHex, size: model.clickSize, time: time)
+    clicks.click(model.clickEffect, at: pointer, hex: model.clickHex, size: model.clickSize, opacity: model.clickOpacity, time: time)
   }
 
   private func showPointer(at pointer: CGPoint, visible: Bool) {

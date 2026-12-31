@@ -73,7 +73,7 @@ struct PointerPage: View {
         Color.white
         Color(white: 0.16)
       }
-      ClickEffectPreview(effect: model.clickEffect, hex: model.clickHex, size: model.clickSize, trigger: clicks)
+      ClickEffectPreview(effect: model.clickEffect, hex: model.clickHex, size: model.clickSize, opacity: model.clickOpacity, trigger: clicks)
         .offset(pack.flatMap { PointerPacks.fit($0, role, length: length)?.tip } ?? .zero)  // from the tip, as on the desktop
       pointer
         .frame(maxHeight: .infinity)
@@ -211,11 +211,18 @@ struct PointerPage: View {
       }
     }
     if model.clickEffect != .none {
-      LazyVGrid(columns: StudioGrid.pairs, spacing: 14) {
-        ColorSwatchBar(label: CatLang.tr("click.color"), look: look, hex: $model.clickColor, natural: CatLang.tr("click.natural"))
-        PlayfulSlider(
-          label: CatLang.tr("click.size"), iconKind: .size, look: look, style: model.currentStyle,
-          range: CatModel.clickSizes, value: $model.clickSize, onEnded: { clicks += 1 })
+      HStack(alignment: .top, spacing: 22) {
+        ColorSwatchBar(label: CatLang.tr("click.color"), look: look, hex: $model.clickColor, natural: CatLang.tr("click.natural"),
+          colorful: CatLang.tr("click.colorful"))
+          .onChange(of: model.clickColor) { clicks += 1 }
+        VStack(alignment: .leading, spacing: 14) {
+          PlayfulSlider(
+            label: CatLang.tr("click.size"), iconKind: .size, look: look, style: model.currentStyle,
+            range: CatModel.clickSizes, value: $model.clickSize, onEnded: { clicks += 1 })
+          PlayfulSlider(
+            label: CatLang.tr("click.opacity"), iconKind: .opacity, look: look, style: model.currentStyle,
+            range: CatModel.clickOpacities, value: $model.clickOpacity, onEnded: { clicks += 1 })
+        }
       }
     }
   }

@@ -129,6 +129,10 @@ func checkInput() {
     precondition(drawn.images[0].width == Int((drawn.size.width * 2).rounded()) && max(drawn.size.width, drawn.size.height) >= 84, id)
     precondition(PointerPacks.tile(pack) != nil)
   }
+  for effect in CatClickEffect.allCases where effect != .none {
+    func portrait(_ hex: String) -> Data? { ClickEffectArtwork.portrait(effect, hex: hex, side: 56).tiffRepresentation }
+    precondition(portrait(ClickEffectArtwork.colorful) != portrait("3E86D0"), effect.rawValue)
+  }
   let plain = PointerPacks.pack("dot")!
   func bytes(_ color: String) -> Data? { PointerPacks.sprite(plain, .arrow, color: color)?.images[0].dataProvider?.data as Data? }
   precondition(plain.color != nil && bytes("") != nil && bytes("") != bytes("D8392F"))
@@ -148,6 +152,12 @@ func checkInput() {
   precondition(!agent.wantsHiddenCursor)
   m.manner = .follow
   UserDefaults.standard.set(false, forKey: CatPrefs.hideCursor)
+
+  (m.clickSize, m.clickOpacity, m.clickColor) = (0.15, 0.3, ClickEffectArtwork.colorful)
+  let again = CatModel()
+  precondition(again.clickSize == 0.15 && again.clickOpacity == 0.3 && again.clickColor == ClickEffectArtwork.colorful)
+  m.resetClickToDefault()
+  precondition(m.clickSize == 1 && m.clickOpacity == 1 && m.clickColor.isEmpty)
 
   let clicks = ClickEffectController(above: .statusBar)
   for effect in CatClickEffect.allCases {
