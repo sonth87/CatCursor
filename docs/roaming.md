@@ -1,6 +1,6 @@
 # Animals that live on the desktop
 
-State of the branch `roam-prototype` on 31 December 2026, for whoever goes on with it on another computer. macOS only so far. Not merged into `main`.
+As released in 3.0.0 on 31 December 2026, for whoever goes on with it. The animals, their things and their habits are shared by both systems; where this names Swift files, `windows/ui/scene.js` and `things.js` do the same on Windows.
 
 ## What there is
 

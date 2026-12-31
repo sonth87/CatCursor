@@ -1,14 +1,17 @@
-**Your animal can keep more distance.** The pointer gap now goes up to 100 px instead of 60. Beyond 30 px a click no longer brings the animal over to the pointer: it strikes the ground right where it stands. Holding or dragging does not bring it over either. Up to 30 px everything is as before.
+**The animals have a life of their own.** Choose **Let It Roam** and your animal ignores the pointer and lives on your desktop: it strolls, washes, naps, plays and climbs its tower. Choose **Chase It When Near** and it does the same until the pointer moves close by, then runs after it.
 
-**It looks the right way.** At a distance it now turns to face the pointer when it rests, sits or strikes, instead of always looking to the left. Snakes, Asian dragons and vehicles still rest as before.
+![A corgi, a tiger cub and a chick run after a ball of yarn](https://raw.githubusercontent.com/sonth87/CatCursor/v3.0.0/docs/images/roam.gif)
 
-**A guide for the first launch on a Mac.** If macOS only offers “Move to Trash”, the [installation guide](https://github.com/sonth87/CatCursor#getting-started) now shows with pictures where to click, and explains why this is needed.
+- **Up to six at once**, each with a temper of its own. They wrestle, chase each other and pull on a rope. Pick them up, throw them or pet them.
+- **52 things to put out**, from a cat tower and a pond to a toy mouse that staggers about in a figure of eight, and a ball of yarn in the menu.
+- **174 sets of pointers**, among them three with cats and paws drawn for this app, and simple shapes in any colour.
+- **22 click effects** in any colour, size and opacity.
+- **A new studio and menu**, with search.
+- **Windows is level with the Mac**: all of the above works there too.
 
-**Coming from 1.1.0 or older on a Mac?** Quit the previous version first. The app has had a new identifier since 1.1.1, so settings and saved coats start afresh. From 1.1.1 everything is kept.
+With **54 looks** and **7 paw effects** as before. Everything in detail: [version history](https://github.com/sonth87/CatCursor/blob/main/CHANGELOG.md).
 
-New in 2.0: ten vehicles, among them the Titanic, an octopus, 29 more things to wear and a studio window on Windows.
-
-That makes **54 looks**, with **7 paw effects**, random coats you can keep and a voice for everyone.
+**Coming from 1.1.0 or older on a Mac?** Quit the previous version first. Settings and saved coats start afresh. From 1.1.1 everything is kept.
 
 | Download | For |
 | --- | --- |
@@ -21,7 +24,7 @@ That makes **54 looks**, with **7 paw effects**, random coats you can keep and a
 - **macOS** blocks the first launch. Choose **Done**, not *Move to Trash*, then open System Settings → Privacy & Security and choose **Open Anyway**.
 - **Windows** may warn: choose **More info → Run anyway**.
 
-The Windows version was built and its page tested automatically, but it has hardly been tried on real computers. Please [report what goes wrong](https://github.com/sonth87/CatCursor/issues).
+The Windows version was built and its page tested automatically, but it has hardly been tried on real computers. Replacing the system arrow is off there until you turn it on in the studio. Please [report what goes wrong](https://github.com/sonth87/CatCursor/issues).
 
 [Installation](https://github.com/sonth87/CatCursor#getting-started) · [Hướng dẫn tiếng Việt](https://github.com/sonth87/CatCursor/blob/main/README.vi.md#cài-đặt) · [中文安装指南](https://github.com/sonth87/CatCursor/blob/main/README.zh-CN.md#安装)
 

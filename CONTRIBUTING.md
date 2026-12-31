@@ -26,7 +26,7 @@ Run `swift test`, `node Tests/WebKit/TestOverlay.cjs`, `node Tests/WebKit/TestCo
 
 ## Releasing
 
-Update `VERSION`, the versions in `windows/src-tauri/tauri.conf.json` and `windows/src-tauri/Cargo.toml`, and `docs/release.md` together. Run `./scripts/package.sh` and check both archives. After the main branch passes, push a new annotated tag matching `v$(cat VERSION)`. Never reuse a published version tag.
+Update `VERSION`, the versions in `windows/src-tauri/tauri.conf.json` and `windows/src-tauri/Cargo.toml`, `docs/release.md` and `CHANGELOG.md` together. Run `./scripts/package.sh` and check both archives. After the main branch passes, push a new annotated tag matching `v$(cat VERSION)`. Never reuse a published version tag.
 
 The tag starts [release.yml](.github/workflows/release.yml). It checks that the versions agree and that the tag is the current main commit, builds both systems and publishes them in one release. The downloads are not signed: the Mac app has an ad hoc signature and is not notarized. Never commit signing keys or certificates.
 

@@ -2,7 +2,7 @@
 <div align="center">
   <img src="docs/images/icon.png" alt="Biểu tượng Cat Cursor" width="96" height="96">
   <h1>Cat Cursor</h1>
-  <p>Bạn nhỏ chạy theo con trỏ chuột, bám lấy thứ bạn đang kéo và lăn ra ngủ khi bạn dừng tay. Dành cho macOS, có thêm bản thử nghiệm cho Windows.</p>
+  <p>Bạn nhỏ chạy theo con trỏ chuột, hoặc tự sống cuộc đời của mình trên màn hình. Dành cho macOS, có thêm bản thử nghiệm cho Windows.</p>
   <p>
     <a href="https://github.com/sonth87/CatCursor/releases/latest"><img alt="Bản mới nhất" src="https://img.shields.io/github/v/release/sonth87/CatCursor?color=21564d&amp;label=download"></a>
     <a href="https://github.com/sonth87/CatCursor/actions/workflows/macos.yml"><img alt="Tình trạng bản dựng macOS" src="https://github.com/sonth87/CatCursor/actions/workflows/macos.yml/badge.svg?branch=main"></a>
@@ -15,6 +15,7 @@
     · <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe">Bản thử nghiệm cho Windows ↓</a></strong>
     · <a href="README.md">English</a>
     · <a href="README.zh-CN.md">简体中文</a>
+    · <a href="CHANGELOG.md">Có gì mới</a>
     · <a href="https://github.com/sonth87/CatCursor/issues/new?template=bug.yml">Báo lỗi</a>
     · <a href="https://github.com/sonth87/CatCursor/issues/new?template=idea.yml">Góp ý tính năng</a>
   </p>
@@ -25,6 +26,7 @@
   <summary>Mục lục</summary>
   <ol>
     <li><a href="#giới-thiệu">Giới thiệu</a></li>
+    <li><a href="#cuộc-sống-riêng">Cuộc sống riêng</a></li>
     <li><a href="#cài-đặt">Cài đặt</a></li>
     <li><a href="#cách-dùng">Cách dùng</a></li>
     <li><a href="#tự-dựng-từ-mã-nguồn">Tự dựng từ mã nguồn</a></li>
@@ -42,16 +44,33 @@ Cat Cursor nằm trên thanh menu của Mac, hoặc ở khay hệ thống trên 
 
 <img src="docs/images/animals.png" width="880" alt="Mười lăm bạn nhỏ, trong đó có chuột hamster, trâu, hổ, mèo, rồng, rắn, kỳ lân và cua.">
 
+- **Ba cách cư xử**: đi theo chuột, [chỉ đuổi khi chuột ở gần, hoặc lang thang trên màn hình](#cuộc-sống-riêng) và mặc kệ con chuột.
 - **54 mẫu**: mười hai con giáp cùng họ hàng, mèo, chó, cua, bạch tuộc và mười phương tiện, trong đó có tàu Titanic. Cứ để yên một lúc là tàu sẽ gặp tảng băng trôi. Mỗi mẫu có dáng đi và tiếng riêng.
 - **Phụ kiện**: quả quýt, chú vịt con, mũ, kính, đèn hú trên nóc xe và nhiều món khác.
 - **7 hiệu ứng dưới chân**: dải sáng, sấm sét, lửa, băng, động đất, bóng tối và bụi sao, chỉnh được từ thưa đến dày.
-- **171 bộ con trỏ** từ [Fletch](https://github.com/dttdrv/fletch) cùng các hình cơ bản đủ màu, thay cho mũi tên hệ thống (Mac).
-- **14 hiệu ứng khi click**: gợn sóng, nứt đất, sóng xung kích, bắn nước, trái tim, pháo giấy... (Mac).
+- **Kitty**, **Toe Beans** và **Boop**, một chú mèo đen và hai bàn chân, mỗi bộ đủ 23 con trỏ, cùng **171 bộ nữa** từ [Fletch](https://github.com/dttdrv/fletch) và các hình cơ bản đủ màu, thay cho mũi tên hệ thống.
+- **22 hiệu ứng khi click**: gợn sóng, nứt đất, tia sáng, dải lụa xoáy, lá phong, cành cây, trái tim, pháo giấy...
 - **Xưởng tùy chỉnh**: đổi bộ lông, mắt, tai, đuôi, phụ kiện và bong bóng thoại, hoặc tạo bộ lông ngẫu nhiên rồi giữ lại những bộ bạn thích.
 
 Ý tưởng, những chú mèo gốc và bộ máy chuyển động là của [@bitan_builds](https://x.com/bitan_builds) và trang [Cat cursor playground](https://cat-cursor-xi.vercel.app/#play).
 
 **Công nghệ**: Swift, AppKit, SwiftUI và WebKit trên Mac, Rust và Tauri trên Windows, cả hai cùng dùng Canvas.
+
+## Cuộc sống riêng
+
+Mới có ở bản 3.0. Bạn chọn ngay trong menu cách bạn nhỏ cư xử với con trỏ chuột.
+
+<img src="docs/images/roam.gif" width="880" alt="Chó corgi, hổ con và gà con chạy theo cuộn len qua bờ ao, còn mèo Xiêm chơi với chuột đồ chơi cạnh tháp mèo.">
+
+**Lang thang.** Bạn nhỏ mặc kệ con chuột và sống cuộc đời của mình. Mèo rình mồi, nhồi bột rồi leo tháp, chó đào đất và tha bóng về, gà tắm cát, còn tàu Titanic vẫn gặp tảng băng của nó. Không có kịch bản nào cả: việc tiếp theo tùy vào tính cách, sức lực và những con đang ở quanh.
+
+**Đuổi khi ở gần.** Bạn nhỏ vẫn sống như vậy, cho đến khi thấy chuột động đậy ở gần thì đuổi theo. Chuột chạy nhanh và ra xa thì nó mất dấu, rồi quay về việc đang làm.
+
+- **Cùng lúc tối đa sáu con.** Bấm **+** trên một con vật để thả nó ra cùng. Chúng chào nhau, vật nhau, rượt nhau và kéo co.
+- **Sáu tính cách**: lười, tinh nghịch, tò mò, nhút nhát, tình cảm và khó tính.
+- **52 món đồ để bày ra**, từ bát ăn, ổ nằm, thùng giấy đến ao nước, đống lửa trại và chuột đồ chơi chạy loạng choạng theo hình số 8. Ứng dụng chỉ đưa ra món mà những con đang ở ngoài dùng được. Kéo để dời chỗ, món nào lăn được thì ném được.
+- **Bàn tay của bạn.** Kéo để xách lên, vung tay để ném, bấm để vuốt ve, bấm chuột phải để cho về. Nếu thấy vướng, hãy bật **Bấm xuyên qua chúng**.
+- **Cuộn len** trong menu làm cả đám chạy theo.
 
 ## Cài đặt
 
@@ -85,9 +104,9 @@ Lần đầu mở Cat Cursor, macOS sẽ báo không xác minh được ứng d�
 Dành cho **Windows 10 và 11** 64-bit.
 
 1. Tải [bộ cài](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe) rồi chạy.
-2. Tìm biểu tượng Cat Cursor ở khay hệ thống, có thể nằm sau mũi tên **^**. Bấm vào đó và chọn **Tùy chỉnh...** để mở xưởng, hoặc chọn ngay mẫu, hiệu ứng và kích cỡ trong menu.
+2. Tìm biểu tượng Cat Cursor ở khay hệ thống, có thể nằm sau mũi tên **^**. Bấm vào đó để mở menu, rồi chọn **Tùy chỉnh...** để mở xưởng.
 
-> Bộ cài **chưa được ký**, nên SmartScreen có thể cảnh báo. Nếu bạn tin tưởng bản tải, hãy chọn **More info → Run anyway**. Bản Windows còn mới và gần như chưa được thử trên máy thật. Bản này cũng chưa ẩn được con trỏ của hệ thống. Gặp lỗi thì [báo cho tôi](https://github.com/sonth87/CatCursor/issues) nhé.
+> Bộ cài **chưa được ký**, nên SmartScreen có thể cảnh báo. Nếu bạn tin tưởng bản tải, hãy chọn **More info → Run anyway**. Bản Windows làm được những gì bản Mac làm được, nhưng gần như chưa được thử trên máy thật. Việc thay mũi tên hệ thống được tắt sẵn, bạn bật trong xưởng khi muốn dùng. Nếu ứng dụng bị buộc tắt giữa chừng, mũi tên cũ sẽ trở lại ở lần mở sau. Gặp lỗi thì [báo cho tôi](https://github.com/sonth87/CatCursor/issues) nhé.
 
 <details>
 <summary>Kiểm tra file đã tải</summary>
@@ -111,9 +130,9 @@ Mã kiểm tra chỉ cho biết file còn nguyên vẹn, không xác nhận ai l
 
 ## Cách dùng
 
-<img align="right" width="420" alt="Xưởng tùy chỉnh: một chú mèo đen trên sân khấu, các thanh trượt kích cỡ, độ mờ, khoảng cách, tốc độ, và bộ sưu tập ở phía dưới" src="docs/images/settings.png">
+<img align="right" width="420" alt="Xưởng tùy chỉnh: một chú mèo đen trên sân khấu, danh sách con vật ở bên trái và phần cài đặt cuộc sống ở bên phải" src="docs/images/settings-vi.png">
 
-Bấm vào **khuôn mặt trên thanh menu → Tùy chỉnh...** để mở xưởng, trên Windows là **biểu tượng ở khay hệ thống → Tùy chỉnh...**. Tại đây bạn chọn mẫu, đổi ngoại hình, chọn hiệu ứng dưới chân, chỉnh kích cỡ, khoảng cách và tốc độ. Mọi thay đổi được lưu tự động. Trên Mac, **⌃⌥⌘C** để hiện hoặc ẩn bạn nhỏ.
+Bấm vào **khuôn mặt trên thanh menu → Tùy chỉnh...** để mở xưởng, trên Windows là **biểu tượng ở khay hệ thống → Tùy chỉnh...**. Tại đây bạn chọn mẫu, đổi ngoại hình, chọn cách sống và hiệu ứng dưới chân, chỉnh kích cỡ, khoảng cách và tốc độ. Trang thứ hai là con trỏ và hiệu ứng khi click. Mọi thay đổi được lưu tự động. Bấm **⌃⌥⌘C** trên Mac hoặc **Ctrl+Alt+Shift+C** trên Windows để hiện hoặc ẩn bạn nhỏ.
 
 **Thử một cuộc rượt đuổi.** Kéo **Tốc độ đuổi theo tối đa** sang trái rồi di chuột thật nhanh, bạn nhỏ sẽ chạy đuổi theo. Kéo hết sang phải thì nó bám theo tức thì.
 
@@ -121,19 +140,21 @@ Khi bạn kéo thả, chân của bạn nhỏ bám đúng vào điểm bạn đa
 
 <br clear="right">
 
+<img src="docs/images/pointers.png" width="600" alt="Trang con trỏ: Kitty trên sân khấu cùng 23 hình của bộ, và các bộ khác ở phía dưới">
+
 | Bạn làm | Bạn nhỏ sẽ |
 | --- | --- |
 | Di chuột chậm rồi nhanh | Đi, chạy rồi phóng; rắn và rồng thì uốn lượn |
 | Bấm chuột trái, phải hoặc giữa | Vồ bằng một hoặc hai chân |
 | Giữ chuột và kéo | Bám bằng hai chân trước |
 | Cuộn | Lăn hoặc đào theo con lăn hay bàn di chuột |
-| Chỉnh âm lượng (Mac) | Lên tiếng: meo, gâu, ụm bò, gầm… |
+| Chỉnh âm lượng | Lên tiếng: meo, gâu, ụm bò, gầm… |
 | Lắc chuột nhẹ hoặc mạnh | Rừ rừ xoay mình, hoặc quay tít rồi ngã |
 | Xoay chuột vòng tròn ba bốn vòng | Chóng mặt, mỗi loài một kiểu |
-| Mở một ứng dụng khác (Mac) | Hiện hoạt cảnh chờ trong chốc lát |
+| Mở một ứng dụng khác | Hiện hoạt cảnh chờ trong chốc lát |
 | Để yên chuột rồi di lại | Chơi, ngồi xuống, ngủ gật rồi thức dậy |
 
-**Quyền riêng tư.** Mọi thứ có sẵn trong ứng dụng, không cần mạng. Ứng dụng theo dõi vị trí con trỏ, trạng thái nút chuột và thao tác cuộn. Trên Mac, nó còn biết khi có ứng dụng được mở, khi âm lượng thay đổi và số lần gõ phím, nhưng không biết bạn gõ phím nào. Ứng dụng không xem nội dung file bạn kéo, không ghi âm, không thu thập chữ bạn gõ và không gửi dữ liệu sử dụng đi đâu.
+**Quyền riêng tư.** Mọi thứ có sẵn trong ứng dụng, không cần mạng. Ứng dụng theo dõi vị trí con trỏ, trạng thái nút chuột, thao tác cuộn, khi có ứng dụng được mở, khi âm lượng thay đổi và số lần gõ phím, nhưng không biết bạn gõ phím nào. Ứng dụng không xem nội dung file bạn kéo, không ghi âm, không thu thập chữ bạn gõ và không gửi dữ liệu sử dụng đi đâu.
 
 ## Tự dựng từ mã nguồn
 
@@ -156,7 +177,11 @@ Chạy `./scripts/package.sh` để tạo file DMG, ZIP và mã kiểm tra trong
 - [x] Mười hai con giáp, hiệu ứng dưới chân và xưởng tùy chỉnh
 - [x] Bản thử nghiệm đầu tiên cho Windows
 - [x] Xưởng tùy chỉnh trên Windows
+- [x] Những con vật tự sống trên màn hình, có bạn và đồ dùng riêng
+- [x] Bản Windows ngang với bản Mac
 - [ ] Bản tải được ký cho cả hai hệ điều hành
+
+Mỗi bản có gì mới: xem [lịch sử phiên bản](CHANGELOG.md) (tiếng Anh).
 
 ## Đóng góp
 
