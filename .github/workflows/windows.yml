@@ -61,17 +61,54 @@ jobs:
         env:
           SMOKE_PICTURES: pictures
         run: node windows/scripts/smoke.cjs windows/src-tauri/target/release/cat-cursor.exe
-      - name: Show the pictures
+      - name: Show all
         if: always()
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Drawing
-          foreach ($n in 'roam', 'held', 'studio', 'menu', 'all') {
-            $f = "$pwd/pictures/$n.jpg"; if (-not (Test-Path $f)) { continue }
-            $i = [Drawing.Image]::FromFile($f); $w = [Math]::Min(760, $i.Width); $b = New-Object Drawing.Bitmap $i, $w, ([int]($i.Height * $w / $i.Width)); $m = New-Object IO.MemoryStream
-            $c = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'; $q = New-Object Drawing.Imaging.EncoderParameters 1; $q.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]45); $b.Save($m, $c, $q)
-            Write-Output "::notice title=pic-$n::$([Convert]::ToBase64String($m.ToArray()))"
+          $i = [Drawing.Image]::FromFile("$pwd/pictures/all.jpg"); $c = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+          foreach ($quality in 60, 50, 40, 32, 25, 18, 12) {
+            $w = [Math]::Min(860, $i.Width); $b = New-Object Drawing.Bitmap $i, $w, ([int]($i.Height * $w / $i.Width)); $m = New-Object IO.MemoryStream
+            $q = New-Object Drawing.Imaging.EncoderParameters 1; $q.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]$quality); $b.Save($m, $c, $q)
+            $t = [Convert]::ToBase64String($m.ToArray()); if ($t.Length -lt 40000) { break }
           }
+          for ($k = 0; $k * 4000 -lt $t.Length; $k++) { Write-Output "::notice title=pic-all-$k::$($t.Substring($k * 4000, [Math]::Min(4000, $t.Length - $k * 4000)))" }
+      - name: Show roam
+        if: always()
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $i = [Drawing.Image]::FromFile("$pwd/pictures/roam.jpg"); $c = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+          foreach ($quality in 60, 50, 40, 32, 25, 18, 12) {
+            $w = [Math]::Min(860, $i.Width); $b = New-Object Drawing.Bitmap $i, $w, ([int]($i.Height * $w / $i.Width)); $m = New-Object IO.MemoryStream
+            $q = New-Object Drawing.Imaging.EncoderParameters 1; $q.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]$quality); $b.Save($m, $c, $q)
+            $t = [Convert]::ToBase64String($m.ToArray()); if ($t.Length -lt 40000) { break }
+          }
+          for ($k = 0; $k * 4000 -lt $t.Length; $k++) { Write-Output "::notice title=pic-roam-$k::$($t.Substring($k * 4000, [Math]::Min(4000, $t.Length - $k * 4000)))" }
+      - name: Show studio
+        if: always()
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $i = [Drawing.Image]::FromFile("$pwd/pictures/studio.jpg"); $c = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+          foreach ($quality in 60, 50, 40, 32, 25, 18, 12) {
+            $w = [Math]::Min(860, $i.Width); $b = New-Object Drawing.Bitmap $i, $w, ([int]($i.Height * $w / $i.Width)); $m = New-Object IO.MemoryStream
+            $q = New-Object Drawing.Imaging.EncoderParameters 1; $q.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]$quality); $b.Save($m, $c, $q)
+            $t = [Convert]::ToBase64String($m.ToArray()); if ($t.Length -lt 40000) { break }
+          }
+          for ($k = 0; $k * 4000 -lt $t.Length; $k++) { Write-Output "::notice title=pic-studio-$k::$($t.Substring($k * 4000, [Math]::Min(4000, $t.Length - $k * 4000)))" }
+      - name: Show menu
+        if: always()
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $i = [Drawing.Image]::FromFile("$pwd/pictures/menu.jpg"); $c = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+          foreach ($quality in 60, 50, 40, 32, 25, 18, 12) {
+            $w = [Math]::Min(860, $i.Width); $b = New-Object Drawing.Bitmap $i, $w, ([int]($i.Height * $w / $i.Width)); $m = New-Object IO.MemoryStream
+            $q = New-Object Drawing.Imaging.EncoderParameters 1; $q.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]$quality); $b.Save($m, $c, $q)
+            $t = [Convert]::ToBase64String($m.ToArray()); if ($t.Length -lt 40000) { break }
+          }
+          for ($k = 0; $k * 4000 -lt $t.Length; $k++) { Write-Output "::notice title=pic-menu-$k::$($t.Substring($k * 4000, [Math]::Min(4000, $t.Length - $k * 4000)))" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
