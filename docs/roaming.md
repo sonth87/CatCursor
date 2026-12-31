@@ -53,7 +53,7 @@ A new thing needs: a drawing in `home.js` or `dens.js`, a case in `CatFurniture`
 - `scripts/dev/film.sh`: sheets of pictures of a habit, a thing, a place or a game, without the app.
 - `scripts/dev/cpu.sh`: what one and five animals cost in processor time, in the built app. **Actions → macOS → Run workflow** on a branch does this too, with the smoke test and pictures of the screen, for whoever has no Mac at hand.
 - `scripts/dev/test-swift.sh`: the Swift tests on a Mac without Xcode.
-- The tests in `CONTRIBUTING.md`. `TestPack`, `TestYard` and `TestHaunts` take ten minutes or more each; run them once at the end, and only the part concerned after a failure (`TestHaunts` and `TestPlayground` take a part as an argument).
+- The tests in `CONTRIBUTING.md`. Their chance is fixed (`PACK_SEED`, `CHANCE_SEED`), so that they say the same every time; another seed may now and then find two animals too close for a third of a second. `TestPack`, `TestYard` and `TestHaunts` take ten minutes or more each; run them once at the end, and only the part concerned after a failure (`TestHaunts` and `TestPlayground` take a part as an argument).
 
 ## Open
 

@@ -13,7 +13,7 @@ run('drawStyledCat = (c, p) => solveStyled(p, activeStyle)'); // where everythin
 
 const animals = JSON.parse(text('windows', 'ui', 'data', 'animals.json')).animals, S = run('CatRoam.state');
 const L = 1e5, T = 1e5, W = 1512, H = 900, FRAME = 1000 / 60;
-let seed = Number(process.env.ROAM_SEED) || 1; box.dice = () => (seed = (seed * 16807) % 2147483647) / 2147483647; run('CatRoam.dice = dice');
+let seed = Number(process.env.ROAM_SEED) || 1; box.dice = () => (seed = (seed * 16807) % 2147483647) / 2147483647; run('CatRoam.dice = dice'); let other = 11; box.chance = () => (other = (other * 16807) % 2147483647) / 2147483647; run('Math.random = chance; CatRoam.state.hour = 18');
 const dress = (id, naps = true, toy = 'yarn') => { box.look = animals.find((a) => a.id === id).style; run(`CatRoam.end(); setStyle(look); setConfig({ allowNaps: ${naps}, idleToy: '${toy}' })`); };
 let before = null, more = {}; // more: whether it minds the pointer, the ball, the house and the post
 const step = (x, y, hand = 0, scale = 1, action = '') => {
