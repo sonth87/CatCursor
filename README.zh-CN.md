@@ -166,6 +166,7 @@ open "dist/Cat Cursor.app"
 
 - 维护者 [sonth87](https://github.com/sonth87) · [反馈与建议](https://github.com/sonth87/CatCursor/issues) · [发布记录](https://github.com/sonth87/CatCursor/releases)
 - 感谢原作者 **[@bitan_builds](https://x.com/bitan_builds)** 创作了这两只猫和灵动的动画。[原版 Cat cursor](https://cat-cursor-xi.vercel.app/#play) 是这个项目的灵感来源。
+- 感谢 **[@dttdrv](https://github.com/dttdrv)** 以及为 [Fletch](https://github.com/dttdrv/fletch) 绘制指针的各位作者。每款指针的作者见 [NOTICES.txt](Resources/Pointers/NOTICES.txt)。
 - 本文档采用 [@othneildrew](https://github.com/othneildrew) 的 [Best-README-Template](https://github.com/othneildrew/Best-README-Template) 结构。
 
 <p align="right"><a href="#readme-top">回到顶部 ↑</a></p>

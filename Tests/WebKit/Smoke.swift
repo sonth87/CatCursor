@@ -101,6 +101,51 @@ func checkInput() {
   print("Style presets, Default resets, custom Pointer config, and multi-language checks passed")
 }
 
+/// Every pointer from Fletch can be drawn, and every click effect plays and ends.
+@MainActor func checkPointers() async throws {
+  precondition(PointerPacks.all.count > 150 && Set(PointerPacks.all.map(\.id)).count == PointerPacks.all.count)
+  for pack in PointerPacks.all {
+    for role in PointerRole.allCases {
+      guard let s = PointerPacks.sprite(pack, role, density: 1) else { fatalError("\(pack.id) has no \(role)") }
+      precondition(s.hotspot.x >= 0 && s.hotspot.x <= s.size.width && s.hotspot.y >= 0 && s.hotspot.y <= s.size.height, pack.id)
+    }
+  }
+  let plain = PointerPacks.pack("dot")!
+  func bytes(_ color: String) -> Data? { PointerPacks.sprite(plain, .arrow, color: color)?.images[0].dataProvider?.data as Data? }
+  precondition(plain.color != nil && bytes("") != nil && bytes("") != bytes("D8392F"))
+
+  let watcher = SystemPointerWatcher()
+  precondition(watcher.role(of: .iBeam) == .text && watcher.role(of: .pointingHand) == .link && watcher.role(of: .arrow) == .arrow)
+
+  let m = agent.model
+  m.pointerStyle = .none
+  m.pointerPack = "paws"
+  precondition(m.pointerStyle != .none && m.showDot)
+  // a pack also stands in for the arrow while the animals go their own way
+  UserDefaults.standard.set(true, forKey: CatPrefs.hideCursor)
+  m.manner = .near
+  precondition(agent.wantsHiddenCursor)
+  m.pointerPack = ""
+  precondition(!agent.wantsHiddenCursor)
+  m.manner = .follow
+  UserDefaults.standard.set(false, forKey: CatPrefs.hideCursor)
+
+  let clicks = ClickEffectController(above: .statusBar)
+  for effect in CatClickEffect.allCases {
+    clicks.click(effect, at: CGPoint(x: 300, y: 300), hex: "", size: 1, time: 0)
+    precondition(clicks.playing == (effect == .none ? 0 : 1))
+    clicks.step(effect.duration / 2)
+    precondition(clicks.playing == (effect == .none ? 0 : 1))
+    clicks.step(effect.duration + 0.01)
+    precondition(clicks.playing == 0)
+  }
+  for i in 0..<20 { clicks.click(.crack, at: .zero, hex: "", size: 1, time: Double(i) / 100) }
+  precondition(clicks.playing <= 6)
+  clicks.step(10)
+  m.resetPointerToDefault()
+  print("Pointer packs and click effects passed")
+}
+
 /// Waits for something to become true, so that a busy machine does not fail the run.
 @MainActor func eventually(_ seconds: Double = 12, _ test: @MainActor () async -> Bool) async throws -> Bool {
   let end = Date().addingTimeInterval(seconds)
@@ -1022,6 +1067,7 @@ Task { @MainActor in
     while !agent.ready { try await Task.sleep(for: .milliseconds(10)) }
     agent.timer?.invalidate()
     try await checkPanel()
+    try await checkPointers()
     try await checkRoaming()
     try await checkPack()
     try await checkNearAndHome()

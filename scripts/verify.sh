@@ -17,6 +17,7 @@ test -s "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
 for file in ThirdParty/CatCursor/*.js Resources/Portraits/*.png Resources/*.js Resources/overlay.html; do
   cmp "$file" "$app/Contents/Resources/$(basename "$file")"
 done
+diff -r Resources/Pointers "$app/Contents/Resources/Pointers"
 arches="$(xcrun lipo -archs "$binary")"
 echo "Architectures: $arches"
 [[ " $arches " == *" arm64 "* && " $arches " == *" x86_64 "* ]]

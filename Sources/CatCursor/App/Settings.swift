@@ -1092,142 +1092,287 @@ private struct CatStyleEditorTabView: View {
   }
 }
 
-// MARK: - Tab 5: Custom Replacement Pointer (Style, Colors, Size, Opacity, Click Pulse)
+// MARK: - Tab 5: Pointer (simple shapes, packs from Fletch) and click effects
 
 private struct CatPointerTabView: View {
   @ObservedObject var model: CatModel
-  @State private var pulseTrigger: Int = 0
-  @State private var pulseScale: CGFloat = 0.5
-  @State private var pulseOpacity: Double = 0.0
+  @State private var clicks = 0
+
+  private var pack: PointerPack? { PointerPacks.pack(model.pointerPack) }
 
   var body: some View {
     let look = model.look
-    let style = model.currentStyle
 
     VStack(alignment: .leading, spacing: 13) {
       Toggle(isOn: $model.hideCursor) {
         Text(CatLang.tr("cursor.hideArrow"))
           .font(.system(size: 12.5, weight: .semibold))
       }
-      .toggleStyle(PlayfulToggleStyle(look: look, style: style))
+      .toggleStyle(PlayfulToggleStyle(look: look, style: model.currentStyle))
 
-      // Live split light/dark preview stage (click to test click-pulse animation)
-      VStack(alignment: .leading, spacing: 5) {
-        Text(CatLang.tr("pointer.preview"))
-          .font(.system(size: 11.5, weight: .medium))
-          .foregroundStyle(.black.opacity(0.62))
+      preview
 
-        ZStack {
-          HStack(spacing: 0) {
-            Color.white
-            Color(white: 0.16)
-          }
-          .clipShape(RoundedRectangle(cornerRadius: 12))
-          .overlay(
-            RoundedRectangle(cornerRadius: 12)
-              .stroke(.black.opacity(0.12), lineWidth: 1)
-          )
-
-          if model.pointerClickPulse {
-            Circle()
-              .stroke(look.accent, lineWidth: 2.2)
-              .frame(width: max(26, CGFloat(model.pointerSize) * 2.2), height: max(26, CGFloat(model.pointerSize) * 2.2))
-              .scaleEffect(pulseScale)
-              .opacity(pulseOpacity)
-          }
-
-          Image(
-            nsImage: CatPointerArtwork.previewImage(
-              style: model.pointerStyle,
-              fillHex: model.pointerColor,
-              borderHex: model.pointerBorderColor,
-              pointerSize: model.pointerSize,
-              opacity: model.pointerOpacity,
-              canvasSide: 68)
-          )
-          .frame(width: 68, height: 68)
-        }
-        .frame(height: 82)
-        .contentShape(RoundedRectangle(cornerRadius: 12))
-        .onTapGesture {
-          guard model.pointerClickPulse && model.pointerStyle != .none else { return }
-          pulseTrigger += 1
-          pulseScale = 0.45
-          pulseOpacity = max(0.35, model.pointerOpacity)
-          withAnimation(.easeOut(duration: 0.28)) {
-            pulseScale = 1.45
-            pulseOpacity = 0.0
-          }
-        }
+      VStack(alignment: .leading, spacing: 13) {
+        shapes
+        PointerPackGallery(model: model)
+        fineTuning
       }
+      .opacity(model.hideCursor ? 1.0 : 0.55)
 
-      // 6 Pointer Shape Tiles
-      VStack(alignment: .leading, spacing: 6) {
-        Text(CatLang.tr("pointer.style"))
-          .font(.system(size: 12.5, weight: .semibold))
+      Divider()
 
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
-          ForEach(CatPointerStyle.allCases) { item in
-            let active = model.pointerStyle == item
-            Button {
-              model.pointerStyle = item
-            } label: {
-              VStack(spacing: 2) {
-                Image(
-                  nsImage: CatPointerArtwork.previewImage(
-                    style: item,
-                    fillHex: active ? "FFFFFF" : model.pointerColor,
-                    borderHex: active ? "222222" : model.pointerBorderColor,
-                    pointerSize: 16,
-                    opacity: 1.0,
-                    canvasSide: 38)
-                )
-                .frame(width: 38, height: 38)
-                Text(item.label)
-                  .font(.system(size: 10.5, weight: active ? .bold : .medium))
-                  .lineLimit(1)
-                  .minimumScaleFactor(0.8)
-                  .foregroundStyle(active ? look.onAccentInk : .black)
-              }
-              .padding(5)
-              .frame(maxWidth: .infinity, minHeight: 68)
-              .background(RoundedRectangle(cornerRadius: 10).fill(active ? look.accent : look.tile))
-              .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-          }
-        }
-      }
-
-      if model.pointerStyle != .none {
-        ColorSwatchBar(label: CatLang.tr("pointer.fill"), look: look, hex: $model.pointerColor)
-        ColorSwatchBar(label: CatLang.tr("pointer.border"), look: look, hex: $model.pointerBorderColor)
-
-        PlayfulSlider(
-          label: CatLang.tr("pointer.size"),
-          iconKind: .pointer,
-          look: look,
-          style: style,
-          range: 6.0...32.0,
-          value: $model.pointerSize)
-
-        PlayfulSlider(
-          label: CatLang.tr("pointer.opacity"),
-          iconKind: .opacity,
-          look: look,
-          style: style,
-          range: 0.15...1.0,
-          value: $model.pointerOpacity)
-
-        Toggle(isOn: $model.pointerClickPulse) {
-          Text(CatLang.tr("pointer.pulse"))
-            .font(.system(size: 12.5, weight: .medium))
-        }
-        .toggleStyle(PlayfulToggleStyle(look: look, style: style))
-      }
+      effects
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .opacity(model.hideCursor ? 1.0 : 0.55)
+  }
+
+  /// Half light, half dark. A click plays the effect.
+  private var preview: some View {
+    VStack(alignment: .leading, spacing: 5) {
+      Text(CatLang.tr("pointer.preview"))
+        .font(.system(size: 11.5, weight: .medium))
+        .foregroundStyle(.black.opacity(0.62))
+
+      ZStack {
+        HStack(spacing: 0) {
+          Color.white
+          Color(white: 0.16)
+        }
+        ClickEffectPreview(effect: model.clickEffect, hex: model.clickHex, size: model.clickSize * 0.62, trigger: clicks)
+        pointer
+          .allowsHitTesting(false)
+      }
+      .frame(height: 150)
+      .clipShape(RoundedRectangle(cornerRadius: 12))
+      .overlay(
+        RoundedRectangle(cornerRadius: 12)
+          .stroke(.black.opacity(0.12), lineWidth: 1)
+      )
+      .contentShape(RoundedRectangle(cornerRadius: 12))
+      .onTapGesture { clicks += 1 }
+    }
+  }
+
+  @ViewBuilder private var pointer: some View {
+    if model.pointerStyle != .none, let pack,
+      let sprite = PointerPacks.sprite(pack, .arrow, color: model.pointerPackColor, scale: model.pointerPackScale, still: true)
+    {
+      // the hotspot is where the effect starts
+      Image(nsImage: NSImage(cgImage: sprite.images[0], size: sprite.size))
+        .offset(x: sprite.size.width / 2 - sprite.hotspot.x, y: sprite.size.height / 2 - sprite.hotspot.y)
+        .opacity(model.pointerOpacity)
+    } else {
+      Image(
+        nsImage: CatPointerArtwork.previewImage(
+          style: model.pointerStyle,
+          fillHex: model.pointerColor,
+          borderHex: model.pointerBorderColor,
+          pointerSize: model.pointerSize,
+          opacity: model.pointerOpacity,
+          canvasSide: 68)
+      )
+    }
+  }
+
+  private var shapes: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(CatLang.tr("pack.pointer.shapes"))
+        .font(.system(size: 12.5, weight: .semibold))
+
+      LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+        ForEach(CatPointerStyle.allCases) { item in
+          let active = model.pointerStyle == item && (item == .none || pack == nil)
+          PictureTile(
+            title: item.label, look: model.look, active: active,
+            image: CatPointerArtwork.previewImage(
+              style: item,
+              fillHex: active ? "FFFFFF" : model.pointerColor,
+              borderHex: active ? "222222" : model.pointerBorderColor,
+              pointerSize: 16,
+              opacity: 1.0,
+              canvasSide: 38)
+          ) {
+            model.pointerPack = ""
+            model.pointerStyle = item
+          }
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private var fineTuning: some View {
+    let look = model.look
+    if model.pointerStyle != .none {
+      if let pack {
+        if pack.color != nil {
+          ColorSwatchBar(
+            label: CatLang.tr("pack.pointer.color"), look: look, hex: $model.pointerPackColor, natural: CatLang.tr("pack.pointer.natural"))
+        }
+        PlayfulSlider(
+          label: CatLang.tr("pointer.size"), iconKind: .pointer, look: look, style: model.currentStyle,
+          range: CatModel.packScales, value: $model.pointerPackScale)
+      } else {
+        ColorSwatchBar(label: CatLang.tr("pointer.fill"), look: look, hex: $model.pointerColor)
+        ColorSwatchBar(label: CatLang.tr("pointer.border"), look: look, hex: $model.pointerBorderColor)
+        PlayfulSlider(
+          label: CatLang.tr("pointer.size"), iconKind: .pointer, look: look, style: model.currentStyle,
+          range: 6.0...32.0, value: $model.pointerSize)
+      }
+      PlayfulSlider(
+        label: CatLang.tr("pointer.opacity"), iconKind: .opacity, look: look, style: model.currentStyle,
+        range: 0.15...1.0, value: $model.pointerOpacity)
+    }
+  }
+
+  @ViewBuilder private var effects: some View {
+    let look = model.look
+    VStack(alignment: .leading, spacing: 6) {
+      Text(CatLang.tr("click.title"))
+        .font(.system(size: 12.5, weight: .semibold))
+
+      LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+        ForEach(CatClickEffect.allCases) { item in
+          PictureTile(
+            title: item.label, look: look, active: model.clickEffect == item,
+            // on a light ground, so that the colours can be told
+            image: ClickEffectArtwork.portrait(item, hex: item == .ring && model.clickColor.isEmpty ? look.accentHex : model.clickColor, side: 50),
+            plate: true
+          ) {
+            model.clickEffect = item
+            clicks += 1
+          }
+        }
+      }
+    }
+    if model.clickEffect != .none {
+      ColorSwatchBar(label: CatLang.tr("click.color"), look: look, hex: $model.clickColor, natural: CatLang.tr("click.natural"))
+      PlayfulSlider(
+        label: CatLang.tr("click.size"), iconKind: .size, look: look, style: model.currentStyle,
+        range: CatModel.clickSizes, value: $model.clickSize, onEnded: { clicks += 1 })
+    }
+  }
+}
+
+/// A picture with its name below, to choose one of several.
+private struct PictureTile: View {
+  let title: String
+  let look: ThemeLook
+  let active: Bool
+  let image: NSImage
+  /// Whether the picture lies on white instead of on the colour of the tile.
+  var plate = false
+  let choose: () -> Void
+
+  var body: some View {
+    Button(action: choose) {
+      VStack(spacing: 2) {
+        Image(nsImage: image)
+          .background(RoundedRectangle(cornerRadius: 7).fill(.white.opacity(plate ? 0.9 : 0)))
+        Text(title)
+          .font(.system(size: 10.5, weight: active ? .bold : .medium))
+          .lineLimit(1)
+          .minimumScaleFactor(0.75)
+          .foregroundStyle(active ? look.onAccentInk : .black)
+      }
+      .padding(5)
+      .frame(maxWidth: .infinity, minHeight: 68)
+      .background(RoundedRectangle(cornerRadius: 10).fill(active ? look.accent : look.tile))
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(active ? .isSelected : [])
+  }
+}
+
+/// All pointers from Fletch, by kind and by name.
+private struct PointerPackGallery: View {
+  @ObservedObject var model: CatModel
+  @State private var category: PointerPack.Category?
+  @State private var search = ""
+
+  private var found: [PointerPack] {
+    let words = search.trimmingCharacters(in: .whitespaces)
+    return PointerPacks.all.filter {
+      (category == nil || $0.category == category) && (words.isEmpty || $0.name.localizedStandardContains(words))
+    }
+  }
+
+  var body: some View {
+    let look = model.look
+    let found = found
+    let chosen = model.pointerStyle == .none ? nil : PointerPacks.pack(model.pointerPack)
+
+    VStack(alignment: .leading, spacing: 7) {
+      Text(CatLang.tr("pack.pointer.title"))
+        .font(.system(size: 12.5, weight: .semibold))
+
+      TextField(CatLang.tr("pack.pointer.search", ["n": "\(PointerPacks.all.count)"]), text: $search)
+        .textFieldStyle(.plain)
+        .font(.system(size: 12))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: 9).fill(look.tile))
+
+      HStack(spacing: 5) {
+        chip(CatLang.tr("pack.pointer.all"), nil)
+        ForEach(PointerPack.Category.allCases, id: \.self) { chip(CatLang.tr("pack.pointer.\($0.rawValue)"), $0) }
+      }
+
+      if found.isEmpty {
+        Text(CatLang.tr("pack.pointer.none"))
+          .font(.system(size: 11.5))
+          .foregroundStyle(.black.opacity(0.62))
+          .frame(maxWidth: .infinity, minHeight: 60)
+      } else {
+        ScrollView {
+          LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
+            ForEach(found) { pack in
+              tile(pack, active: chosen == pack)
+            }
+          }
+        }
+        .frame(height: min(236, CGFloat((found.count + 3) / 4) * 74 - 6))
+      }
+
+      Text(chosen.map { CatLang.tr("pack.pointer.credit", ["name": $0.name, "author": $0.author, "license": $0.license]) } ?? CatLang.tr("pack.pointer.note"))
+        .font(.system(size: 11))
+        .foregroundStyle(.black.opacity(0.62))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  private func chip(_ title: String, _ value: PointerPack.Category?) -> some View {
+    Button(title) { category = value }
+      .buttonStyle(PlayfulPillButtonStyle(look: model.look, isSelected: category == value, customFill: category == value ? nil : model.look.tile))
+      .accessibilityAddTraits(category == value ? .isSelected : [])
+  }
+
+  private func tile(_ pack: PointerPack, active: Bool) -> some View {
+    let look = model.look
+    return Button {
+      if model.pointerPack != pack.id { model.pointerPackColor = "" }
+      model.pointerPack = pack.id
+      model.hideCursor = true
+    } label: {
+      VStack(spacing: 2) {
+        Group {
+          if let image = PointerPacks.tile(pack) { Image(nsImage: image) } else { Color.clear }
+        }
+        .frame(width: 44, height: 44)
+        Text(pack.name)
+          .font(.system(size: 9.5, weight: active ? .bold : .medium))
+          .lineLimit(1)
+          .minimumScaleFactor(0.75)
+          .foregroundStyle(active ? look.onAccentInk : .black)
+      }
+      .padding(4)
+      .frame(maxWidth: .infinity, minHeight: 68)
+      .background(RoundedRectangle(cornerRadius: 10).fill(active ? look.accent : look.tile))
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .help(pack.name)
+    .accessibilityAddTraits(active ? .isSelected : [])
   }
 }
 

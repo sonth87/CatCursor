@@ -58,6 +58,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   let draggingLevel = RoamingPet.draggingLevel
   lazy var clickDot = ClickDotOverlayController(
     level: NSWindow.Level(rawValue: draggingLevel.rawValue + 1))
+  lazy var clicks = ClickEffectController(above: draggingLevel)
   let powerTrail = PowerTrailOverlayController()
   let yarnBall = ScreenYarnBallController()
   let furniture = CatFurniture.standing.map { FurnitureController($0) }
@@ -67,7 +68,10 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   var follower = CatFollower()
   /// Whether roam.js leads it: it then goes where it likes, though it may well take an interest in the pointer.
   var roaming: Bool { model.manner != .follow }
-  var wantsHiddenCursor: Bool { !roaming && UserDefaults.standard.bool(forKey: CatPrefs.hideCursor) }
+  /// An animal that goes its own way does not stand in for the pointer, but a pointer from a pack does.
+  var wantsHiddenCursor: Bool {
+    UserDefaults.standard.bool(forKey: CatPrefs.hideCursor) && (!roaming || model.pointerStyle != .none && PointerPacks.pack(model.pointerPack) != nil)
+  }
   private var hideDepth = 0
   private var lastCursorCheckTime = 0.0
   private var backgroundCursorEnabled = false
@@ -519,6 +523,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       leftButtonDown: pressedButtons & 1 != 0,
       onBump: { [weak self] in self?.model.playSound(.yarn) })
 
+    clicks.step(now)
     gather()
     furnish()
     guard active else {
@@ -635,6 +640,15 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     let pressed = b & ~buttons & 7
     if scene.near && pressed != 0 { scene.hit = pressed & 4 != 0 ? 3 : (pressed & 2 != 0 ? 2 : 1) }
     buttons = b
+    let busyHere = settingsVisible || menuOpen
+    if pressed != 0 && !busyHere { playClick(at: pointer, time: time) }
+    if wantsHiddenCursor && !busyHere {
+      syncCursor()
+      showPointer(at: pointer, visible: hiding)
+    } else {
+      restoreCursor()
+      clickDot.hide()
+    }
     if model.reactVolume && volume.changed(at: time) && !pets.contains(where: \.isHeld) {
       scene.action = "meow"
       model.playSound(.meow)
@@ -669,6 +683,24 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     ready = false
     status.button?.toolTip = String(localized: "Animation stopped. Reopen Cat Cursor.")
     NSLog("%@", String(describing: error))
+  }
+
+  private func playClick(at pointer: CGPoint, time: Double) {
+    clicks.click(model.clickEffect, at: pointer, hex: model.clickHex, size: model.clickSize, time: time)
+  }
+
+  private func showPointer(at pointer: CGPoint, visible: Bool) {
+    clickDot.update(
+      at: pointer,
+      visible: visible,
+      style: model.pointerStyle,
+      fillHex: model.pointerColor,
+      borderHex: model.pointerBorderColor,
+      pointerSize: model.pointerSize,
+      opacity: model.pointerOpacity,
+      pack: PointerPacks.pack(model.pointerPack),
+      packColor: model.pointerPackColor,
+      packScale: model.pointerPackScale)
   }
 
   func updateOverlay(at pointer: CGPoint, buttons b: Int, time: Double) {
@@ -723,17 +755,8 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     }
     buttons = b
 
-    clickDot.update(
-      at: pointer,
-      visible: wantsHiddenCursor && model.pointerStyle != .none && !typingHidden && !asleep,
-      clicked: pressed != 0,
-      accentHex: model.look.accentHex,
-      style: model.pointerStyle,
-      fillHex: model.pointerColor,
-      borderHex: model.pointerBorderColor,
-      pointerSize: model.pointerSize,
-      opacity: model.pointerOpacity,
-      clickPulse: model.pointerClickPulse)
+    if pressed != 0 { playClick(at: pointer, time: time) }
+    showPointer(at: pointer, visible: wantsHiddenCursor && !typingHidden && !asleep)
 
     if busy {
       if now - lastPaint > 0.35 && panel.isVisible { stop() }

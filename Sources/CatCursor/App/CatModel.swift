@@ -19,7 +19,14 @@ enum CatPrefs {
   static let pointerBorderColor = "cat.pointerBorderColor"
   static let pointerSize = "cat.pointerSize"
   static let pointerOpacity = "cat.pointerOpacity"
+  /// Only read, for whoever had it off before there was more than one effect.
   static let pointerClickPulse = "cat.pointerClickPulse"
+  static let pointerPack = "cat.pointerPack"
+  static let pointerPackColor = "cat.pointerPackColor"
+  static let pointerPackScale = "cat.pointerPackScale"
+  static let clickEffect = "cat.clickEffect"
+  static let clickColor = "cat.clickColor"
+  static let clickSize = "cat.clickSize"
   static let hideTyping = "cat.hideTyping"
   static let allowNaps = "cat.allowNaps"
   static let reactVolume = "cat.reactVolume"
@@ -1263,10 +1270,49 @@ final class CatModel: ObservableObject {
       onConfigChange?()
     }
   }
-  @Published var pointerClickPulse: Bool {
+  /// A set from Fletch that stands in for the simple shapes: its id, or empty.
+  @Published var pointerPack: String {
     didSet {
       guard !syncingDefaults else { return }
-      defaults.set(pointerClickPulse, forKey: CatPrefs.pointerClickPulse)
+      defaults.set(pointerPack, forKey: CatPrefs.pointerPack)
+      if !pointerPack.isEmpty && pointerStyle == .none { pointerStyle = .dot }
+      onConfigChange?()
+    }
+  }
+  /// Empty: the colour the pack comes with.
+  @Published var pointerPackColor: String {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(pointerPackColor, forKey: CatPrefs.pointerPackColor)
+      onConfigChange?()
+    }
+  }
+  @Published var pointerPackScale: Double {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(pointerPackScale, forKey: CatPrefs.pointerPackScale)
+      onConfigChange?()
+    }
+  }
+  @Published var clickEffect: CatClickEffect {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(clickEffect.rawValue, forKey: CatPrefs.clickEffect)
+      onConfigChange?()
+    }
+  }
+  /// Empty: the effect keeps its own colours.
+  @Published var clickColor: String {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(clickColor, forKey: CatPrefs.clickColor)
+      onConfigChange?()
+    }
+  }
+  @Published var clickSize: Double {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(clickSize, forKey: CatPrefs.clickSize)
       onConfigChange?()
     }
   }
@@ -1383,6 +1429,12 @@ final class CatModel: ObservableObject {
   var onMannerChange: (() -> Void)?
   var onLanguageChange: (() -> Void)?
 
+  static let packScales = 0.6...3.0
+  static let clickSizes = 0.5...2.0
+
+  /// The ring takes the colour of the studio, everything else brings its own.
+  var clickHex: String { clickColor.isEmpty && clickEffect == .ring ? look.accentHex : clickColor }
+
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
     defaults.register(defaults: [
@@ -1400,6 +1452,11 @@ final class CatModel: ObservableObject {
       CatPrefs.pointerSize: 11.0,
       CatPrefs.pointerOpacity: 0.94,
       CatPrefs.pointerClickPulse: true,
+      CatPrefs.pointerPack: "",
+      CatPrefs.pointerPackColor: "",
+      CatPrefs.pointerPackScale: 1.0,
+      CatPrefs.clickColor: "",
+      CatPrefs.clickSize: 1.0,
       CatPrefs.hideTyping: false,
       CatPrefs.allowNaps: true,
       CatPrefs.reactVolume: true,
@@ -1458,7 +1515,14 @@ final class CatModel: ObservableObject {
     self.pointerBorderColor = defaults.string(forKey: CatPrefs.pointerBorderColor) ?? "FFFFFF"
     self.pointerSize = max(6.0, min(32.0, defaults.double(forKey: CatPrefs.pointerSize)))
     self.pointerOpacity = max(0.15, min(1.0, defaults.double(forKey: CatPrefs.pointerOpacity)))
-    self.pointerClickPulse = defaults.bool(forKey: CatPrefs.pointerClickPulse)
+    self.pointerPack = defaults.string(forKey: CatPrefs.pointerPack) ?? ""
+    self.pointerPackColor = defaults.string(forKey: CatPrefs.pointerPackColor) ?? ""
+    self.pointerPackScale = max(Self.packScales.lowerBound, min(Self.packScales.upperBound, defaults.double(forKey: CatPrefs.pointerPackScale)))
+    // the ring used to come with the replaced pointer only
+    let hadRing = defaults.bool(forKey: CatPrefs.pointerClickPulse) && defaults.bool(forKey: CatPrefs.hideCursor) && resolvedPointerStyle != .none
+    self.clickEffect = CatClickEffect(rawValue: defaults.string(forKey: CatPrefs.clickEffect) ?? "") ?? (hadRing ? .ring : .none)
+    self.clickColor = defaults.string(forKey: CatPrefs.clickColor) ?? ""
+    self.clickSize = max(Self.clickSizes.lowerBound, min(Self.clickSizes.upperBound, defaults.double(forKey: CatPrefs.clickSize)))
     self.hideTyping = defaults.bool(forKey: CatPrefs.hideTyping)
     self.allowNaps = defaults.bool(forKey: CatPrefs.allowNaps)
     self.reactVolume = defaults.bool(forKey: CatPrefs.reactVolume)
@@ -1700,7 +1764,12 @@ final class CatModel: ObservableObject {
     pointerBorderColor = "FFFFFF"
     pointerSize = 11.0
     pointerOpacity = 0.94
-    pointerClickPulse = true
+    pointerPack = ""
+    pointerPackColor = ""
+    pointerPackScale = 1.0
+    clickEffect = .ring
+    clickColor = ""
+    clickSize = 1.0
   }
 
   func resetCursorToDefault() {

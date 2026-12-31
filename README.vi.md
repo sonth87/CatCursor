@@ -45,6 +45,8 @@ Cat Cursor nằm trên thanh menu của Mac, hoặc ở khay hệ thống trên 
 - **54 mẫu**: mười hai con giáp cùng họ hàng, mèo, chó, cua, bạch tuộc và mười phương tiện, trong đó có tàu Titanic. Cứ để yên một lúc là tàu sẽ gặp tảng băng trôi. Mỗi mẫu có dáng đi và tiếng riêng.
 - **Phụ kiện**: quả quýt, chú vịt con, mũ, kính, đèn hú trên nóc xe và nhiều món khác.
 - **7 hiệu ứng dưới chân**: dải sáng, sấm sét, lửa, băng, động đất, bóng tối và bụi sao, chỉnh được từ thưa đến dày.
+- **171 bộ con trỏ** từ [Fletch](https://github.com/dttdrv/fletch) cùng các hình cơ bản đủ màu, thay cho mũi tên hệ thống (Mac).
+- **14 hiệu ứng khi click**: gợn sóng, nứt đất, sóng xung kích, bắn nước, trái tim, pháo giấy... (Mac).
 - **Xưởng tùy chỉnh**: đổi bộ lông, mắt, tai, đuôi, phụ kiện và bong bóng thoại, hoặc tạo bộ lông ngẫu nhiên rồi giữ lại những bộ bạn thích.
 
 Ý tưởng, những chú mèo gốc và bộ máy chuyển động là của [@bitan_builds](https://x.com/bitan_builds) và trang [Cat cursor playground](https://cat-cursor-xi.vercel.app/#play).
@@ -171,6 +173,7 @@ Mã nguồn ứng dụng theo [giấy phép MIT](LICENSE). Thiết kế mèo g�
 ## Lời cảm ơn
 
 - Cảm ơn **[@bitan_builds](https://x.com/bitan_builds)** vì những chú mèo, chuyển động đầy biểu cảm của chúng và trang [playground](https://cat-cursor-xi.vercel.app/#play) đã truyền cảm hứng cho dự án này.
+- Cảm ơn **[@dttdrv](https://github.com/dttdrv)** và những người đã vẽ cho [Fletch](https://github.com/dttdrv/fletch) vì các bộ con trỏ chuột. Tác giả của từng bộ được ghi trong [NOTICES.txt](Resources/Pointers/NOTICES.txt).
 - README dựa trên [Best-README-Template](https://github.com/othneildrew/Best-README-Template) của [@othneildrew](https://github.com/othneildrew).
 
 <p align="right"><a href="#readme-top">Về đầu trang ↑</a></p>

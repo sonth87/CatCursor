@@ -45,6 +45,8 @@ Cat Cursor lives in your menu bar, or in the tray on Windows. Move slowly to tak
 - **54 looks**: the twelve animals of the zodiac with their relatives, cats, dogs, a crab, an octopus and ten vehicles, the Titanic among them. Leave her alone and she meets her iceberg. Each moves and sounds in its own way.
 - **Things to wear**: a tangerine, a duckling, hats, glasses, a siren for the roof and more.
 - **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
+- **171 pointers** from [Fletch](https://github.com/dttdrv/fletch), and simple shapes in any colour, instead of the system arrow (Mac).
+- **14 click effects**: water ripples, cracked ground, shockwave, splash, hearts, confetti and more (Mac).
 - **A studio**: change the coat, eyes, ears, tail, accessories and speech bubble, throw a random coat and keep the ones you like.
 
 The idea, the original cats and their animation engine come from [@bitan_builds](https://x.com/bitan_builds) and the [Cat cursor playground](https://cat-cursor-xi.vercel.app/#play).
@@ -170,6 +172,7 @@ The app code is available under the [MIT License](LICENSE). The original cat des
 ## Acknowledgments
 
 - Thank you to **[@bitan_builds](https://x.com/bitan_builds)** for the cats, their expressive animation and the [playground](https://cat-cursor-xi.vercel.app/#play) that inspired this project.
+- Thank you to **[@dttdrv](https://github.com/dttdrv)** and everyone who drew for [Fletch](https://github.com/dttdrv/fletch), for the pointer packs. Who made which pack is in [NOTICES.txt](Resources/Pointers/NOTICES.txt).
 - README adapted from [Best-README-Template](https://github.com/othneildrew/Best-README-Template) by [@othneildrew](https://github.com/othneildrew).
 
 <p align="right"><a href="#readme-top">Back to top ↑</a></p>
