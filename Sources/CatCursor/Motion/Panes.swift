@@ -18,11 +18,15 @@ extension NSPanel {
     return panel
   }
 
+  /// As faint as the animals are.
+  func fade(to alpha: Double) { if abs(alphaValue - CGFloat(alpha)) > 0.002 { alphaValue = CGFloat(alpha) } }
+
   /// Another one with the same drawing in the same place, that lets every click through, or only those beside the drawing. It takes a new
   /// window: one that has been told once what to do with clicks takes all of them afterwards, also where nothing is drawn.
   func renewed(through: Bool) -> NSPanel {
     let fresh = NSPanel.sheet(), view = contentView, seen = isVisible
     fresh.level = level
+    fresh.alphaValue = alphaValue
     if through { fresh.ignoresMouseEvents = true }
     fresh.setFrame(frame, display: false)
     contentView = nil

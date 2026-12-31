@@ -1128,6 +1128,7 @@
    * use. Everything in px of the page, y downwards, and well above zero: the engine knows nothing below it.
    * more: { near: it minds the pointer when that is near, hit: the button just pressed as for paint(), ball: [x, y, vx, vy, held],
    *         house: [x, y], carton: [x, y], bowls: [x, y], post: [x, y] where they stand, fly: [x, y, height, 1 = it has sat down] the butterfly and
+   *         covers: [[name, x, y, y that decides what hides what, ..], ..] while things can be seen through: what may stand in front, see CatHome.hide,
    *         leaves: [[number, x, y, height], ..] by their spots on the floor, temper: see TEMPERS, id: which of the animals it is, others: the cards of the others }, whatever there is
    * -> [state, x, y of the middle of the window (from the pointer while held), trail x, y, paws x, y, 1 = held, draw every n-th frame,
    *     sound, the body: three points from the middle of the window and a radius,
@@ -1142,6 +1143,7 @@
     if (w.cones && !w.cones.every((c) => inside(c, w.box, 60 * scale))) w.cones = null; for (const n in w.toys) if (!inside(w.toys[n], { l, t, r, b }, 40)) delete w.toys[n];
     if (w.ball && !inside(w.ball, { l, t, r, b }, 30)) w.ball = null;
     if (w.fly && !inside(w.fly, w.box, 90 * scale)) w.fly = null; w.leaves = w.leaves.filter((q) => inside(q, w.box, 20 * scale));
+    lens.covers = o.covers && o.covers.length ? () => (S.mode === 'hand' ? [] : o.covers.filter((q) => q[3] > (S.front || S.G.y) && abs(q[1] - S.A.x) < 240 + 260 * scale && abs(q[2] - S.A.y) < 240 + 260 * scale).map(([n, x, y, , ...rest]) => [n, x - S.A.x, y - S.A.y, ...rest])) : null;
     w.blocks = blocks(w); S.me = o.id || 0; S.temper = o.temper || ''; hear(o.others, dt, w);
     if (!S.on) { S.on = true; lens.on = true; setRoom(0); S.energy = 0.8 * nature().top; S.cross = S.puff = 0; S.hunger = 0.3 + 0.4 * dice(); S.thirst = 0.3 + 0.4 * dice(); S.fly = null; S.wink = null; S.M = { tail: 0, ears: 0, blink: 0 }; S.past = []; S.places = {}; S.since = S.clock; Wits.reset(); S.news = []; S.keen = 1; S.dull = null; S.tired = false; Object.assign(S.mouse, { x, y, v: 0, eyed: 0 }); S.heard = {}; S.shy = {}; S.sprung = {}; S.wild = {}; S.wary = S.up = S.flyAt = S.leafAt = S.wildAt = S.coneAt = S.rampAt = S.heapAt = S.round = S.stay = S.aside = 0; S.into = null; S.toyAt = {}; S.toyWas = {}; S.carry = null; S.digAt = S.clock + between(20, 60); S.H = { x, y }; appear(S.me ? spot(w, 0, 1e9) : { x: clamp(x, w.box.l, w.box.r), y: clamp(y + 120 * scale, w.box.t, w.box.b) }, w); }
     if (hand === 1 && S.mode !== 'hand') pickUp(w); else if (hand !== 1 && S.mode === 'hand') letGo(w, now);
@@ -1157,7 +1159,7 @@
     return [state, held ? S.o.x : S.A.x, held ? S.o.y : S.A.y, g._catTrailX || 0, g._catTrailY || 0, g._catPawX || 0, g._catPawY || 0, held ? 1 : 0, turns, S.say, ...body, sk.drowned ? 0 : 27 * scale, S.front || S.G.y, K.x, K.y, card(), ...(S.swat || [0, 0, 0, 0])];
   }
   function end() {
-    forget(); Object.assign(S, { on: false, mode: 'foot', act: null, from: null, does: '', cry: null, mark: null, love: 0, astray: false, front: null, fly: null }); Object.assign(lens, { on: false, x: 0, y: 0, pose: null, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, puff: 0 }); S.carry = S.jaws = null; S.haunted = {}; S.ears = {}; S.loudTill = S.preyAt = S.flauntAt = S.guardAt = 0;
+    forget(); Object.assign(S, { on: false, mode: 'foot', act: null, from: null, does: '', cry: null, mark: null, love: 0, astray: false, front: null, fly: null }); Object.assign(lens, { on: false, x: 0, y: 0, pose: null, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, covers: null, puff: 0 }); S.carry = S.jaws = null; S.haunted = {}; S.ears = {}; S.loudTill = S.preyAt = S.flauntAt = S.guardAt = 0;
     TUNE.faceAfter = WAY.face; TUNE.sitAfter = WAY.sit; TUNE.soft.lenMin = WAY.len;
   }
 

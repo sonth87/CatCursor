@@ -542,6 +542,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   func furnish() {
     let shown = active && roaming
     yarnBall.mingle(shown)
+    yarnBall.alpha = model.opacity
     yarnBall.through = shown && model.clickThrough
     toys.through = model.clickThrough
     if !shown { order = [] }
@@ -549,7 +550,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       if shown && thumbReady && model.furniture.contains(piece.kind) {
         piece.through = model.clickThrough
         let others = furniture.filter { $0 !== piece && $0.isPresent }.map(\.foot)
-        piece.show(scale: catScale, accentHex: model.look.accentHex, others: others, ground: ground(near:))
+        piece.show(scale: catScale, accentHex: model.look.accentHex, alpha: model.opacity, others: others, ground: ground(near:))
       } else {
         piece.hide()
       }
@@ -560,7 +561,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     }
     let pointer = NSEvent.mouseLocation
     toys.step(
-      time: now, scale: catScale, accentHex: model.look.accentHex, wanted: model.furniture, pointer: pointer,
+      time: now, scale: catScale, accentHex: model.look.accentHex, alpha: model.opacity, wanted: model.furniture, pointer: pointer,
       buttonDown: NSEvent.pressedMouseButtons & 1 != 0, ground: ground(near:))
     let threats = pets.filter(\.panel.isVisible).map { CGPoint(x: $0.frame.center.x, y: $0.frame.front) } + [CGPoint(x: pointer.x, y: pointer.y - 12)]
     wind.step(
@@ -660,6 +661,8 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     }
     for piece in furniture where piece.isPresent { scene.things += piece.words }
     scene.things += wind.words + toys.words
+    // nobody is to be seen through a thing it stands behind
+    if model.opacity < 0.995 { scene.things += ",covers:[" + furniture.map(\.cover).joined() + toys.cover + yarnBall.cover + "]" }
 
     let all = pets
     // of two that lie over each other the hand gets the one in front

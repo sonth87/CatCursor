@@ -157,6 +157,24 @@
   g.renderLeaf = (kind, scale) => tiles(1, LEAF, scale, (c) => leaf(c, kind));
   g.renderWings = (hue, scale) => [...tiles(WINGS, WING, scale, (c, i) => butterfly(c, { x: 0, y: 1, flap: i / (WINGS - 1), turn: 0, alpha: 1, hue })), WINGS];
   g.renderThing = (kind, scale, accent) => tiles(1, g.CatHome.TOYS[kind].side, scale, (c) => g.CatHome.TOYS[kind].draw(c, normHex(accent, '#C23A54')));
+  // Leaves out of a picture what the things in front of it cover. list: [name, x, y, way, state, how far on it is] of the furniture, x, y its foot;
+  // ['*name', x, y, turn] of the toys, by their middle
+  const cuts = new Map();
+  function cutOut(kind, scale, way, state, f) {
+    const key = [kind, scale, way, state, f].join(); let q = cuts.get(key); if (q) return q; if (cuts.size > 40) cuts.clear();
+    const toy = kind[0] === '*' && kind !== '*yarn' && g.CatHome.TOYS[kind.slice(1)], K = kind[0] === '*' ? null : KINDS[kind], h = toy ? toy.side / 2 : 0; if (!toy && !K) return null;
+    const [l, t, r, b] = K ? K.box : [-h, -h, h, h], out = document.createElement('canvas'), c = out.getContext('2d'); out.width = Math.ceil((r - l) * scale) * 2; out.height = Math.ceil((b - t) * scale) * 2;
+    c.scale(2 * scale, 2 * scale); c.translate(-l, -t); if (K) draw(c, kind, '#C23A54', way, state, f); else toy.draw(c, '#C23A54'); q = { out, x: l * scale, y: t * scale }; cuts.set(key, q); return q;
+  }
+  g.CatHome.hide = (c, list, scale) => {
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000';
+    for (const [kind, x, y, way, state = 0, f = 0] of list) {
+      if (kind === '*yarn') { c.beginPath(); c.arc(x, y, 17, 0, TAU); c.fill(); continue; }
+      const toy = kind[0] === '*', q = cutOut(kind, scale, toy ? 1 : way, state, f); if (!q) continue;
+      c.save(); c.translate(x, y); if (toy) c.rotate(way); c.drawImage(q.out, q.x, q.y, q.out.width / 2, q.out.height / 2); c.restore();
+    }
+    c.restore();
+  };
   g.renderHome = (kind, scale, accent, way = 1, state = 0) => {
     const K = KINDS[kind], [l, t, r, b] = K.box, w = Math.ceil((r - l) * scale), h = Math.ceil((b - t) * scale), out = document.createElement('canvas'), c = out.getContext('2d'), n = K.frames || 1;
     out.width = w * 2 * n; out.height = h * 2;

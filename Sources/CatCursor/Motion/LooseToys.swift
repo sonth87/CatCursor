@@ -220,6 +220,11 @@ struct ConeRow: Equatable {
     fileprivate var velocity = CGVector.zero
     fileprivate var tip = 0.0
     var isResting: Bool { down <= 0 && tilt == 0 && slid == .zero }
+    /// Clockwise, and where the middle of its picture is if it belongs at `p`.
+    var turn: Double { 1.74 * way * tilt }
+    func middle(from p: CGPoint, scale: Double) -> CGPoint {
+      CGPoint(x: p.x + slid.dx + 12 * way * tilt * scale, y: p.y + slid.dy + (20 - 8 * tilt) * scale)
+    }
   }
   static let count = 4, gap = 150.0
   private(set) var cones = [Cone](repeating: Cone(), count: ConeRow.count)
@@ -288,6 +293,7 @@ final class LooseToysController {
   private let key = "cat.cones.place"
 
   var render: WindController.Render?
+  private var alpha = 1.0
   /// Nobody can take hold of them.
   var through = false {
     didSet {
@@ -348,6 +354,24 @@ final class LooseToysController {
     return s
   }
 
+  /// See `cover` of the furniture.
+  var cover: String {
+    var s = ""
+    for (kind, toy) in toys {
+      guard let pane = panes[kind]?.pane, pane.panel.isVisible else { continue }
+      let q = PageSpace.point(toy.middle(scale))
+      let front = held == kind ? 1e9 : Double(PageSpace.point(toy.spot).y)
+      s += "['*\(toy.hold == .buried ? "mound" : kind.name)',\(q.x),\(q.y),\(front),\(toy.turn)],"
+    }
+    if let rowAt {
+      for (i, pane) in conePanes.enumerated() where pane.panel.isVisible {
+        let c = row.cones[i], q = PageSpace.point(c.middle(from: ConeRow.place(i, of: rowAt, scale: scale), scale: scale))
+        s += "['*cone',\(q.x),\(q.y),\(PageSpace.point(CGPoint(x: 0, y: rowAt.y + c.slid.dy)).y),\(c.turn)],"
+      }
+    }
+    return s
+  }
+
   /// What the animal with this number has just done.
   func hear(_ touch: WindTouch, from who: Int) {
     func toy(_ i: Int, _ change: (inout LooseToy) -> Void) {
@@ -380,7 +404,8 @@ final class LooseToysController {
   }
 
   /// One tick, also while a menu is open.
-  func step(time: Double, scale: Double, accentHex: String, wanted: Set<CatFurniture>, pointer: CGPoint, buttonDown: Bool, ground: (CGPoint) -> CGRect) {
+  func step(time: Double, scale: Double, accentHex: String, alpha: Double = 1, wanted: Set<CatFurniture>, pointer: CGPoint, buttonDown: Bool, ground: (CGPoint) -> CGRect) {
+    self.alpha = alpha
     let dt = min(0.05, max(0, time - last))
     last = time
     if look != "\(scale) \(accentHex)" {  // drawn anew
@@ -439,6 +464,8 @@ final class LooseToysController {
     }
     let level = held == kind ? RoamingPet.draggingLevel : NSWindow.Level.statusBar
     if pane.panel.level != level { pane.panel.level = level }
+    pane.panel.fade(to: alpha)
+    shade.panel.fade(to: alpha)
     guard let picture = picture("'\(toy.hold == .buried ? "mound" : kind.name)'") else { return }
     pane.use(picture.image, side: picture.side)
     pane.place(at: toy.middle(scale), turn: toy.turn)
@@ -481,9 +508,10 @@ final class LooseToysController {
     }
     for (i, pane) in conePanes.enumerated() {
       let c = row.cones[i], p = ConeRow.place(i, of: rowAt, scale: scale)
+      pane.panel.fade(to: alpha)
       pane.use(picture.image, side: picture.side)
       // its foot is 20 below the middle of the picture; on its side it lies a little lower
-      pane.place(at: CGPoint(x: p.x + c.slid.dx + 12 * c.way * c.tilt * scale, y: p.y + c.slid.dy + (20 - 8 * c.tilt) * scale), turn: 1.74 * c.way * c.tilt)
+      pane.place(at: c.middle(from: p, scale: scale), turn: c.turn)
     }
   }
 

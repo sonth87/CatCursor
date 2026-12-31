@@ -1765,7 +1765,7 @@ function setRoom(more) {
 /* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
  * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
  * puff: how far a cat's fur stands on end. clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
-const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, drawn: true };
+const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, covers: null, drawn: true };
 let shown = null; // the last pose drawn and where, from the middle of the canvas
 
 // A fresh animal at x, y. heading null: the way it always starts
@@ -1827,7 +1827,7 @@ function inItsMouth(sk, pose, dx, dy, scale) {
 // or the picture is too old for what else goes on in it. And thirty pictures a second are enough for all but the quick movements.
 const COMMON = new Set(['root', 'pelvis', 'chest', 'spine', 'head', 'eyes', 'mouth', 'earL', 'earR', 'legFL', 'legFR', 'legBL', 'legBR', 'tail', 'fx', 'shadow', 'world']);
 const STIR = 0.8, still = { marks: null, at: 0, style: null, scale: 0, canvas: 0 };
-function sameAsShown(sk, pose, dx, dy, scale) {
+function sameAsShown(sk, pose, dx, dy, scale, covers) {
   const now = performance.now(), marks = [], put = (p) => { const q = CatRig.project(p); marks.push(dx + q.x * scale, dy + q.y * scale); };
   for (const n of ['pelvis', 'chest', 'head', 'nose']) if (sk[n]) put(sk[n]);
   for (const n of ['legFL', 'legFR', 'legBL', 'legBR']) if (sk[n]) put(sk[n].foot);
@@ -1838,13 +1838,14 @@ function sameAsShown(sk, pose, dx, dy, scale) {
   // wings, coils, claws, wheels and whatever else only one kind has: nobody knows here how far an angle shows, so little is enough. Lists hold places
   const common = marks.length, own = (o, k) => { for (const n in o) { const v = o[n]; if (typeof v === 'number') marks.push(v * k * scale); else if (v && typeof v === 'object') own(v, Array.isArray(v) || ArrayBuffer.isView(v) ? 1 : k); } };
   for (const k in pose) if (!COMMON.has(k)) own({ v: pose[k] }, 20);
+  for (const q of covers) marks.push(q[1], q[2], ...q.slice(3).map((v) => v * 20));
   const busy = lens.under || lens.clip || lens.held || lens.prop || lens.over || lens.mark || lens.fly || lens.rustle || lens.puff > 0.02 || pose.fx && Object.values(pose.fx).some((v) => typeof v === 'number' && v > 0.02);
   const was = still.marks, same = was && was.length === marks.length && still.style === activeStyle && still.scale === scale && still.canvas === canvas.width && still.busy === !!busy && now - still.at < (busy ? 45 : 95) && marks.every((v, i) => now - still.at < 25 ? i >= common || Math.abs(v - was[i]) < 3 * STIR : Math.abs(v - was[i]) < STIR);
   if (!same) Object.assign(still, { marks, at: now, style: activeStyle, scale, canvas: canvas.width, busy: !!busy });
   return same;
 }
 
-function render(pose, dx, dy, scale, orange, extra, species, middle, side) {
+function render(pose, dx, dy, scale, orange, extra, species, middle, side, covers) {
   ctx.clearRect(0, 0, side, side);
   let sk = null;
   const beside = (f) => { ctx.save(); ctx.translate(middle + dx, middle + dy); ctx.scale(scale, scale); f(ctx); ctx.restore(); }; // part of a thing it uses, behind it and before it
@@ -1869,16 +1870,18 @@ function render(pose, dx, dy, scale, orange, extra, species, middle, side) {
     if (lens.rustle) CatHome.rustle(ctx, lens.rustle);
     ctx.restore();
   }
+  if (covers.length) { ctx.save(); ctx.translate(middle, middle); CatHome.hide(ctx, covers, scale); ctx.restore(); }
   return sk;
 }
 
 function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   const species = critterOf(activeStyle), middle = 240 + room, side = 2 * middle;
+  const covers = lens.on && lens.covers ? lens.covers() : []; // what stands in front of it, from the middle of the canvas
   let sk = null;
   lens.drawn = true;
   if (!lens.on || extra.toy) still.marks = null;
-  else { sk = solveStyled(pose, activeStyle); if (sameAsShown(sk, pose, dx, dy, scale)) lens.drawn = false; }
-  if (lens.drawn) sk = render(pose, dx, dy, scale, orange, extra, species, middle, side);
+  else { sk = solveStyled(pose, activeStyle); if (sameAsShown(sk, pose, dx, dy, scale, covers)) lens.drawn = false; }
+  if (lens.drawn) sk = render(pose, dx, dy, scale, orange, extra, species, middle, side, covers);
   // Record exact rendered CAT hind-paws & front-paws offsets (relative to the middle of the canvas) so trails attach to the CAT!
   const bl = CatRig.project(sk.legBL.foot), br = CatRig.project(sk.legBR.foot);
   const fl = CatRig.project(sk.legFL.foot), fr = CatRig.project(sk.legFR.foot);

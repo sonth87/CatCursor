@@ -194,6 +194,12 @@ final class FurnitureController {
     let q = PageSpace.point(foot)
     return ",\(kind.rawValue):[\(q.x),\(q.y)\(kind == .ramp ? ",\(way)" : "")]"
   }
+  /// The same for whoever stands behind it while things can be seen through: what it covers is left out there. See `hide` in home.js.
+  var cover: String {
+    guard isPresent, !kind.isFlat, let picture else { return "" }
+    let q = PageSpace.point(foot)
+    return "['\(kind.rawValue)',\(q.x),\(q.y),\(q.y),\(way),\(inUse && pictures[1] != nil ? 1 : 0),\(Double(view.index) / Double(picture.count))],"
+  }
   private var key: String { "cat.\(kind.rawValue).place" }
 
   init(_ kind: CatFurniture, defaults: UserDefaults = .standard) {
@@ -218,7 +224,7 @@ final class FurnitureController {
   func use(_ on: Bool) { usedUntil = on ? ProcessInfo.processInfo.systemUptime + 0.45 : 0 }
 
   /// Keeps it drawn at this size and in this colour, and on a screen. `others`: where other things stand; it does not start on top of them.
-  func show(scale: Double, accentHex: String, others: [CGPoint] = [], ground: (CGPoint) -> CGRect) {
+  func show(scale: Double, accentHex: String, alpha: Double = 1, others: [CGPoint] = [], ground: (CGPoint) -> CGRect) {
     if kind == .ramp && grip == nil && foot != .zero { way = foot.x < ground(foot).midX ? 1 : -1 }
     for state in 0..<(CatFurniture.moving.contains(kind) ? 2 : 1) {
       let look = "'\(kind.rawValue)',\(scale),'#\(accentHex)',\(way),\(state)"
@@ -236,6 +242,7 @@ final class FurnitureController {
         self.settle()
       }
     }
+    panel.fade(to: alpha)
     guard let picture else { return }
     if view.image !== picture.image {
       view.image = picture.image

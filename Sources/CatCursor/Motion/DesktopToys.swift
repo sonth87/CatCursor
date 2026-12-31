@@ -18,6 +18,13 @@ final class ScreenYarnBallController {
   /// Where it is and how fast it goes, for an animal that would like to have it.
   var state: (center: CGPoint, velocity: CGVector, held: Bool)? { panel == nil ? nil : (center, velocity, grabbed) }
   var window: NSPanel? { panel }
+  var alpha = 1.0 { didSet { panel?.fade(to: alpha) } }
+  /// See `cover` of the furniture.
+  var cover: String {
+    guard panel != nil else { return "" }
+    let q = PageSpace.point(center)
+    return "['*yarn',\(q.x),\(q.y),\(q.y + 13),0],"
+  }
   /// No click lands on it.
   var through = false {
     didSet {
@@ -53,6 +60,7 @@ final class ScreenYarnBallController {
         self?.remove()
       }
       p.contentView = v
+      p.fade(to: alpha)
       panel = p
       yarnView = v
     }

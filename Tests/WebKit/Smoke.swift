@@ -649,6 +649,17 @@ extension CatAgent {
 }
 
 @MainActor func checkRendering() async throws {
+  // while things can be seen through, what a thing covers is left out of whoever stands behind it, and only that
+  let left = try await agent.web.evaluateJavaScript("""
+    (() => { const k = document.createElement('canvas'), c = k.getContext('2d'); k.width = k.height = 300; c.fillRect(0, 0, 300, 300);
+      CatHome.hide(c, [['tunnel', 150, 150, 1, 0, 0], ['*ball', 40, 250, 0.4], ['*yarn', 250, 260]], 1);
+      return [[150, 110], [40, 250], [250, 260], [10, 10], [150, 280]].map(([x, y]) => c.getImageData(x, y, 1, 1).data[3]); })()
+    """) as? [Int]
+  precondition(left == [0, 0, 0, 255, 255], "\(left ?? [])")
+  let sheet = NSPanel.sheet()
+  sheet.fade(to: 0.5)
+  precondition(sheet.renewed(through: true).alphaValue == 0.5)
+
   let result = try await agent.web.evaluateJavaScript(
     """
     (()=>{
