@@ -15,11 +15,20 @@ enum CatPrefs {
   static let opacity = "cat.opacity"
   static let showDot = "cat.showDot"
   static let pointerStyle = "cat.pointerStyle"
+  static let loginPending = "cat.loginPending"
   static let pointerColor = "cat.pointerColor"
   static let pointerBorderColor = "cat.pointerBorderColor"
   static let pointerSize = "cat.pointerSize"
   static let pointerOpacity = "cat.pointerOpacity"
+  /// Only read, for whoever had it off before there was more than one effect.
   static let pointerClickPulse = "cat.pointerClickPulse"
+  static let pointerPack = "cat.pointerPack"
+  static let pointerPackColor = "cat.pointerPackColor"
+  static let pointerPackScale = "cat.pointerPackScale"
+  static let clickEffect = "cat.clickEffect"
+  static let clickColor = "cat.clickColor"
+  static let clickSize = "cat.clickSize"
+  static let clickOpacity = "cat.clickOpacity"
   static let hideTyping = "cat.hideTyping"
   static let allowNaps = "cat.allowNaps"
   static let reactVolume = "cat.reactVolume"
@@ -30,6 +39,11 @@ enum CatPrefs {
   static let idleToy = "cat.idleToy"
   static let themeLook = "cat.themeLook"
   static let language = "cat.language"
+  static let manner = "cat.manner"
+  static let clickThrough = "cat.clickThrough"
+  static let furniture = "cat.furniture"
+  static let pack = "cat.pack"
+  static let tempers = "cat.tempers"
 }
 
 enum ThemeLook: String, CaseIterable, Identifiable, Codable {
@@ -38,12 +52,17 @@ enum ThemeLook: String, CaseIterable, Identifiable, Codable {
 
   var id: String { rawValue }
   var accentHex: String { self == .yarn ? "C23A54" : "E5B437" }
-  var pageHex: String { self == .yarn ? "EDC5C3" : "F1E0B2" }
+  /// Pale pink and buttercup, both a little dusty: clean pastels glare over a whole window.
+  var pageHex: String { self == .yarn ? "F1DAD9" : "F2E8CB" }
   var accent: Color { .catHex(accentHex) }
   var page: Color { .catHex(pageHex) }
-  var card: Color { self == .yarn ? .catHex("FBF1E6") : .catHex("FFFAEC") }
-  var tile: Color { self == .yarn ? .white : .catHex("F7EBC8") }
+  var card: Color { self == .yarn ? .catHex("FAF3EC") : .catHex("FBF6E8") }
+  var tile: Color { self == .yarn ? .catHex("F3E6E0") : .catHex("F3EACF") }
   var softText: Color { self == .yarn ? .catHex("7B4349") : .catHex("6E5A2B") }
+  /// Behind the pictures of a long list: hardly there, or every picture would sit in a box.
+  var plate: Color { .white.opacity(0.38) }
+  /// The accent, dark enough for small letters on a card.
+  var accentInk: Color { self == .yarn ? accent : .catHex("8A6200") }
   var onAccentInk: Color { self == .yarn ? .white : .black }
 }
 
@@ -80,7 +99,6 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
   enum Family: String, CaseIterable, Identifiable, Sendable {
     case rat, ox, tiger, cat, dragon, snake, horse, goat, monkey, bird, dog, pig, crab, octopus, vehicle
     var id: String { rawValue }
-    var label: String { CatLang.tr("sign.\(rawValue)") }
     var order: Int { Self.allCases.firstIndex(of: self) ?? 0 }
   }
   var family: Family {
@@ -302,8 +320,32 @@ enum CatIdleToy: String, CaseIterable, Identifiable, Codable {
   func label(for species: CatSpecies) -> String { CatLang.tr("toy.\(rawValue)", for: species) }
 }
 
+/// Whether the animal minds the pointer or goes its own way.
+enum CatManner: String, CaseIterable, Identifiable, Codable {
+  /// Always after the pointer; after it as long as it is near; never.
+  case follow, near, roam
+  var id: String { rawValue }
+  var label: String { CatLang.tr("manner.\(rawValue)") }
+  var note: String { CatLang.tr("manner.\(rawValue).note") }
+  var symbol: String {
+    switch self {
+    case .follow: "cursorarrow.motionlines"
+    case .near: "eye.fill"
+    case .roam: "pawprint.fill"
+    }
+  }
+}
+
+/// What an animal is like while it goes its own way. What each of them does and leaves is in TEMPERS of roam.js.
+enum CatTemper: String, CaseIterable, Identifiable, Codable {
+  case lazy, playful, curious, shy, sweet, grumpy
+  var id: String { rawValue }
+  var label: String { CatLang.tr("temper.\(rawValue)") }
+  var note: String { CatLang.tr("temper.\(rawValue).note") }
+}
+
 enum CatPointerStyle: String, CaseIterable, Identifiable, Codable {
-  case none, dot, ring, crosshair, arrow, paw
+  case none, dot, ring
   var id: String { rawValue }
   var label: String { CatLang.tr("pointer.\(rawValue)") }
 }
@@ -861,6 +903,7 @@ enum CatPicture: Equatable, Sendable {
   case body, head
   case toy(CatIdleToy)
   case power(CatPower)
+  case furniture(CatFurniture, String)
 }
 
 /// Manages cached thumbnails rendered by WebKit's CatRig, with immediate CoreGraphics vector fallback.
@@ -875,7 +918,7 @@ final class CatThumbStore: ObservableObject {
   var onHeadIconReady: ((CatStyle, NSImage) -> Void)?
 
   func image(for style: CatStyle, side: CGFloat = 72) -> NSImage {
-    let bucket = 136
+    let bucket = 192
     let key = "body|\(bucket)|\(style.visualCacheKey)"
     if let img = rendered[key] { return img }
     requestRender(style: style, bucket: bucket, picture: .body, key: key)
@@ -898,6 +941,14 @@ final class CatThumbStore: ObservableObject {
     if let img = rendered[key] { return img }
     requestRender(style: style, bucket: 88, picture: .power(power), key: key)
     return rendered["power|\(power.rawValue)|"]
+  }
+
+  /// A house or a post, in the colour of the theme; nothing until it is drawn.
+  func furnitureImage(_ kind: CatFurniture, for style: CatStyle, accentHex: String) -> NSImage? {
+    let key = "furniture|\(kind.rawValue)|\(accentHex)"
+    if let img = rendered[key] { return img }
+    requestRender(style: style, bucket: 88, picture: .furniture(kind, accentHex), key: key)
+    return nil
   }
 
   private static func slot(_ s: CatStyle) -> String {
@@ -1120,6 +1171,10 @@ final class CatModel: ObservableObject {
       } else if selectedStyleId == "midnight" {
         defaults.set(false, forKey: CatPrefs.coat)
       }
+      if let i = pack.firstIndex(of: selectedStyleId) {  // the two change places: the same animals stay out
+        if style(oldValue) == nil { pack.remove(at: i) } else { pack[i] = oldValue }
+      }
+      settleTempers()
       onStyleChange?()
     }
   }
@@ -1221,10 +1276,56 @@ final class CatModel: ObservableObject {
       onConfigChange?()
     }
   }
-  @Published var pointerClickPulse: Bool {
+  /// A set from Fletch that stands in for the simple shapes: its id, or empty.
+  @Published var pointerPack: String {
     didSet {
       guard !syncingDefaults else { return }
-      defaults.set(pointerClickPulse, forKey: CatPrefs.pointerClickPulse)
+      defaults.set(pointerPack, forKey: CatPrefs.pointerPack)
+      if !pointerPack.isEmpty && pointerStyle == .none { pointerStyle = .dot }
+      onConfigChange?()
+    }
+  }
+  /// Empty: the colour the pack comes with.
+  @Published var pointerPackColor: String {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(pointerPackColor, forKey: CatPrefs.pointerPackColor)
+      onConfigChange?()
+    }
+  }
+  @Published var pointerPackScale: Double {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(pointerPackScale, forKey: CatPrefs.pointerPackScale)
+      onConfigChange?()
+    }
+  }
+  @Published var clickEffect: CatClickEffect {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(clickEffect.rawValue, forKey: CatPrefs.clickEffect)
+      onConfigChange?()
+    }
+  }
+  /// Empty: the effect keeps its own colours.
+  /// A hex colour, ClickEffectArtwork.colorful, or empty for that of the effect.
+  @Published var clickColor: String {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(clickColor, forKey: CatPrefs.clickColor)
+      onConfigChange?()
+    }
+  }
+  @Published var clickOpacity: Double {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(clickOpacity, forKey: CatPrefs.clickOpacity)
+    }
+  }
+  @Published var clickSize: Double {
+    didSet {
+      guard !syncingDefaults else { return }
+      defaults.set(clickSize, forKey: CatPrefs.clickSize)
       onConfigChange?()
     }
   }
@@ -1295,16 +1396,66 @@ final class CatModel: ObservableObject {
       onLanguageChange?()
     }
   }
+  @Published var manner: CatManner {
+    didSet {
+      guard !syncingDefaults, manner != oldValue else { return }
+      defaults.set(manner.rawValue, forKey: CatPrefs.manner)
+      settleTempers()
+      onMannerChange?()
+    }
+  }
+  /// While they go their own way: clicks go through them and their things, so that they are never in the way of any work.
+  @Published var clickThrough: Bool {
+    didSet {
+      guard !syncingDefaults, clickThrough != oldValue else { return }
+      defaults.set(clickThrough, forKey: CatPrefs.clickThrough)
+    }
+  }
+  /// What has been put on the desktop for it.
+  @Published var furniture: Set<CatFurniture> {
+    didSet {
+      guard !syncingDefaults, furniture != oldValue else { return }
+      defaults.set(furniture.map(\.rawValue).sorted(), forKey: CatPrefs.furniture)
+    }
+  }
+  /// Whom else it meets on the desktop: ids of styles, in the order they came.
+  @Published var pack: [String] {
+    didSet {
+      guard !syncingDefaults, pack != oldValue else { return }
+      defaults.set(pack, forKey: CatPrefs.pack)
+      settleTempers()
+    }
+  }
+  /// By the id of the style. An animal gets one by chance the first time it is out, and keeps it.
+  @Published private(set) var tempers: [String: CatTemper] {
+    didSet {
+      guard tempers != oldValue else { return }
+      defaults.set(tempers.mapValues(\.rawValue), forKey: CatPrefs.tempers)
+    }
+  }
   @Published var loginError: String?
 
   var onStateChange: (() -> Void)?
   var onStyleChange: (() -> Void)?
   var onConfigChange: (() -> Void)?
   var onLookChange: (() -> Void)?
+  var onMannerChange: (() -> Void)?
   var onLanguageChange: (() -> Void)?
+
+  static let packScales = 0.6...3.0
+  static let clickSizes = 0.15...2.0
+  static let clickOpacities = 0.1...1.0
+
+  /// The ring takes the colour of the studio, everything else brings its own.
+  var clickHex: String { clickColor.isEmpty && clickEffect == .ring ? look.accentHex : clickColor }
 
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
+    if defaults === UserDefaults.standard, let id = Bundle.main.bundleIdentifier,
+      defaults.persistentDomain(forName: id)?.keys.contains(where: { $0.hasPrefix("cat.") }) != true
+    {
+      defaults.set(true, forKey: CatPrefs.loginPending)
+    }
     defaults.register(defaults: [
       CatPrefs.enabled: true,
       CatPrefs.size: 100.0,
@@ -1318,8 +1469,14 @@ final class CatModel: ObservableObject {
       CatPrefs.pointerColor: "333333",
       CatPrefs.pointerBorderColor: "FFFFFF",
       CatPrefs.pointerSize: 11.0,
-      CatPrefs.pointerOpacity: 0.94,
+      CatPrefs.pointerOpacity: 1.0,
       CatPrefs.pointerClickPulse: true,
+      CatPrefs.pointerPack: "",
+      CatPrefs.pointerPackColor: "",
+      CatPrefs.pointerPackScale: 1.0,
+      CatPrefs.clickColor: "",
+      CatPrefs.clickSize: 1.0,
+      CatPrefs.clickOpacity: 1.0,
       CatPrefs.hideTyping: false,
       CatPrefs.allowNaps: true,
       CatPrefs.reactVolume: true,
@@ -1330,6 +1487,7 @@ final class CatModel: ObservableObject {
       CatPrefs.idleToy: CatIdleToy.yarn.rawValue,
       CatPrefs.themeLook: ThemeLook.yarn.rawValue,
       CatPrefs.language: "",
+      CatPrefs.manner: CatManner.follow.rawValue,
     ])
 
     let savedLang = defaults.string(forKey: CatPrefs.language) ?? ""
@@ -1365,6 +1523,15 @@ final class CatModel: ObservableObject {
     self.gap = CatGap.clamp(defaults.double(forKey: CatPrefs.gap))
     self.speed = defaults.double(forKey: CatPrefs.speed)
     self.hideCursor = defaults.bool(forKey: CatPrefs.hideCursor)
+    // the simple paw became a set of pointers
+    if defaults.string(forKey: CatPrefs.pointerStyle) == "paw" {
+      if defaults.bool(forKey: CatPrefs.showDot), (defaults.string(forKey: CatPrefs.pointerPack) ?? "").isEmpty {
+        let color = defaults.string(forKey: CatPrefs.pointerColor) ?? "333333"
+        defaults.set("toe-beans", forKey: CatPrefs.pointerPack)
+        defaults.set(color == "333333" ? "" : color, forKey: CatPrefs.pointerPackColor)
+      }
+      defaults.set(CatPointerStyle.dot.rawValue, forKey: CatPrefs.pointerStyle)
+    }
     let savedShowDot = defaults.bool(forKey: CatPrefs.showDot)
     let savedPointerStyle =
       CatPointerStyle(rawValue: defaults.string(forKey: CatPrefs.pointerStyle) ?? "")
@@ -1376,8 +1543,17 @@ final class CatModel: ObservableObject {
     self.pointerColor = defaults.string(forKey: CatPrefs.pointerColor) ?? "333333"
     self.pointerBorderColor = defaults.string(forKey: CatPrefs.pointerBorderColor) ?? "FFFFFF"
     self.pointerSize = max(6.0, min(32.0, defaults.double(forKey: CatPrefs.pointerSize)))
-    self.pointerOpacity = max(0.15, min(1.0, defaults.double(forKey: CatPrefs.pointerOpacity)))
-    self.pointerClickPulse = defaults.bool(forKey: CatPrefs.pointerClickPulse)
+    let savedOpacity = defaults.double(forKey: CatPrefs.pointerOpacity)
+    self.pointerOpacity = savedOpacity == 0.94 ? 1 : max(0.15, min(1.0, savedOpacity))  // 0.94 is what it used to be until somebody changed it
+    self.pointerPack = defaults.string(forKey: CatPrefs.pointerPack) ?? ""
+    self.pointerPackColor = defaults.string(forKey: CatPrefs.pointerPackColor) ?? ""
+    self.pointerPackScale = max(Self.packScales.lowerBound, min(Self.packScales.upperBound, defaults.double(forKey: CatPrefs.pointerPackScale)))
+    // the ring used to come with the replaced pointer only
+    let hadRing = defaults.bool(forKey: CatPrefs.pointerClickPulse) && defaults.bool(forKey: CatPrefs.hideCursor) && resolvedPointerStyle != .none
+    self.clickEffect = CatClickEffect(rawValue: defaults.string(forKey: CatPrefs.clickEffect) ?? "") ?? (hadRing ? .ring : .none)
+    self.clickColor = defaults.string(forKey: CatPrefs.clickColor) ?? ""
+    self.clickOpacity = max(Self.clickOpacities.lowerBound, min(Self.clickOpacities.upperBound, defaults.double(forKey: CatPrefs.clickOpacity)))
+    self.clickSize = max(Self.clickSizes.lowerBound, min(Self.clickSizes.upperBound, defaults.double(forKey: CatPrefs.clickSize)))
     self.hideTyping = defaults.bool(forKey: CatPrefs.hideTyping)
     self.allowNaps = defaults.bool(forKey: CatPrefs.allowNaps)
     self.reactVolume = defaults.bool(forKey: CatPrefs.reactVolume)
@@ -1387,6 +1563,12 @@ final class CatModel: ObservableObject {
     self.soundVolume = max(0.05, min(1.0, defaults.double(forKey: CatPrefs.soundVolume)))
     self.idleToy = CatIdleToy(rawValue: defaults.string(forKey: CatPrefs.idleToy) ?? "") ?? .yarn
     self.look = ThemeLook(rawValue: defaults.string(forKey: CatPrefs.themeLook) ?? "") ?? .yarn
+    self.manner = CatManner(rawValue: defaults.string(forKey: CatPrefs.manner) ?? "") ?? .follow
+    self.clickThrough = defaults.bool(forKey: CatPrefs.clickThrough)
+    self.pack = defaults.stringArray(forKey: CatPrefs.pack) ?? []
+    self.furniture = Set((defaults.stringArray(forKey: CatPrefs.furniture) ?? []).compactMap(CatFurniture.stored))
+    self.tempers = (defaults.dictionary(forKey: CatPrefs.tempers) ?? [:]).compactMapValues { ($0 as? String).flatMap(CatTemper.init) }
+    settleTempers()
   }
 
   /// Syncs external UserDefaults writes (e.g. from automated tests or CLI defaults) back into CatModel.
@@ -1411,10 +1593,41 @@ final class CatModel: ObservableObject {
     customStyles.reversed() + CatStyle.zodiac
   }
 
-  var currentStyle: CatStyle {
-    customStyles.first(where: { $0.id == selectedStyleId })
-      ?? CatStyle.builtins.first(where: { $0.id == selectedStyleId })
-      ?? CatStyle.builtins[0]
+  func style(_ id: String) -> CatStyle? {
+    customStyles.first { $0.id == id } ?? CatStyle.builtins.first { $0.id == id }
+  }
+
+  var currentStyle: CatStyle { style(selectedStyleId) ?? CatStyle.builtins[0] }
+
+  /// Each of them has a page and a window of its own: six at a time are company enough, for the Mac as well.
+  static let companyLimit = 6
+  /// So many besides the chosen one.
+  static let packLimit = companyLimit - 1
+
+  /// Those that are out with the chosen one while it goes its own way.
+  var friends: [CatStyle] { pack.filter { $0 != selectedStyleId }.prefix(Self.packLimit).compactMap(style) }
+
+  func isOut(_ id: String) -> Bool { friends.contains { $0.id == id } }
+
+  /// One more on the desktop, or one less.
+  func invite(_ id: String, _ out: Bool) {
+    let rest = friends.map(\.id).filter { $0 != id }
+    pack = out && id != selectedStyleId && rest.count < Self.packLimit ? rest + [id] : rest
+  }
+
+  /// Everybody who is out, the chosen one first.
+  var company: [CatStyle] { [currentStyle] + friends }
+
+  private func settleTempers() {
+    guard manner != .follow else { return }
+    for animal in company where tempers[animal.id] == nil { setTemper(nil, of: animal.id) }
+  }
+
+  /// `nil` leaves it to chance: another one than before, and if there is any left, one that nobody else out there has.
+  func setTemper(_ temper: CatTemper?, of id: String) {
+    let others = Set(company.filter { $0.id != id }.compactMap { tempers[$0.id] })
+    let fresh = CatTemper.allCases.filter { $0 != tempers[id] }
+    tempers[id] = temper ?? fresh.filter { !others.contains($0) }.randomElement() ?? fresh.randomElement()
   }
 
   /// Editing any built-in style automatically creates "My <Style>" so built-in presets stay intact.
@@ -1489,6 +1702,8 @@ final class CatModel: ObservableObject {
 
   func deleteStyle(_ s: CatStyle) {
     customStyles.removeAll { $0.id == s.id }
+    pack.removeAll { $0 == s.id }
+    tempers[s.id] = nil
     if selectedStyleId == s.id {
       selectedStyleId = "midnight"
     }
@@ -1550,10 +1765,15 @@ final class CatModel: ObservableObject {
     }
   }
 
-  func resetExtrasToDefault() {
+  func resetAccessoryToDefault() {
     editCurrentStyle {
       $0.accessory = .none
       $0.accessoryColor = "D8392F"
+    }
+  }
+
+  func resetTrailToDefault() {
+    editCurrentStyle {
       $0.power = .none
       $0.powerOpacity = 0.85
       $0.powerLength = 1.0
@@ -1574,29 +1794,50 @@ final class CatModel: ObservableObject {
   }
 
   func resetPointerToDefault() {
+    resetPointerShapeToDefault()
+    resetClickToDefault()
+  }
+
+  func resetPointerShapeToDefault() {
     hideCursor = true
     pointerStyle = .dot
     pointerColor = "333333"
     pointerBorderColor = "FFFFFF"
     pointerSize = 11.0
-    pointerOpacity = 0.94
-    pointerClickPulse = true
+    pointerOpacity = 1.0
+    pointerPack = ""
+    pointerPackColor = ""
+    pointerPackScale = 1.0
   }
 
-  func resetCursorToDefault() {
+  func resetClickToDefault() {
+    clickEffect = .ring
+    clickColor = ""
+    clickSize = 1.0
+    clickOpacity = 1.0
+  }
+
+  func resetFollowToDefault() {
     size = 100.0
     opacity = 1.0
     gap = 0.0
     speed = CatFollower.instant
-    idleToy = .yarn
-    hideCursor = true
     hideTyping = false
+  }
+
+  func resetLifeToDefault() {
+    manner = .follow
+    clickThrough = false
+    furniture = []
+    pack = []
+    tempers = [:]
+  }
+
+  func resetReactionsToDefault() {
+    idleToy = .yarn
     allowNaps = true
     reactVolume = true
     reactLaunch = true
-    coloredMenuIcon = true
-    sounds = true
-    soundVolume = 0.6
   }
 
   static func makeCopyName(from base: String) -> String {
@@ -1612,6 +1853,13 @@ final class CatModel: ObservableObject {
     return CatLang.tr("edit.copyName", ["name": base])
   }
 
+  /// Somebody new gets it switched on, once, as soon as the app runs from where it stays. Whoever had the app already keeps what they have.
+  func openAtLoginAtFirst() {
+    guard defaults.bool(forKey: CatPrefs.loginPending), Bundle.main.bundlePath.contains("/Applications/") else { return }
+    defaults.set(false, forKey: CatPrefs.loginPending)
+    if SMAppService.mainApp.status == .notRegistered { try? SMAppService.mainApp.register() }
+  }
+
   var launchAtLogin: Bool {
     get { SMAppService.mainApp.status == .enabled }
     set {
@@ -1620,6 +1868,8 @@ final class CatModel: ObservableObject {
       do {
         if newValue {
           try SMAppService.mainApp.register()
+          // turned off in System Settings before: only there can it be allowed again
+          if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         } else {
           try SMAppService.mainApp.unregister()
         }

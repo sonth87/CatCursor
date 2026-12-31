@@ -50,10 +50,11 @@ PY
   fi
 fi
 cp -R Assets/*.lproj "$resources/"
-cp Resources/overlay.html Resources/{overlay,critters,menagerie,companions,octopus,habits,wardrobe,vehicles,titanic,drive,trails}.js "$resources/"
+cp Resources/overlay.html Resources/{overlay,critters,menagerie,companions,octopus,habits,wardrobe,vehicles,titanic,drive,trails,home,yard,lands,dens,postures,moves,kinmoves,instincts,playground,pairs,pastimes,haunts,roam}.js "$resources/"
 (cd ThirdParty/CatCursor && shasum -a 256 -c SHA256SUMS)
 cp ThirdParty/CatCursor/{pose,rig,clips,controller}.js "$resources/"
 cp Resources/Portraits/{black,orange}.png "$resources/"
+cp -R Resources/Pointers "$resources/"
 cp THIRD_PARTY_NOTICES.md "$resources/"
 cp LICENSE "$resources/LICENSE.txt"
 cat > "$app/Contents/Info.plist" <<PLIST

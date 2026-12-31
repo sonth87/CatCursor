@@ -62,21 +62,26 @@ struct CatMenuPopoverView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.72)
 
-          Toggle(isOn: $model.enabled) {
-            Text(CatLang.tr(model.enabled ? "state.on" : "state.off"))
-              .font(.system(size: 13, weight: .semibold))
+          HStack(spacing: 0) {
+            Toggle(isOn: $model.enabled) {
+              Text(CatLang.tr(model.enabled ? "state.on" : "state.off"))
+                .font(.system(size: 13, weight: .semibold))
+            }
+            .toggleStyle(PlayfulToggleStyle(look: look, style: style, compact: true))
+            .padding(.leading, 12)
+            .padding(.trailing, 6)
+            .frame(height: 36)
+            .background(Capsule().fill(.white))
+            .foregroundStyle(.black)
+            .help("⌃⌥⌘C")
+
+            Spacer(minLength: 8)
+            YarnButton(look: look, out: isYarnActive, throwIt: onThrowYarn)
+              .disabled(!model.enabled)
+              .opacity(model.enabled ? 1 : 0.5)
           }
-          .toggleStyle(PlayfulToggleStyle(look: look, style: style, compact: true))
-          .padding(.leading, 12)
-          .padding(.trailing, 6)
-          .frame(height: 36)
-          .background(Capsule().fill(.white))
-          .foregroundStyle(.black)
-          .help("⌃⌥⌘C")
         }
         .foregroundStyle(isDarkHeader ? .white : .black)
-
-        Spacer(minLength: 0)
 
         Image(nsImage: thumbs.image(for: style, side: 108))
           .resizable()
@@ -90,6 +95,15 @@ struct CatMenuPopoverView: View {
       .padding(.trailing, 12)
       .padding(.top, CatEarsCardShape.earRise + 6)
       .padding(.bottom, 6)
+      // at the very bottom of the header, without making it any higher
+      .overlay(alignment: .bottomLeading) {
+        Text(verbatim: "v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
+          .font(.system(size: 9.5, weight: .medium))
+          .monospacedDigit()
+          .foregroundStyle((isDarkHeader ? Color.white : .black).opacity(0.4))
+          .padding(.leading, 20)
+          .padding(.bottom, 4)
+      }
 
       // Lower cream configuration card
       VStack(alignment: .leading, spacing: 13) {
@@ -114,10 +128,11 @@ struct CatMenuPopoverView: View {
                     )
                 }
                 .buttonStyle(.plain)
-                .id(item.id)
                 .help(item.displayTitle)
                 .accessibilityLabel(item.displayTitle)
                 .accessibilityAddTraits(selected ? .isSelected : [])
+                .overlay(alignment: .topTrailing) { InviteBadge(model: model, style: item) }
+                .id(item.id)
               }
             }
             .padding(.horizontal, 16)
@@ -131,41 +146,32 @@ struct CatMenuPopoverView: View {
         }
 
         Group {
-          // Throw a Ball of Yarn action button
-          Button(action: onThrowYarn) {
-            HStack(spacing: 11) {
-              YarnBallIcon(
-                color: look == .yarn ? .catHex("F3CB57") : ThemeLook.yarn.accent,
-                side: 32
-              )
-              Text(CatLang.tr(isYarnActive ? "menu.yarnAway" : "menu.yarnThrow"))
-                .font(.system(size: 13.5, weight: .bold))
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-              Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 13)
-            .frame(height: 48)
-            .background(
-              RoundedRectangle(cornerRadius: 15)
-                .fill(look.accent)
-            )
-            .foregroundStyle(look.onAccentInk)
-            .contentShape(Rectangle())
+          // Whose life it leads, and only while it leads its own, who is out with it and what it finds on the desktop
+          MannerPicker(model: model)
+          if model.enabled && model.manner != .follow {
+            ClickThroughRow(model: model)
+            PackRow(model: model)
+            FurnitureButtons(model: model, strip: true)
           }
-          .buttonStyle(.plain)
-          .disabled(!model.enabled)
-          .opacity(model.enabled ? 1.0 : 0.35)
 
-          // Quick Size yarn slider
-          PlayfulSlider(
-            label: CatLang.tr("cursor.size"),
-            iconKind: .size,
-            look: look,
-            style: style,
-            range: 20...150,
-            value: $model.size
-          )
+          HStack(spacing: 16) {
+            PlayfulSlider(
+              label: CatLang.tr("cursor.size"),
+              iconKind: .size,
+              look: look,
+              style: style,
+              range: 20...150,
+              value: $model.size
+            )
+            PlayfulSlider(
+              label: CatLang.tr("cursor.opacity"),
+              iconKind: .opacity,
+              look: look,
+              style: style,
+              range: 0.3...1.0,
+              value: $model.opacity
+            )
+          }
 
           // Quick Sound Effects toggle
           Toggle(
@@ -181,6 +187,18 @@ struct CatMenuPopoverView: View {
               .font(.system(size: 12.5, weight: .semibold))
           }
           .toggleStyle(PlayfulToggleStyle(look: look, style: style))
+
+          Toggle(isOn: $model.launchAtLogin) {
+            Text(CatLang.tr("cursor.login"))
+              .font(.system(size: 12.5, weight: .semibold))
+          }
+          .toggleStyle(PlayfulToggleStyle(look: look, style: style))
+          if let error = model.loginError {
+            Text(error)
+              .font(.system(size: 11))
+              .foregroundStyle(.red)
+              .fixedSize(horizontal: false, vertical: true)
+          }
 
           // Bottom action buttons: Customize... & Quit Cat Cursor
           HStack(spacing: 8) {
@@ -232,6 +250,32 @@ struct CatMenuPopoverView: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+  }
+}
+
+/// The ball in front of the animal: bright while one is out, pale while it is put away.
+private struct YarnButton: View {
+  let look: ThemeLook
+  let out: Bool
+  let throwIt: () -> Void
+  @State private var over = false
+
+  var body: some View {
+    let title = CatLang.tr(out ? "menu.yarnAway" : "menu.yarnThrow")
+    Button(action: throwIt) {
+      YarnBallIcon(color: look == .yarn ? .catHex("F3CB57") : ThemeLook.yarn.accent, side: 34, rotation: over ? 40 : 0)
+        .opacity(out ? 1 : over ? 0.85 : 0.45)
+        .background(Circle().fill(.white.opacity(over ? 0.55 : out ? 0.3 : 0)).padding(-4))
+        .scaleEffect(over ? 1.14 : 1)
+        .shadow(color: .black.opacity(over ? 0.28 : 0), radius: 4, y: 2)
+        .contentShape(Circle())
+    }
+    .buttonStyle(.plain)
+    .onHover { over = $0 }
+    .animation(.spring(response: 0.28, dampingFraction: 0.55), value: over)
+    .help(title)
+    .accessibilityLabel(title)
+    .accessibilityAddTraits(out ? .isSelected : [])
   }
 }
 

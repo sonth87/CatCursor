@@ -1,6 +1,6 @@
 {
   "identifier": "default",
   "description": "The pages may listen to the tray menu and tell each other about changed settings",
-  "windows": ["main", "studio"],
+  "windows": ["main", "studio", "menu"],
   "permissions": ["core:event:default"]
 }

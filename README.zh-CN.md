@@ -15,6 +15,7 @@
     · <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe">Windows 测试版 ↓</a></strong>
     · <a href="README.md">English</a>
     · <a href="README.vi.md">Tiếng Việt</a>
+    · <a href="CHANGELOG.md">更新内容</a>
     · <a href="https://github.com/sonth87/CatCursor/issues/new?template=bug.yml">反馈问题</a>
     · <a href="https://github.com/sonth87/CatCursor/issues/new?template=idea.yml">提出建议</a>
   </p>
@@ -25,6 +26,7 @@
   <summary>目录</summary>
   <ol>
     <li><a href="#关于项目">关于项目</a></li>
+    <li><a href="#自己的生活">自己的生活</a></li>
     <li><a href="#安装">安装</a></li>
     <li><a href="#使用">使用</a></li>
     <li><a href="#从源码构建">从源码构建</a></li>
@@ -41,14 +43,33 @@ Cat Cursor 用一个支持点击穿透的透明浮窗，让小动物跟着鼠标
 
 <img src="docs/images/animals.png" width="880" alt="十五种动物，包括仓鼠、水牛、老虎、猫、龙、蛇、独角兽和螃蟹。">
 
+- **三种相处方式**：跟随指针、[靠近才追，或在桌面上自由走动](#自己的生活)。
 - **54 种外观**：十二生肖及其近亲、猫、狗、螃蟹、章鱼和十种交通工具（包括会撞上冰山的泰坦尼克号），动作和声音各不相同。
 - **可佩戴的小物**：橘子、小鸭子、帽子、眼镜、车顶警灯等等。
 - **7 种脚下特效**：光带、闪电、火焰、冰雪、震波、暗影和星尘，疏密可调。
+- **Kitty**、**Toe Beans** 和 **Boop** 三套各 23 个指针，加上来自 [Fletch](https://github.com/dttdrv/fletch) 的 **171 套**和任意颜色的简单图形，可替换系统箭头。
+- **22 种点击特效**：水波、裂地、光芒、旋转彩带、枫叶、爱心、彩纸等等。
 - **自定义工作室**：可更改毛色、眼睛、耳朵、尾巴、配饰和气泡文字，也可以随机生成花纹并保存。
 
 本应用的创意、最初的小猫与动画引擎均来自 [@bitan_builds](https://x.com/bitan_builds) 及其 [Cat cursor 网页](https://cat-cursor-xi.vercel.app/#play)。
 
 Mac 版使用 Swift、AppKit、SwiftUI 和 WebKit，Windows 版使用 Rust 和 Tauri。
+
+## 自己的生活
+
+3.0 新增。在菜单里选择小动物怎样对待指针。
+
+<img src="docs/images/roam.gif" width="880" alt="柯基、小老虎和小鸡追着毛线球跑过池塘，暹罗猫在猫爬架旁玩玩具老鼠。">
+
+**自由走动**　小动物不理会指针，在桌面上过自己的日子。猫会埋伏、踩奶、爬猫爬架，狗会刨地、捡球，母鸡会洗沙浴。没有固定剧本，接下来做什么取决于性格、体力和身边有谁。
+
+**靠近才追**　平时同样过自己的日子，指针在附近动起来就去追；指针跑得太快太远，它就跟丢了，回去继续做自己的事。
+
+- **最多六只同时出来**：在动物上点 **+** 就能放它一起出来。它们会打招呼、摔跤、互相追逐和拔河。
+- **六种性格**：懒洋洋、调皮、好奇、胆小、黏人、傲娇。
+- **52 件可以摆出来的东西**：从食盆、窝、纸箱到池塘、篝火，还有会摇摇晃晃跑 8 字的玩具老鼠。只会列出外面的动物用得上的。拖动可以挪位置，会滚的可以扔。
+- **你的手**：拖动可以拎起来，甩手可以扔出去，点一下是抚摸，右键送它回家。嫌挡路时可以打开点击穿透。
+- **毛线球**：在菜单里点一下，大家都会追过去。
 
 ## 安装
 
@@ -82,9 +103,9 @@ Mac 版使用 Swift、AppKit、SwiftUI 和 WebKit，Windows 版使用 Rust 和 T
 适用于 64 位 **Windows 10 和 11**。
 
 1. 下载并运行[安装程序](https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe)。
-2. 在系统托盘中寻找 Cat Cursor 图标（可能在 **^** 里），点击后选择**自定义...** 打开工作室，也可以直接在菜单里选择动物、特效和大小。
+2. 在系统托盘中寻找 Cat Cursor 图标（可能在 **^** 里），点击打开菜单，再选择**自定义...** 打开工作室。
 
-> 安装程序**没有签名**，SmartScreen 可能会发出警告。如果你信任此下载，请选择**更多信息 → 仍要运行**。Windows 版刚刚推出，测试很少，暂时不会隐藏系统光标。[欢迎反馈问题](https://github.com/sonth87/CatCursor/issues)。
+> 安装程序**没有签名**，SmartScreen 可能会发出警告。如果你信任此下载，请选择**更多信息 → 仍要运行**。Windows 版的功能与 Mac 版一致，但在真实电脑上测试很少。替换系统箭头默认关闭，可在工作室里打开。如果应用被强制结束，下次打开时会恢复原来的箭头。[欢迎反馈问题](https://github.com/sonth87/CatCursor/issues)。
 
 <details>
 <summary>如何校验下载文件</summary>
@@ -108,9 +129,9 @@ Get-FileHash $HOME\Downloads\CatCursor-Windows-x64-setup.exe
 
 ## 使用
 
-<img align="right" width="420" src="docs/images/settings-zh.png" alt="自定义工作室：舞台上的老虎、各种滑杆，以及下方的动物列表">
+<img align="right" width="420" src="docs/images/settings-zh.png" alt="自定义工作室：舞台上的黑猫，左边是动物列表，右边是生活设置">
 
-点击**菜单栏头像 → 自定义...** 打开工作室；在 Windows 上，点击**托盘图标 → 自定义...**。选择动物、更改外观、挑选脚下特效，并调整大小、间距和速度，设置会自动保存。在 Mac 上按 **⌃⌥⌘C** 可显示或隐藏小动物。
+点击**菜单栏头像 → 自定义...** 打开工作室；在 Windows 上，点击**托盘图标 → 自定义...**。选择动物、更改外观、挑选脚下特效，并调整大小、间距和速度，设置会自动保存。第二页是指针和点击特效。在 Mac 上按 **⌃⌥⌘C**，在 Windows 上按 **Ctrl+Alt+Shift+C**，可显示或隐藏小动物。
 
 想让它追着光标跑，可以把最大跟随速度往左调，再快速移动鼠标。拉到最右端就是即时跟随。
 
@@ -118,18 +139,20 @@ Get-FileHash $HOME\Downloads\CatCursor-Windows-x64-setup.exe
 
 <br clear="right">
 
+<img src="docs/images/pointers.png" width="600" alt="指针页面：舞台上的 Kitty 和它的 23 个形状，下方是其他套装">
+
 | 操作 | 小动物的反应 |
 | --- | --- |
 | 慢慢移动、快速移动 | 散步、奔跑、跳跃；蛇和龙会蜿蜒前进 |
 | 左键、右键、中键 | 单爪或双爪拍击 |
 | 长按并拖动 | 前爪抓住 |
 | 鼠标滚轮、触控板滚动 | 翻滚或刨地 |
-| 调节输出音量（Mac） | 发出叫声 |
+| 调节输出音量 | 发出叫声 |
 | 轻摇、快速来回摇晃 | 打呼噜转圈、转晕跌倒 |
-| 启动其他应用（Mac） | 短暂显示等待动画 |
+| 启动其他应用 | 短暂显示等待动画 |
 | 停止移动、再次移动 | 玩耍、坐下、睡觉、醒来 |
 
-**隐私**　所有内容均随应用内置，可离线使用。应用在本机读取指针位置、按键状态和滚动事件；Mac 版还会读取应用启动事件、输出音量变化和键盘按键次数，但不会读取按了哪个键。不会读取被拖动文件的内容、录音、记录输入的文字或发送使用统计。
+**隐私**　所有内容均随应用内置，可离线使用。应用在本机读取指针位置、按键状态、滚动事件、应用启动事件、输出音量变化，以及键盘按键次数，但不会读取按了哪个键。不会读取被拖动文件的内容、录音、记录输入的文字或发送使用统计。
 
 ## 从源码构建
 
@@ -152,7 +175,11 @@ open "dist/Cat Cursor.app"
 - [x] 十二生肖、脚下特效和自定义工作室
 - [x] 首个 Windows 测试版
 - [x] Windows 版自定义工作室
+- [x] 在桌面上自由生活的动物，有同伴和自己的东西
+- [x] Windows 版与 Mac 版功能一致
 - [ ] 为两个系统的安装包签名
+
+各版本的变化见[版本历史](CHANGELOG.md)（英文）。
 
 ## 参与贡献
 
@@ -166,6 +193,7 @@ open "dist/Cat Cursor.app"
 
 - 维护者 [sonth87](https://github.com/sonth87) · [反馈与建议](https://github.com/sonth87/CatCursor/issues) · [发布记录](https://github.com/sonth87/CatCursor/releases)
 - 感谢原作者 **[@bitan_builds](https://x.com/bitan_builds)** 创作了这两只猫和灵动的动画。[原版 Cat cursor](https://cat-cursor-xi.vercel.app/#play) 是这个项目的灵感来源。
+- 感谢 **[@dttdrv](https://github.com/dttdrv)** 以及为 [Fletch](https://github.com/dttdrv/fletch) 绘制指针的各位作者。每款指针的作者见 [NOTICES.txt](Resources/Pointers/NOTICES.txt)。
 - 本文档采用 [@othneildrew](https://github.com/othneildrew) 的 [Best-README-Template](https://github.com/othneildrew/Best-README-Template) 结构。
 
 <p align="right"><a href="#readme-top">回到顶部 ↑</a></p>

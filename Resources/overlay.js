@@ -38,10 +38,13 @@ let activeConfig = {
   idleToy: 'yarn', // 'none' | 'any' | 'yarn' | 'mouse' | 'feather' | 'fish'
 };
 
-// Idle toy timing: pause 2.0s after mouse stops, play for 60.0s (1 minute), then settle to sleep.
+// Beside the pointer: a toy comes out two seconds after it stops, and the animal is asleep after 9 seconds, or after 4 without a toy.
+// One that is not to nap plays for a minute.
 const PLAY_START_SEC = 2.0;
 const PLAY_DURATION_SEC = 60.0;
 const PLAY_END_SEC = PLAY_START_SEC + PLAY_DURATION_SEC;
+const ASLEEP_SEC = 4, ASLEEP_PLAYED_SEC = 9;
+const CAT_SETTLES_SEC = 3.2; // from the last game to sleep: it sits down first
 
 let idleTimer = 0;
 let lastKeepAwakeAt = -10;
@@ -281,8 +284,8 @@ function prepareRigForStyle(style, skForEyes, poseForEyes) {
 
   CatRig.DIM.skull = [BASE_DIM.skull[0] * head, BASE_DIM.skull[1] * head, BASE_DIM.skull[2] * head];
   CatRig.DIM.tailLen = BASE_DIM.tailLen * tail;
-  CatRig.DIM.tailR0 = BASE_DIM.tailR0 * Math.pow(fluff, 0.85);
-  CatRig.DIM.tailR1 = BASE_DIM.tailR1 * fluff;
+  CatRig.DIM.tailR0 = BASE_DIM.tailR0 * Math.pow(fluff, 0.85) * (1 + 0.35 * lens.puff);
+  CatRig.DIM.tailR1 = BASE_DIM.tailR1 * fluff * (1 + 1.9 * lens.puff);
   CatRig.DIM.outline = Math.max(0.1, BASE_DIM.outline * edgeW);
   CatRig.DIM.eyeR = BASE_DIM.eyeR * eyeSize;
   // Authentic 3D iris ring width: smaller pupilSize -> thicker colored iris ring; larger pupilSize -> wider dark pupil center!
@@ -428,7 +431,7 @@ function ensureCoatBuffer() {
     coatCanvas = document.createElement('canvas');
     coatCanvas.width = COAT_N;
     coatCanvas.height = COAT_N;
-    coatCtx = coatCanvas.getContext('2d');
+    coatCtx = coatCanvas.getContext('2d', globalThis.sheetKind);
     if (coatCtx && typeof coatCtx.createImageData === 'function') {
       coatImg = coatCtx.createImageData(COAT_N, COAT_N);
     }
@@ -1759,6 +1762,138 @@ function setRoom(more) {
   canvas.width = canvas.height = side * 2; ctx.scale(2, 2);
 }
 
+/* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
+ * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
+ * puff: how far a cat's fur stands on end. clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
+const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, covers: null, drawn: true };
+let shown = null; // the last pose drawn and where, from the middle of the canvas
+
+// A fresh animal at x, y. heading null: the way it always starts
+function putDown(x, y, scale, heading, distance) {
+  const below = cat && cat.below && (cat.species || null) === critterOf(activeStyle) ? cat.below : 0; // a ship that went down comes up at the new place
+  cat = makeCompanion(x, y, scale, heading); if (below && cat.surface) cat.surface(below);
+  catFrame = null; last = performance.now() - 16; dragging = false; pull = 0; gap = distance;
+  idleTimer = 0; lastKeepAwakeAt = -10;
+}
+
+// Draws one pose, dx, dy from the middle, and notes where its paws came to be: the trail starts there
+// Fur on end, all along the back and round the tail. The white edge goes in behind the cat, the hair on top, so that both join up
+function bristle(sk, dx, dy, scale) {
+  const style = activeStyle || {}, k = lens.puff, fur = normHex(style.fur, '#050505'), tail = style.pattern === 'points' ? normHex(style.fur2, fur) : fur, hairs = [];
+  const on = (p) => CatRig.project(p), h = on(sk.head), P = on(sk.pelvis), C = on(sk.chest), M = on(sk.spine), long = Math.hypot(C.x - P.x, C.y - P.y);
+  const hair = (x, y, nx, ny, r, out, lean, half, col, depth) => { // behind the head it is not to be seen
+    if (depth < h.depth && Math.hypot(x + nx * r - h.x, (y + ny * r - h.y) * 1.15) < 21) return;
+    const l = [x + nx * r * 0.8 - ny * half, y + ny * r * 0.8 + nx * half], m = [x + nx * r * 0.8 + ny * half, y + ny * r * 0.8 - nx * half]; hairs.push([col, l, [x + nx * (r + out) + lean[0], y + ny * (r + out) + lean[1]], m]);
+  };
+  for (let i = 1; i <= 6; i++) {
+    const t = i / 6, u = 1 - t, x = u * u * P.x + 2 * u * t * M.x + t * t * C.x, y = u * u * P.y + 2 * u * t * M.y + t * t * C.y, tx = 2 * u * (M.x - P.x) + 2 * t * (C.x - M.x), ty = 2 * u * (M.y - P.y) + 2 * t * (C.y - M.y), s = tx < 0 ? -1 : 1;
+    const a = (i - 3) * 0.35; let nx = ty * s + Math.sin(a) * 9, ny = -Math.abs(tx) - Math.cos(a) * 9; const l = Math.hypot(nx, ny); nx /= l; ny /= l; // seen from the end they fan out
+    hair(x, y, nx, ny, 15.4, (i % 2 ? 7 : 10) * k, [(P.x - C.x) / (long || 1) * 4 * k, 0], 3.7, fur, u * P.depth + t * C.depth + 8);
+  }
+  for (let i = 3; i < sk.tail.length; i++) {
+    const a = on(sk.tail[i - 1]), b = on(sk.tail[i]), l = Math.hypot(b.x - a.x, b.y - a.y); if (l < 1) continue; const dx2 = (b.x - a.x) / l, dy2 = (b.y - a.y) / l, f = i / (sk.tail.length - 1), r = mix(CatRig.DIM.tailR0, CatRig.DIM.tailR1, Math.pow(f, 0.9));
+    for (const s of [-1, 1]) hair(b.x, b.y, -dy2 * s, dx2 * s, r, 4.6 * k, [dx2 * 3 * k, dy2 * 3 * k], 2.4, tail, b.depth);
+  }
+  ctx.save(); ctx.translate(240 + room + dx, 240 + room + dy); ctx.scale(scale, scale); ctx.lineJoin = 'round';
+  const path = (q) => { ctx.beginPath(); ctx.moveTo(...q[1]); ctx.lineTo(...q[2]); ctx.lineTo(...q[3]); ctx.closePath(); };
+  ctx.globalCompositeOperation = 'destination-over'; ctx.strokeStyle = ctx.fillStyle = normHex(style.outline, '#F6F6F3'); ctx.lineWidth = 2 * CatRig.DIM.outline; for (const q of hairs) { path(q); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over'; for (const q of hairs) { ctx.fillStyle = q[0]; path(q); ctx.fill(); }
+  ctx.restore();
+}
+
+// A butterfly. f: { x, y in cat units from the animal's spot on the floor, flap 0 .. 1 shut .. open, turn, alpha, hue }
+function butterfly(c, f) {
+  const [wing, edge, dot] = [['#7CC4EE', '#2F6E9E', '#EAF7FF'], ['#F8C64B', '#A8721B', '#FFF3CF'], ['#F29AB8', '#A94468', '#FFE6EE']][f.hue || 0], open = 0.16 + 0.84 * f.flap;
+  const upper = (s) => { c.beginPath(); c.moveTo(0, -1); c.bezierCurveTo(s * 5 * open, -13, s * 15 * open, -12, s * 13.5 * open, -4); c.bezierCurveTo(s * 12.5 * open, 1, s * 4 * open, 1.5, 0, 0.5); c.closePath(); }, lower = (s) => { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(s * 5 * open, 0.5, s * 10.5 * open, 2.5, s * 8.6 * open, 7.4); c.bezierCurveTo(s * 7 * open, 11, s * 1.6 * open, 8, 0, 2); c.closePath(); };
+  c.save(); c.globalAlpha *= f.alpha; c.translate(f.x, f.y); c.rotate(f.turn || 0); c.lineJoin = c.lineCap = 'round';
+  for (const pass of [0, 1]) for (const s of [-1, 1]) for (const w of [lower, upper]) { w(s); if (!pass) { c.strokeStyle = '#FAFAF7'; c.lineWidth = 4.6; c.stroke(); } else { c.fillStyle = wing; c.fill(); c.strokeStyle = edge; c.lineWidth = 1.2; c.stroke(); } }
+  c.fillStyle = dot; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 8.6 * open, -6.4, 2.5 * open, 2.4, 0, 0, Math.PI * 2); c.ellipse(s * 5.4 * open, 5, 1.6 * open, 1.6, 0, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = '#4A3528'; c.beginPath(); c.ellipse(0, 0.6, 1.3, 5, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#4A3528'; c.lineWidth = 0.8; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, -4); c.quadraticCurveTo(s * 1.2, -8, s * 3.4, -9.4); c.stroke(); }
+  c.restore();
+}
+
+// a ball, a bone or a disc between its teeth: before it, or behind it when it looks away. From a picture of its own, or its layers would be put behind one by one
+const bite = { key: '', art: null };
+function inItsMouth(sk, pose, dx, dy, scale) {
+  const { kind, tint } = lens.held, T = CatHome.TOYS[kind], key = kind + tint + scale, at = CatRig.project(sk.mouthAt || sk.head), a = poseYaw(pose) + (pose.head.yaw || 0), s = Math.sin(a), c = Math.cos(a), cat = !sk.mouthAt, pitch = cat ? pose.head.pitch || 0 : 0, out = cat ? 16 * Math.cos(pitch) : kind === 'disc' ? 10 : kind === 'ball' ? 4 : 1; // the cat's rig knows no mouth: a hand's breadth before the middle of its head, and below it
+  if (bite.key !== key) { bite.key = key; bite.art = document.createElement('canvas'); bite.art.width = bite.art.height = Math.ceil(T.side * scale * 2); const b = bite.art.getContext('2d'); b.scale(2 * scale, 2 * scale); b.translate(T.side / 2, T.side / 2); T.draw(b, normHex(tint, '#C23A54')); }
+  ctx.save(); if (c < -0.3) ctx.globalCompositeOperation = 'destination-over'; ctx.translate(240 + room + dx + (at.x + s * out) * scale, 240 + room + dy + (at.y + c * out * 0.37 + (cat ? 7 + 15 * Math.sin(pitch) : 0.5)) * scale); ctx.scale(scale, scale);
+  if (kind === 'bone') { ctx.rotate(-0.5 * s * c - (pose.head.roll || 0)); ctx.scale(0.62 + 0.38 * Math.abs(c), 1); } else if (kind === 'disc') ctx.rotate(0.22 * s - (pose.head.roll || 0));
+  ctx.drawImage(bite.art, -T.side / 2, -T.side / 2, T.side, T.side); ctx.restore();
+}
+
+// Drawing is what costs, not deciding. On its own an animal lives on in every frame, but while it sits and breathes the last
+// picture will do: until something has moved by STIR on the canvas,
+// or the picture is too old for what else goes on in it. And thirty pictures a second are enough for all but the quick movements.
+const COMMON = new Set(['root', 'pelvis', 'chest', 'spine', 'head', 'eyes', 'mouth', 'earL', 'earR', 'legFL', 'legFR', 'legBL', 'legBR', 'tail', 'fx', 'shadow', 'world']);
+const STIR = 0.8, still = { marks: null, at: 0, style: null, scale: 0, canvas: 0 };
+function sameAsShown(sk, pose, dx, dy, scale, covers) {
+  const now = performance.now(), marks = [], put = (p) => { const q = CatRig.project(p); marks.push(dx + q.x * scale, dy + q.y * scale); };
+  for (const n of ['pelvis', 'chest', 'head', 'nose']) if (sk[n]) put(sk[n]);
+  for (const n of ['legFL', 'legFR', 'legBL', 'legBR']) if (sk[n]) put(sk[n].foot);
+  if (Array.isArray(sk.tail) && sk.tail.length) { put(sk.tail[sk.tail.length >> 1]); put(sk.tail[sk.tail.length - 1]); }
+  const e = pose.eyes || {}, h = pose.head || {}, m = pose.mouth; // what a face does, about as far as it shows
+  marks.push((e.open ?? 1) * 6 * scale, (e.lookX || 0) * 3 * scale, (e.lookY || 0) * 3 * scale, (h.yaw || 0) * 14 * scale, (h.pitch || 0) * 14 * scale, (h.roll || 0) * 14 * scale, (typeof m === 'number' ? m : m && m.open || 0) * 6 * scale, ((pose.root && pose.root.yaw) || 0) * 24 * scale);
+  for (const n of ['earL', 'earR']) if (pose[n]) marks.push((pose[n].pitch || 0) * 12 * scale, (pose[n].splay || 0) * 12 * scale);
+  // wings, coils, claws, wheels and whatever else only one kind has: nobody knows here how far an angle shows, so little is enough. Lists hold places
+  const common = marks.length, own = (o, k) => { for (const n in o) { const v = o[n]; if (typeof v === 'number') marks.push(v * k * scale); else if (v && typeof v === 'object') own(v, Array.isArray(v) || ArrayBuffer.isView(v) ? 1 : k); } };
+  for (const k in pose) if (!COMMON.has(k)) own({ v: pose[k] }, 20);
+  for (const q of covers) marks.push(q[1], q[2], ...q.slice(3).map((v) => v * 20));
+  const busy = lens.under || lens.clip || lens.held || lens.prop || lens.over || lens.mark || lens.fly || lens.rustle || lens.puff > 0.02 || pose.fx && Object.values(pose.fx).some((v) => typeof v === 'number' && v > 0.02);
+  const was = still.marks, same = was && was.length === marks.length && still.style === activeStyle && still.scale === scale && still.canvas === canvas.width && still.busy === !!busy && now - still.at < (busy ? 45 : 95) && marks.every((v, i) => now - still.at < 25 ? i >= common || Math.abs(v - was[i]) < 3 * STIR : Math.abs(v - was[i]) < STIR);
+  if (!same) Object.assign(still, { marks, at: now, style: activeStyle, scale, canvas: canvas.width, busy: !!busy });
+  return same;
+}
+
+function render(pose, dx, dy, scale, orange, extra, species, middle, side, covers) {
+  ctx.clearRect(0, 0, side, side);
+  let sk = null;
+  const beside = (f) => { ctx.save(); ctx.translate(middle + dx, middle + dy); ctx.scale(scale, scale); f(ctx); ctx.restore(); }; // part of a thing it uses, behind it and before it
+  if (lens.under) beside(lens.under);
+  if (lens.clip) { ctx.save(); lens.clip(ctx); ctx.clip(); }
+  if (!activeStyle) {
+    prepareRigForStyle(null);
+    sk = CatRig.draw(ctx, pose, { x: middle + dx, y: middle + dy, scale, coat: orange ? 'orange' : 'black' });
+  } else {
+    sk = drawStyledCat(ctx, pose, { x: middle + dx, y: middle + dy, scale, view: [12, 12, side - 12, side - 12] }, activeStyle, extra);
+  }
+  if (lens.puff > 0.02 && !species && sk) bristle(sk, dx, dy, scale);
+  if (lens.clip) ctx.restore();
+  sk = sk || solveStyled(pose, activeStyle);
+  if (lens.held && sk) inItsMouth(sk, pose, dx, dy, scale);
+  if (lens.prop) beside(lens.prop);
+  if (lens.over || lens.mark || lens.fly || lens.rustle) {
+    ctx.save(); ctx.translate(middle + dx, middle + dy); ctx.scale(scale, scale);
+    if (lens.over) CatRig.drawFx(ctx, { root: { y: 0 }, fx: lens.over }, { layer: 'front' }, sk);
+    if (lens.mark) drawCustomSpeechBubble(ctx, sk, lens.mark[1], 0.8, lens.mark[0]);
+    if (lens.fly) butterfly(ctx, lens.fly);
+    if (lens.rustle) CatHome.rustle(ctx, lens.rustle);
+    ctx.restore();
+  }
+  if (covers.length) { ctx.save(); ctx.translate(middle, middle); CatHome.hide(ctx, covers, scale); ctx.restore(); }
+  return sk;
+}
+
+function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
+  const species = critterOf(activeStyle), middle = 240 + room, side = 2 * middle;
+  const covers = lens.on && lens.covers ? lens.covers() : []; // what stands in front of it, from the middle of the canvas
+  let sk = null;
+  lens.drawn = true;
+  if (!lens.on || extra.toy) still.marks = null;
+  else { sk = solveStyled(pose, activeStyle); if (sameAsShown(sk, pose, dx, dy, scale, covers)) lens.drawn = false; }
+  if (lens.drawn) sk = render(pose, dx, dy, scale, orange, extra, species, middle, side, covers);
+  // Record exact rendered CAT hind-paws & front-paws offsets (relative to the middle of the canvas) so trails attach to the CAT!
+  const bl = CatRig.project(sk.legBL.foot), br = CatRig.project(sk.legBR.foot);
+  const fl = CatRig.project(sk.legFL.foot), fr = CatRig.project(sk.legFR.foot);
+  const back = species === 'crab' ? (trailing > 0 ? (bl.x < br.x ? bl : br) : (bl.x < br.x ? br : bl)) : { x: (bl.x + br.x) * 0.5, y: (bl.y + br.y) * 0.5 };
+  globalThis._catTrailX = dx + back.x * scale;
+  globalThis._catTrailY = dy + back.y * scale;
+  globalThis._catPawX = dx + ((fl.x + fr.x) * 0.5) * scale;
+  globalThis._catPawY = dy + ((fl.y + fr.y) * 0.5) * scale;
+  shown = { pose, dx, dy, sk };
+  return sk;
+}
+
 function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, scrollX, scrollY, action, edge) {
   const far = distance > NEAR, rod = far ? distance : 0;
   setRoom(Math.max(0, Math.ceil(rod - 60)));
@@ -1772,12 +1907,8 @@ function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, sc
   const now = performance.now();
   const jump = Math.hypot(x - px, y - py) > 145;
   const species = critterOf(activeStyle);
-  if (reset || !cat || (jump && !dragging) || (cat.species || null) !== species) {
-    const below = !reset && cat && (cat.species || null) === species && cat.below || 0; // a ship that went down comes up at the new place
-    cat = makeCompanion(x, y, scale); if (below && cat.surface) cat.surface(below);
-    catFrame = null; last = now - 16; dragging = false; pull = 0; gap = distance;
-    idleTimer = 0; lastKeepAwakeAt = -10;
-  }
+  if (reset) cat = null;
+  if (!cat || (jump && !dragging) || (cat.species || null) !== species) putDown(x, y, scale, null, distance);
   cat.setScale(scale);
   const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
   last = now;
@@ -1797,7 +1928,7 @@ function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, sc
     cat.pointerMove(x, y, now);
     if (drag || reset || (catFrame && catFrame.state === 'spinFall')) {
       Whirl.clear(); Whirl.until = drag || reset ? 0 : now + Whirl.rest;
-    } else if (Whirl.add(pointerX, pointerY, now)) { cat.trigger('spinFall'); Whirl.clear(); }
+    } else if (!lens.on && Whirl.add(pointerX, pointerY, now)) { cat.trigger('spinFall'); Whirl.clear(); }
     if (moveDist > 2) {
       if (idleTimer >= PLAY_START_SEC) {
         chosenRandomToy = REAL_TOYS[Math.floor(Math.random() * REAL_TOYS.length)];
@@ -1816,20 +1947,29 @@ function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, sc
     if (action) { cat.trigger(action); if (action !== 'meow') { idleTimer = 0; lastKeepAwakeAt = -10; } }
   }
 
-  const cfgToy = activeStyle && !isVehicle(species) ? (activeConfig.idleToy || 'none') : 'none'; // engines do not play
+  const cfgToy = activeStyle && !isVehicle(species) ? (lens.on ? lens.toy : activeConfig.idleToy || 'none') : 'none'; // engines do not play
+  const naps = lens.on ? lens.nap : activeConfig.allowNaps !== false;
   const prevState = catFrame ? catFrame.state : 'idle';
   const busyReaction = prevState.startsWith('paw') || prevState === 'roll' || prevState === 'spinFall' || prevState === 'purr360' || prevState === 'loading' || prevState === 'meow';
 
+  // it needs a while to lie down, each kind its own
+  const settles = species ? CompanionMind.clips(species).lieDown.duration + 0.1 : CAT_SETTLES_SEC;
+  const playEnd = lens.on || !naps ? PLAY_END_SEC : ASLEEP_PLAYED_SEC - settles;
+  const plays = cfgToy !== 'none';
+
   if (species) {
-    cat.setNaps(activeConfig.allowNaps !== false);
-    cat.setAwake(cfgToy !== 'none' && idleTimer > 0.7 && idleTimer <= PLAY_END_SEC);
-  } else if (activeStyle && !drag && !busyReaction) {
-    if (cfgToy !== 'none' && idleTimer > 0.7 && idleTimer <= PLAY_END_SEC) {
+    if (!lens.on && naps && !drag && species !== 'titanic' && idleTimer > (plays ? playEnd : ASLEEP_SEC - settles) // the ship has a story of its own
+      && !busyReaction && !['lieDown', 'sleep', 'wake', 'walk', 'run', 'stretch'].includes(prevState)) cat.trigger('lieDown');
+    cat.setNaps(naps);
+    cat.setAwake((lens.on && lens.awake) || (plays && idleTimer > 0.7 && idleTimer <= playEnd));
+    if (cat.setStay) cat.setStay(lens.on); // engines never turn on the spot anyway
+  } else if (activeStyle && !drag && !busyReaction && !lens.on) { // roam.js has a gentler way to keep a cat on its feet
+    if (idleTimer > 0.7 && plays && idleTimer <= playEnd) {
       if (idleTimer - lastKeepAwakeAt >= 0.9 || prevState === 'sit' || prevState === 'lieDown' || prevState === 'sleep') {
         cat.trigger('idle');
         lastKeepAwakeAt = idleTimer;
       }
-    } else if (!activeConfig.allowNaps && idleTimer > 1.4) {
+    } else if (!naps && idleTimer > 1.4) {
       if (idleTimer - lastKeepAwakeAt >= 1.2 || prevState === 'lieDown' || prevState === 'sleep') {
         cat.trigger('idle');
         lastKeepAwakeAt = idleTimer;
@@ -1895,10 +2035,10 @@ function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, sc
   dx += x - pointerX; dy += y - pointerY; // from here on relative to the pointer itself
 
   let activeToy = null, toySpot = null, toyAlpha = 0;
-  if (activeStyle && cfgToy !== 'none' && !drag && !busyReaction && idleTimer >= PLAY_START_SEC && idleTimer <= PLAY_END_SEC + 0.5) {
+  if (activeStyle && cfgToy !== 'none' && !drag && !busyReaction && idleTimer >= PLAY_START_SEC && idleTimer <= playEnd + 0.5) {
     toyClock += dt;
     const fadeIn = smooth01((idleTimer - PLAY_START_SEC) / 0.4);
-    const fadeOut = smooth01((PLAY_END_SEC + 0.5 - idleTimer) / 0.5);
+    const fadeOut = smooth01((playEnd + 0.5 - idleTimer) / 0.5);
     const weight = Math.min(fadeIn, fadeOut);
     if (weight > 0.01) {
       activeToy = cfgToy === 'any' ? chosenRandomToy : cfgToy;
@@ -1910,38 +2050,10 @@ function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, sc
     }
   }
 
-  const middle = 240 + room, side = 2 * middle;
-  ctx.clearRect(0, 0, side, side);
-
-  let skRendered = null;
-  if (!activeStyle) {
-    prepareRigForStyle(null);
-    skRendered = CatRig.draw(ctx, pose, { x: middle + dx, y: middle + dy, scale, coat: orange ? 'orange' : 'black' });
-  } else {
-    skRendered = drawStyledCat(ctx, pose, {
-      x: middle + dx,
-      y: middle + dy,
-      scale,
-      view: [12, 12, side - 12, side - 12],
-    }, activeStyle, {
-      speedMag: moveDist / dt,
-      toy: activeToy,
-      toySpot,
-      toyAlpha,
-    });
-  }
-
-  // Record exact rendered CAT hind-paws & front-paws offsets (relative to the pointer) so trails attach to the CAT!
-  const skAnchor = skRendered || solveStyled(pose, activeStyle);
-  const bl = CatRig.project(skAnchor.legBL.foot), br = CatRig.project(skAnchor.legBR.foot);
-  const fl = CatRig.project(skAnchor.legFL.foot), fr = CatRig.project(skAnchor.legFR.foot);
   if (Math.abs(c.x - (paint.lastX ?? c.x)) > 0.4) crabTrack = c.x > paint.lastX ? 1 : -1;
   paint.lastX = c.x;
-  const back = species === 'crab' ? (crabTrack > 0 ? (bl.x < br.x ? bl : br) : (bl.x < br.x ? br : bl)) : { x: (bl.x + br.x) * 0.5, y: (bl.y + br.y) * 0.5 };
-  globalThis._catTrailX = dx + back.x * scale;
-  globalThis._catTrailY = dy + back.y * scale;
-  globalThis._catPawX = dx + ((fl.x + fr.x) * 0.5) * scale;
-  globalThis._catPawY = dy + ((fl.y + fr.y) * 0.5) * scale;
+  if (lens.pose) pose = lens.pose(pose);
+  show(pose, dx + lens.x, dy + lens.y, scale, orange, { speedMag: moveDist / dt, toy: activeToy, toySpot, toyAlpha }, crabTrack);
 
   return drag ? 'stretch' : (activeToy && toyAlpha > 0.25 ? 'play' : c.state);
 }
@@ -1997,6 +2109,37 @@ function stageConfigure(opts) {
   return 'ok';
 }
 
+const stageHeading = (critter, heading) => heading + (critter === 'crab' ? 0.6 : 0); // the crab is at its best seen from the front
+
+/* How the animal holds itself t seconds into an act. The clip is given for the acts that are one, to know when it ends. */
+function actPose(act, t, heading, critter, toy) {
+  if (act === 'play' && !isVehicle(critter)) {
+    const toyName = !toy || toy === 'none' || toy === 'any' ? 'yarn' : toy;
+    const played = critter ? Mind.play(critter, heading, toyName, t) : buildAwakePlayPoseAndSpot(heading, toyName, t);
+    return { pose: played.pose, clip: null, toyName, toySpot: played.spot };
+  }
+  if (act === 'drag' && critter) {
+    return { pose: turnPose(clipFor(activeStyle, critter === 'crab' ? 'stretch' : 'haul').at(t), heading), clip: null, toyName: null, toySpot: null };
+  }
+  if (act === 'drag') {
+    const walkP = CatClips.clips.walk.pose((t / 0.72) % 1);
+    const reach = CatClips.stretchAt((t / 2.8) % 1, 2);
+    const pose = clonePose(walkP);
+    pose.pelvis = Object.assign({}, reach.pelvis, { y: walkP.pelvis.y + 3 });
+    pose.chest = Object.assign({}, reach.chest);
+    pose.head = Object.assign({}, reach.head);
+    pose.legFL = Object.assign({}, reach.legFL);
+    pose.legFR = Object.assign({}, reach.legFR);
+    pose.root.yaw = heading;
+    return { pose, clip: null, toyName: null, toySpot: null };
+  }
+  const clip = clipFor(activeStyle, act), u = t / clip.duration;
+  const phase = clip.loop ? (u % 1) : Math.min(1, u);
+  // an animal's own clips run on without a seam; cut into laps they would hitch once a lap
+  const pose = turnPose(critter && clip.loop && clip.at ? clip.at(t) : clip.pose(phase, heading), heading);
+  return { pose, clip, toyName: null, toySpot: null };
+}
+
 function stageStep(forcedDt) {
   const width = (typeof innerWidth !== 'undefined' && innerWidth) || 420;
   const height = (typeof innerHeight !== 'undefined' && innerHeight) || 320;
@@ -2015,46 +2158,21 @@ function stageStep(forcedDt) {
   stageState.t += dt;
 
   const act = stageState.act, critter = critterOf(activeStyle);
-  const heading = stageState.heading + (critter === 'crab' ? 0.6 : 0); // the crab is at its best seen from the front
-  let pose, toyName = null, toySpot = null;
-  if (act === 'play' && !isVehicle(critter)) {
-    toyName = stageState.toy === 'none' ? 'yarn' : stageState.toy;
-    const played = critter ? Mind.play(critter, heading, toyName, stageState.t) : buildAwakePlayPoseAndSpot(heading, toyName, stageState.t);
-    pose = played.pose;
-    toySpot = played.spot;
-  } else if (act === 'drag' && critter) {
-    const clip = clipFor(activeStyle, critter === 'crab' ? 'stretch' : 'haul');
-    pose = turnPose(clip.at(stageState.t), heading);
-  } else if (act === 'drag') {
-    const walkP = CatClips.clips.walk.pose((stageState.t / 0.72) % 1);
-    const reach = CatClips.stretchAt((stageState.t / 2.8) % 1, 2);
-    pose = clonePose(walkP);
-    pose.pelvis = Object.assign({}, reach.pelvis, { y: walkP.pelvis.y + 3 });
-    pose.chest = Object.assign({}, reach.chest);
-    pose.head = Object.assign({}, reach.head);
-    pose.legFL = Object.assign({}, reach.legFL);
-    pose.legFR = Object.assign({}, reach.legFR);
-    pose.root.yaw = stageState.heading;
-  } else {
-    const clip = clipFor(activeStyle, act);
-    const u = stageState.t / clip.duration;
-    const phase = clip.loop ? (u % 1) : Math.min(1, u);
-    // an animal's own clips run on without a seam; cut into laps they would hitch once a lap
-    pose = turnPose(critter && clip.loop && clip.at ? clip.at(stageState.t) : clip.pose(phase, heading), heading);
-    if (!clip.loop && u >= 1.15) {
-      stageState.act = clip.next || 'idle';
-      stageState.t = 0;
-    }
+  const heading = stageHeading(critter, stageState.heading);
+  const { pose, clip, toyName, toySpot } = actPose(act, stageState.t, heading, critter, stageState.toy);
+  if (clip && !clip.loop && stageState.t / clip.duration >= 1.15) {
+    stageState.act = clip.next || 'idle';
+    stageState.t = 0;
   }
 
   ctx.clearRect(0, 0, width, height);
   const cx = width / 2, cy = height * 0.68;
-  const stageScale = 1.75;
+  const fits = Math.min(1, width / 330, height / 290), stageScale = 1.75 * fits; // smaller on a small stage
   if (ctx.save) {
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.055)';
     ctx.beginPath();
-    ctx.ellipse(cx, cy + 8, 128, 48, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + 8 * fits, 128 * fits, 48 * fits, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -2105,6 +2223,101 @@ function startStageLoop() {
     stageLoopId = requestAnimationFrame(step);
   };
   stageLoopId = requestAnimationFrame(step);
+  return 'started';
+}
+
+// ---------------------------------------------------------------- All acts at once, small, in a grid
+/* Working out one animal takes some milliseconds, too much for all of them all the time. So every act is a strip of film: its pictures are
+   drawn a few at a time, first every eighth, then those between, and from then on they are only shown again. */
+const FILM_FPS = 20, FILM_ROW = 10, FILM_BUDGET = 7;
+const moves = { acts: [], cols: 6, gap: 6, label: 18, toy: 'yarn', key: '', films: [], todo: [], t: 0, shown: -1, lastMs: 0, id: 0 };
+
+/* acts: their names in the order of the grid; cols, gap and label (the room for the name below each) as the studio lays its buttons out. */
+function movesConfigure(opts) {
+  // WebKit mixes up the colours when a sheet on the GPU is filled and copied many times for one picture.
+  globalThis.sheetKind = { willReadFrequently: true };
+  activeStyle = opts.style;
+  Object.assign(moves, { acts: opts.acts, cols: opts.cols, gap: opts.gap, label: opts.label, toy: opts.toy });
+  return 'ok';
+}
+
+function movesLayout() {
+  const width = innerWidth, height = innerHeight, rows = Math.ceil(moves.acts.length / moves.cols);
+  const w = Math.floor((width - moves.gap * (moves.cols - 1)) / moves.cols), h = Math.floor((height - moves.gap * (rows - 1)) / rows - moves.label);
+  if (!(w > 4 && h > 4)) return null;
+  const key = JSON.stringify([width, height, activeStyle, moves.acts, moves.toy]);
+  if (key !== moves.key) {
+    moves.key = key; moves.shown = -1;
+    if (canvas.width !== width * 2 || canvas.height !== height * 2) {
+      canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+      canvas.width = width * 2; canvas.height = height * 2;
+    }
+    const critter = critterOf(activeStyle), before = moves.films;
+    moves.films = moves.acts.map((act) => {
+      const { clip } = actPose(act, 0, 0, critter, moves.toy);
+      // what goes round is filmed for whole laps, what ends rests a moment before it starts again; four steps make 2.88 s of dragging
+      const seconds = Math.min(5, !clip ? (act === 'play' ? 5 : 2.88) : clip.loop ? clip.duration * Math.max(1, Math.ceil(1.2 / clip.duration)) : clip.duration + 0.9);
+      const count = Math.max(1, Math.round(seconds * FILM_FPS)), old = before.find((f) => f.act === act && f.w === w && f.h === h);
+      // the last look of it stays until there is a picture of the new one
+      return { act, seconds, count, w, h, done: new Uint8Array(count), strip: null, old: old && (old.strip ? { strip: old.strip, done: old.done, count: old.count, w, h } : old.old) };
+    });
+    moves.todo = [];
+    for (const step of [8, 4, 2, 1]) {
+      const longest = Math.max(...moves.films.map((f) => f.count));
+      for (let n = 0; n < longest; n += step) if (step === 8 || n % (step * 2)) for (const film of moves.films) if (n < film.count) moves.todo.push([film, n]);
+    }
+  }
+  return { colW: (width - moves.gap * (moves.cols - 1)) / moves.cols + moves.gap, rowH: (height + moves.gap) / rows };
+}
+
+function filmPicture(film, n) {
+  const { w, h } = film, side = Math.min(w, h), critter = critterOf(activeStyle);
+  if (!film.strip) {
+    film.strip = document.createElement('canvas');
+    film.strip.width = w * 2 * Math.min(FILM_ROW, film.count); film.strip.height = h * 2 * Math.ceil(film.count / FILM_ROW);
+  }
+  const g = film.strip.getContext('2d'), fit = FIT[critter || (activeStyle && activeStyle.species)] || [0.52, 0.77, 1];
+  const { pose, toyName, toySpot } = actPose(film.act, n / film.count * film.seconds, stageHeading(critter, -0.78), critter, moves.toy);
+  g.save();
+  g.setTransform(2, 0, 0, 2, (n % FILM_ROW) * w * 2, Math.floor(n / FILM_ROW) * h * 2);
+  g.beginPath(); g.rect(0, 0, w, h); g.clip();
+  drawStyledCat(g, pose, { x: (w - side) / 2 + side * fit[0], y: (h - side) / 2 + side * (fit[1] + 0.03), scale: side / 122 * fit[2] * 0.96, view: [0, 0, w, h] },
+    activeStyle, { speedMag: 0, toy: toyName, toySpot, toyAlpha: 1 });
+  g.restore();
+  film.done[n] = 1; film.old = null;
+}
+
+/* Returns how many pictures are still to be drawn. */
+function movesStep(forcedDt) {
+  const now = performance.now();
+  moves.t += forcedDt || Math.min(0.1, (now - (moves.lastMs || now)) / 1000);
+  moves.lastMs = now;
+  const at = moves.acts.length ? movesLayout() : null, tick = Math.floor(moves.t * FILM_FPS);
+  if (!at) return 0;
+  let k = 0;
+  while (k < moves.todo.length && performance.now() - now < FILM_BUDGET) filmPicture(...moves.todo[k++]);
+  if (k) moves.todo.splice(0, k);
+  if (tick === moves.shown) return moves.todo.length;
+  moves.shown = tick;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  moves.films.forEach((film, i) => {
+    const from = film.old || film; let n = (tick + i * 7) % from.count; // not all in step
+    while (n > 0 && !from.done[n]) n--;
+    if (!from.done[n]) return;
+    const w = film.w * 2, h = film.h * 2;
+    ctx.drawImage(from.strip, (n % FILM_ROW) * w, Math.floor(n / FILM_ROW) * h, w, h, Math.round((i % moves.cols) * at.colW * 2), Math.round(Math.floor(i / moves.cols) * at.rowH * 2), w, h);
+  });
+  return moves.todo.length;
+}
+
+function startMovesLoop() {
+  if (moves.id) return 'running';
+  const step = () => {
+    movesStep();
+    moves.id = requestAnimationFrame(step);
+  };
+  moves.id = requestAnimationFrame(step);
   return 'started';
 }
 

@@ -285,7 +285,7 @@
     } else { const a = Wx - q.C.x, b = Wy - q.C.y, d = Wz - q.C.z; q.shade((a * q.X.x + b * q.X.y + d * q.X.z) / q.rx, (a * q.Y.x + b * q.Y.y + d * q.Y.z) / q.ry, (a * q.Z.x + b * q.Z.y + d * q.Z.z) / q.rz); }
   }
   function paintCells(fine, quick) {
-    if (!sheet) { if (typeof document === 'undefined' || !document.createElement) return false; sheet = document.createElement('canvas'); sheetCtx = sheet.getContext('2d'); }
+    if (!sheet) { if (typeof document === 'undefined' || !document.createElement) return false; sheet = document.createElement('canvas'); sheetCtx = sheet.getContext('2d', globalThis.sheetKind); }
     if (sheet.width < gw || sheet.height < gh) { sheet.width = max(sheet.width, gw + 24); sheet.height = max(sheet.height, gh + 24); img = null; }
     if (!img || img.width < gw || img.height < gh) img = sheetCtx.createImageData(sheet.width, sheet.height);
     const D = img.data, iw = img.width, todo = [], S = sum, ID = id, Z = zb, Q = prims, W = gw, H = gh, OX = gx, OY = gy, G = gs, ink = px, FACE = facet; D.fill(0, 0, gh * iw * 4);
@@ -509,7 +509,7 @@
       ear: { at: [13, 13.5, -1], w: 9.8, l: 27, shape: 0.55, lean: 0.16 }, snout: { l: 13.5, r0: 9.6, r1: 6.2, y: -6.5 }, eye: { az: 0.5, el: 0.2, r: 3.7, w: 0.9 }, rump: 1.12,
       coat(K, two) {
         const { fur, alt } = K;
-        K.body = (t, th, U, L, F) => two(fur, alt, max(ss(-U, 0.2, 0.36), ss(t, 0.8, 0.92) * ss(F, 0.0, 0.25), (1 - ss(t, 0.02, 0.12)) * ss(-F, 0.35, 0.6) * ss(-U, -0.25, 0)));
+        K.body = (t, th, U, L, F) => two(fur, alt, max(ss(-U, 0.2, 0.36), ss(t, 0.8, 0.92) * ss(F, 0.0, 0.25) * (1 - ss(U, 0.1, 0.4)), (1 - ss(t, 0.02, 0.12)) * ss(-F, 0.35, 0.6) * ss(-U, -0.25, 0)));
         K.neck = (t, F) => two(fur, alt, ss(F, -0.35, 0.0));
         K.leg = (n, t, o, s, f) => two(fur, alt, ss(t, f ? 0.4 : 0.55, f ? 0.52 : 0.66)); K.tail = (t) => two(fur, alt, ss(t, 0.7, 0.9));
         K.skull = (x, y, z) => two(fur, alt, max(ss(z, 0.1, 0.3) * (1 - ss(abs(x), 0.06 + 0.12 * ss(-y, -0.6, 0.1), 0.14 + 0.13 * ss(-y, -0.6, 0.1))) * (1 - ss(y, 0.8, 0.92)), ss(-y, 0.16, 0.3) * ss(z, -0.05, 0.15)));
@@ -519,7 +519,7 @@
       ear: { at: [12.5, 14.5, -1], w: 8.4, l: 21, shape: 0.8, lean: 0.04 }, snout: { l: 15.5, r0: 10, r1: 6.4, y: -6 }, eye: { az: 0.47, el: 0.17, r: 4.2, w: 1.5 },
       coat(K, two) {
         const { fur, alt } = K;
-        K.body = (t, th, U, L, F) => two(fur, alt, max(ss(-U, 0.02, 0.16), ss(t, 0.82, 0.95) * ss(F, 0.05, 0.3)));
+        K.body = (t, th, U, L, F) => two(fur, alt, max(ss(-U, 0.02, 0.16), ss(t, 0.82, 0.95) * ss(F, 0.05, 0.3) * (1 - ss(U, 0.1, 0.4))));
         K.neck = (t, F, L) => two(fur, alt, ss(F, -0.12, 0.1));
         K.leg = (n, t, o) => two(fur, alt, max(ss(t, 0.3, 0.42), 1 - ss(o, -0.4, -0.1))); K.tail = (t, U) => two(fur, alt, max(ss(t, 0.86, 0.94), K.plume * ss(-U, 0.15, 0.4)));
         K.skull = (x, y, z) => { // open white face under a dark cap that dips between the eyes
@@ -640,7 +640,7 @@
     }
     const tf = unit(V(sk.chest.x - sk.pelvis.x, 0, sk.chest.z - sk.pelvis.z), V(0, 0, 1));
     for (let i = 0; i < NN; i++) {
-      const t0 = i / NN, t1 = (i + 1) / NN, a = bez(sk.chest, I.neckCtl, sk.head, t0), b = bez(sk.chest, I.neckCtl, sk.head, t1), u = unit(sub(b, a)), f = unit(add(tf, u, -dot(tf, u)), V(0, 0, 1)), l = cross(u, f);
+      const t0 = i / NN, t1 = (i + 1) / NN, a = bez(sk.chest, I.neckCtl, sk.head, t0), b = bez(sk.chest, I.neckCtl, sk.head, t1), u = unit(sub(b, a)), low = (1 - ss(u.y, 0.05, 0.35)) * ss(back.y, 0, 0.3), f = unit(add(mul(add(tf, u, -dot(tf, u)), 1 - low), V(tf.x * u.y, -dot(tf, u), tf.z * u.y), low), V(0, 0, 1)), l = cross(u, f); // the throat stays below as the head goes down
       cone(body, a, mix(rc, rn, sqrt(t0)), b, mix(rc, rn, sqrt(t1)), (t, x, y, z) => K.neck(t, x * f.x + y * f.y + z * f.z, x * l.x + y * l.y + z * l.z), t0, t1);
     }
     if (B.curly) { puff(part({ join: 1.5, melt: 0.5, kin: 'chest' }), add(sk.chest, tf, 1), 16.5 * fl ** 0.25 * kx, 26, curl(K.fur)); }
@@ -886,6 +886,14 @@
     for (let i = 0; i < 9; i++) { const u = (d.digPhase + i / 9) % 1, side = r() * 2 - 1, far = 24 + r() * 34, up = 16 + r() * 20, sz = 1.7 + r() * 1.8, w = project(add(lerp(sk.legFL.foot, sk.legFR.foot, 0.5), F.dir(V(side * (8 + 26 * u), up * 4 * u * (1 - u), -far * u)))); ctx.globalAlpha = a * min(1, d.dig) * (1 - ss(u, 0.75, 1)); ctx.fillStyle = i % 2 ? '#7A5232' : '#94673F'; ctx.beginPath(); ctx.arc(w.x, w.y, sz, 0, TAU); ctx.stroke(); ctx.fill(); }
     ctx.globalAlpha = a;
   }
+  function drops(ctx, sk, d) { // water that misses the mouth: it drips off the tongue, and while it is drinking it splashes over the far rim
+    const F = sk._.F, a = ctx.globalAlpha, r = rng(7), up = d.splash || 0, m = lerp(sk.mouthAt, sk.nose, 0.3 + 0.7 * up); ctx.lineWidth = 1.2; ctx.strokeStyle = '#4A9BC4'; ctx.fillStyle = '#8FD0EE';
+    for (let i = 0; i < 5; i++) {
+      const u = (d.dripPhase + i / 5) % 1, side = r() * 2 - 1, out = r(), sz = 1.2 + 0.7 * r(), v = add(m, F.dir(V(side * (3 + 13 * u * up), 0, up * (5 + (8 + 12 * out) * u)))), y = v.y + up * (2 + 34 * u * (0.6 + 0.4 * out)) - (1 - up) * 9 - (26 + 26 * up) * u * u; if (y < sk.root.y + 1) continue;
+      const w = project(V(v.x, y, v.z)); ctx.globalAlpha = a * min(1, d.drip) * ss(u, 0, 0.12) * (1 - ss(u, 0.8, 1)); ctx.beginPath(); ctx.ellipse(w.x, w.y, sz * 0.85, sz * 1.25, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    ctx.globalAlpha = a;
+  }
   function foam(ctx, sk, c) { // little bubbles from the crab's mouth
     const o = project(sk.mouthAt), a = ctx.globalAlpha, r = rng(9);
     for (let i = 0; i < 6; i++) { const u = ((c.foamPhase || 0) + i / 6) % 1, x = o.x + (r() * 2 - 1) * 9 + sin(u * 9 + i) * 2.4, y = o.y - 3 - u * 30, R = (1.5 + r() * 1.9) * ss(u, 0, 0.25); if (R < 0.3) continue; ctx.globalAlpha = a * c.foam * (1 - ss(u, 0.7, 1)); ctx.fillStyle = 'rgba(214,240,255,.55)'; ctx.strokeStyle = 'rgba(120,170,205,.95)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - R * 0.3, y - R * 0.35, R * 0.26, 0, TAU); ctx.fill(); }
@@ -918,7 +926,7 @@
       if (B.wrinkle) folds(ctx, q, res);
       ctx.restore();
       if (clipY) sand(ctx, q, true);
-      if (pose.dog && pose.dog.dig > 0.02) dirt(ctx, sk, pose.dog);
+      if (pose.dog && pose.dog.dig > 0.02) dirt(ctx, sk, pose.dog); if (pose.dog && pose.dog.drip > 0.02) drops(ctx, sk, pose.dog);
       if (B.props) B.props(ctx, q, res);
       if (q.isCrab && q.c.foam > 0.02) foam(ctx, sk, q.c);
       if (hooks && hooks.front) hooks.front(ctx, sk);

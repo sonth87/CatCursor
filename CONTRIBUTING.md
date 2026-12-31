@@ -14,7 +14,7 @@ Use macOS 14 or newer and Xcode 26 or newer. The Swift package has no third-part
 - `Tests/` covers pointer motion and rendering.
 - `scripts/` builds, verifies and packages the app.
 
-Run `swift test`, `node Tests/WebKit/TestOverlay.cjs`, `node Tests/WebKit/TestCompanions.cjs`, `node Tests/WebKit/TestTrails.cjs` (Node 22+) and `./scripts/build.sh`. In a graphical macOS session, run `./scripts/smoke.sh` to test the panel and live rendering. Use `LANG_CODE=zh-Hans ./scripts/smoke.sh` for Chinese. The smoke test uses an isolated app bundle and settings domain. Launch the packaged app with `open "dist/Cat Cursor.app" --args --settings`. If you use Xcode, open Package.swift for editing. The bundle script is required to assemble the resources.
+Run `swift test`, `node Tests/WebKit/TestOverlay.cjs`, `node Tests/WebKit/TestCompanions.cjs`, `node Tests/WebKit/TestTrails.cjs`, `node Tests/WebKit/TestRoam.cjs`, `node Tests/WebKit/TestPack.cjs`, `node Tests/WebKit/TestYard.cjs`, `node Tests/WebKit/TestHaunts.cjs`, `node Tests/WebKit/TestPlayground.cjs` (Node 22+) and `./scripts/build.sh`. In a graphical macOS session, run `./scripts/smoke.sh` to test the panel and live rendering. Use `LANG_CODE=zh-Hans ./scripts/smoke.sh` for Chinese. The smoke test uses an isolated app bundle and settings domain. Launch the packaged app with `open "dist/Cat Cursor.app" --args --settings`. If you use Xcode, open Package.swift for editing. The bundle script is required to assemble the resources.
 
 ## Manual checks
 
@@ -26,7 +26,7 @@ Run `swift test`, `node Tests/WebKit/TestOverlay.cjs`, `node Tests/WebKit/TestCo
 
 ## Releasing
 
-Update `VERSION`, the versions in `windows/src-tauri/tauri.conf.json` and `windows/src-tauri/Cargo.toml`, and `docs/release.md` together. Run `./scripts/package.sh` and check both archives. After the main branch passes, push a new annotated tag matching `v$(cat VERSION)`. Never reuse a published version tag.
+Update `VERSION`, the versions in `windows/src-tauri/tauri.conf.json` and `windows/src-tauri/Cargo.toml`, `docs/release.md` and `CHANGELOG.md` together. Run `./scripts/package.sh` and check both archives. After the main branch passes, push a new annotated tag matching `v$(cat VERSION)`. Never reuse a published version tag.
 
 The tag starts [release.yml](.github/workflows/release.yml). It checks that the versions agree and that the tag is the current main commit, builds both systems and publishes them in one release. The downloads are not signed: the Mac app has an ad hoc signature and is not notarized. Never commit signing keys or certificates.
 

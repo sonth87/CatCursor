@@ -355,6 +355,7 @@ private struct TaperedWedgeShape: Shape {
 /// Custom themed slider supporting both "Red Yarn" and "Golden Cat Parts" looks.
 struct PlayfulSlider: View {
   let label: String
+  var info: String? = nil
   let iconKind: CatPartIconKind
   let look: ThemeLook
   let style: CatStyle
@@ -377,8 +378,7 @@ struct PlayfulSlider: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(label)
-        .font(.system(size: 12.5, weight: .semibold))
+      SettingLabel(title: label, info: info)
         .foregroundStyle(.black)
       GeometryReader { geo in
         let R: CGFloat = look == .yarn ? 18 : 20
@@ -481,6 +481,282 @@ struct PlayfulToggleStyle: ToggleStyle {
   }
 }
 
+/// Three tiles: always after the pointer, after it while it is near, or quite on its own.
+struct MannerPicker: View {
+  @ObservedObject var model: CatModel
+  var tile = Color.black.opacity(0.06)
+
+  var body: some View {
+    let look = model.look
+    HStack(spacing: 6) {
+      ForEach(CatManner.allCases) { manner in
+        let active = model.manner == manner
+        Button {
+          model.manner = manner
+        } label: {
+          VStack(spacing: 4) {
+            Image(systemName: manner.symbol)
+              .font(.system(size: 15, weight: .semibold))
+              .frame(height: 18)
+            Text(manner.label)
+              .font(.system(size: 10.5, weight: active ? .bold : .medium))
+              .lineLimit(2)
+              .multilineTextAlignment(.center)
+              .minimumScaleFactor(0.8)
+              .frame(height: 26)
+          }
+          .padding(.horizontal, 4)
+          .padding(.vertical, 6)
+          .frame(maxWidth: .infinity)
+          .foregroundStyle(active ? look.onAccentInk : .black)
+          .background(RoundedRectangle(cornerRadius: 12).fill(active ? look.accent : tile))
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(manner.note)
+        .accessibilityLabel(manner.label)
+        .accessibilityAddTraits(active ? .isSelected : [])
+      }
+    }
+  }
+}
+
+/// Whether clicks land on the animals and their things or go through them to whatever is below.
+struct ClickThroughRow: View {
+  @ObservedObject var model: CatModel
+
+  var body: some View {
+    Toggle(isOn: $model.clickThrough) {
+      SettingLabel(title: CatLang.tr("through.title"), info: "through.note")
+        .lineLimit(2)
+        .minimumScaleFactor(0.8)
+    }
+    .toggleStyle(PlayfulToggleStyle(look: model.look, style: model.currentStyle))
+  }
+}
+
+/// Furniture and toys to put on the desktop. Of no use while the animal is tied to the pointer.
+struct FurnitureButtons: View {
+  @ObservedObject var model: CatModel
+  var tile = Color.black.opacity(0.06)
+  /// In the menu: every animal that is out brings things of its own, and the menu may not grow with them. More than two rows run sideways,
+  /// out to the edges, `margin` away.
+  var strip = false
+  var margin: CGFloat = 16
+  @ObservedObject var thumbs = CatThumbStore.shared
+
+  var body: some View {
+    // each thing only for those who use it, and whatever is out already, so that it can be put away
+    let out = [model.currentStyle] + (model.manner == .follow ? [] : model.friends)
+    let shown = CatFurniture.offered.filter { kind in model.furniture.contains(kind) || out.contains { kind.suits($0.species) } }
+    if !strip {
+      LazyVGrid(columns: StudioGrid.tiles, spacing: 6) {
+        ForEach(shown) { button($0, small: false) }
+      }
+    } else if shown.count <= 8 {
+      let columns = shown.count > 6 ? 4 : 3
+      LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: columns), spacing: 6) {
+        ForEach(shown) { button($0, small: columns == 4) }
+      }
+    } else {
+      ScrollView(.horizontal, showsIndicators: false) {
+        LazyHGrid(rows: [GridItem(.fixed(52), spacing: 6), GridItem(.fixed(52))], spacing: 6) {
+          // narrow enough for half a tile to show at the edge: there is more
+          ForEach(shown) { button($0, small: true).frame(width: 58) }
+        }
+        .padding(.horizontal, margin)
+        .background(WheelAcross())
+      }
+      .frame(height: 110)
+      .padding(.horizontal, -margin)
+    }
+  }
+
+  private func button(_ kind: CatFurniture, small: Bool) -> some View {
+    let look = model.look, there = model.furniture.contains(kind)
+    let useful = model.enabled && model.manner != .follow
+    return Button {
+      if there { model.furniture.remove(kind) } else { model.furniture.insert(kind) }
+    } label: {
+      VStack(spacing: 2) {
+        Group {
+          if let image = thumbs.furnitureImage(kind, for: model.currentStyle, accentHex: look.accentHex) {
+            Image(nsImage: image).resizable().interpolation(.high)
+          } else {
+            Image(systemName: "house.fill")
+          }
+        }
+        .frame(width: small ? 30 : 36, height: small ? 30 : 36)
+        Text(kind.label(for: model.currentStyle.species))
+          .font(.system(size: 11, weight: there ? .bold : .medium))
+          .lineLimit(1)
+          .minimumScaleFactor(0.75)
+          .frame(height: 14)
+      }
+      .padding(.horizontal, small ? 4 : 6)
+      .padding(.vertical, small ? 3 : 5)
+      .frame(maxWidth: .infinity)
+      .overlay(alignment: .topTrailing) {
+        if there { Image(systemName: "checkmark").font(.system(size: small ? 8 : 10, weight: .bold)).padding(small ? 5 : 7) }
+      }
+      .foregroundStyle(there ? look.onAccentInk : .black)
+      .background(RoundedRectangle(cornerRadius: 12).fill(there ? look.accent : tile))
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .disabled(!useful)
+    .opacity(useful ? 1 : 0.4)
+    .help(kind.note)
+    .accessibilityAddTraits(there ? .isSelected : [])
+  }
+}
+
+/// On the tile of an animal, while the chosen one goes its own way: let this one out as well, or send it home.
+struct InviteBadge: View {
+  @ObservedObject var model: CatModel
+  let style: CatStyle
+
+  var body: some View {
+    let look = model.look, out = model.isOut(style.id)
+    let room = model.friends.count < CatModel.packLimit
+    if model.enabled && model.manner != .follow && style.id != model.selectedStyleId && (out || room) {
+      let title = CatLang.tr(out ? "pack.home" : "pack.add", ["name": style.displayTitle])
+      Button {
+        model.invite(style.id, !out)
+      } label: {
+        Image(systemName: out ? "checkmark" : "plus")
+          .font(.system(size: 9, weight: .heavy))
+          .foregroundStyle(out ? look.onAccentInk : .black.opacity(0.7))
+          .frame(width: 18, height: 18)
+          .background(Circle().fill(out ? look.accent : .white))
+          .overlay(Circle().stroke(.black.opacity(0.14), lineWidth: 1))
+          .padding(2)
+          .contentShape(Circle())
+      }
+      .buttonStyle(.plain)
+      .help(title)
+      .accessibilityLabel(title)
+      .accessibilityAddTraits(out ? .isSelected : [])
+    }
+  }
+}
+
+/// Those that are out with the chosen one. A press sends one home. Always as tall as this, whoever is there.
+struct PackRow: View {
+  @ObservedObject var model: CatModel
+  var tile = Color.black.opacity(0.06)
+  @ObservedObject var thumbs = CatThumbStore.shared
+  @Environment(\.isNarrow) private var narrow
+
+  var body: some View {
+    let friends = model.friends, useful = model.enabled && model.manner != .follow
+    let stacked = narrow && !friends.isEmpty
+    let row = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 5))
+    row {
+      VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: 1) {
+          Text(CatLang.tr("pack.title"))
+            .font(.system(size: 11.5, weight: .bold))
+            .lineLimit(friends.isEmpty ? 1 : 2)
+          InfoDot("pack.note")
+        }
+        if friends.isEmpty {
+          Text(CatLang.tr("pack.hint"))
+            .font(.system(size: 10.5))
+            .foregroundStyle(.black.opacity(0.62))
+            .lineLimit(narrow ? 2 : 1)
+        }
+      }
+      .minimumScaleFactor(0.8)
+      .layoutPriority(1)
+      if !stacked { Spacer(minLength: 2) }
+      HStack(spacing: 5) {
+        ForEach(friends) { friend in
+          let title = CatLang.tr("pack.home", ["name": friend.displayTitle])
+          Button {
+            model.invite(friend.id, false)
+          } label: {
+            Image(nsImage: thumbs.image(for: friend, side: 72))
+              .resizable()
+              .interpolation(.high)
+              .scaledToFit()
+              .frame(width: 32, height: 32)
+              .overlay(alignment: .topTrailing) {
+                Image(systemName: "xmark.circle.fill")
+                  .font(.system(size: 10))
+                  .foregroundStyle(.black.opacity(0.55), .white)
+              }
+              .contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .help(title)
+          .accessibilityLabel(title)
+        }
+      }
+    }
+    .padding(.horizontal, 9)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(height: stacked ? 68 : 44)
+    .background(RoundedRectangle(cornerRadius: 12).fill(tile))
+    .disabled(!useful)
+    .opacity(useful ? 1 : 0.4)
+  }
+}
+
+/// What everybody who is out is like, one line each.
+struct TemperList: View {
+  @ObservedObject var model: CatModel
+  var tile = Color.black.opacity(0.06)
+  @ObservedObject var thumbs = CatThumbStore.shared
+
+  var body: some View {
+    VStack(spacing: 5) {
+      ForEach(model.company) { animal in
+        let temper = model.tempers[animal.id]
+        HStack(spacing: 8) {
+          Image(nsImage: thumbs.image(for: animal, side: 72))
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 32, height: 32)
+          VStack(alignment: .leading, spacing: 1) {
+            Text(animal.displayTitle)
+              .font(.system(size: 11.5, weight: .bold))
+              .lineLimit(1)
+            Text(temper?.note ?? "")
+              .font(.system(size: 10.5))
+              .foregroundStyle(.black.opacity(0.62))
+              .lineLimit(2)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          Spacer(minLength: 4)
+          Menu {
+            ForEach(CatTemper.allCases) { one in
+              Button {
+                model.setTemper(one, of: animal.id)
+              } label: {
+                if one == temper { Label(one.label, systemImage: "checkmark") } else { Text(one.label) }
+              }
+            }
+            Divider()
+            Button(CatLang.tr("temper.random")) { model.setTemper(nil, of: animal.id) }
+          } label: {
+            Text(temper?.label ?? CatLang.tr("temper.random"))
+              .font(.system(size: 11.5, weight: .semibold))
+          }
+          .menuStyle(.borderlessButton)
+          .fixedSize()
+          .accessibilityLabel("\(animal.displayTitle), \(CatLang.tr("temper.title"))")
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(RoundedRectangle(cornerRadius: 12).fill(tile))
+      }
+    }
+  }
+}
+
 /// Capsule pill button style used for stage action clips & gallery header actions.
 struct PlayfulPillButtonStyle: ButtonStyle {
   let look: ThemeLook
@@ -576,76 +852,6 @@ enum CatPointerArtwork {
       let dotR = max(1.3, s * 0.12)
       c.setFillColor(fillColor.cgColor)
       c.fillEllipse(in: CGRect(x: hotspot.x - dotR, y: hotspot.y - dotR, width: dotR * 2, height: dotR * 2))
-
-    case .crosshair:
-      let arm = s * 0.78
-      let gap = max(2.5, s * 0.24)
-      let lw = max(1.5, s * 0.16)
-      let drawArms = { (width: CGFloat, col: NSColor) in
-        c.setStrokeColor(col.cgColor)
-        c.setLineWidth(width)
-        c.move(to: CGPoint(x: hotspot.x - arm, y: hotspot.y))
-        c.addLine(to: CGPoint(x: hotspot.x - gap, y: hotspot.y))
-        c.move(to: CGPoint(x: hotspot.x + gap, y: hotspot.y))
-        c.addLine(to: CGPoint(x: hotspot.x + arm, y: hotspot.y))
-        c.move(to: CGPoint(x: hotspot.x, y: hotspot.y - arm))
-        c.addLine(to: CGPoint(x: hotspot.x, y: hotspot.y - gap))
-        c.move(to: CGPoint(x: hotspot.x, y: hotspot.y + gap))
-        c.addLine(to: CGPoint(x: hotspot.x, y: hotspot.y + arm))
-        c.strokePath()
-      }
-      drawArms(lw + 2.2, borderColor)
-      drawArms(lw, fillColor)
-      let centerR = max(1.4, s * 0.12)
-      c.setFillColor(fillColor.cgColor)
-      c.fillEllipse(in: CGRect(x: hotspot.x - centerR, y: hotspot.y - centerR, width: centerR * 2, height: centerR * 2))
-
-    case .arrow:
-      // Tip sits at exact hotspot (works in both AppKit flipped=false bottom-up and flipped=true top-down via yDir)
-      let k = s / 14.0
-      let pts: [(CGFloat, CGFloat)] = [
-        (0, 0),
-        (0, -18.5 * k),
-        (4.8 * k, -14.0 * k),
-        (8.4 * k, -21.0 * k),
-        (11.4 * k, -19.5 * k),
-        (7.8 * k, -12.6 * k),
-        (14.2 * k, -12.6 * k),
-      ]
-      let path = CGMutablePath()
-      path.move(to: CGPoint(x: hotspot.x + pts[0].0, y: hotspot.y + pts[0].1))
-      for p in pts.dropFirst() {
-        path.addLine(to: CGPoint(x: hotspot.x + p.0, y: hotspot.y + p.1))
-      }
-      path.closeSubpath()
-      c.addPath(path)
-      c.setStrokeColor(borderColor.cgColor)
-      c.setLineWidth(max(2.2, 2.4 * k))
-      c.strokePath()
-      c.addPath(path)
-      c.setFillColor(fillColor.cgColor)
-      c.fillPath()
-
-    case .paw:
-      let k = s / 18.0
-      let pads: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
-        (0, -3.2 * k, 5.2 * k, 4.2 * k),
-        (-6.2 * k, 1.8 * k, 2.1 * k, 2.8 * k),
-        (-2.2 * k, 5.2 * k, 2.1 * k, 2.8 * k),
-        (2.2 * k, 5.2 * k, 2.1 * k, 2.8 * k),
-        (6.2 * k, 1.8 * k, 2.1 * k, 2.8 * k),
-      ]
-      for (dx, dy, rx, ry) in pads {
-        let r = CGRect(x: hotspot.x + dx - rx, y: hotspot.y + dy - ry, width: rx * 2, height: ry * 2)
-        c.setStrokeColor(borderColor.cgColor)
-        c.setLineWidth(max(2.0, 2.2 * k))
-        c.strokeEllipse(in: r)
-      }
-      for (dx, dy, rx, ry) in pads {
-        let r = CGRect(x: hotspot.x + dx - rx, y: hotspot.y + dy - ry, width: rx * 2, height: ry * 2)
-        c.setFillColor(fillColor.cgColor)
-        c.fillEllipse(in: r)
-      }
     }
     c.restoreGState()
   }
@@ -669,13 +875,9 @@ enum CatPointerArtwork {
         c.strokePath()
         return true
       }
-      let hotspot =
-        style == .arrow
-        ? CGPoint(x: rect.midX - CGFloat(pointerSize) * 0.32, y: rect.midY + CGFloat(pointerSize) * 0.62)
-        : CGPoint(x: rect.midX, y: rect.midY)
       draw(
         in: c,
-        hotspot: hotspot,
+        hotspot: CGPoint(x: rect.midX, y: rect.midY),
         style: style,
         fillColor: NSColor(catHex: fillHex),
         borderColor: NSColor(catHex: borderHex),
@@ -693,6 +895,8 @@ struct ColorSwatchBar: View {
   @Binding var hex: String
   /// Names the choice of no colour at all (an empty hex), where there is one.
   var natural: String? = nil
+  /// Names the choice of all colours at once.
+  var colorful: String? = nil
 
   static let presets = [
     "050505", "FAF8F5", "8A5A3C", "EE8E35", "F3CB57", "D8392F", "F2A0B5", "8E4FD0", "3E86D0",
@@ -700,29 +904,20 @@ struct ColorSwatchBar: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 8) {
-        Text(label)
-          .font(.system(size: 12.5, weight: .semibold))
-        if let natural {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          title
           Spacer(minLength: 0)
-          Button {
-            hex = ""
-          } label: {
-            Text(natural)
-              .font(.system(size: 11, weight: hex.isEmpty ? .bold : .medium))
-              .foregroundStyle(hex.isEmpty ? look.onAccentInk : .black)
-              .padding(.horizontal, 10)
-              .padding(.vertical, 4)
-              .background(Capsule().fill(hex.isEmpty ? look.accent : look.tile))
-              .contentShape(Capsule())
-          }
-          .buttonStyle(.plain)
-          .accessibilityAddTraits(hex.isEmpty ? .isSelected : [])
+          pills
+        }
+        VStack(alignment: .leading, spacing: 6) {
+          title
+          HStack(spacing: 8) { pills }
         }
       }
-      HStack(spacing: 5) {
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: 26, maximum: 26), spacing: 5)], alignment: .leading, spacing: 5) {
         Button {
-          ActiveColorPickerController.shared.open(initialHex: hex.isEmpty ? "FF8F1F" : hex) { newHex in
+          ActiveColorPickerController.shared.open(initialHex: isPlain ? "FF8F1F" : hex) { newHex in
             hex = newHex
           }
         } label: {
@@ -734,7 +929,7 @@ struct ColorSwatchBar: View {
                   center: .center)
               )
             Circle()
-              .fill(hex.isEmpty ? Color.white : Color.catHex(hex))
+              .fill(isPlain ? Color.white : Color.catHex(hex))
               .padding(5)
               .overlay(Circle().stroke(.white, lineWidth: 1.5).padding(5))
           }
@@ -771,6 +966,37 @@ struct ColorSwatchBar: View {
         }
       }
     }
+  }
+
+  private var title: some View {
+    Text(label)
+      .font(.system(size: 12.5, weight: .semibold))
+      .lineLimit(1)
+      .fixedSize()
+  }
+
+  @ViewBuilder private var pills: some View {
+    if let natural { pill(natural, "") }
+    if let colorful { pill(colorful, ClickEffectArtwork.colorful) }
+  }
+
+  private var isPlain: Bool { hex.isEmpty || hex == ClickEffectArtwork.colorful }
+
+  private func pill(_ title: String, _ value: String) -> some View {
+    let active = hex == value
+    return Button {
+      hex = value
+    } label: {
+      Text(title)
+        .font(.system(size: 11, weight: active ? .bold : .medium))
+        .foregroundStyle(active ? look.onAccentInk : .black)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(Capsule().fill(active ? look.accent : look.tile))
+        .contentShape(Capsule())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(active ? .isSelected : [])
   }
 }
 

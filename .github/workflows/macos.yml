@@ -15,6 +15,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # They need no Mac, and one after the other they would take half an hour.
+  page:
+    name: Page · ${{ matrix.test }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [Overlay, Companions, Trails, Roam, Pack, Yard, Haunts, Playground]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node "Tests/WebKit/Test${{ matrix.test }}.cjs"
+
   build:
     name: Intel · test and build both architectures
     runs-on: macos-26-intel
@@ -31,11 +46,7 @@ jobs:
           swift --version
           test "$(uname -m)" = x86_64
       - name: Run tests
-        run: |
-          swift test
-          node Tests/WebKit/TestOverlay.cjs
-          node Tests/WebKit/TestCompanions.cjs
-          node Tests/WebKit/TestTrails.cjs
+        run: swift test
       - name: Build the development app
         run: scripts/build.sh
 
@@ -57,7 +68,28 @@ jobs:
           test "$(uname -m)" = arm64
           xcodebuild -version
           swift test
-          node Tests/WebKit/TestOverlay.cjs
-          node Tests/WebKit/TestCompanions.cjs
-          node Tests/WebKit/TestTrails.cjs
           scripts/build.sh
+
+  # On request: the real app in a graphical session, and what five animals cost.
+  live:
+    if: github.event_name == 'workflow_dispatch'
+    name: Live app · smoke test and processor time
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/build.sh
+      - name: Processor time
+        run: scripts/dev/cpu.sh 60 dist/screen.png
+      - name: Smoke test
+        if: always()
+        run: scripts/smoke.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: live
+          path: dist/screen*.png
+          if-no-files-found: ignore
+          retention-days: 3

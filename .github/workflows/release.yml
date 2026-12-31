@@ -39,9 +39,7 @@ jobs:
           persist-credentials: false
       - run: |
           swift test
-          node Tests/WebKit/TestOverlay.cjs
-          node Tests/WebKit/TestCompanions.cjs
-          node Tests/WebKit/TestTrails.cjs
+          printf "%s\n" Pack Yard Haunts Playground Companions Roam Trails Overlay | xargs -P 4 -I{} node Tests/WebKit/Test{}.cjs
       - run: scripts/package.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -42,6 +42,12 @@ for (const species of all) {
     assert.equal(s, 'stretch'); const sk = CritterKit.solve(frame.pose, { ...base, species }), a = CatRig.project(sk.legFL.foot), b = CatRig.project(sk.legFR.foot), h = species === 'crab' ? (a.y < b.y ? a : b) : CatRig.project(sk.holdAt || sk.mouthAt);
     assert(Math.hypot(frame.x + h.x - 240, frame.y + h.y - 240) < 0.01, species + ' let go of what it carries');
   }
+  // beside a pointer that rests it is asleep after 4 seconds, after 9 if it has a toy
+  for (const [idleToy, sec] of [['none', 4], ['yarn', CritterKit.SPECIES[species]?.kind === 'vehicle' ? 4 : 9]]) {
+    box.setConfig({ allowNaps: true, idleToy }); let at = null;
+    for (let i = 0; i < 12 * 60 && at === null; i++) if (step(700, 700, { reset: i === 0 }) === 'sleep') at = i / 60;
+    assert(at !== null && Math.abs(at - sec) < (species === 'titanic' ? 1.2 : 0.4), `${species} with ${idleToy} slept after ${at}`);
+  }
   // toys, no naps
   box.setConfig({ allowNaps: false, idleToy: 'yarn' }); let played = 0; const seen = new Set();
   for (let i = 0; i < 90 * 30; i++) { const s = step(700, 700, { ms: 1000 / 30, reset: i === 0 }); finite(frame.pose, species); if (s === 'play') played++; else if (i > 66 * 30) seen.add(s); }

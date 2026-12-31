@@ -295,7 +295,7 @@
 
   function serpMind(opts) {
     const o = Object.assign({ x: 0, y: 0, scale: 1, reducedMotion: false }, opts), L = Mind.clips(o.species), K = L._, D = K.reach, calm = !!o.reducedMotion, BUSY = { spinFall: 1, purr360: 1 }, REST = { sit: 1, lieDown: 1, sleep: 1 };
-    let scale = o.scale, naps = true, awake = false, yaw = o.heading == null ? -PI / 4 : o.heading, yawV = 0, now = 0, t = Math.random() * 3, still = 0, moved = 0, act = null, paw = null, grip = false, lap = null, gait = 'idle', walkK = 0, walkV = 0, ph = 0, armed = true, cool = -1e9, lastShake = -1e9, scrollUntil = -1e9, nextAntic = 3.4, dice = floor(Math.random() * 4), shown = null, from = null, fade = 1, fadeT = 0.3, state = 'idle', road = null, high = [], f = 0.9, swell = 0, held = 0, pace = 0;
+    let scale = o.scale, naps = true, awake = false, stay = false, yaw = o.heading == null ? -PI / 4 : o.heading, yawV = 0, now = 0, t = Math.random() * 3, still = 0, moved = 0, act = null, paw = null, grip = false, lap = null, gait = 'idle', walkK = 0, walkV = 0, ph = 0, armed = true, cool = -1e9, lastShake = -1e9, scrollUntil = -1e9, nextAntic = 3.4, dice = floor(Math.random() * 4), shown = null, from = null, fade = 1, fadeT = 0.3, state = 'idle', road = null, high = [], f = 0.9, swell = 0, held = 0, pace = 0;
     const fx = (v) => v / scale, fz = (v) => v / (scale * SE), ptr = { x: o.x, y: o.y }, shake = new g.CatController.Shake(), spot = (H) => ({ x: H.x - D * sin(yaw), z: H.z - D * cos(yaw) }), R = spot({ x: fx(ptr.x), z: fz(ptr.y) }), V = { x: 0, z: 0 };
     const ease = (d) => { if (shown) { from = shown; fade = 0; fadeT = d; } }, begin = (name, d = 0.4, until) => { act = { name, t: 0, until }; ease(d); }, stop = (d = 0.4) => { if (act) { act = null; ease(d); } }, stir = () => { still = 0; nextAntic = 3.4; if (act && !BUSY[act.name]) stop(0.35); };
     function pointerMove(x, y, ms) { if (!isFinite(x) || !isFinite(y)) return; const d = hypot(x - ptr.x, y - ptr.y); ptr.x = x; ptr.y = y; if (!d) return; moved += d; if (moved > 5) { if (act && act.name !== 'meow') stir(); else { still = 0; nextAntic = 3.4; } moved = 0; } if (lap && d > 18) lap = null; if (shake.add(x, y, ms)) { const r = shake.read(ms); if (r.n >= 2) lastShake = ms; if (r.kind && armed && ms > cool && !grip && !(act && BUSY[act.name])) { armed = false; begin(r.kind === 'hard' ? 'spinFall' : 'purr360', 0.3); } } }
@@ -310,7 +310,7 @@
     function travel(h) {
       const H = { x: fx(ptr.x), z: fz(ptr.y) }; if (lap) { lap.t += h; const u = lap.t / lap.dur; if (u >= 1) lap = null; else { const a = TAU * u; H.x += lap.r * sin(a); H.z += lap.r * (1 - cos(a)); } }
       const dx = H.x - R.x, dz = H.z - R.z, busy = act && (BUSY[act.name] || REST[act.name] || act.name === 'roll'); let want = yaw;
-      if (!busy) { if (still > 0.7 && !lap) { const y0 = wrap(yaw); want = abs(y0) > 1.1 ? sign(y0 || -1) * 0.8 : y0; } else if (hypot(dx, dz) > 0.4 * D) want = atan2(dx, dz); }
+      if (!busy) { if (still > 0.7 && !lap && !stay) { const y0 = wrap(yaw); want = abs(y0) > 1.1 ? sign(y0 || -1) * 0.8 : y0; } else if (hypot(dx, dz) > 0.4 * D) want = atan2(dx, dz); }
       const wn = still > 0.7 ? 5 : 13; yawV = clamp(yawV + (wn * wn * wrap(want - yaw) - 1.9 * wn * yawV) * h, -11, 11); yaw = wrap(yaw + yawV * h);
       const s = spot(H), gx = s.x - R.x, gz = s.z - R.z; if (busy && hypot(gx, gz) < 26) { V.x *= exp(-h * 12); V.z *= exp(-h * 12); } else { const w = still > 0.7 ? 8 : 16; V.x += (w * w * gx - 1.9 * w * V.x) * h; V.z += (w * w * gz - 1.9 * w * V.z) * h; }
       R.x += V.x * h; R.z += V.z * h; const qx = s.x - R.x, qz = s.z - R.z, q = hypot(qx, qz * 0.55), lim = min(50, 90 / scale, max(6, 100 / scale - D)); if (q > lim) { const k = 1 - lim / q; R.x += qx * k; R.z += qz * k; V.x += qx * k * 6; V.z += qz * k * 6; }
@@ -349,7 +349,7 @@
       if (from) { fade += dt / fadeT; if (fade >= 1) from = null; else p = blend(from, p, ss(0, 1, fade)); } shown = p;
       const out = {}; for (const k in p) out[k] = Object.assign({}, p[k]); state = s; return { pose: out, x: R.x * scale, y: R.z * scale * SE, scale, state: s, yaw, grip: grip ? 1 : 0 };
     }
-    return { critter: true, species: o.species, pointerMove, press, scroll, trigger, update, grab() { if (act && act.name === 'spinFall') return false; act = null; paw = null; lap = null; grip = true; ease(0.16); return true; }, drop() { if (grip) { grip = false; still = 0; ease(0.25); } }, setNaps(v) { naps = !!v; }, setAwake(v) { awake = !!v; if (awake && act && REST[act.name]) stir(); },
+    return { critter: true, species: o.species, pointerMove, press, scroll, trigger, update, grab() { if (act && act.name === 'spinFall') return false; act = null; paw = null; lap = null; grip = true; ease(0.16); return true; }, drop() { if (grip) { grip = false; still = 0; ease(0.25); } }, setNaps(v) { naps = !!v; }, setAwake(v) { awake = !!v; if (awake && act && REST[act.name]) stir(); }, setStay(v) { stay = !!v; },
       setScale(v) { if (!(v > 0) || v === scale) return; const ax = fx(ptr.x), az = fz(ptr.y); scale = v; R.x += fx(ptr.x) - ax; R.z += fz(ptr.y) - az; road = null; }, get state() { return state; } };
   }
   Mind.add(['snake', 'asiandragon'], serpClips, serpMind);

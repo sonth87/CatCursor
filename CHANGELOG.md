@@ -1,0 +1,46 @@
+# Version history
+
+What changed in each version of Cat Cursor, newest first. The files of every version are on the [releases page](https://github.com/sonth87/CatCursor/releases).
+
+## 3.0.0 · 31 December 2026
+
+**The animals have a life of their own.**
+
+- **Let It Roam**: your animal ignores the pointer and lives on the desktop. It strolls, washes, naps and plays. Pick it up, throw it, or click to pet it.
+- **Chase It When Near**: it lives the same life until the pointer moves close by, then runs after it. Outrun it and it loses track.
+- **Up to six at once**, each with a temper: lazy, playful, curious, shy, affectionate or grumpy. They meet, wrestle, chase each other and pull on a rope.
+- **52 things to put out**, such as a cat tower, a pond, bowls, a tunnel, a campfire, a heap of leaves or a toy mouse that staggers about in a figure of eight. Each kind of animal has its own favourites.
+- **A ball of yarn** in the menu: click it and they all run after it.
+- **Pointers**: Kitty, Toe Beans and Boop, three sets drawn for this app, 171 packs from [Fletch](https://github.com/dttdrv/fletch) and simple shapes in any colour, instead of the system arrow.
+- **22 click effects**, among them ripples, cracked ground, maple leaves, hearts and confetti, in any colour, size and opacity.
+- **A new studio and menu**, with search, two looks, and size and opacity side by side.
+- **Windows has all of this too.** It also reacts to the volume and to apps being opened, can start at login, and shows or hides the animal with Ctrl+Alt+Shift+C.
+
+## 2.0.1 · 30 December 2026
+
+- The gap to the pointer goes up to 100 px. Beyond 30 px the animal strikes where it stands instead of coming over.
+- At a distance it turns to face the pointer when it rests, sits or strikes.
+- The installation guide shows with pictures how to open the app when macOS only offers “Move to Trash”.
+
+## 2.0.0 · 29 December 2026
+
+- Ten vehicles: a pickup, a VF3, a Phantom VIII, a motorbike, a truck, a plane, a helicopter, a motorboat, a submarine and the Titanic, with engine, horn and water sounds.
+- An octopus, and 29 more things to wear.
+- A studio window on Windows.
+- Smaller animals on the Mac, down to 20%.
+
+## 1.1.2 · 27 December 2026
+
+- Circle the pointer three or four times and your animal gets dizzy, each kind in its own way.
+
+## 1.1.1 · 27 December 2026
+
+- The Mac app has a new identifier. Settings and saved coats from 1.1.0 and older start afresh.
+
+## 1.1.0 · 27 December 2026
+
+- 43 looks: the whole zodiac with its relatives, new cats and a crab, each with its own way of moving and its own voice.
+- 7 paw effects, from sparse to dense.
+- Random coats you can keep, and more shapes of ears.
+- Much quieter scrolling.
+- The first beta for Windows.
