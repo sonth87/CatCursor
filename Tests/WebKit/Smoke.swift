@@ -658,7 +658,7 @@ extension CatAgent {
     let there = clip.bounds.origin.x
     precondition(there > 20, "The wheel does not move the list: \(there)")
     precondition(notch(40, middle))
-    try await Task.sleep(for: .milliseconds(500))
+    for _ in 0..<50 where clip.bounds.origin.x >= 1 { try await Task.sleep(for: .milliseconds(100)) }  // it glides, on a slow machine for longer
     precondition(clip.bounds.origin.x < 1, "The wheel does not bring the list back")
     precondition(!notch(-3, NSPoint(x: middle.x, y: middle.y + 4000)), "The wheel is taken elsewhere")
     print("wheel moved a list by \(Int(there)) of \(Int(scroll.documentView!.frame.width - clip.bounds.width))")
