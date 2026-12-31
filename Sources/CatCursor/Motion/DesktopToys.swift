@@ -308,7 +308,7 @@ final class ClickDotOverlayController {
     fillHex: String = "333333",
     borderHex: String = "FFFFFF",
     pointerSize: Double = 11.0,
-    opacity: Double = 0.94,
+    opacity: Double = 1,
     pack: PointerPack? = nil,
     packColor: String = "",
     packScale: Double = 1
@@ -337,7 +337,7 @@ final class ClickDotOverlayController {
   private func show(_ pack: PointerPack, at point: CGPoint, color: String, scale: Double, opacity: Double) -> Bool {
     let screen = NSScreen.screens.first { NSMouseInRect(point, $0.frame, false) } ?? NSScreen.main
     let next = Drawn(
-      pack: pack.id, role: watcher.current(), color: color, scale: scale, density: Double(screen?.backingScaleFactor ?? 2),
+      pack: pack.id, role: watcher.current(), color: color, scale: scale * watcher.systemSize(), density: Double(screen?.backingScaleFactor ?? 2),
       still: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
     CATransaction.begin()
     CATransaction.setDisableActions(true)
@@ -347,11 +347,13 @@ final class ClickDotOverlayController {
     if let drawn, (drawn.pack, drawn.color, drawn.scale) != (next.pack, next.color, next.scale) { sprites = [:] }
     guard
       let sprite = sprites[next]
-        ?? PointerPacks.sprite(pack, next.role, color: color, scale: scale, density: next.density, frame: next.still ? 0 : nil)
+        ?? PointerPacks.sprite(pack, next.role, color: color, scale: next.scale, density: next.density, frame: next.still ? 0 : nil)
     else { return false }
     sprites[next] = sprite
     drawn = next
-    let (w, h, x, y) = (sprite.size.width, sprite.size.height, sprite.hotspot.x, sprite.hotspot.y)
+    // on whole pixels, or it would be blurred
+    func whole(_ v: Double) -> Double { (v * next.density).rounded() / next.density }
+    let (w, h, x, y) = (sprite.size.width, sprite.size.height, whole(sprite.hotspot.x), whole(sprite.hotspot.y))
     resize(2 * max(x, w - x, y, h - y).rounded(.up))
     packLayer.isHidden = false
     packLayer.contentsScale = next.density
@@ -388,7 +390,7 @@ private final class CustomPointerOverlayView: NSView {
   private var fillHex: String = "333333"
   private var borderHex: String = "FFFFFF"
   private var pointerSize: CGFloat = 11
-  private var pointerOpacity: CGFloat = 0.94
+  private var pointerOpacity: CGFloat = 1
 
   func configure(
     style: CatPointerStyle,

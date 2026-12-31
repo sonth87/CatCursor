@@ -76,10 +76,13 @@ struct AnimalPage: View {
   private var about: some View {
     let style = model.currentStyle
     return VStack(alignment: .leading, spacing: 4) {
-      Text(style.displayTitle)
-        .font(.system(size: 22, weight: .bold, design: .rounded))
-        .lineLimit(2)
-        .minimumScaleFactor(0.7)
+      HStack(alignment: .top, spacing: 8) {
+        Text(style.displayTitle)
+          .font(.system(size: 22, weight: .bold, design: .rounded))
+          .lineLimit(2)
+          .minimumScaleFactor(0.7)
+        CustomizeButton(look: model.look, open: $open)
+      }
       Spacer(minLength: 0)
       action("gallery.surprise", "dice.fill") { model.addStyle(.random(species: style.species)) }
       action("gallery.copy", "plus.square.on.square") { model.duplicateCurrentStyle() }
@@ -280,22 +283,34 @@ private struct AnimalGallery: View {
 
   var body: some View {
     let look = model.look, found = StudioSearch.filter(model.allDisplayStyles, by: search) { StudioSearch.words(for: $0) }
+    let own = Set(model.customStyles.map(\.id))
+    let yours = found.filter { own.contains($0.id) }, given = found.filter { !own.contains($0.id) }
     ChoiceList(
       look: look, prompt: CatLang.tr("gallery.search"), search: $search, isEmpty: found.isEmpty, chosen: model.selectedStyleId
     ) {
-      ForEach(found) { item in
-        ChoiceTile(title: item.displayTitle, look: look, active: item.id == model.selectedStyleId) {
-          model.selectedStyleId = item.id
-        } picture: {
-          Image(nsImage: thumbs.image(for: item, side: 96))
-            .resizable()
-            .interpolation(.high)
-            .scaledToFit()
-            .padding(4)
-        }
-        .overlay(alignment: .topTrailing) { InviteBadge(model: model, style: item).padding(3) }
-        .id(item.id)
+      if yours.isEmpty {
+        tiles(given)
+      } else {
+        Section { tiles(yours) } header: { ChoiceHeading(title: CatLang.tr("gallery.yours")) }
+        if !given.isEmpty { Section { tiles(given) } header: { ChoiceHeading(title: CatLang.tr("gallery.given")) } }
       }
+    }
+  }
+
+  private func tiles(_ styles: [CatStyle]) -> some View {
+    let look = model.look
+    return ForEach(styles) { item in
+      ChoiceTile(title: item.displayTitle, look: look, active: item.id == model.selectedStyleId) {
+        model.selectedStyleId = item.id
+      } picture: {
+        Image(nsImage: thumbs.image(for: item, side: 96))
+          .resizable()
+          .interpolation(.high)
+          .scaledToFit()
+          .padding(4)
+      }
+      .overlay(alignment: .topTrailing) { InviteBadge(model: model, style: item).padding(3) }
+      .id(item.id)
     }
   }
 }

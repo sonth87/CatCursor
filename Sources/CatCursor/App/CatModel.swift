@@ -15,6 +15,7 @@ enum CatPrefs {
   static let opacity = "cat.opacity"
   static let showDot = "cat.showDot"
   static let pointerStyle = "cat.pointerStyle"
+  static let loginPending = "cat.loginPending"
   static let pointerColor = "cat.pointerColor"
   static let pointerBorderColor = "cat.pointerBorderColor"
   static let pointerSize = "cat.pointerSize"
@@ -343,7 +344,7 @@ enum CatTemper: String, CaseIterable, Identifiable, Codable {
 }
 
 enum CatPointerStyle: String, CaseIterable, Identifiable, Codable {
-  case none, dot, ring, crosshair, arrow, paw
+  case none, dot, ring, paw
   var id: String { rawValue }
   var label: String { CatLang.tr("pointer.\(rawValue)") }
 }
@@ -1441,6 +1442,11 @@ final class CatModel: ObservableObject {
 
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
+    if defaults === UserDefaults.standard, let id = Bundle.main.bundleIdentifier,
+      defaults.persistentDomain(forName: id)?.keys.contains(where: { $0.hasPrefix("cat.") }) != true
+    {
+      defaults.set(true, forKey: CatPrefs.loginPending)
+    }
     defaults.register(defaults: [
       CatPrefs.enabled: true,
       CatPrefs.size: 100.0,
@@ -1454,7 +1460,7 @@ final class CatModel: ObservableObject {
       CatPrefs.pointerColor: "333333",
       CatPrefs.pointerBorderColor: "FFFFFF",
       CatPrefs.pointerSize: 11.0,
-      CatPrefs.pointerOpacity: 0.94,
+      CatPrefs.pointerOpacity: 1.0,
       CatPrefs.pointerClickPulse: true,
       CatPrefs.pointerPack: "",
       CatPrefs.pointerPackColor: "",
@@ -1518,7 +1524,8 @@ final class CatModel: ObservableObject {
     self.pointerColor = defaults.string(forKey: CatPrefs.pointerColor) ?? "333333"
     self.pointerBorderColor = defaults.string(forKey: CatPrefs.pointerBorderColor) ?? "FFFFFF"
     self.pointerSize = max(6.0, min(32.0, defaults.double(forKey: CatPrefs.pointerSize)))
-    self.pointerOpacity = max(0.15, min(1.0, defaults.double(forKey: CatPrefs.pointerOpacity)))
+    let savedOpacity = defaults.double(forKey: CatPrefs.pointerOpacity)
+    self.pointerOpacity = savedOpacity == 0.94 ? 1 : max(0.15, min(1.0, savedOpacity))  // 0.94 is what it used to be until somebody changed it
     self.pointerPack = defaults.string(forKey: CatPrefs.pointerPack) ?? ""
     self.pointerPackColor = defaults.string(forKey: CatPrefs.pointerPackColor) ?? ""
     self.pointerPackScale = max(Self.packScales.lowerBound, min(Self.packScales.upperBound, defaults.double(forKey: CatPrefs.pointerPackScale)))
@@ -1777,7 +1784,7 @@ final class CatModel: ObservableObject {
     pointerColor = "333333"
     pointerBorderColor = "FFFFFF"
     pointerSize = 11.0
-    pointerOpacity = 0.94
+    pointerOpacity = 1.0
     pointerPack = ""
     pointerPackColor = ""
     pointerPackScale = 1.0
@@ -1825,6 +1832,13 @@ final class CatModel: ObservableObject {
     return CatLang.tr("edit.copyName", ["name": base])
   }
 
+  /// Somebody new gets it switched on, once, as soon as the app runs from where it stays. Whoever had the app already keeps what they have.
+  func openAtLoginAtFirst() {
+    guard defaults.bool(forKey: CatPrefs.loginPending), Bundle.main.bundlePath.contains("/Applications/") else { return }
+    defaults.set(false, forKey: CatPrefs.loginPending)
+    if SMAppService.mainApp.status == .notRegistered { try? SMAppService.mainApp.register() }
+  }
+
   var launchAtLogin: Bool {
     get { SMAppService.mainApp.status == .enabled }
     set {
@@ -1833,6 +1847,8 @@ final class CatModel: ObservableObject {
       do {
         if newValue {
           try SMAppService.mainApp.register()
+          // turned off in System Settings before: only there can it be allowed again
+          if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         } else {
           try SMAppService.mainApp.unregister()
         }

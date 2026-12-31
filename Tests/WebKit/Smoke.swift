@@ -123,6 +123,12 @@ func checkInput() {
       precondition(s.hotspot.x >= 0 && s.hotspot.x <= s.size.width && s.hotspot.y >= 0 && s.hotspot.y <= s.size.height, pack.id)
     }
   }
+  for id in ["foil", "paws", "neon"] {
+    let pack = PointerPacks.pack(id)!, fit = PointerPacks.fit(pack, .arrow, length: 84)!
+    let drawn = PointerPacks.sprite(pack, .arrow, scale: fit.scale, frame: 0)!
+    precondition(drawn.images[0].width == Int((drawn.size.width * 2).rounded()) && max(drawn.size.width, drawn.size.height) >= 84, id)
+    precondition(PointerPacks.tile(pack) != nil)
+  }
   let plain = PointerPacks.pack("dot")!
   func bytes(_ color: String) -> Data? { PointerPacks.sprite(plain, .arrow, color: color)?.images[0].dataProvider?.data as Data? }
   precondition(plain.color != nil && bytes("") != nil && bytes("") != bytes("D8392F"))

@@ -303,3 +303,36 @@ struct IconTab: View {
     return hovering ? look.tile : .clear
   }
 }
+
+/// Colour cards fanned out, for changing how things look. The only icon in colour.
+struct SwatchFan: View {
+  var side: CGFloat = 20
+
+  private static let cards: [(turn: Double, colors: [String])] = [
+    (0, ["FF7A3D", "FFB02E", "FFE27A"]), (30, ["B23A5B", "DD5470", "F0A08C"]), (60, ["2F7BE8", "6FA8FF", "BBDDF5"]),
+    (90, ["5F54AE", "8478D8", "E4E0F5"]),
+  ]
+
+  var body: some View {
+    Canvas { context, size in
+      context.scaleBy(x: size.width / 24, y: size.height / 24)
+      for card in Self.cards {
+        var c = context
+        c.translateBy(x: 4.4, y: 19.6)  // the rivet that holds them
+        c.rotate(by: .degrees(card.turn))
+        let shape = Path(roundedRect: CGRect(x: -3.6, y: -18.8, width: 7.2, height: 22.4), cornerRadius: 1.9)
+        // a thin gap between one card and the next
+        var gap = c
+        gap.blendMode = .destinationOut
+        gap.stroke(shape, with: .color(.black), lineWidth: 1.3)
+        c.clip(to: shape)
+        for (i, hex) in card.colors.enumerated() {
+          c.fill(Path(CGRect(x: -4, y: -19 + 7 * CGFloat(i), width: 8, height: i == 2 ? 10 : 7)), with: .color(.catHex(hex)))
+        }
+      }
+      context.fill(Path(ellipseIn: CGRect(x: 3.2, y: 18.4, width: 2.4, height: 2.4)), with: .color(.catHex("3A3560")))
+    }
+    .frame(width: side, height: side)
+    .accessibilityHidden(true)
+  }
+}

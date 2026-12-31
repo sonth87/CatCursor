@@ -74,8 +74,6 @@ enum StudioSearch {
       case .none: "none hide ẩn không 隐藏 无"
       case .dot: "dot chấm tròn 圆点"
       case .ring: "ring circle vòng tròn 圆环"
-      case .crosshair: "crosshair cross tâm ngắm chữ thập 十字"
-      case .arrow: "arrow mũi tên 箭头"
       case .paw: "paw cat chân mèo 猫爪"
       }
     return shape.label + " , " + more

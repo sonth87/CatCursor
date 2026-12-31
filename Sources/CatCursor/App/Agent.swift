@@ -246,6 +246,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     installTerminationSignalHandlers()
     lastKeyCounter = CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)
 
+    model.openAtLoginAtFirst()
     model.onStateChange = { [weak self] in
       guard let self else { return }
       if !self.model.enabled {

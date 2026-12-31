@@ -846,55 +846,6 @@ enum CatPointerArtwork {
       c.setFillColor(fillColor.cgColor)
       c.fillEllipse(in: CGRect(x: hotspot.x - dotR, y: hotspot.y - dotR, width: dotR * 2, height: dotR * 2))
 
-    case .crosshair:
-      let arm = s * 0.78
-      let gap = max(2.5, s * 0.24)
-      let lw = max(1.5, s * 0.16)
-      let drawArms = { (width: CGFloat, col: NSColor) in
-        c.setStrokeColor(col.cgColor)
-        c.setLineWidth(width)
-        c.move(to: CGPoint(x: hotspot.x - arm, y: hotspot.y))
-        c.addLine(to: CGPoint(x: hotspot.x - gap, y: hotspot.y))
-        c.move(to: CGPoint(x: hotspot.x + gap, y: hotspot.y))
-        c.addLine(to: CGPoint(x: hotspot.x + arm, y: hotspot.y))
-        c.move(to: CGPoint(x: hotspot.x, y: hotspot.y - arm))
-        c.addLine(to: CGPoint(x: hotspot.x, y: hotspot.y - gap))
-        c.move(to: CGPoint(x: hotspot.x, y: hotspot.y + gap))
-        c.addLine(to: CGPoint(x: hotspot.x, y: hotspot.y + arm))
-        c.strokePath()
-      }
-      drawArms(lw + 2.2, borderColor)
-      drawArms(lw, fillColor)
-      let centerR = max(1.4, s * 0.12)
-      c.setFillColor(fillColor.cgColor)
-      c.fillEllipse(in: CGRect(x: hotspot.x - centerR, y: hotspot.y - centerR, width: centerR * 2, height: centerR * 2))
-
-    case .arrow:
-      // Tip sits at exact hotspot (works in both AppKit flipped=false bottom-up and flipped=true top-down via yDir)
-      let k = s / 14.0
-      let pts: [(CGFloat, CGFloat)] = [
-        (0, 0),
-        (0, -18.5 * k),
-        (4.8 * k, -14.0 * k),
-        (8.4 * k, -21.0 * k),
-        (11.4 * k, -19.5 * k),
-        (7.8 * k, -12.6 * k),
-        (14.2 * k, -12.6 * k),
-      ]
-      let path = CGMutablePath()
-      path.move(to: CGPoint(x: hotspot.x + pts[0].0, y: hotspot.y + pts[0].1))
-      for p in pts.dropFirst() {
-        path.addLine(to: CGPoint(x: hotspot.x + p.0, y: hotspot.y + p.1))
-      }
-      path.closeSubpath()
-      c.addPath(path)
-      c.setStrokeColor(borderColor.cgColor)
-      c.setLineWidth(max(2.2, 2.4 * k))
-      c.strokePath()
-      c.addPath(path)
-      c.setFillColor(fillColor.cgColor)
-      c.fillPath()
-
     case .paw:
       let k = s / 18.0
       let pads: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
@@ -938,13 +889,9 @@ enum CatPointerArtwork {
         c.strokePath()
         return true
       }
-      let hotspot =
-        style == .arrow
-        ? CGPoint(x: rect.midX - CGFloat(pointerSize) * 0.32, y: rect.midY + CGFloat(pointerSize) * 0.62)
-        : CGPoint(x: rect.midX, y: rect.midY)
       draw(
         in: c,
-        hotspot: hotspot,
+        hotspot: CGPoint(x: rect.midX, y: rect.midY),
         style: style,
         fillColor: NSColor(catHex: fillHex),
         borderColor: NSColor(catHex: borderHex),

@@ -126,28 +126,29 @@ box.setStyle({
 box.setConfig({ allowNaps: true, idleToy: 'yarn' });
 
 let playFrames = 0, postPlaySlept = false;
-// Simulate 68 seconds at 30fps (dt = 33.33ms, below the 50ms cap)
-for (let i = 0; i <= 68 * 30; i++) {
+// Simulate 12 seconds at 30fps (dt = 33.33ms, below the 50ms cap)
+for (let i = 0; i <= 12 * 30; i++) {
   t += 1000 / 30;
   const elapsedSec = i / 30;
   const st = box.paint(600, 600, 0, i === 0, true, 1.0, 0, false, 0, 0, '', 0);
   assert.equal(frame.coat, 'orange', 'Marmalade must preserve original orange tabby coat');
-  if (elapsedSec >= 3.0 && elapsedSec <= 61.0) {
+  if (elapsedSec >= 2.5 && elapsedSec <= 5.7) {
     assert.equal(st, 'play', `Expected play at ${elapsedSec.toFixed(1)}s, got ${st}`);
     assert.equal(frame.pose.fx.zzz || 0, 0, `zzz must be 0 while playing at ${elapsedSec.toFixed(1)}s`);
     playFrames++;
   }
-  if (elapsedSec >= 66.5 && st === 'sleep' && (frame.pose.fx.zzz || 0) > 0.5) {
+  if (elapsedSec < 7) assert.notEqual(st, 'sleep', 'it plays first');
+  if (elapsedSec >= 9.6 && st === 'sleep' && (frame.pose.fx.zzz || 0) > 0.5) {
     postPlaySlept = true;
   }
 }
-assert(playFrames > 1700, 'Cat should play continuously for ~1 minute');
-assert(postPlaySlept, 'Cat should transition to sleep with zzz after 1 minute of playing');
+assert(playFrames > 90, 'Cat should play until it gets sleepy');
+assert(postPlaySlept, 'Cat should transition to sleep with zzz 9 seconds after the pointer stops');
 
 // Verify idleToy === 'none' sleeps normally without playing
 box.setConfig({ allowNaps: true, idleToy: 'none' });
 let noneSlept = false;
-for (let i = 0; i <= 7 * 30; i++) {
+for (let i = 0; i <= 5 * 30; i++) {
   t += 1000 / 30;
   const st = box.paint(700, 700, 0, i === 0, true, 1.0, 0, false, 0, 0, '', 0);
   assert.notEqual(st, 'play', 'idleToy=none must never enter play');

@@ -14,6 +14,7 @@ struct CatSettings: View {
   @State private var pointerOpen: Bool
   @State private var pointerPart: PointerPart
   @State private var showGeneral = false
+  @State private var showAbout = false
 
   /// `initialPart` and `pointerPart` open the settings of their page at once.
   init(model: CatModel? = nil, page: Page = .animal, initialPart: AnimalPart? = nil, pointerPart: PointerPart? = nil) {
@@ -44,6 +45,7 @@ struct CatSettings: View {
     .foregroundStyle(.black)
     .preferredColorScheme(.light)
     .tint(look.accent)
+    .sheet(isPresented: $showAbout) { AboutCard(look: look) }
   }
 
   private var topBar: some View {
@@ -78,7 +80,12 @@ struct CatSettings: View {
         .buttonStyle(.plain)
         .help(CatLang.tr("general.title"))
         .accessibilityLabel(CatLang.tr("general.title"))
-        .popover(isPresented: $showGeneral, arrowEdge: .bottom) { GeneralSettings(model: model) }
+        .popover(isPresented: $showGeneral, arrowEdge: .bottom) {
+          GeneralSettings(model: model) {
+            showGeneral = false
+            showAbout = true
+          }
+        }
       }
       pageSwitch
         .padding(.trailing, 62)
@@ -119,6 +126,7 @@ struct CatSettings: View {
 
 private struct GeneralSettings: View {
   @ObservedObject var model: CatModel
+  let about: () -> Void
 
   private func heading(_ key: String) -> some View {
     Text(CatLang.tr(key))
@@ -167,7 +175,7 @@ private struct GeneralSettings: View {
         Divider()
         heading("general.mac")
         toggle("cursor.menuColor", $model.coloredMenuIcon)
-        toggle("cursor.login", Binding(get: { model.launchAtLogin }, set: { model.launchAtLogin = $0 }))
+        toggle("cursor.login", $model.launchAtLogin)
         if let err = model.loginError {
           Text(err)
             .font(.system(size: 11))
@@ -179,9 +187,17 @@ private struct GeneralSettings: View {
           .fixedSize(horizontal: false, vertical: true)
 
         Divider()
-        heading("thanks.title")
-        thanks("thanks.cats", "@bitan_builds", "https://x.com/bitan_builds")
-        thanks("thanks.pointers", "Fletch", "https://github.com/dttdrv/fletch")
+        Button(action: about) {
+          HStack {
+            heading("about.title")
+            Spacer()
+            Image(systemName: "chevron.right")
+              .font(.system(size: 11, weight: .bold))
+              .foregroundStyle(look.softText)
+          }
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
       }
       .padding(16)
     }
@@ -218,19 +234,97 @@ private struct GeneralSettings: View {
     .accessibilityAddTraits(active ? .isSelected : [])
   }
 
-  private func thanks(_ key: String, _ name: String, _ link: String) -> some View {
+  private var look: ThemeLook { model.look }
+}
+
+/// Who made the app, and who else is in it.
+struct AboutCard: View {
+  enum Part: String, CaseIterable { case about, thanks }
+
+  let look: ThemeLook
+  @State var part = Part.about
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    VStack(spacing: 14) {
+      Image(nsImage: NSApp.applicationIconImage)
+        .resizable()
+        .interpolation(.high)
+        .frame(width: 76, height: 76)
+        .accessibilityHidden(true)
+      VStack(spacing: 2) {
+        Text("Cat Cursor")
+          .font(.system(size: 20, weight: .bold, design: .rounded))
+        Text(CatLang.tr("about.version", ["version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""]))
+          .font(.system(size: 11.5))
+          .foregroundStyle(look.softText)
+      }
+      HStack(spacing: 18) {
+        ForEach(Part.allCases, id: \.self) { item in
+          Button {
+            part = item
+          } label: {
+            Text(CatLang.tr("\(item.rawValue).title"))
+              .font(.system(size: 12.5, weight: part == item ? .bold : .medium))
+              .foregroundStyle(part == item ? look.accentInk : look.softText)
+              .padding(.vertical, 4)
+              .overlay(alignment: .bottom) { Rectangle().fill(part == item ? look.accent : .clear).frame(height: 1.5) }
+              .contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .accessibilityAddTraits(part == item ? .isSelected : [])
+        }
+      }
+      VStack(alignment: .leading, spacing: 11) {
+        switch part {
+        case .about:
+          entry("Sonth", "https://github.com/sonth87", "about.author")
+          entry(CatLang.tr("about.source"), "https://github.com/sonth87/CatCursor", "about.licence")
+          entry(CatLang.tr("about.feedback"), "https://github.com/sonth87/CatCursor/issues", "about.feedbackNote")
+        case .thanks:
+          entry("@bitan_builds", "https://x.com/bitan_builds", "thanks.cats")
+          entry("Fletch", "https://github.com/dttdrv/fletch", "thanks.pointers")
+        }
+      }
+      .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
+    }
+    .padding(22)
+    .frame(width: 340)
+    .background(look.card)
+    .overlay(alignment: .topTrailing) {
+      Button {
+        dismiss()
+      } label: {
+        Image(systemName: "xmark")
+          .font(.system(size: 11, weight: .bold))
+          .foregroundStyle(look.softText)
+          .frame(width: 26, height: 26)
+          .background(Circle().fill(look.tile))
+          .contentShape(Circle())
+      }
+      .buttonStyle(.plain)
+      .keyboardShortcut(.cancelAction)
+      .accessibilityLabel(CatLang.tr("about.close"))
+      .padding(12)
+    }
+    .foregroundStyle(.black)
+    .preferredColorScheme(.light)
+    .tint(look.accentInk)
+  }
+
+  private func entry(_ name: String, _ link: String, _ note: String) -> some View {
     VStack(alignment: .leading, spacing: 1) {
       if let url = URL(string: link) {
         Link(name, destination: url)
-          .font(.system(size: 12, weight: .semibold))
+          .font(.system(size: 12.5, weight: .semibold))
+          .help(link)
       }
-      Text(CatLang.tr(key))
+      Text(CatLang.tr(note))
         .font(.system(size: 11.5))
         .foregroundStyle(look.softText)
         .fixedSize(horizontal: false, vertical: true)
     }
   }
-  private var look: ThemeLook { model.look }
 }
 
 // MARK: - What both pages are made of
@@ -268,9 +362,7 @@ struct SlidingDesk<Choices: View, Details: View>: View {
         choices
           .frame(width: width)
           .overlay(alignment: .bottomTrailing) {
-            DeskButton(title: CatLang.tr("desk.settings"), look: look, slide: slide) {
-              Image(systemName: "slider.horizontal.3").font(.system(size: 13, weight: .semibold))
-            }
+            DeskButton(title: CatLang.tr("desk.customize"), look: look, slide: slide) { SwatchFan(side: 19) }
             .padding(.bottom, 6)
           }
           .disabled(open)
@@ -292,6 +384,31 @@ struct SlidingDesk<Choices: View, Details: View>: View {
 
   private func slide() {
     withAnimation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.1)) { open.toggle() }
+  }
+}
+
+/// The same way into the settings, beside the name of what is chosen, for those who do not look down there.
+struct CustomizeButton: View {
+  let look: ThemeLook
+  @Binding var open: Bool
+  @State private var hovering = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    Button {
+      withAnimation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.1)) { open.toggle() }
+    } label: {
+      SwatchFan(side: 17)
+        .frame(width: 30, height: 30)
+        .background(Circle().fill(open || hovering ? look.accent.opacity(0.22) : look.tile))
+        .overlay(Circle().strokeBorder(open ? look.accent : .clear, lineWidth: 1.5))
+        .contentShape(Circle())
+    }
+    .buttonStyle(.plain)
+    .onHover { hovering = $0 }
+    .help(CatLang.tr("desk.customize"))
+    .accessibilityLabel(CatLang.tr("desk.customize"))
+    .accessibilityAddTraits(open ? .isSelected : [])
   }
 }
 
@@ -443,6 +560,19 @@ struct ChoiceTile<Picture: View>: View {
     .help(title)
     .accessibilityLabel(title)
     .accessibilityAddTraits(active ? .isSelected : [])
+  }
+}
+
+/// Names a group of the list.
+struct ChoiceHeading: View {
+  let title: String
+
+  var body: some View {
+    Text(title)
+      .font(.system(size: 14, weight: .semibold))
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.top, 6)
+      .accessibilityAddTraits(.isHeader)
   }
 }
 

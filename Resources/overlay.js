@@ -38,10 +38,13 @@ let activeConfig = {
   idleToy: 'yarn', // 'none' | 'any' | 'yarn' | 'mouse' | 'feather' | 'fish'
 };
 
-// Idle toy timing: pause 2.0s after mouse stops, play for 60.0s (1 minute), then settle to sleep.
+// Beside the pointer: a toy comes out two seconds after it stops, and the animal is asleep after 9 seconds, or after 4 without a toy.
+// One that is not to nap plays for a minute.
 const PLAY_START_SEC = 2.0;
 const PLAY_DURATION_SEC = 60.0;
 const PLAY_END_SEC = PLAY_START_SEC + PLAY_DURATION_SEC;
+const ASLEEP_SEC = 4, ASLEEP_PLAYED_SEC = 9;
+const CAT_SETTLES_SEC = 3.2; // from the last game to sleep: it sits down first
 
 let idleTimer = 0;
 let lastKeepAwakeAt = -10;
@@ -1946,12 +1949,19 @@ function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, sc
   const prevState = catFrame ? catFrame.state : 'idle';
   const busyReaction = prevState.startsWith('paw') || prevState === 'roll' || prevState === 'spinFall' || prevState === 'purr360' || prevState === 'loading' || prevState === 'meow';
 
+  // it needs a while to lie down, each kind its own
+  const settles = species ? CompanionMind.clips(species).lieDown.duration + 0.1 : CAT_SETTLES_SEC;
+  const playEnd = lens.on || !naps ? PLAY_END_SEC : ASLEEP_PLAYED_SEC - settles;
+  const plays = cfgToy !== 'none';
+
   if (species) {
+    if (!lens.on && naps && !drag && species !== 'titanic' && idleTimer > (plays ? playEnd : ASLEEP_SEC - settles) // the ship has a story of its own
+      && !busyReaction && !['lieDown', 'sleep', 'wake', 'walk', 'run', 'stretch'].includes(prevState)) cat.trigger('lieDown');
     cat.setNaps(naps);
-    cat.setAwake((lens.on && lens.awake) || (cfgToy !== 'none' && idleTimer > 0.7 && idleTimer <= PLAY_END_SEC));
+    cat.setAwake((lens.on && lens.awake) || (plays && idleTimer > 0.7 && idleTimer <= playEnd));
     if (cat.setStay) cat.setStay(lens.on); // engines never turn on the spot anyway
   } else if (activeStyle && !drag && !busyReaction && !lens.on) { // roam.js has a gentler way to keep a cat on its feet
-    if (idleTimer > 0.7 && cfgToy !== 'none' && idleTimer <= PLAY_END_SEC) {
+    if (idleTimer > 0.7 && plays && idleTimer <= playEnd) {
       if (idleTimer - lastKeepAwakeAt >= 0.9 || prevState === 'sit' || prevState === 'lieDown' || prevState === 'sleep') {
         cat.trigger('idle');
         lastKeepAwakeAt = idleTimer;
@@ -2022,10 +2032,10 @@ function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, sc
   dx += x - pointerX; dy += y - pointerY; // from here on relative to the pointer itself
 
   let activeToy = null, toySpot = null, toyAlpha = 0;
-  if (activeStyle && cfgToy !== 'none' && !drag && !busyReaction && idleTimer >= PLAY_START_SEC && idleTimer <= PLAY_END_SEC + 0.5) {
+  if (activeStyle && cfgToy !== 'none' && !drag && !busyReaction && idleTimer >= PLAY_START_SEC && idleTimer <= playEnd + 0.5) {
     toyClock += dt;
     const fadeIn = smooth01((idleTimer - PLAY_START_SEC) / 0.4);
-    const fadeOut = smooth01((PLAY_END_SEC + 0.5 - idleTimer) / 0.5);
+    const fadeOut = smooth01((playEnd + 0.5 - idleTimer) / 0.5);
     const weight = Math.min(fadeIn, fadeOut);
     if (weight > 0.01) {
       activeToy = cfgToy === 'any' ? chosenRandomToy : cfgToy;

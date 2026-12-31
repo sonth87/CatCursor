@@ -158,11 +158,13 @@ struct CatMenuPopoverView: View {
           .disabled(!model.enabled)
           .opacity(model.enabled ? 1.0 : 0.35)
 
-          // Whose life it leads, and what it finds on the desktop then
+          // Whose life it leads, and only while it leads its own, who is out with it and what it finds on the desktop
           MannerPicker(model: model)
-          if model.enabled && model.manner != .follow { ClickThroughRow(model: model) }
-          PackRow(model: model)
-          FurnitureButtons(model: model, strip: true)
+          if model.enabled && model.manner != .follow {
+            ClickThroughRow(model: model)
+            PackRow(model: model)
+            FurnitureButtons(model: model, strip: true)
+          }
 
           // Quick Size yarn slider
           PlayfulSlider(
@@ -188,6 +190,18 @@ struct CatMenuPopoverView: View {
               .font(.system(size: 12.5, weight: .semibold))
           }
           .toggleStyle(PlayfulToggleStyle(look: look, style: style))
+
+          Toggle(isOn: $model.launchAtLogin) {
+            Text(CatLang.tr("cursor.login"))
+              .font(.system(size: 12.5, weight: .semibold))
+          }
+          .toggleStyle(PlayfulToggleStyle(look: look, style: style))
+          if let error = model.loginError {
+            Text(error)
+              .font(.system(size: 11))
+              .foregroundStyle(.red)
+              .fixedSize(horizontal: false, vertical: true)
+          }
 
           // Bottom action buttons: Customize... & Quit Cat Cursor
           HStack(spacing: 8) {

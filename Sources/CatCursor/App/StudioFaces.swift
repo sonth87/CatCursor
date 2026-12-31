@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The two pages of the studio: a black cat with golden eyes, and a mouse made the same way.
+/// The two pages of the studio: a black cat with golden eyes, and a black mouse to go with it.
 struct StudioFace: View {
   let page: CatSettings.Page
   var height: CGFloat = 25
@@ -10,17 +10,15 @@ struct StudioFace: View {
     M9 6C8 5 6 6 6 8L9 41C10 50 18 54 27 53L38 52C41 56 45 60 51 60C56 60 60 56 58 52C57 50 54 50 53 52C52 54 49 53 47 50\
     C52 45 53 39 51 33L52 17C52 14 49 13 47 15L37 24C34 23 31 23 28 24Z
     """)
-  /// Round ears, a pointed chin and a long thin tail.
-  private static let mouse = path(
-    """
-    M14 29C8 30 3 25 3 18C3 11 8 7 14 8C19 9 22 12 23 17C27 15 33 15 37 17C38 11 42 8 47 8C53 8 57 13 56 19\
-    C55 26 51 29 46 28C48 32 48 36 46 40C43 48 36 54 30 56C24 54 17 48 14 41C12 37 12 33 14 29Z
-    """)
-  private static let mouseTail = path("M38 50C43 58 50 60 54 56C58 52 56 46 61 43")
+  /// One big ear, one small, and a snout that points to the left. On a field of 120 x 120.
+  private static let mouse = path("M14 66C18 55 36 45 58 43C80 41 93 52 91 69C89 85 73 91 51 89C31 87 15 76 14 66Z")
+  private static let mouseTail = path("M77 86C85 97 100 98 106 89C109 83 103 77 97 80")
+  private static let bigEar = Path(ellipseIn: CGRect(x: -22, y: -19, width: 44, height: 38))
+    .applying(CGAffineTransform(translationX: 44, y: 33).rotated(by: -22 * .pi / 180))
 
   /// Around the drawing and its pale edge.
   private var field: CGRect {
-    page == .animal ? CGRect(x: 2, y: 2, width: 60.5, height: 61.8) : CGRect(x: -1, y: 3, width: 67, height: 61.8)
+    page == .animal ? CGRect(x: 2, y: 2, width: 60.5, height: 61.8) : CGRect(x: 6, y: 6, width: 112, height: 99.5)
   }
 
   var body: some View {
@@ -38,13 +36,17 @@ struct StudioFace: View {
         context.fill(Self.cat, with: ink)
         for eye in [circle(21, 37, 4.6), circle(37, 36, 4.6)] { context.stroke(eye, with: gold, lineWidth: 3) }
       } else {
-        context.stroke(Self.mouseTail, with: edge, style: round(11))
-        context.stroke(Self.mouse, with: edge, style: round(7))
-        context.stroke(Self.mouseTail, with: ink, style: round(4))
-        context.fill(Self.mouse, with: ink)
-        let pink = GraphicsContext.Shading.color(.catHex("E6A3A0"))
-        for spot in [circle(13, 18, 5), circle(46.7, 18, 5), circle(30, 50.5, 2.8)] { context.fill(spot, with: pink) }
-        for eye in [circle(22, 35, 4.6), circle(38, 34.5, 4.6)] { context.stroke(eye, with: gold, lineWidth: 3) }
+        let white = GraphicsContext.Shading.color(.white), black = GraphicsContext.Shading.color(.catHex("0A0A0A"))
+        let shapes = [Self.bigEar, circle(84, 40, 13.5), Self.mouse]
+        context.stroke(Self.mouseTail, with: white, style: round(18.5))
+        for shape in shapes { context.stroke(shape, with: white, style: round(13)) }
+        context.stroke(Self.mouseTail, with: black, style: round(6))
+        for shape in shapes { context.fill(shape, with: black) }
+        for (x, y, r) in [(48, 67, 9.8), (71, 64.5, 10.4)] as [(CGFloat, CGFloat, CGFloat)] {
+          context.fill(circle(x, y, r), with: .color(.catHex("EBB737")))
+          context.fill(circle(x - 0.5, y, r * 0.455), with: black)
+        }
+        context.fill(circle(16.5, 66.5, 4.4), with: .color(.catHex("F094A7")))
       }
     }
     .frame(width: height * field.width / field.height, height: height)

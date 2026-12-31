@@ -35,10 +35,13 @@ struct PointerPage: View {
   private var about: some View {
     let look = model.look
     return VStack(alignment: .leading, spacing: 6) {
-      Text(pack?.name ?? model.pointerStyle.label)
-        .font(.system(size: 22, weight: .bold, design: .rounded))
-        .lineLimit(2)
-        .minimumScaleFactor(0.7)
+      HStack(alignment: .top, spacing: 8) {
+        Text(pack?.name ?? model.pointerStyle.label)
+          .font(.system(size: 22, weight: .bold, design: .rounded))
+          .lineLimit(2)
+          .minimumScaleFactor(0.7)
+        CustomizeButton(look: look, open: $open)
+      }
       Text(pack.map { "\($0.author) · \($0.license)" } ?? CatLang.tr("pack.pointer.shapes"))
         .font(.system(size: 11.5, weight: .semibold))
         .foregroundStyle(look.softText)
@@ -71,6 +74,7 @@ struct PointerPage: View {
         Color(white: 0.16)
       }
       ClickEffectPreview(effect: model.clickEffect, hex: model.clickHex, size: model.clickSize, trigger: clicks)
+        .offset(pack.flatMap { PointerPacks.fit($0, role, length: length)?.tip } ?? .zero)  // from the tip, as on the desktop
       pointer
         .frame(maxHeight: .infinity)
         .allowsHitTesting(false)
@@ -84,9 +88,12 @@ struct PointerPage: View {
     .opacity(model.hideCursor ? 1 : 0.6)
   }
 
+  /// As long as in Fletch, and longer or shorter with the size that is set.
+  private var length: Double { 84 * pow(model.pointerPackScale, 0.7) }
+
   @ViewBuilder private var pointer: some View {
     if let pack {
-      PackPointer(pack: pack, role: role, color: model.pointerPackColor, scale: model.pointerPackScale * 1.6, atHotspot: true)
+      PackPointer(pack: pack, role: role, color: model.pointerPackColor, length: length)
         .phaseAnimator([0.0, 1.0, 0.0], trigger: reduceMotion ? "" : pack.id) { view, lift in  // a hop for a new one
           view
             .rotationEffect(.degrees(-9 * lift))
@@ -111,7 +118,7 @@ struct PointerPage: View {
           Button {
             role = item
           } label: {
-            PackPointer(pack: pack, role: item, color: model.pointerPackColor, scale: 0.85)
+            PackPointer(pack: pack, role: item, color: model.pointerPackColor)
               .frame(maxWidth: .infinity)
               .frame(height: 42)
               .padding(.bottom, 8)
@@ -219,9 +226,8 @@ private struct PackPointer: View {
   let pack: PointerPack
   let role: PointerRole
   let color: String
-  let scale: Double
-  /// The middle of the view is where it points, not the middle of its picture.
-  var atHotspot = false
+  /// How long the drawn part is to be, which is in the middle then. Without it the pointer is as large as on the desktop.
+  var length: Double?
 
   @State private var frames: [CGImage] = []
   @State private var duration = 0.0
@@ -232,6 +238,7 @@ private struct PackPointer: View {
   }
 
   var body: some View {
+    let fit = length.flatMap { PointerPacks.fit(pack, role, length: $0) }, scale = fit?.scale ?? 1
     let first = PointerPacks.sprite(pack, role, color: color, scale: scale, frame: 0)
     Group {
       if let first {
@@ -244,8 +251,7 @@ private struct PackPointer: View {
             picture(first.images[0], first.size)
           }
         }
-        .offset(
-          x: atHotspot ? first.size.width / 2 - first.hotspot.x : 0, y: atHotspot ? first.size.height / 2 - first.hotspot.y : 0)
+        .offset(fit?.centering ?? .zero)
       }
     }
     .task(id: Drawing(pack: pack.id, role: role, color: color, scale: scale, moves: !reduceMotion)) {
@@ -348,7 +354,12 @@ private struct PointerGallery: View {
           model.pointerPack = pack.id
           model.hideCursor = true
         } picture: {
-          if let image = PointerPacks.tile(pack, color: chosen == pack ? model.pointerPackColor : "") { Image(nsImage: image) } else { Color.clear }
+          let color = chosen == pack ? model.pointerPackColor : ""
+          if PointerPacks.moving.contains(pack.id) {
+            PackPointer(pack: pack, role: .arrow, color: color, length: PointerPacks.tileLength)
+          } else if let image = PointerPacks.tile(pack, color: color) {
+            Image(nsImage: image)
+          }
         }
         .id(pack.id)
       }

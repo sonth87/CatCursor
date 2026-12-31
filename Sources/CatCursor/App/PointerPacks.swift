@@ -109,47 +109,105 @@ enum PointerPacks {
       cursor.size.count == 2, cursor.hotspot.count == 2
     else { return nil }
     let recolor = color.isEmpty ? nil : PointerRecolor(from: pack.color, to: "#" + color)
-    let margin = body.shadow.map { ($0.blur + abs($0.y)) * scale } ?? 0
-    let size = CGSize(width: cursor.size[0] * scale + 2 * margin, height: cursor.size[1] * scale + 2 * margin)
+    // whole pixels, and the shadow ends at the edge: this is how Fletch hands them to macOS
+    let width = max(1, Int((cursor.size[0] * scale * density).rounded())), height = max(1, Int((cursor.size[1] * scale * density).rounded()))
     let wanted = frame.map { cursor.frames.indices.contains($0) ? cursor.frames[$0...$0] : [] } ?? cursor.frames[...]
     let images = wanted.compactMap { frame -> CGImage? in
       let data = frame.hasPrefix("base64:") ? Data(base64Encoded: String(frame.dropFirst(7))) : recolor?(Data(frame.utf8)) ?? Data(frame.utf8)
       guard let data, let picture = NSImage(data: data),
         let c = CGContext(
-          data: nil, width: Int((size.width * density).rounded(.up)), height: Int((size.height * density).rounded(.up)), bitsPerComponent: 8,
-          bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+          data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+          bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
       else { return nil }
       c.interpolationQuality = .high
       if let shadow = body.shadow {
-        // shadows are measured in pixels, whatever the scale of the context
         c.setShadow(
           offset: CGSize(width: 0, height: -shadow.y * scale * density), blur: shadow.blur * scale * density,
           color: CGColor(gray: 0, alpha: shadow.opacity))
       }
-      c.scaleBy(x: density, y: density)
       // one shadow for the whole drawing, not one for each of its shapes
       c.beginTransparencyLayer(auxiliaryInfo: nil)
       NSGraphicsContext.saveGraphicsState()
       NSGraphicsContext.current = NSGraphicsContext(cgContext: c, flipped: false)
-      picture.draw(in: CGRect(origin: .zero, size: size).insetBy(dx: margin, dy: margin))
+      picture.draw(in: CGRect(x: 0, y: 0, width: width, height: height))
       NSGraphicsContext.restoreGraphicsState()
       c.endTransparencyLayer()
       return c.makeImage()
     }
     guard !images.isEmpty else { return nil }
     return PointerSprite(
-      images: images, duration: cursor.duration, size: size,
-      hotspot: CGPoint(x: cursor.hotspot[0] * scale + margin, y: cursor.hotspot[1] * scale + margin))
+      images: images, duration: cursor.duration, size: CGSize(width: Double(width) / density, height: Double(height) / density),
+      hotspot: CGPoint(x: cursor.hotspot[0] * scale, y: cursor.hotspot[1] * scale))
   }
 
+  /// How to show a pointer with its drawn part at a given length, in the middle: an arrow sits in a corner of its canvas.
+  struct Fit {
+    let scale: Double
+    /// From the middle of the canvas to the middle of what is drawn on it, turned round.
+    let centering: CGSize
+    /// Where it points, seen from the middle of what is drawn.
+    let tip: CGSize
+  }
+  private struct Ink {
+    let box: CGRect
+    let size: CGSize
+    let hotspot: CGPoint
+  }
+  private static var inks: [String: Ink] = [:]
+
+  static func fit(_ pack: PointerPack, _ role: PointerRole, length: Double) -> Fit? {
+    let key = pack.id + "/" + role.rawValue
+    if inks[key] == nil, let sprite = sprite(pack, role) {
+      let boxes = sprite.images.compactMap(inkBox)
+      guard let first = boxes.first else { return nil }
+      let box = boxes.reduce(first) { $0.union($1) }
+      inks[key] = Ink(
+        box: CGRect(x: box.minX / 2, y: box.minY / 2, width: box.width / 2, height: box.height / 2), size: sprite.size, hotspot: sprite.hotspot)
+    }
+    guard let ink = inks[key] else { return nil }
+    let scale = length / max(ink.box.width, ink.box.height, max(ink.size.width, ink.size.height) / 4)
+    return Fit(
+      scale: scale,
+      centering: CGSize(width: (ink.size.width / 2 - ink.box.midX) * scale, height: (ink.size.height / 2 - ink.box.midY) * scale),
+      tip: CGSize(width: (ink.hotspot.x - ink.box.midX) * scale, height: (ink.hotspot.y - ink.box.midY) * scale))
+  }
+
+  /// The part that is not clear, in pixels from the top left. The shadow is fainter and does not count.
+  private static func inkBox(_ image: CGImage) -> CGRect? {
+    guard let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return nil }
+    var left = image.width, right = -1, top = image.height, bottom = -1
+    for y in 0..<image.height {
+      for x in 0..<image.width where bytes[y * image.bytesPerRow + x * 4 + 3] > 100 {
+        left = min(left, x)
+        right = max(right, x)
+        top = min(top, y)
+        bottom = max(bottom, y)
+      }
+    }
+    return right < left ? nil : CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)
+  }
+
+  static let tileLength = 46.0
+  /// Those whose arrow never stands still.
+  static let moving: Set = ["paws", "blaze", "marching-ants", "marquee", "aquarium"]
   private static var tiles: [String: NSImage] = [:]
 
-  /// The arrow of a pack, for the gallery.
+  /// The arrow of a pack, for the gallery, on a square with the drawing in the middle.
   static func tile(_ pack: PointerPack, color: String = "") -> NSImage? {
     let key = pack.id + color
     if let known = tiles[key] { return known }
-    guard let sprite = sprite(pack, .arrow, color: color, scale: 1.45, frame: 0), let image = sprite.images.first else { return nil }
-    let tile = NSImage(cgImage: image, size: sprite.size)
+    guard let fit = fit(pack, .arrow, length: tileLength), let sprite = sprite(pack, .arrow, color: color, scale: fit.scale, frame: 0),
+      let image = sprite.images.first
+    else { return nil }
+    let side = 96.0
+    let tile = NSImage(size: NSSize(width: side, height: side), flipped: false) { _ in
+      NSGraphicsContext.current?.cgContext.draw(
+        image,
+        in: CGRect(
+          x: ((side - sprite.size.width) / 2 + fit.centering.width).rounded(),
+          y: ((side - sprite.size.height) / 2 - fit.centering.height).rounded(), width: sprite.size.width, height: sprite.size.height))
+      return true
+    }
     if color.isEmpty { tiles[key] = tile }
     return tile
   }
@@ -162,6 +220,26 @@ final class SystemPointerWatcher {
   /// Changes with every new pointer, and costs next to nothing to ask for.
   private static let seed: SeedFn? = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGSCurrentCursorSeed").map {
     unsafeBitCast($0, to: SeedFn.self)
+  }
+
+  private typealias ScaleFn = @convention(c) (Int32, UnsafeMutablePointer<Float>) -> Int32
+  private typealias ConnectionFn = @convention(c) () -> Int32
+  private static let scale: ScaleFn? = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGSGetCursorScale").map {
+    unsafeBitCast($0, to: ScaleFn.self)
+  }
+  private static let connection: ConnectionFn? = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGSMainConnectionID").map {
+    unsafeBitCast($0, to: ConnectionFn.self)
+  }
+  private var size = 1.0, sizeTime = -10.0
+
+  /// The pointer size from System Settings, which macOS gives to every pointer.
+  func systemSize() -> Double {
+    let now = ProcessInfo.processInfo.systemUptime
+    guard now - sizeTime > 1 else { return size }
+    sizeTime = now
+    var found: Float = 1
+    if let scale = Self.scale, let connection = Self.connection, scale(connection(), &found) == 0 { size = min(max(Double(found), 1), 4) }
+    return size
   }
 
   private var lastSeed: Int32?
