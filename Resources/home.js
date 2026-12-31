@@ -158,7 +158,7 @@
   g.renderWings = (hue, scale) => [...tiles(WINGS, WING, scale, (c, i) => butterfly(c, { x: 0, y: 1, flap: i / (WINGS - 1), turn: 0, alpha: 1, hue })), WINGS];
   g.renderThing = (kind, scale, accent) => tiles(1, g.CatHome.TOYS[kind].side, scale, (c) => g.CatHome.TOYS[kind].draw(c, normHex(accent, '#C23A54')));
   // Leaves out of a picture what the things in front of it cover. list: [name, x, y, way, state, how far on it is] of the furniture, x, y its foot;
-  // ['*name', x, y, turn] of the toys, by their middle
+  // ['*name', x, y, turn, facing] of the toys, by their middle
   const cuts = new Map();
   function cutOut(kind, scale, way, state, f) {
     const key = [kind, scale, way, state, f].join(); let q = cuts.get(key); if (q) return q; if (cuts.size > 40) cuts.clear();
@@ -171,7 +171,7 @@
     for (const [kind, x, y, way, state = 0, f = 0] of list) {
       if (kind === '*yarn') { c.beginPath(); c.arc(x, y, 17, 0, TAU); c.fill(); continue; }
       const toy = kind[0] === '*', q = cutOut(kind, scale, toy ? 1 : way, state, f); if (!q) continue;
-      c.save(); c.translate(x, y); if (toy) c.rotate(way); c.drawImage(q.out, q.x, q.y, q.out.width / 2, q.out.height / 2); c.restore();
+      c.save(); c.translate(x, y); if (toy) { c.rotate(way); c.scale(state || 1, 1); } c.drawImage(q.out, q.x, q.y, q.out.width / 2, q.out.height / 2); c.restore();
     }
     c.restore();
   };

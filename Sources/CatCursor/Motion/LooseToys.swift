@@ -21,7 +21,16 @@ struct LooseToy: Equatable {
   private(set) var turn = 0.0
   /// How hard it has just hit the floor.
   private(set) var bump = 0.0
+  /// 1 as it is drawn, -1 the other way round, and in between while it turns about.
+  private(set) var facing = 1.0
   private var age = 0.0, clock = 0.0
+  /// The cloth mouse is wound up: how long it still lies there, and the round it is on.
+  private var wait = 2.5, round: Round?
+
+  private struct Round: Equatable {
+    var from: CGPoint, middle: CGPoint, t = 0.0, way: Double
+    static let long = 4.2
+  }
 
   init(_ kind: LooseToyKind, at spot: CGPoint, height: Double = 0) {
     self.kind = kind
@@ -94,6 +103,10 @@ struct LooseToy: Equatable {
       age += dt
       if age > 0.5 { hold = .free }  // whoever had it is gone
     }
+    if kind == .mousie {
+      scurry(dt: dt, ground: ground, scale: scale)
+      if round != nil { return }
+    }
     guard hold == .free, !isResting else { return }
     if kind == .pearl {  // it hangs in the air, bobbing up and down
       clock += dt
@@ -142,6 +155,41 @@ struct LooseToy: Equatable {
     spot = ButterflyFlight.clamp(spot, field)
   }
 
+  /// Along an eight, unsteadily, until it is back where it started. Then it lies still for some seconds and sets off again.
+  private mutating func scurry(dt: Double, ground: CGRect, scale: Double) {
+    guard hold == .free, !isInTheAir, round != nil || velocity == .zero else {
+      round = nil
+      wait = 2.5
+      return
+    }
+    guard var r = round else {
+      facing = facing < 0 ? -1 : 1
+      wait -= dt
+      if wait <= 0 {
+        let field = Self.field(ground)
+        let room = field.insetBy(dx: min(96 * scale, field.width / 2), dy: min(40 * scale, field.height / 2))
+        round = Round(from: spot, middle: ButterflyFlight.clamp(spot, room), way: Bool.random() ? 1 : -1)
+      }
+      return
+    }
+    r.t += dt
+    let k = min(1, r.t / Round.long), a = 2 * Double.pi * k + 0.13 * sin(10 * .pi * k), slide = min(1, 5 * k) * min(1, 5 * (1 - k))
+    let base = CGPoint(x: r.from.x + (r.middle.x - r.from.x) * slide, y: r.from.y + (r.middle.y - r.from.y) * slide)
+    let next = ButterflyFlight.clamp(
+      CGPoint(x: base.x + r.way * 92 * slide * scale * sin(a), y: base.y + (32 * sin(2 * a) + 4 * sin(18 * .pi * k)) * slide * scale), Self.field(ground))
+    velocity = CGVector(dx: (next.x - spot.x) / dt, dy: (next.y - spot.y) / dt)
+    spot = next
+    if abs(velocity.dx) > 12 * scale { facing += ((velocity.dx > 0 ? -1 : 1) - facing) * (1 - exp(-dt / 0.05)) }
+    turn = 0.13 * sin(r.t * 19) + facing * max(-0.4, min(0.4, velocity.dy * 0.003 / scale))
+    round = r
+    if k >= 1 {
+      round = nil
+      velocity = .zero
+      turn = 0
+      wait = .random(in: 3...6)
+    }
+  }
+
   static func field(_ ground: CGRect) -> CGRect {
     CGRect(x: ground.minX + 16, y: ground.minY + 14, width: max(1, ground.width - 32), height: max(1, ground.height - 74))
   }
@@ -176,9 +224,10 @@ final class ToyPane {
   }
 
   /// `turn`: clockwise, round the middle of the picture.
-  func place(at p: CGPoint, turn: Double = 0) {
-    if abs(view.turn - turn) > 0.004 {
+  func place(at p: CGPoint, turn: Double = 0, facing: Double = 1) {
+    if abs(view.turn - turn) > 0.004 || abs(view.facing - facing) > 0.01 {
       view.turn = turn
+      view.facing = facing
       view.needsDisplay = true
     }
     let corner = NSPoint(x: p.x - side / 2, y: p.y - side / 2)
@@ -191,7 +240,7 @@ final class ToyPane {
 
 private final class ToyView: NSView {
   var image: CGImage?
-  var turn = 0.0
+  var turn = 0.0, facing = 1.0
   var onGrab: (() -> Void)?
   var onDismiss: (() -> Void)?
 
@@ -205,6 +254,7 @@ private final class ToyView: NSView {
     c.interpolationQuality = .high
     c.translateBy(x: bounds.midX, y: bounds.midY)
     c.rotate(by: -turn)
+    if facing != 1 { c.scaleBy(x: abs(facing) < 0.2 ? 0.2 : facing, y: 1) }
     c.draw(image, in: CGRect(x: -bounds.midX, y: -bounds.midY, width: bounds.width, height: bounds.height))
   }
 }
@@ -361,7 +411,7 @@ final class LooseToysController {
       guard let pane = panes[kind]?.pane, pane.panel.isVisible else { continue }
       let q = PageSpace.point(toy.middle(scale))
       let front = held == kind ? 1e9 : Double(PageSpace.point(toy.spot).y)
-      s += "['*\(toy.hold == .buried ? "mound" : kind.name)',\(q.x),\(q.y),\(front),\(toy.turn)],"
+      s += "['*\(toy.hold == .buried ? "mound" : kind.name)',\(q.x),\(q.y),\(front),\(toy.turn),\(toy.facing)],"
     }
     if let rowAt {
       for (i, pane) in conePanes.enumerated() where pane.panel.isVisible {
@@ -468,7 +518,7 @@ final class LooseToysController {
     shade.panel.fade(to: alpha)
     guard let picture = picture("'\(toy.hold == .buried ? "mound" : kind.name)'") else { return }
     pane.use(picture.image, side: picture.side)
-    pane.place(at: toy.middle(scale), turn: toy.turn)
+    pane.place(at: toy.middle(scale), turn: toy.turn, facing: toy.facing)
     guard toy.hold != .buried, let shadow = self.picture("'shade'") else { return shade.hide() }
     if !shade.panel.isVisible { shade.use(shadow.image, side: shadow.side, count: 1) }
     let thin = max(0.25, 1 - toy.height / (330 * scale)), p = CGPoint(x: toy.spot.x + 2 * scale, y: toy.spot.y + 1)

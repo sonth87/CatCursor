@@ -419,9 +419,11 @@ struct InfoDot: View {
   init(_ key: String) { text = CatLang.tr(key) }
 
   var body: some View {
-    Image(systemName: "info.circle")
-      .font(.system(size: 11.5, weight: .medium))
-      .foregroundStyle(.black.opacity(hovering ? 0.85 : 0.42))
+    Text(verbatim: "i")
+      .font(.system(size: 9, weight: .bold, design: .serif))
+      .frame(width: 12.5, height: 12.5)
+      .overlay(Circle().strokeBorder(lineWidth: 1.1))
+      .foregroundStyle(Color(white: hovering ? 0.15 : 0.5))
       .padding(3)
       .contentShape(Rectangle())
       .onHover { inside in

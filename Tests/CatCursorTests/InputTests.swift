@@ -249,6 +249,35 @@ final class InputTests: XCTestCase {
     for kind in CatFurniture.allCases { XCTAssertTrue(ground.insetBy(dx: 60, dy: 40).contains(kind.start(in: ground, scale: 1)), kind.rawValue) }
   }
 
+  func testTheClothMouseRunsInAnEight() {
+    let ground = CGRect(x: 0, y: 0, width: 1400, height: 800), dt = 1 / 60.0
+    for start in [CGPoint(x: 700, y: 300), CGPoint(x: 16, y: 14)] {
+      var mouse = LooseToy(.mousie, at: start), xs: [CGFloat] = [], ys: [CGFloat] = [], rounds = 0, ran = false
+      for _ in 0..<Int(30 / dt) {
+        mouse.step(dt: dt, ground: ground, scale: 1)
+        if mouse.velocity != .zero {
+          xs.append(mouse.spot.x)
+          ys.append(mouse.spot.y)
+          XCTAssertTrue(hypot(mouse.velocity.dx, mouse.velocity.dy) < 420)
+        } else if ran {
+          rounds += 1
+          XCTAssertTrue(hypot(mouse.spot.x - start.x, mouse.spot.y - start.y) < 1)
+          XCTAssertEqual(mouse.turn, 0)
+        }
+        ran = mouse.velocity != .zero
+      }
+      XCTAssertTrue((3...4).contains(rounds), "\(rounds) rounds")
+      XCTAssertTrue(xs.max()! - xs.min()! > 170 && ys.max()! - ys.min()! > 50 && LooseToy.field(ground).minX <= xs.min()!)
+    }
+    // whoever takes it stops it, and it does not run while it is carried
+    var mouse = LooseToy(.mousie, at: CGPoint(x: 700, y: 300))
+    for _ in 0..<200 { mouse.step(dt: dt, ground: ground, scale: 1) }
+    XCTAssertNotEqual(mouse.velocity, .zero)
+    XCTAssertTrue(mouse.take(by: 1, at: CGPoint(x: 600, y: 300), scale: 1))
+    mouse.step(dt: dt, ground: ground, scale: 1)
+    XCTAssertEqual(mouse.spot, CGPoint(x: 600, y: 300))
+  }
+
   func testAThrownBallBouncesRollsAndComesToRest() {
     let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), dt = 1.0 / 60
     func rest(_ q: inout LooseToy) -> (seconds: Double, high: Double, bumps: Int) {

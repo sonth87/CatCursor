@@ -28,6 +28,11 @@
           const k = Math.exp(-dt * (air ? (n === 'disc' ? 0.85 : 0.35) : n === 'ball' ? 1 : 5)); q.vx *= k; q.vy *= k; q.x += q.vx * dt; q.y += q.vy * dt; if (Math.hypot(q.vx, q.vy) < 4) q.vx = q.vy = 0;
           for (const [c, v, lo, hi] of [['x', 'vx', box.l + 16, box.r - 16], ['y', 'vy', box.t + 60, box.b - 14]]) if (q[c] < lo || q[c] > hi) { q[c] = Math.min(hi, Math.max(lo, q[c])); q[v] *= -0.6; }
         }
+        const M = toys.mousie; if (M) { // wound up: an eight every few seconds, as in LooseToys.swift
+          if (M.st || M.h > 0 || M.up > 0 || !M.run && (M.vx || M.vy)) { M.run = null; M.wait = 2.5; } else if (!M.run) { if ((M.wait = (M.wait ?? 2.5) - dt) <= 0) M.run = { x: M.x, y: M.y, t: 0 }; } else {
+            const r = M.run, k = Math.min(1, (r.t += dt) / 4.2), a = 2 * Math.PI * k, x = Math.min(box.r - 16, Math.max(box.l + 16, r.x + 92 * u * Math.sin(a))), y = Math.min(box.b - 14, Math.max(box.t + 60, r.y + 32 * u * Math.sin(2 * a)));
+            M.vx = (x - M.x) / dt; M.vy = (y - M.y) / dt; M.x = x; M.y = y; if (k >= 1) { M.run = null; M.vx = M.vy = 0; M.wait = 3 + 3 * Math.random(); }
+          } }
         for (const c of cones) c.down = Math.max(0, c.down - dt);
         for (const l of leaves) { l.life -= dt; l.age += dt; if (l.h > 0) { l.up += (-72 - l.up) * (1 - Math.exp(-dt / 0.3)); l.h = Math.max(0, l.h + l.up * dt); l.x += l.vx * dt; l.y += l.vy * dt; } } for (let i = leaves.length; i--;) if (leaves[i].life < 0) leaves.splice(i, 1);
       } };

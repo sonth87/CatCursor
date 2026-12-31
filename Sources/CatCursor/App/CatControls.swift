@@ -664,10 +664,11 @@ struct PackRow: View {
           Text(CatLang.tr("pack.hint"))
             .font(.system(size: 10.5))
             .foregroundStyle(.black.opacity(0.62))
-            .lineLimit(2)
+            .lineLimit(narrow ? 2 : 1)
         }
       }
       .minimumScaleFactor(0.8)
+      .layoutPriority(1)
       if !stacked { Spacer(minLength: 2) }
       HStack(spacing: 5) {
         ForEach(friends) { friend in
