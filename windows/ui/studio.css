@@ -178,3 +178,6 @@ body.menu { background: transparent; } body.menu > iframe { position: fixed; lef
 .strip.long { grid-template: repeat(2, 52px) / none; grid-auto-flow: column; grid-auto-columns: 58px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; } .strip.four button, .strip.long button { padding: 3px 4px; }
 .press { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; min-width: 0; padding: 0 5px; border-radius: 12px; background: #00000012; font-size: 11.5px; font-weight: 600; } .press span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* on a low screen the middle scrolls and this stays */
+.popover > footer { position: relative; z-index: 1; flex: none; margin-top: -1px; padding: 9px 16px 16px; border-radius: 0 0 24px 24px; background: var(--card); }
+.popover > .body { padding-bottom: 6px; border-radius: 0; }

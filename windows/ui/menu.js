@@ -23,8 +23,8 @@
     const press = (name, key, run) => h('button', { className: 'press', on: { click: run } }, C.sign(name, 14, 2.2), h('span', { textContent: text(key) }));
     card.append(head, h('div', { className: 'body' }, strip, h('div', { className: 'rows' }, C.manners(), life,
       h('div', { className: 'pair' }, C.slider(text('cursor.size'), C.global('size'), 20, 150, { icon: 'size' }), C.slider(text('cursor.opacity'), C.global('opacity'), 0.3, 1, { icon: 'opacity' })),
-      C.toggle(text('menu.sounds'), C.sounds()), C.toggle(text('cursor.login'), C.login()),
-      h('div', { className: 'pair' }, press('brush', 'menu.customize', () => { close(); if (S.invoke) S.invoke('studio'); }), press('power', 'menu.quit', () => { if (S.invoke) S.invoke('quit'); })))));
+      C.toggle(text('menu.sounds'), C.sounds()), C.toggle(text('cursor.login'), C.login()))),
+      h('footer', { className: 'pair' }, press('brush', 'menu.customize', () => { close(); if (S.invoke) S.invoke('studio'); }), press('power', 'menu.quit', () => { if (S.invoke) S.invoke('quit'); })));
     return { card, strip };
   }
 

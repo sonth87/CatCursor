@@ -87,6 +87,7 @@ async function page(name) {
   await check('the studio opens and its changes arrive', async () => { await main.run("await __TAURI__.core.invoke('studio')"); const studio = await page('studio.html'); await until('the studio', () => studio.run("return Boolean(globalThis.catStudio && document.querySelector('.choice'))")); await sleep(5000); await studio.shot('studio'); await studio.run('CatShared.change({ size: 60 })'); await sleep(500); assert.equal(await main.run('return CatShared.settings.size'), 60); });
   await check('the menu opens and its changes arrive', async () => {
     const tray = await act('tray'), menu = await page('menu.html').catch((e) => { throw new Error('tray ' + tray + ' ' + e.message); }); await sleep(4000); await menu.shot('menu'); await shot('all'); const size = await menu.run('return JSON.stringify([innerWidth, innerHeight, document.visibilityState, devicePixelRatio])');
+    assert(await menu.run("return document.querySelector('footer').getBoundingClientRect().bottom <= innerHeight"), 'the buttons at the bottom are cut off');
     await menu.run("CatShared.change({ manner: 'follow' })"); await sleep(500); assert.equal(await main.run('return CatShared.settings.manner'), 'follow'); return size;
   });
   await check('it quits and gives the arrow back', async () => { await main.run("CatShared.change({ replace: true, pack: 'kitty' })"); await arrow(true); main.run("__TAURI__.core.invoke('quit')").catch(() => {}); await until('the end', () => gone !== null, 10000); assert.equal(gone, 0); await arrow(false); });

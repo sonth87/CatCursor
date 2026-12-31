@@ -24,7 +24,7 @@ With **54 looks** and **7 paw effects** as before. Everything in detail: [versio
 - **macOS** blocks the first launch. Choose **Done**, not *Move to Trash*, then open System Settings → Privacy & Security and choose **Open Anyway**.
 - **Windows** may warn: choose **More info → Run anyway**.
 
-The Windows version was built and its page tested automatically, but it has hardly been tried on real computers. Replacing the system arrow is off there until you turn it on in the studio. Please [report what goes wrong](https://github.com/sonth87/CatCursor/issues).
+The Windows version is built and run automatically on a Windows machine of GitHub, but it has hardly been tried on people’s own computers. Replacing the system arrow is off there until you turn it on in the studio. Please [report what goes wrong](https://github.com/sonth87/CatCursor/issues).
 
 [Installation](https://github.com/sonth87/CatCursor#getting-started) · [Hướng dẫn tiếng Việt](https://github.com/sonth87/CatCursor/blob/main/README.vi.md#cài-đặt) · [中文安装指南](https://github.com/sonth87/CatCursor/blob/main/README.zh-CN.md#安装)
 
