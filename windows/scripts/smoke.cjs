@@ -55,7 +55,10 @@ async function page(name) {
 
 (async () => {
   const before = await act('arrow'); let main, failed = 0;
-  const app = spawn(process.argv[2], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222 --disable-features=CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding' }, stdio: 'inherit' });
+  // Only on a machine of GitHub, which is thrown away afterwards: an app that runs as administrator is not told by the environment.
+  const args = '--remote-debugging-port=9222 --disable-features=CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding';
+  if (process.env.GITHUB_ACTIONS) for (const root of ['HKLM', 'HKCU']) execFileSync('reg', ['add', root + '\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments', '/v', 'cat-cursor.exe', '/t', 'REG_SZ', '/d', args, '/f'], { stdio: 'ignore' });
+  const app = spawn(process.argv[2], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: args }, stdio: 'inherit' });
   app.on('exit', (code) => { gone = code ?? 'killed'; });
   const shot = async (n) => pictures.push([n, await act('screen')]);
   const check = async (what, f) => { if (failed && !main) return; try { const more = await f(); say('ok ' + what + (more ? ': ' + more : '')); } catch (e) { failed++; say('NOT ' + what + ': ' + (e.stack || e).split('\n').slice(0, 3).join(' ')); await shot('failed' + failed).catch(() => {}); } };
