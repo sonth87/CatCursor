@@ -57,8 +57,8 @@ A new thing needs: a drawing in `home.js` or `dens.js`, a case in `CatFurniture`
 
 ## Open
 
-- **CPU:** five animals take about 1.2 to 2.2 cores. Most of it is drawing in the web pages and in the GPU process; the new habits did not make it worse, but it is too much for something that runs all day.
-- **main 2.0.1 is merged in**, with its pointer gap of up to 100 px. That gap is only for *follow*: `setRoom` in `overlay.js` makes the canvas larger for it, and an animal on its own always has the usual 480 (`setRoom(0)` in `roam.js`, `place` in `Pet.swift`). The Swift side of the merge has yet to be built and tried on a Mac.
+- **CPU:** still the largest item. `show` in `overlay.js` keeps the last picture while nothing on it has moved visibly (`STIR`), which saves a third to a half of the drawing; what the animal decides goes on in every frame as before, so never save time by calling `step` less often: that changes what they do. What is left is the drawing itself, 2 to 7 ms a picture.
+- **main 2.0.1 is merged in**, with its pointer gap of up to 100 px. That gap is only for *follow*: `setRoom` in `overlay.js` makes the canvas larger for it, and an animal on its own always has the usual 480 (`setRoom(0)` in `roam.js`, `place` in `Pet.swift`).
 - `evict` (taking somebody's bed) and `herd` (a dog and its flock) pass their tests but have not been looked at in pictures.
 - The menu and the settings window were made for one animal and are out of date. A new design has been put off; it should not look like ordinary software.
 - The scratching post and climbing are in the code but not offered.

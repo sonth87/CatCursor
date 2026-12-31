@@ -319,17 +319,18 @@ extension CatAgent {
   agent.lead.onTouch?(.topple(2, CGVector(dx: 200, dy: 0)))
   for _ in 0..<40 { try await frame(away) }
   precondition(agent.toys.row.cones[2].tilt > 0.9)
-  func toss(_ button: Bool, _ p: CGPoint) {
-    agent.toys.step(time: ProcessInfo.processInfo.systemUptime, scale: agent.catScale, accentHex: model.look.accentHex, wanted: model.furniture, pointer: p, buttonDown: button, ground: { _ in screen })
+  let start = ProcessInfo.processInfo.systemUptime  // even steps: a slow machine must not make it a slow hand
+  func toss(_ button: Bool, _ p: CGPoint, _ i: Int) {
+    agent.toys.step(time: start + Double(i) / 60, scale: agent.catScale, accentHex: model.look.accentHex, wanted: model.furniture, pointer: p, buttonDown: button, ground: { _ in screen })
   }
   let ball = agent.toys.toys[.ball]!.middle(agent.catScale)
   agent.toys.grab(.ball, at: ball)
   for i in 0..<8 {
-    toss(true, CGPoint(x: ball.x + Double(i) * 12, y: ball.y + Double(i) * 6))
+    toss(true, CGPoint(x: ball.x + Double(i) * 12, y: ball.y + Double(i) * 6), i)
     try await Task.sleep(nanoseconds: 16_000_000)
   }
   precondition(agent.toys.toys[.ball]!.hold == .hand)
-  toss(false, CGPoint(x: ball.x + 84, y: ball.y + 42))
+  toss(false, CGPoint(x: ball.x + 84, y: ball.y + 42), 8)
   precondition(agent.toys.toys[.ball]!.hold == .free && agent.toys.toys[.ball]!.velocity.dx > 200, "It is not thrown: \(agent.toys.toys[.ball]!)")
   let known = try await js("CatRoam.step(100100,99900,0,100000,99100,101400,100000,1,'',{fly:[100700,99600,120,0]\(agent.toys.words)}).length") as? Int
   precondition(known == 25)

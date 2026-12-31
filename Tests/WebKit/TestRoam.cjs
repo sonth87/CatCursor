@@ -173,3 +173,12 @@ for (const id of ['marmalade', 'husky', 'truck']) {
   run('CatRoam.end()'); for (let i = 0; i < 60; i++) follow(100, i === 0); assert.equal(run('canvas.width'), 1120);
 }
 console.log('From a wide pointer gap to its own way and back passed');
+
+// ---- while it sits and breathes the last picture will do, and what is drawn is never far from where it is
+for (const id of ['marmalade', 'husky', 'snake', 'truck']) {
+  dress(id, false, 'none'); before = null; more = {}; settle(700, 400, 240); const render = run('render'); let kept = 0, all = 0, seen = null, off = 0, age = 0;
+  box.render = (...a) => { seen = [a[1], a[2]]; age = 0; return render(...a); };
+  for (let i = 0; i < 1800; i++) { step(700, 400); all++; if (run('lens.drawn')) continue; kept++; const d = run('shown'); if (seen) off = Math.max(off, Math.hypot(d.dx - seen[0], d.dy - seen[1])); assert(++age < 7, id + ': an old picture'); }
+  box.render = render; assert(kept / all > 0.15 && kept / all < 0.9, `${id}: ${kept} of ${all} pictures kept`); assert(off < 4, `${id}: drawn ${off.toFixed(1)} px beside its place`);
+}
+console.log('Draws only what has changed');
