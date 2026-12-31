@@ -34,7 +34,8 @@ const act = (line) => new Promise((r, no) => { waiting.push((v) => (v.startsWith
 
 /** One page of the app, over the debugging port of WebView2. */
 async function page(name) {
-  const target = await until(name, async () => (await fetch('http://127.0.0.1:9222/json').then((r) => r.json()).catch(() => [])).find((t) => t.url.includes(name) && t.webSocketDebuggerUrl), 60000);
+  let all = 'no answer'; // the first page is served without its name
+  const target = await until(name, async () => { const l = await fetch('http://127.0.0.1:9222/json').then((r) => r.json()).catch(() => null); if (l) all = l.map((t) => t.type + ' ' + t.url).join(', '); return l && l.find((t) => t.type === 'page' && (name === 'index.html' ? /localhost\/(index\.html)?$/ : new RegExp(name)).test(t.url)); }, 60000).catch((e) => { throw new Error(e.message + ' among ' + all); });
   const socket = new WebSocket(target.webSocketDebuggerUrl), open = {}; let n = 0; await new Promise((r, no) => { socket.onopen = r; socket.onerror = no; });
   socket.onmessage = ({ data }) => {
     const m = JSON.parse(data); if (m.id) return open[m.id](m);
@@ -51,42 +52,41 @@ async function page(name) {
 }
 
 (async () => {
-  const before = await act('arrow');
+  const before = await act('arrow'); let main, failed = 0;
   const app = spawn(process.argv[2], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222 --disable-features=CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding' }, stdio: 'inherit' });
   let gone = null; app.on('exit', (code) => { gone = code ?? 'killed'; });
-  try {
-    const main = await page('index.html'); await until('the animal', () => main.run('return Boolean(globalThis.CatShared && CatShared.data)')); await sleep(1500);
-    say('sample: ' + (await main.run("return JSON.stringify(await __TAURI__.core.invoke('sample', { grab: false }))")));
-    const cat = "const c = document.getElementById('cat'); return [c.style.visibility, c.style.transform].join(' ');";
-    await act('move 300 300'); await sleep(900); const one = await main.run(cat); await act('move 600 400'); await sleep(1500); const two = await main.run(cat);
-    assert.match(one, /visible/); assert.notEqual(one, two, 'the animal does not follow'); say('it follows the pointer: ' + two); pictures.push(['follow', await act('screen')]);
-    await act('mouse 2 0'); await sleep(60); await act('mouse 4 0'); await act('mouse 2048 -240'); await sleep(400);
+  const shot = async (n) => pictures.push([n, await act('screen')]);
+  const check = async (what, f) => { if (failed && !main) return; try { const more = await f(); say('ok ' + what + (more ? ': ' + more : '')); } catch (e) { failed++; say('NOT ' + what + ': ' + (e.stack || e).split('\n').slice(0, 3).join(' ')); await shot('failed' + failed).catch(() => {}); } };
+  const cat = "const c = document.getElementById('cat'); return [c.style.visibility, c.style.transform].join(' ');", arrow = (is) => until(is ? 'the new arrow' : 'the old arrow', async () => (await act('arrow') !== before) === is, 20000);
 
-    await act('keys 17 18 16 67'); await sleep(700); assert.match(await main.run(cat), /hidden/, 'the keys do not hide it'); await act('keys 17 18 16 67'); await sleep(700); assert.match(await main.run(cat), /visible/); say('Ctrl+Alt+Shift+C hides and shows it');
+  await check('the page comes up', async () => { const m = await page('index.html'); await until('the animal', () => m.run('return Boolean(globalThis.CatShared && CatShared.data)')); main = m; await sleep(1500); return main.run("return JSON.stringify(await __TAURI__.core.invoke('sample', { grab: false }))"); });
+  await check('it follows the pointer', async () => { await act('move 300 300'); await sleep(900); const one = await main.run(cat); await act('move 600 400'); await sleep(1500); const two = await main.run(cat); await shot('follow'); assert.match(one, /visible/); assert.notEqual(one, two); return two; });
+  await check('clicks and the wheel', async () => { await act('mouse 2 0'); await sleep(60); await act('mouse 4 0'); await act('mouse 2048 -240'); await sleep(400); });
+  await check('Ctrl+Alt+Shift+C hides and shows it', async () => { await act('keys 17 18 16 67'); await sleep(700); const gone = await main.run(cat); await act('keys 17 18 16 67'); await sleep(700); assert.match(gone, /hidden/); assert.match(await main.run(cat), /visible/); });
 
-    await main.run("CatShared.change({ manner: 'roam', animal: 'siamese', company: ['corgi', 'tiger'], furniture: ['tower', 'bowls'], size: 100 })"); await act('move 5 5'); await sleep(6000);
-    const pets = () => main.run('return CatScene.pets.map((p) => ({ who: p.which, held: Boolean(p.frame && p.frame.held), state: p.frame && p.frame.state, x: p.frame && (p.frame.x + p.frame.body[2]) * devicePixelRatio, y: p.frame && (p.frame.y + p.frame.body[3]) * devicePixelRatio }))');
-    assert.equal((await pets()).filter((p) => p.state).length, 3); say('three roam: ' + JSON.stringify(await pets())); pictures.push(['roam', await act('screen')]);
+  const pets = () => main.run('return CatScene.pets.map((p) => ({ who: p.which, held: Boolean(p.frame && p.frame.held), state: p.frame && p.frame.state, x: p.frame && (p.frame.x + p.frame.body[2]) * devicePixelRatio, y: p.frame && (p.frame.y + p.frame.body[3]) * devicePixelRatio }))');
+  await check('three roam', async () => { await main.run("CatShared.change({ manner: 'roam', animal: 'siamese', company: ['corgi', 'tiger'], furniture: ['tower', 'bowls'], size: 100 })"); await act('move 5 5'); await sleep(6000); await shot('roam'); const all = await pets(); assert.equal(all.filter((p) => p.state).length, 3, JSON.stringify(all)); return JSON.stringify(all); });
+  await check('the real mouse picks one up', async () => {
     let held = false; for (let k = 0; k < 25 && !held; k++) {
       const p = (await pets())[0]; await act(`move ${Math.round(p.x)} ${Math.round(p.y)}`); await sleep(70); await act('mouse 2 0');
       for (let i = 1; i < 12; i++) { await act(`move ${Math.round(p.x + (p.x > 500 ? -i : i) * 14)} ${Math.round(p.y - i * 3)}`); await sleep(30); }
-      held = (await pets()).some((q) => q.held); if (held) pictures.push(['held', await act('screen')]); await act('mouse 4 0'); await sleep(300);
-    } assert(held, 'nobody can be picked up'); say('the real mouse picks one up'); await act('move 5 5');
+      held = (await pets()).some((q) => q.held); if (held) await shot('held'); await act('mouse 4 0'); await sleep(300);
+    } assert(held, 'never'); await act('move 5 5');
+  });
 
-    await main.run("CatShared.change({ replace: true, pack: 'kitty' })"); await until('the new arrow', async () => (await act('arrow')) !== before, 20000); pictures.push(['arrow', await act('arrow')]); say('the arrow of Windows is replaced');
-    await main.run("CatShared.change({ replace: false })"); await until('the old arrow', async () => (await act('arrow')) === before, 10000); say('and comes back');
-    const run = () => { try { return execFileSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', '/v', 'Cat Cursor'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
-    const login = (on) => main.run(`return __TAURI__.core.invoke('login', { on: ${on} })`); assert.equal(await login(true), true); say(run()); assert(run()); assert.equal(await login(false), false); assert(!run()); say('opening at login can be turned on and off');
-
-    await main.run("__TAURI__.core.invoke('studio')"); const studio = await page('studio.html'); await until('the studio', () => studio.run("return Boolean(globalThis.catStudio && document.querySelector('.choice'))")); await sleep(5000); await studio.shot('studio');
-    await studio.run("CatShared.change({ size: 60 })"); await sleep(500); assert.equal(await main.run('return CatShared.settings.size'), 60, 'the studio does not reach the animal'); say('the studio opens and its changes arrive');
-    say('tray window: ' + (await act('tray'))); const menu = await page('menu.html'); await sleep(4000); await menu.shot('menu'); say('menu: ' + (await menu.run('return JSON.stringify([innerWidth, innerHeight, document.visibilityState, devicePixelRatio])'))); pictures.push(['all', await act('screen')]);
-    await menu.run("CatShared.change({ manner: 'follow' })"); await sleep(500); assert.equal(await main.run('return CatShared.settings.manner'), 'follow'); say('the menu opens and its changes arrive');
-
-    await main.run("CatShared.change({ replace: true, pack: 'kitty' })"); await until('the new arrow', async () => (await act('arrow')) !== before, 20000);
-    main.run("__TAURI__.core.invoke('quit')").catch(() => {}); await until('the end', () => gone !== null, 10000); assert.equal(gone, 0); assert.equal(await act('arrow'), before, 'the arrow does not come back'); say('it quits and gives the arrow back');
-    assert.deepEqual(troubles, []);
-  } catch (e) { say('FAILED ' + (e.stack || e) + ' | the app: ' + gone + ' | ' + troubles.slice(0, 12).join(' | ')); process.exitCode = 1; await act('screen').then((p) => pictures.push(['failed', p])).catch(() => {}); }
+  await check('the arrow of Windows is replaced and comes back', async () => { await main.run("CatShared.change({ replace: true, pack: 'kitty' })"); await arrow(true); pictures.push(['arrow', await act('arrow')]); await main.run("CatShared.change({ replace: false })"); await arrow(false); });
+  await check('opening at login', async () => {
+    const entry = () => { try { return execFileSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', '/v', 'Cat Cursor'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } }, login = (on) => main.run(`return __TAURI__.core.invoke('login', { on: ${on} })`);
+    assert.equal(await login(true), true); const on = entry(); assert(on); assert.equal(await login(false), false); assert(!entry()); return on;
+  });
+  await check('the studio opens and its changes arrive', async () => { await main.run("await __TAURI__.core.invoke('studio')"); const studio = await page('studio.html'); await until('the studio', () => studio.run("return Boolean(globalThis.catStudio && document.querySelector('.choice'))")); await sleep(5000); await studio.shot('studio'); await studio.run('CatShared.change({ size: 60 })'); await sleep(500); assert.equal(await main.run('return CatShared.settings.size'), 60); });
+  await check('the menu opens and its changes arrive', async () => {
+    const tray = await act('tray'), menu = await page('menu.html').catch((e) => { throw new Error('tray ' + tray + ' ' + e.message); }); await sleep(4000); await menu.shot('menu'); await shot('all'); const size = await menu.run('return JSON.stringify([innerWidth, innerHeight, document.visibilityState, devicePixelRatio])');
+    await menu.run("CatShared.change({ manner: 'follow' })"); await sleep(500); assert.equal(await main.run('return CatShared.settings.manner'), 'follow'); return size;
+  });
+  await check('it quits and gives the arrow back', async () => { await main.run("CatShared.change({ replace: true, pack: 'kitty' })"); await arrow(true); main.run("__TAURI__.core.invoke('quit')").catch(() => {}); await until('the end', () => gone !== null, 10000); assert.equal(gone, 0); await arrow(false); });
+  await check('no errors in the pages', async () => assert.deepEqual(troubles.slice(0, 12), []));
+  if (failed) process.exitCode = 1;
   if (gone === null) app.kill();
   if (process.env.GITHUB_ACTIONS) { const one = (t) => t.replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A'); console.log(`::${process.exitCode ? 'error' : 'notice'} title=smoke::` + one(notes.join('\n'))); }
   if (process.env.SMOKE_PICTURES) { const fs = require('fs'); fs.mkdirSync(process.env.SMOKE_PICTURES, { recursive: true }); for (const [n, b] of pictures) fs.writeFileSync(process.env.SMOKE_PICTURES + '/' + n + (b.startsWith('iVBOR') ? '.png' : '.jpg'), Buffer.from(b, 'base64')); }
