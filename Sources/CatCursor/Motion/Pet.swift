@@ -268,6 +268,8 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
   }
 
   private func place(_ middle: CGPoint) {
+    // a wide pointer gap leaves the window of the one that followed larger than an animal of its own needs
+    if panel.frame.width != Self.side { panel.setContentSize(NSSize(width: Self.side, height: Self.side)) }
     panel.setFrameOrigin(NSPoint(x: middle.x - Self.side / 2, y: middle.y - Self.side / 2))
   }
 }

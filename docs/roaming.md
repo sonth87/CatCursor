@@ -57,7 +57,7 @@ A new thing needs: a drawing in `home.js` or `dens.js`, a case in `CatFurniture`
 ## Open
 
 - **CPU:** five animals take about 1.2 to 2.2 cores. Most of it is drawing in the web pages and in the GPU process; the new habits did not make it worse, but it is too much for something that runs all day.
-- **main has moved on** (2.0.1). A trial merge shows conflicts in `Resources/overlay.js` and `Sources/CatCursor/App/Agent.swift`.
+- **main 2.0.1 is merged in**, with its pointer gap of up to 100 px. That gap is only for *follow*: `setRoom` in `overlay.js` makes the canvas larger for it, and an animal on its own always has the usual 480 (`setRoom(0)` in `roam.js`, `place` in `Pet.swift`). The Swift side of the merge has yet to be built and tried on a Mac.
 - `evict` (taking somebody's bed) and `herd` (a dog and its flock) pass their tests but have not been looked at in pictures.
 - The menu and the settings window were made for one animal and are out of date. A new design has been put off; it should not look like ordinary software.
 - The scratching post and climbing are in the code but not offered.

@@ -14,6 +14,7 @@
     <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-macOS-universal.dmg">下载 Mac 版 ↓</a></strong>
     · <strong><a href="https://github.com/sonth87/CatCursor/releases/latest/download/CatCursor-Windows-x64-setup.exe">Windows 测试版 ↓</a></strong>
     · <a href="README.md">English</a>
+    · <a href="README.vi.md">Tiếng Việt</a>
     · <a href="https://github.com/sonth87/CatCursor/issues/new?template=bug.yml">反馈问题</a>
     · <a href="https://github.com/sonth87/CatCursor/issues/new?template=idea.yml">提出建议</a>
   </p>
@@ -59,7 +60,22 @@ Mac 版使用 Swift、AppKit、SwiftUI 和 WebKit，Windows 版使用 Rust 和 T
 2. 打开磁盘映像或解压 ZIP，将 **Cat Cursor.app** 拖入「应用程序」。
 3. 启动后，在菜单栏寻找动物头像。应用没有常驻的 Dock 窗口。
 
-> 这些安装包**没有 Developer ID 签名，也未经 Apple 公证**，首次打开会被 macOS 拦截。如果你信任此下载，请前往**系统设置 → 隐私与安全性**，向下滚动并点击**仍要打开**。
+#### 如果 macOS 只提示“移到废纸篓”
+
+首次打开 Cat Cursor 时，macOS 会提示无法验证此应用，并建议**移到废纸篓**。应用并没有损坏，只需操作一次：
+
+1. 在提示中点击**完成**，不要点击“移到废纸篓”。
+
+   <img width="260" alt="“Cat Cursor”未打开的提示，包含“移到废纸篓”和“完成”两个按钮，已标出“完成”（1）" src="docs/images/macos-not-opened.png">
+
+2. 打开**苹果菜单 → 系统设置 → 隐私与安全性**。
+3. 向下滚动到**安全性**，在 Cat Cursor 已被阻止的提示旁点击**仍要打开**。此按钮只保留约一小时；如果没有看到，请再打开一次 Cat Cursor，然后回到这里。
+
+   <img width="600" alt="系统设置：在侧边栏选择“隐私与安全性”（2），然后点击 Cat Cursor 被阻止提示旁的“仍要打开”（3）" src="docs/images/macos-open-anyway.png">
+
+4. 再次点击**仍要打开**，并输入密码或使用触控 ID 确认。之后即可正常打开。
+
+> **为什么需要这样做？** Apple 只验证付费 Apple Developer 计划成员的应用。Cat Cursor 是免费的业余项目，我暂时负担不起年费，因此安装包**没有 Developer ID 签名，也未经 Apple 公证**。给你添麻烦了，感谢理解。请仅在从本仓库下载并信任此应用时这样操作。全部源代码都在这里，你也可以[自行构建](#从源码构建)。
 
 ### Windows（测试版）
 

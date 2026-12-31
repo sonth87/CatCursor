@@ -1264,7 +1264,7 @@ private struct CatCursorTabView: View {
       PlayfulSlider(
         label: CatLang.tr("cursor.gap"),
         iconKind: .gap, look: look, style: style,
-        range: 0...60, value: $model.gap)
+        range: CatGap.range, value: $model.gap)
 
       PlayfulSlider(
         label: CatLang.tr("cursor.speed"),

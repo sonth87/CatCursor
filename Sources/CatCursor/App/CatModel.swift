@@ -1443,7 +1443,7 @@ final class CatModel: ObservableObject {
     self.enabled = defaults.bool(forKey: CatPrefs.enabled)
     self.size = defaults.double(forKey: CatPrefs.size)
     self.opacity = max(0.3, min(1.0, defaults.double(forKey: CatPrefs.opacity)))
-    self.gap = defaults.double(forKey: CatPrefs.gap)
+    self.gap = CatGap.clamp(defaults.double(forKey: CatPrefs.gap))
     self.speed = defaults.double(forKey: CatPrefs.speed)
     self.hideCursor = defaults.bool(forKey: CatPrefs.hideCursor)
     let savedShowDot = defaults.bool(forKey: CatPrefs.showDot)
@@ -1482,7 +1482,7 @@ final class CatModel: ObservableObject {
     defer { syncingDefaults = false }
     let dSize = defaults.double(forKey: CatPrefs.size)
     if dSize > 0 && abs(dSize - size) > 0.01 { size = dSize }
-    let dGap = defaults.double(forKey: CatPrefs.gap)
+    let dGap = CatGap.clamp(defaults.double(forKey: CatPrefs.gap))
     if abs(dGap - gap) > 0.01 { gap = dGap }
     let dSpeed = defaults.double(forKey: CatPrefs.speed)
     if dSpeed > 0 && abs(dSpeed - speed) > 0.01 { speed = dSpeed }

@@ -5,7 +5,7 @@ ctx.scale(2, 2);
 let cat, catFrame, last, px, py, dragging = false, pull = 0, facing = 0, gap = 0;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Exposed cat world-offset anchors (relative to hotspot 240,240) so Swift anchors trails to the CAT, never the mouse!
+// Exposed cat world-offset anchors (relative to the pointer, the middle of the canvas) so Swift anchors trails to the CAT, never the mouse!
 globalThis._catTrailX = 0;
 globalThis._catTrailY = 0;
 globalThis._catPawX = 0;
@@ -1730,6 +1730,35 @@ const Whirl = {
   },
 };
 
+// Up to NEAR the gap is only drawn: the animal lunges at the pointer to strike it, and is carried by it. A wider gap is
+// a rod between the pointer and the spot the animal follows: it walks at that distance and strikes where it stands.
+const NEAR = 30;
+let rodX = 0.87, rodY = -0.5, room = 0; // room: how much further than 240 the canvas reaches each way
+
+// At rest every animal turns its face to the viewer, mostly to the left. At a distance that is often away from the pointer,
+// so there it turns round the spot it stands at until it faces the pointer's side, and head and eyes do the rest.
+const Regard = {
+  still: 0, w: 0, side: -1, yaw: null,
+  turn(c, moved, dt) { // how far to turn, and how far the head has to go beyond that
+    this.still = moved ? 0 : this.still + dt;
+    const to = Math.atan2(-rodX, -rodY / Math.sin(CatRig.ELEVATION)), s = Math.sin(to), whirls = c.state === 'spinFall' || c.state === 'purr360' || c.state === 'roll';
+    if (Math.abs(s) > 0.12) this.side = Math.sign(s);
+    const want = this.side * Math.max(0.5, Math.min(1.35, this.side * to > 0 ? Math.abs(to) : 0)); // further round there is no face to see
+    this.yaw = this.yaw === null ? want : this.yaw + (want - this.yaw) * (1 - Math.exp(-dt / 0.1));
+    this.w = Math.max(0, Math.min(1, this.w + dt / (this.still > 0.12 && !whirls ? 0.35 : -0.25)));
+    const k = smooth01(this.w);
+    return { by: CatPose.wrap(this.yaw - poseYaw(c.pose)) * k, side: this.side * k, look: Math.max(-0.65, Math.min(0.65, CatPose.wrap(to - this.yaw))) * k, up: Math.max(-0.6, Math.min(0.6, rodY)) * k };
+  },
+};
+
+function setRoom(more) {
+  if (more === room) return;
+  room = more;
+  const side = 480 + 2 * room;
+  canvas.style.width = canvas.style.height = side + 'px';
+  canvas.width = canvas.height = side * 2; ctx.scale(2, 2);
+}
+
 /* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
  * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
  * puff: how far a cat's fur stands on end. clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
@@ -1762,7 +1791,7 @@ function bristle(sk, dx, dy, scale) {
     const a = on(sk.tail[i - 1]), b = on(sk.tail[i]), l = Math.hypot(b.x - a.x, b.y - a.y); if (l < 1) continue; const dx2 = (b.x - a.x) / l, dy2 = (b.y - a.y) / l, f = i / (sk.tail.length - 1), r = mix(CatRig.DIM.tailR0, CatRig.DIM.tailR1, Math.pow(f, 0.9));
     for (const s of [-1, 1]) hair(b.x, b.y, -dy2 * s, dx2 * s, r, 4.6 * k, [dx2 * 3 * k, dy2 * 3 * k], 2.4, tail, b.depth);
   }
-  ctx.save(); ctx.translate(240 + dx, 240 + dy); ctx.scale(scale, scale); ctx.lineJoin = 'round';
+  ctx.save(); ctx.translate(240 + room + dx, 240 + room + dy); ctx.scale(scale, scale); ctx.lineJoin = 'round';
   const path = (q) => { ctx.beginPath(); ctx.moveTo(...q[1]); ctx.lineTo(...q[2]); ctx.lineTo(...q[3]); ctx.closePath(); };
   ctx.globalCompositeOperation = 'destination-over'; ctx.strokeStyle = ctx.fillStyle = normHex(style.outline, '#F6F6F3'); ctx.lineWidth = 2 * CatRig.DIM.outline; for (const q of hairs) { path(q); ctx.stroke(); }
   ctx.globalCompositeOperation = 'source-over'; for (const q of hairs) { ctx.fillStyle = q[0]; path(q); ctx.fill(); }
@@ -1785,23 +1814,23 @@ const bite = { key: '', art: null };
 function inItsMouth(sk, pose, dx, dy, scale) {
   const { kind, tint } = lens.held, T = CatHome.TOYS[kind], key = kind + tint + scale, at = CatRig.project(sk.mouthAt || sk.head), a = poseYaw(pose) + (pose.head.yaw || 0), s = Math.sin(a), c = Math.cos(a), cat = !sk.mouthAt, pitch = cat ? pose.head.pitch || 0 : 0, out = cat ? 16 * Math.cos(pitch) : kind === 'disc' ? 10 : kind === 'ball' ? 4 : 1; // the cat's rig knows no mouth: a hand's breadth before the middle of its head, and below it
   if (bite.key !== key) { bite.key = key; bite.art = document.createElement('canvas'); bite.art.width = bite.art.height = Math.ceil(T.side * scale * 2); const b = bite.art.getContext('2d'); b.scale(2 * scale, 2 * scale); b.translate(T.side / 2, T.side / 2); T.draw(b, normHex(tint, '#C23A54')); }
-  ctx.save(); if (c < -0.3) ctx.globalCompositeOperation = 'destination-over'; ctx.translate(240 + dx + (at.x + s * out) * scale, 240 + dy + (at.y + c * out * 0.37 + (cat ? 7 + 15 * Math.sin(pitch) : 0.5)) * scale); ctx.scale(scale, scale);
+  ctx.save(); if (c < -0.3) ctx.globalCompositeOperation = 'destination-over'; ctx.translate(240 + room + dx + (at.x + s * out) * scale, 240 + room + dy + (at.y + c * out * 0.37 + (cat ? 7 + 15 * Math.sin(pitch) : 0.5)) * scale); ctx.scale(scale, scale);
   if (kind === 'bone') { ctx.rotate(-0.5 * s * c - (pose.head.roll || 0)); ctx.scale(0.62 + 0.38 * Math.abs(c), 1); } else if (kind === 'disc') ctx.rotate(0.22 * s - (pose.head.roll || 0));
   ctx.drawImage(bite.art, -T.side / 2, -T.side / 2, T.side, T.side); ctx.restore();
 }
 
 function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
-  const species = critterOf(activeStyle);
-  ctx.clearRect(0, 0, 480, 480);
+  const species = critterOf(activeStyle), middle = 240 + room, side = 2 * middle;
+  ctx.clearRect(0, 0, side, side);
   let sk = null;
-  const beside = (f) => { ctx.save(); ctx.translate(240 + dx, 240 + dy); ctx.scale(scale, scale); f(ctx); ctx.restore(); }; // part of a thing it uses, behind it and before it
+  const beside = (f) => { ctx.save(); ctx.translate(middle + dx, middle + dy); ctx.scale(scale, scale); f(ctx); ctx.restore(); }; // part of a thing it uses, behind it and before it
   if (lens.under) beside(lens.under);
   if (lens.clip) { ctx.save(); lens.clip(ctx); ctx.clip(); }
   if (!activeStyle) {
     prepareRigForStyle(null);
-    sk = CatRig.draw(ctx, pose, { x: 240 + dx, y: 240 + dy, scale, coat: orange ? 'orange' : 'black' });
+    sk = CatRig.draw(ctx, pose, { x: middle + dx, y: middle + dy, scale, coat: orange ? 'orange' : 'black' });
   } else {
-    sk = drawStyledCat(ctx, pose, { x: 240 + dx, y: 240 + dy, scale, view: [12, 12, 468, 468] }, activeStyle, extra);
+    sk = drawStyledCat(ctx, pose, { x: middle + dx, y: middle + dy, scale, view: [12, 12, side - 12, side - 12] }, activeStyle, extra);
   }
   if (lens.puff > 0.02 && !species && sk) bristle(sk, dx, dy, scale);
   if (lens.clip) ctx.restore();
@@ -1809,14 +1838,14 @@ function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   if (lens.held && sk) inItsMouth(sk, pose, dx, dy, scale);
   if (lens.prop) beside(lens.prop);
   if (lens.over || lens.mark || lens.fly || lens.rustle) {
-    ctx.save(); ctx.translate(240 + dx, 240 + dy); ctx.scale(scale, scale);
+    ctx.save(); ctx.translate(middle + dx, middle + dy); ctx.scale(scale, scale);
     if (lens.over) CatRig.drawFx(ctx, { root: { y: 0 }, fx: lens.over }, { layer: 'front' }, sk);
     if (lens.mark) drawCustomSpeechBubble(ctx, sk, lens.mark[1], 0.8, lens.mark[0]);
     if (lens.fly) butterfly(ctx, lens.fly);
     if (lens.rustle) CatHome.rustle(ctx, lens.rustle);
     ctx.restore();
   }
-  // Record exact rendered CAT hind-paws & front-paws offsets (relative to 240,240) so trails attach to the CAT!
+  // Record exact rendered CAT hind-paws & front-paws offsets (relative to the middle of the canvas) so trails attach to the CAT!
   const bl = CatRig.project(sk.legBL.foot), br = CatRig.project(sk.legBR.foot);
   const fl = CatRig.project(sk.legFL.foot), fr = CatRig.project(sk.legFR.foot);
   const back = species === 'crab' ? (trailing > 0 ? (bl.x < br.x ? bl : br) : (bl.x < br.x ? br : bl)) : { x: (bl.x + br.x) * 0.5, y: (bl.y + br.y) * 0.5 };
@@ -1828,7 +1857,16 @@ function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   return sk;
 }
 
-function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY, action, edge) {
+function paint(pointerX, pointerY, hit, reset, orange, scale, distance, drag, scrollX, scrollY, action, edge) {
+  const far = distance > NEAR, rod = far ? distance : 0;
+  setRoom(Math.max(0, Math.ceil(rod - 60)));
+  if (far) { distance = 0; drag = false; }
+  if (Number.isFinite(paint.pointerX) && !reset) { // the near end moves with the pointer, the far end is towed behind it
+    const ox = rodX * paint.rod + paint.pointerX - pointerX, oy = rodY * paint.rod + paint.pointerY - pointerY, l = Math.hypot(ox, oy);
+    if (far && l > 1) { rodX = ox / l; rodY = oy / l; }
+  }
+  paint.pointerX = pointerX; paint.pointerY = pointerY; paint.rod = rod;
+  const x = pointerX + rodX * rod, y = pointerY + rodY * rod;
   const now = performance.now();
   const jump = Math.hypot(x - px, y - py) > 145;
   const species = critterOf(activeStyle);
@@ -1853,7 +1891,7 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     cat.pointerMove(x, y, now);
     if (drag || reset || (catFrame && catFrame.state === 'spinFall')) {
       Whirl.clear(); Whirl.until = drag || reset ? 0 : now + Whirl.rest;
-    } else if (!lens.on && Whirl.add(x, y, now)) { cat.trigger('spinFall'); Whirl.clear(); }
+    } else if (!lens.on && Whirl.add(pointerX, pointerY, now)) { cat.trigger('spinFall'); Whirl.clear(); }
     if (moveDist > 2) {
       if (idleTimer >= PLAY_START_SEC) {
         chosenRandomToy = REAL_TOYS[Math.floor(Math.random() * REAL_TOYS.length)];
@@ -1898,12 +1936,29 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
   const c = catFrame = cat.update(dt, now);
   pull = motion.matches ? +drag : Math.max(0, Math.min(1, pull + dt * (drag ? 12 : -6)));
   const w = pull * pull * (3 - 2 * pull);
-  const interaction = hit || c.state.startsWith('paw');
+  const interaction = !far && (hit || c.state.startsWith('paw'));
   gap += ((interaction ? 0 : distance) - gap) * (1 - Math.exp(-dt / 0.065));
   const length = Math.hypot(c.x - x, c.y - y);
   let dx = c.x - x + gap * (length > 2 ? (c.x - x) / length : 1);
   let dy = c.y - y + gap * (length > 2 ? (c.y - y) / length : 0);
   let pose = c.pose;
+
+  if (far && !isVehicle(species)) { // a car does not turn on the spot
+    const r = Regard.turn(c, moved, dt), asleep = c.state === 'sleep' || c.state === 'lieDown';
+    pose = clonePose(pose);
+    if (pose.crab) { // always its face to the viewer: only the eyes go
+      if (pose.crab.eyes) pose.crab.eyes = { ...pose.crab.eyes, lookX: (pose.crab.eyes.lookX || 0) * (1 - Math.abs(r.side)) + r.side };
+    } else if (!pose.serp) {
+      const e = Math.sin(CatRig.ELEVATION), co = Math.cos(r.by), si = Math.sin(r.by), z = dy / e;
+      dy = (z * co - dx * si) * e; dx = dx * co + z * si;
+      pose.root.yaw += r.by;
+      if (!asleep && pose.head) pose.head.yaw = (pose.head.yaw || 0) + r.look;
+      if (!asleep && pose.eyes) {
+        pose.eyes.lookX = Math.max(-1, Math.min(1, (pose.eyes.lookX || 0) + r.look * 1.4));
+        pose.eyes.lookY = Math.max(-1, Math.min(1, (pose.eyes.lookY || 0) + r.up));
+      }
+    }
+  } else { Regard.w = 0; Regard.yaw = null; }
 
   if (w > 0 && species) { // carried in the mouth; the crab hangs on by a claw, an ape by a hand
     pose = clonePose(pose); if (c.pose.crab) pose.crab = c.pose.crab;
@@ -1932,6 +1987,8 @@ function paint(x, y, hit, reset, orange, scale, distance, drag, scrollX, scrollY
     dx = dx * (1 - w) - anchor.x * scale * w;
     dy = dy * (1 - w) - anchor.y * scale * w;
   }
+
+  dx += x - pointerX; dy += y - pointerY; // from here on relative to the pointer itself
 
   let activeToy = null, toySpot = null, toyAlpha = 0;
   if (activeStyle && cfgToy !== 'none' && !drag && !busyReaction && idleTimer >= PLAY_START_SEC && idleTimer <= PLAY_END_SEC + 0.5) {

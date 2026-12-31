@@ -164,3 +164,12 @@ dress('marmalade', true, 'none'); before = null; settle(700, 400); step(700, 400
 run('CatRoam.end()'); assert.equal(run('Boolean(lens.on || lens.pose !== null || lens.x !== 0 || lens.y !== 0 || lens.awake || lens.clip || lens.mark)'), false); assert.equal(run('CatController.TUNE.sitAfter'), 1); assert.equal(run('CatController.TUNE.faceAfter'), 0.5);
 { const seen = new Set(); for (let i = 0; i < 400; i++) { clock += FRAME; seen.add(run(`paint(${L + 500}, ${T + 500}, 0, ${i === 0}, false, 1, 0, false, 0, 0, '', 0)`)); } assert(seen.has('sleep'), 'back to following: ' + [...seen]); }
 console.log('Petting, a smaller screen and going back to the pointer passed');
+
+// ---- a wide pointer gap makes the canvas larger; an animal on its own has the usual one, or its house would cut it in the wrong place
+for (const id of ['marmalade', 'husky', 'truck']) {
+  dress(id); const follow = (gap, first) => { clock += FRAME; run(`paint(${L + 500}, ${T + 500}, 0, ${first}, false, 1, ${gap}, false, 0, 0, '', 0)`); };
+  for (let i = 0; i < 60; i++) follow(100, i === 0); assert.equal(run('canvas.width'), 1120); assert(Math.hypot(run('_catTrailX'), run('_catTrailY')) > 40, id + ' does not keep its distance');
+  before = null; more = {}; step(700, 400); assert.equal(run('canvas.width'), 960); assert.equal(run('room'), 0); for (let i = 0; i < 300; i++) step(700, 400);
+  run('CatRoam.end()'); for (let i = 0; i < 60; i++) follow(100, i === 0); assert.equal(run('canvas.width'), 1120);
+}
+console.log('From a wide pointer gap to its own way and back passed');

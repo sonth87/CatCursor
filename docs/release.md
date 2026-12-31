@@ -1,13 +1,14 @@
-**Round and round makes dizzy.** Circle the pointer three or four times and your animal loses its balance, each kind in its own way: cats spin and fall, dogs chase their tails, snakes tie themselves in a knot. Until now only quick shaking did that.
+**Your animal can keep more distance.** The pointer gap now goes up to 100 px instead of 60. Beyond 30 px a click no longer brings the animal over to the pointer: it strikes the ground right where it stands. Holding or dragging does not bring it over either. Up to 30 px everything is as before.
+
+**It looks the right way.** At a distance it now turns to face the pointer when it rests, sits or strikes, instead of always looking to the left. Snakes, Asian dragons and vehicles still rest as before.
+
+**A guide for the first launch on a Mac.** If macOS only offers “Move to Trash”, the [installation guide](https://github.com/sonth87/CatCursor#getting-started) now shows with pictures where to click, and explains why this is needed.
 
 **Coming from 1.1.0 or older on a Mac?** Quit the previous version first. The app has had a new identifier since 1.1.1, so settings and saved coats start afresh. From 1.1.1 everything is kept.
 
-What else is in it:
+New in 2.0: ten vehicles, among them the Titanic, an octopus, 29 more things to wear and a studio window on Windows.
 
-- **43 looks**: rats, oxen, big cats, dragons, a snake, horses, goats, apes, birds, dogs, pigs, new cats and a crab. Each has its own way of moving and its own voice.
-- **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
-- **Random coats** you can keep, and more shapes of ears.
-- Scrolling is much quieter.
+That makes **54 looks**, with **7 paw effects**, random coats you can keep and a voice for everyone.
 
 | Download | For |
 | --- | --- |
@@ -17,11 +18,11 @@ What else is in it:
 
 **These files are not signed or notarized.**
 
-- **macOS** blocks the first launch: open System Settings → Privacy & Security and choose **Open Anyway**.
+- **macOS** blocks the first launch. Choose **Done**, not *Move to Trash*, then open System Settings → Privacy & Security and choose **Open Anyway**.
 - **Windows** may warn: choose **More info → Run anyway**.
 
-The Windows version was built and its page tested automatically, but it has hardly been tried on real computers. It has a tray menu instead of the studio. Please [report what goes wrong](https://github.com/sonth87/CatCursor/issues).
+The Windows version was built and its page tested automatically, but it has hardly been tried on real computers. Please [report what goes wrong](https://github.com/sonth87/CatCursor/issues).
 
-[Installation](https://github.com/sonth87/CatCursor#getting-started) · [中文安装指南](https://github.com/sonth87/CatCursor/blob/main/README.zh-CN.md#安装)
+[Installation](https://github.com/sonth87/CatCursor#getting-started) · [Hướng dẫn tiếng Việt](https://github.com/sonth87/CatCursor/blob/main/README.vi.md#cài-đặt) · [中文安装指南](https://github.com/sonth87/CatCursor/blob/main/README.zh-CN.md#安装)
 
 The idea, the original cats and their animation engine are by [@bitan_builds](https://x.com/bitan_builds). The cats and the engine are not covered by the MIT license: [credits and notices](https://github.com/sonth87/CatCursor/blob/main/THIRD_PARTY_NOTICES.md).
