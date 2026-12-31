@@ -22,6 +22,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
     'move' { $r = [W.U]::SetCursorPos([int]$a[1], [int]$a[2]) }
     'mouse' { [W.U]::mouse_event([uint32]$a[1], 0, 0, [int]$a[2], $z) }
     'keys' { $k = $a[1..($a.Count - 1)]; foreach ($c in $k) { [W.U]::keybd_event([byte]$c, 0, 0, $z) }; Start-Sleep -Milliseconds 80; [array]::Reverse($k); foreach ($c in $k) { [W.U]::keybd_event([byte]$c, 0, 2, $z) } }
+    'who' { $r = (Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'cat-cursor|webview' } | ForEach-Object { "$($_.ProcessId)<$($_.ParentProcessId) $($_.Name) $($_.CommandLine)" }) -join ' ;; '; $r += ' PORTS ' + ((Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -gt 9000 -and $_.LocalPort -lt 10000 } | ForEach-Object { "$($_.LocalPort)" }) -join ' ') + ' KEYS ' + ((Get-ChildItem 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients' -ErrorAction SilentlyContinue | ForEach-Object { "$($_.GetValue('name')) $($_.GetValue('pv'))" }) -join ', ') }
     'tray' { $h = [W.U]::FindWindow('tray_icon_app', $null); $r = "$h"; foreach ($m in 0x201, 0x202) { [void][W.U]::PostMessage($h, 6002, [IntPtr]::Zero, [IntPtr]$m) } }
     'arrow' { $b = New-Object Drawing.Bitmap 48, 48; $g = [Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc(); [void][W.U]::DrawIconEx($dc, 0, 0, [W.U]::LoadCursor([IntPtr]::Zero, [IntPtr]32512), 0, 0, 0, [IntPtr]::Zero, 3); $g.ReleaseHdc($dc); $s = New-Object IO.MemoryStream; $b.Save($s, [Drawing.Imaging.ImageFormat]::Png); $r = [Convert]::ToBase64String($s.ToArray()) }
     'screen' { $v = [Windows.Forms.SystemInformation]::VirtualScreen; $b = New-Object Drawing.Bitmap $v.Width, $v.Height; $g = [Drawing.Graphics]::FromImage($b); $g.CopyFromScreen($v.X, $v.Y, 0, 0, $v.Size); $s = New-Object IO.MemoryStream; $b.Save($s, [Drawing.Imaging.ImageFormat]::Jpeg); $r = [Convert]::ToBase64String($s.ToArray()) }
@@ -33,9 +34,10 @@ readline.createInterface({ input: hand.stdout }).on('line', (l) => { if (l[0] ==
 const act = (line) => new Promise((r, no) => { waiting.push((v) => (v.startsWith('! ') ? no(new Error(line + ': ' + v)) : r(v))); hand.stdin.write(line + '\n'); });
 
 /** One page of the app, over the debugging port of WebView2. */
+let gone = null;
 async function page(name) {
   let all = 'no answer'; // the first page is served without its name
-  const target = await until(name, async () => { const l = await fetch('http://127.0.0.1:9222/json').then((r) => r.json()).catch(() => null); if (l) all = l.map((t) => t.type + ' ' + t.url).join(', '); return l && l.find((t) => t.type === 'page' && (name === 'index.html' ? /localhost\/(index\.html)?$/ : new RegExp(name)).test(t.url)); }, 60000).catch((e) => { throw new Error(e.message + ' among ' + all); });
+  const target = await until(name, async () => { const l = await fetch('http://127.0.0.1:9222/json').then((r) => r.json()).catch(() => null); if (l) all = l.map((t) => t.type + ' ' + t.url).join(', '); return l && l.find((t) => t.type === 'page' && (name === 'index.html' ? /localhost\/(index\.html)?$/ : new RegExp(name)).test(t.url)); }, 60000).catch((e) => { throw new Error(e.message + ' among ' + all + ', the app: ' + gone); });
   const socket = new WebSocket(target.webSocketDebuggerUrl), open = {}; let n = 0; await new Promise((r, no) => { socket.onopen = r; socket.onerror = no; });
   socket.onmessage = ({ data }) => {
     const m = JSON.parse(data); if (m.id) return open[m.id](m);
@@ -54,7 +56,7 @@ async function page(name) {
 (async () => {
   const before = await act('arrow'); let main, failed = 0;
   const app = spawn(process.argv[2], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222 --disable-features=CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding' }, stdio: 'inherit' });
-  let gone = null; app.on('exit', (code) => { gone = code ?? 'killed'; });
+  app.on('exit', (code) => { gone = code ?? 'killed'; });
   const shot = async (n) => pictures.push([n, await act('screen')]);
   const check = async (what, f) => { if (failed && !main) return; try { const more = await f(); say('ok ' + what + (more ? ': ' + more : '')); } catch (e) { failed++; say('NOT ' + what + ': ' + (e.stack || e).split('\n').slice(0, 3).join(' ')); await shot('failed' + failed).catch(() => {}); } };
   const cat = "const c = document.getElementById('cat'); return [c.style.visibility, c.style.transform].join(' ');", arrow = (is) => until(is ? 'the new arrow' : 'the old arrow', async () => (await act('arrow') !== before) === is, 20000);
@@ -86,7 +88,7 @@ async function page(name) {
   });
   await check('it quits and gives the arrow back', async () => { await main.run("CatShared.change({ replace: true, pack: 'kitty' })"); await arrow(true); main.run("__TAURI__.core.invoke('quit')").catch(() => {}); await until('the end', () => gone !== null, 10000); assert.equal(gone, 0); await arrow(false); });
   await check('no errors in the pages', async () => assert.deepEqual(troubles.slice(0, 12), []));
-  if (failed) process.exitCode = 1;
+  if (failed) { process.exitCode = 1; if (gone === null) say('who: ' + (await act('who')).slice(0, 5000)); }
   if (gone === null) app.kill();
   if (process.env.GITHUB_ACTIONS) { const one = (t) => t.replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A'); console.log(`::${process.exitCode ? 'error' : 'notice'} title=smoke::` + one(notes.join('\n'))); }
   if (process.env.SMOKE_PICTURES) { const fs = require('fs'); fs.mkdirSync(process.env.SMOKE_PICTURES, { recursive: true }); for (const [n, b] of pictures) fs.writeFileSync(process.env.SMOKE_PICTURES + '/' + n + (b.startsWith('iVBOR') ? '.png' : '.jpg'), Buffer.from(b, 'base64')); }

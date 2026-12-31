@@ -26,13 +26,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: exe
+        with:
+          path: windows/src-tauri/target/release/cat-cursor.exe
+          key: exe-${{ hashFiles('windows/src-tauri/**', 'windows/ui/**', 'windows/scripts/assemble.mjs', 'Resources/**', '!windows/src-tauri/target/**') }}
       - name: Test and assemble the page
+        if: steps.exe.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
           node windows/scripts/assemble.mjs
           node windows/scripts/test.cjs
       - name: Build the installer
+        if: steps.exe.outputs.cache-hit != 'true'
         shell: bash
         working-directory: windows
         run: |
@@ -43,6 +50,11 @@ jobs:
             grep -aE -A7 '^(.\[[0-9;]*m)*(error|warning: unused)' build.log | sed $'s/\x1b\\[[0-9;]*m//g' | head -c 24000 | awk 'BEGIN{RS="--\n"}{gsub(/%/,"%25");gsub(/\r/,"");gsub(/\n/,"%0A");print "::error::" $0}' | head -9
             exit 1
           }
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.exe.outputs.cache-hit != 'true'
+        with:
+          path: windows/src-tauri/target/release/cat-cursor.exe
+          key: exe-${{ steps.exe.outputs.cache-primary-key }}
       - name: Run the app and use it
         shell: bash
         timeout-minutes: 8
@@ -60,5 +72,5 @@ jobs:
         with:
           name: cat-cursor-windows
           path: windows/src-tauri/target/release/bundle/nsis/*.exe
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 14
