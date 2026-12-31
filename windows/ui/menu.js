@@ -19,7 +19,7 @@
       if (key !== shown) { shown = key; strip.replaceChildren(...all.map((id) => { const b = h('div', { className: 'one' }, h('button', { on: { click: () => S.change({ animal: id }) } }, h('img', { alt: '' })), C.badge(id)); b.dataset.id = id; return b; })); }
       for (const b of strip.children) { const s = S.named(b.dataset.id); if (!s) continue; b.firstChild.title = b.firstChild.ariaLabel = s.name || '…'; mark(b.firstChild, s.id === settings.animal); C.picture(b.firstChild.firstChild, 'body', s); }
     });
-    const life = h('div', { className: 'life' }, C.floors(), C.through(), C.pack(), C.across(C.furniture(true))); live(() => { life.hidden = !C.free(); });
+    const life = h('div', { className: 'life' }, C.through(), C.pack(), C.across(C.furniture(true))); live(() => { life.hidden = !C.free(); });
     const press = (name, key, run) => h('button', { className: 'press', on: { click: run } }, C.sign(name, 14, 2.2), h('span', { textContent: text(key) }));
     card.append(head, h('div', { className: 'body' }, strip, h('div', { className: 'rows' }, C.manners(), life,
       h('div', { className: 'pair' }, C.slider(text('cursor.size'), C.global('size'), 20, 150, { icon: 'size' }), C.slider(text('cursor.opacity'), C.global('opacity'), 0.3, 1, { icon: 'opacity' })),

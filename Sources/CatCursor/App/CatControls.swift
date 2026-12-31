@@ -481,7 +481,7 @@ struct PlayfulToggleStyle: ToggleStyle {
   }
 }
 
-/// Three tiles: always after the pointer, after it while it is near, or quite on its own.
+/// Three tiles: always after the pointer, after it while it is near, or quite on its own. For the last two also where it may go.
 struct MannerPicker: View {
   @ObservedObject var model: CatModel
   var tile = Color.black.opacity(0.06)
@@ -517,35 +517,38 @@ struct MannerPicker: View {
         .accessibilityLabel(manner.label)
         .accessibilityAddTraits(active ? .isSelected : [])
       }
+      if model.manner != .follow { FloorPicker(model: model, tile: tile) }
     }
+    .fixedSize(horizontal: false, vertical: true)
   }
 }
 
-/// All over the screen, or only along the edge of the Dock.
-struct FloorPicker: View {
+/// All over the screen, or only along the edge of the Dock: two small signs at the end of the row, the words are in their tooltips.
+private struct FloorPicker: View {
   @ObservedObject var model: CatModel
-  var tile = Color.black.opacity(0.06)
+  let tile: Color
 
   var body: some View {
     let look = model.look
-    HStack(spacing: 6) {
+    VStack(spacing: 4) {
       ForEach([false, true], id: \.self) { shelf in
         let active = model.shelf == shelf, title = CatLang.tr(shelf ? "floor.dock" : "floor.all")
         Button {
           model.shelf = shelf
         } label: {
-          HStack(spacing: 5) {
-            Image(systemName: shelf ? "dock.rectangle" : "display").symbolRenderingMode(.monochrome).font(.system(size: 12, weight: .semibold))
-            Text(title).font(.system(size: 10.5, weight: active ? .bold : .medium)).lineLimit(1).minimumScaleFactor(0.75)
-          }
-          .padding(.horizontal, 6)
-          .frame(maxWidth: .infinity, minHeight: 28)
-          .foregroundStyle(active ? look.onAccentInk : .black)
-          .background(RoundedRectangle(cornerRadius: 10).fill(active ? look.accent : tile))
-          .contentShape(Rectangle())
+          // a screen, filled where they may go
+          RoundedRectangle(cornerRadius: 3.5)
+            .strokeBorder(lineWidth: 1.5)
+            .overlay(alignment: .bottom) { RoundedRectangle(cornerRadius: 1).frame(height: shelf ? 2.5 : 7).padding(3) }
+            .frame(width: 17, height: 13)
+            .frame(width: 32)
+            .frame(maxHeight: .infinity)
+            .foregroundStyle(active ? look.onAccentInk : .black)
+            .background(RoundedRectangle(cornerRadius: 9).fill(active ? look.accent : tile))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(CatLang.tr(shelf ? "floor.dock.note" : "floor.all.note"))
+        .help(title + "\n" + CatLang.tr(shelf ? "floor.dock.note" : "floor.all.note"))
         .accessibilityLabel(title)
         .accessibilityAddTraits(active ? .isSelected : [])
       }

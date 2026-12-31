@@ -454,6 +454,7 @@ extension CatAgent {
   agent.asleep = false
   model.selectedStyleId = "marmalade"
   model.manner = .roam
+  model.setTemper(.sweet, of: "marmalade")  // a grumpy one may hit the hand that strokes it
   let screen = NSScreen.main!.visibleFrame
   let away = CGPoint(x: screen.minX + 12, y: screen.maxY - 12)  // it never gets that far up
   var clock = 0.0

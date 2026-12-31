@@ -143,8 +143,7 @@
     follow: () => [pair(slider(text('cursor.size'), global('size'), 20, 150, { icon: 'size' }), slider(text('cursor.opacity'), global('opacity'), 0.3, 1, { icon: 'opacity' }), slider(text('cursor.gap'), global('gap'), 0, 100, { icon: 'gap', info: 'info.gap' }), slider(text('cursor.speed'), global('speed'), 300, S.INSTANT, { icon: 'speed', info: 'cursor.speedHelp' })), toggle(text('cursor.typing'), global('typing'), { info: 'info.typing' })],
     life() {
       const note = h('p', { className: 'note' }); live(() => { note.textContent = text('manner.' + settings.manner + '.note'); });
-      const where = h('p', { className: 'note' }); live(() => { where.textContent = text(settings.shelf ? 'floor.bar.note' : 'floor.all.note'); });
-      return [h('div', { className: 'label', textContent: text('manner.title') }), C.manners(), note, settings.manner !== 'follow' && [h('div', { className: 'label', textContent: text('floor.title') }), C.floors(), where, C.through(), C.pack(), h('div', { className: 'label' }, label(text('temper.title'), 'info.temper')), C.tempers(), C.furniture(false)]];
+      return [h('div', { className: 'label', textContent: text('manner.title') }), C.manners(), note, settings.manner !== 'follow' && [C.through(), C.pack(), h('div', { className: 'label' }, label(text('temper.title'), 'info.temper')), C.tempers(), C.furniture(false)]];
     },
     reacts: () => [
       !car() && [tiles(word('toy.title'), data.toys.map((x) => tile(word('toy.' + x), () => settings.toy === x, () => { S.change({ toy: x }); if (x !== 'none') perform('play'); }, x === 'none' || x === 'any' ? null : (img) => picture(img, 'toy', { species: S.style().species, accent: S.theme().accent }, x), { sign: { none: '∅', any: '?' }[x] }))), h('hr')],

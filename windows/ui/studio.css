@@ -68,10 +68,12 @@ img:not([src]) { visibility: hidden; }
 .forget { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #0008; color: #fff; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; align-items: start; }
 .stack { display: grid; gap: 14px; }
-.manners { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.manners button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 4px 5px; border-radius: 12px; background: var(--tile); font-size: 10.5px; line-height: 13px; }
-.floors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.floors button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 28px; padding: 3px 6px; border-radius: 10px; background: var(--tile); font-size: 10.5px; line-height: 12px; }
+.manners { display: flex; gap: 6px; }
+.manners > button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 4px 5px; border-radius: 12px; background: var(--tile); font-size: 10.5px; line-height: 13px; }
+.floors { flex: none; width: 32px; display: grid; gap: 4px; } .floors[hidden] { display: none; }
+.floors button { display: grid; place-items: center; border-radius: 9px; background: var(--tile); } .floors button:hover:not(.on) { filter: brightness(0.97); }
+/* a screen, filled where they may go */
+.floors i { width: 17px; height: 13px; display: flex; align-items: flex-end; padding: 1.5px; border: 1.5px solid; border-radius: 3.5px; } .floors i::after { content: ''; flex: 1; height: 7px; border-radius: 1px; background: currentColor; } .floors .bar::after { height: 2.5px; }
 .floors .on { background: var(--accent); color: var(--on); font-weight: 700; }
 .manners span { display: grid; place-items: center; height: 26px; }
 .manners .on { background: var(--accent); color: var(--on); font-weight: 700; }

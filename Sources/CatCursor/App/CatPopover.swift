@@ -66,6 +66,8 @@ struct CatMenuPopoverView: View {
             Toggle(isOn: $model.enabled) {
               Text(CatLang.tr(model.enabled ? "state.on" : "state.off"))
                 .font(.system(size: 13, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
             }
             .toggleStyle(PlayfulToggleStyle(look: look, style: style, compact: true))
             .padding(.leading, 12)
@@ -149,7 +151,6 @@ struct CatMenuPopoverView: View {
           // Whose life it leads, and only while it leads its own, who is out with it and what it finds on the desktop
           MannerPicker(model: model)
           if model.enabled && model.manner != .follow {
-            FloorPicker(model: model)
             ClickThroughRow(model: model)
             PackRow(model: model)
             FurnitureButtons(model: model, strip: true)
