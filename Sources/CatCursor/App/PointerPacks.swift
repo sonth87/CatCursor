@@ -18,7 +18,7 @@ enum PointerRole: String, CaseIterable, Decodable {
   case zoomOut = "zoom-out"
 }
 
-/// One set of pointers from Fletch, as the gallery lists it. scripts/dev/pointers.py makes the files.
+/// One set of pointers, as the gallery lists it. They are from Fletch, and scripts/dev/pointers.py makes the files, but for Kitty, Toe Beans and Boop, which are ours (cats.py).
 struct PointerPack: Decodable, Identifiable, Equatable {
   enum Category: String, Decodable, CaseIterable { case playful, minimal, classic }
 
@@ -189,7 +189,7 @@ enum PointerPacks {
 
   static let tileLength = 46.0
   /// Those whose arrow never stands still.
-  static let moving: Set = ["paws", "blaze", "marching-ants", "marquee", "aquarium"]
+  static let moving: Set = ["kitty", "toe-beans", "boop", "paws", "blaze", "marching-ants", "marquee", "aquarium"]
   private static var tiles: [String: NSImage] = [:]
 
   /// The arrow of a pack, for the gallery, on a square with the drawing in the middle.

@@ -90,11 +90,11 @@ func checkInput() {
   precondition(m.currentStyle.power == .none)
   precondition(m.currentStyle.accessory == .none)
 
-  m.pointerStyle = .paw
+  m.pointerStyle = .ring
   m.pointerColor = "D8392F"
   m.pointerSize = 22.0
   m.pointerOpacity = 0.72
-  precondition(m.pointerStyle == .paw && m.showDot)
+  precondition(m.pointerStyle == .ring && m.showDot)
   m.resetPointerToDefault()
   precondition(m.pointerStyle == .dot && m.pointerColor == "333333" && abs(m.pointerSize - 11.0) < 0.01)
 
@@ -123,7 +123,13 @@ func checkInput() {
       precondition(s.hotspot.x >= 0 && s.hotspot.x <= s.size.width && s.hotspot.y >= 0 && s.hotspot.y <= s.size.height, pack.id)
     }
   }
-  for id in ["foil", "paws", "neon"] {
+  precondition(PointerPacks.all.prefix(3).map(\.id) == ["kitty", "toe-beans", "boop"])
+  for own in PointerPacks.all.prefix(3) {
+    let kinds = Set(PointerRole.allCases.map { PointerPacks.sprite(own, $0, frame: 0)!.images[0].dataProvider!.data! as Data })
+    precondition(kinds.count == PointerRole.allCases.count, "\(own.id) has a picture of its own for everything")
+    for role in [PointerRole.arrow, .busy, .wait] { precondition(PointerPacks.frameCount(own, role) > 1) }
+  }
+  for id in ["kitty", "toe-beans", "boop", "foil", "paws", "neon"] {
     let pack = PointerPacks.pack(id)!, fit = PointerPacks.fit(pack, .arrow, length: 84)!
     let drawn = PointerPacks.sprite(pack, .arrow, scale: fit.scale, frame: 0)!
     precondition(drawn.images[0].width == Int((drawn.size.width * 2).rounded()) && max(drawn.size.width, drawn.size.height) >= 84, id)
@@ -158,6 +164,16 @@ func checkInput() {
   precondition(again.clickSize == 0.15 && again.clickOpacity == 0.3 && again.clickColor == ClickEffectArtwork.colorful)
   m.resetClickToDefault()
   precondition(m.clickSize == 1 && m.clickOpacity == 1 && m.clickColor.isEmpty)
+
+  // whoever had the simple paw gets the set that took its place, in the same colour
+  m.resetPointerToDefault()
+  m.pointerColor = "D8392F"
+  UserDefaults.standard.set("paw", forKey: CatPrefs.pointerStyle)
+  let moved = CatModel()
+  precondition(moved.pointerStyle == .dot && moved.pointerPack == "toe-beans" && moved.pointerPackColor == "D8392F")
+  m.pointerPack = ""
+  m.pointerPackColor = ""
+  precondition(CatModel().pointerPack.isEmpty, "only once")
 
   let clicks = ClickEffectController(above: .statusBar)
   for effect in CatClickEffect.allCases {
@@ -996,7 +1012,7 @@ extension CatAgent {
   let studioWindow = NSWindow(
     contentRect: NSRect(x: 0, y: 0, width: 944, height: 738),
     styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
-  agent.model.pointerStyle = .paw
+  agent.model.pointerStyle = .ring
   agent.model.pointerColor = "D8392F"
   agent.model.pointerBorderColor = "FFFFFF"
   agent.model.pointerSize = 20.0

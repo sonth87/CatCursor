@@ -167,6 +167,7 @@ struct CatStyleEditorTabView: View {
   @ObservedObject var model: CatModel
   @ObservedObject var thumbs = CatThumbStore.shared
   let part: AnimalPart
+  @Environment(\.isNarrow) private var narrow
   var onPreviewTalk: () -> Void
   var onPreviewPower: () -> Void
 
@@ -179,10 +180,11 @@ struct CatStyleEditorTabView: View {
 
   private func slider(
     _ titleKey: String, _ icon: CatPartIconKind, _ keyPath: WritableKeyPath<CatStyle, Double>,
-    _ range: ClosedRange<Double>
+    _ range: ClosedRange<Double>, info: String? = nil
   ) -> some View {
     PlayfulSlider(
       label: CatLang.tr(titleKey, for: model.currentStyle.species),
+      info: info,
       iconKind: icon,
       look: model.look,
       style: model.currentStyle,
@@ -209,9 +211,8 @@ struct CatStyleEditorTabView: View {
           .frame(width: 48, height: 48)
         Text(title)
           .font(.system(size: 10.5, weight: active ? .bold : .medium))
-          .lineLimit(2)
-          .multilineTextAlignment(.center)
-          .minimumScaleFactor(0.8)
+          .lineLimit(1)  // one that wraps would make its tile taller than the others
+          .minimumScaleFactor(0.65)
           .foregroundStyle(active ? look.onAccentInk : .black)
       }
       .padding(5)
@@ -220,6 +221,7 @@ struct CatStyleEditorTabView: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    .help(title)
     .accessibilityAddTraits(active ? .isSelected : [])
   }
 
@@ -322,9 +324,8 @@ struct CatStyleEditorTabView: View {
                     .frame(width: 48, height: 48)
                   Text(CatLang.tr("pattern.\(pat.rawValue)", for: s.species))
                     .font(.system(size: 10.5, weight: active ? .bold : .medium))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(1)  // one that wraps would make its tile taller than the others
+                    .minimumScaleFactor(0.65)
                     .foregroundStyle(active ? look.onAccentInk : .black)
                 }
                 .padding(5)
@@ -347,7 +348,8 @@ struct CatStyleEditorTabView: View {
           }
 
           if s.pattern == .random {
-            HStack(spacing: 6) {
+            let row = narrow ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+            row {
               Button {
                 model.rollRandomPattern()
               } label: {
@@ -374,7 +376,7 @@ struct CatStyleEditorTabView: View {
 
         if !model.savedPatterns.isEmpty { savedPatternGrid }
 
-        LazyVGrid(columns: StudioGrid.pairs, spacing: 14) {
+        PairGrid {
           swatch("edit.mainColour", \.fur)
           if s.pattern != .solid || ![.cat, .dog].contains(s.species.family) {
             swatch("edit.secondColour", \.fur2)
@@ -385,7 +387,7 @@ struct CatStyleEditorTabView: View {
         }
 
       case .face:
-        LazyVGrid(columns: StudioGrid.pairs, spacing: 14) {
+        PairGrid {
           slider("edit.eyeSize", .eyeSize, \.eyeSize, 0.6...1.4)
           if s.species.family != .vehicle { slider("edit.pupilSize", .pupilSize, \.pupilSize, 0.3...0.95) }
           swatch("edit.eyeLeft", \.eye)
@@ -417,7 +419,7 @@ struct CatStyleEditorTabView: View {
             }
           }
         }
-        LazyVGrid(columns: StudioGrid.pairs, spacing: 14) {
+        PairGrid {
           slider("edit.body", .body, \.chub, 0.8...1.35)
           if s.species == .crab {
             slider("edit.crabEyes", .eyeSize, \.head, 0.8...1.25)
@@ -451,8 +453,8 @@ struct CatStyleEditorTabView: View {
                     .frame(width: 48, height: 48)
                   Text(acc.label)
                     .font(.system(size: 10.5, weight: active ? .bold : .medium))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
+                    .lineLimit(1)  // one that wraps would make its tile taller than the others
+                    .minimumScaleFactor(0.65)
                     .foregroundStyle(active ? look.onAccentInk : .black)
                 }
                 .padding(5)
@@ -495,9 +497,8 @@ struct CatStyleEditorTabView: View {
                   }
                   Text(pwr.label)
                     .font(.system(size: 10, weight: active ? .bold : .medium))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(1)  // one that wraps would make its tile taller than the others
+                    .minimumScaleFactor(0.65)
                     .foregroundStyle(active ? look.onAccentInk : .black)
                 }
                 .padding(5)
@@ -511,7 +512,7 @@ struct CatStyleEditorTabView: View {
         }
 
         if s.power != .none {
-          LazyVGrid(columns: StudioGrid.pairs, spacing: 14) {
+          PairGrid {
             ColorSwatchBar(
               label: CatLang.tr("edit.powerColour"), look: look, hex: styleBinding(\.powerColor),
               natural: CatLang.tr("edit.powerNatural"))
@@ -575,12 +576,11 @@ struct CatStyleEditorTabView: View {
         }
 
       default:  // the sticker and the speech bubble
-        slider("edit.edgeWidth", .sticker, \.outlineWidth, 0.0...2.0)
+        slider("edit.edgeWidth", .sticker, \.outlineWidth, 0.0...2.0, info: "info.edge")
         swatch("edit.edgeColour", \.outline)
 
         VStack(alignment: .leading, spacing: 5) {
-          Text(CatLang.tr("edit.says"))
-            .font(.system(size: 12.5, weight: .semibold))
+          SettingLabel(title: CatLang.tr("edit.says"), info: "info.says")
           HStack(spacing: 6) {
             TextField(
               s.species.localizedWord,

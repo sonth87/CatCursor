@@ -1,3 +1,5 @@
+Kitty, Toe Beans and Boop are drawn for Cat Cursor, by scripts/dev/cats.py, and have the licence of the app. All the others are from Fletch.
+
 Pointer packs from Fletch, https://github.com/dttdrv/fletch, commit 3510618ce09e2b7212fe37cef243dca56695665a.
 Changed for Cat Cursor: the files of each pack are joined into two and compressed.
 

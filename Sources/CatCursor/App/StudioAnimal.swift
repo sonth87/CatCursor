@@ -323,10 +323,9 @@ private struct AnimalWays: View {
   let part: AnimalPart
   let onPreviewToy: () -> Void
 
-  private func toggle(_ key: String, _ binding: Binding<Bool>) -> some View {
+  private func toggle(_ key: String, _ binding: Binding<Bool>, info: String) -> some View {
     Toggle(isOn: binding) {
-      Text(CatLang.tr(key))
-        .font(.system(size: 12.5, weight: .medium))
+      SettingLabel(title: CatLang.tr(key), info: info, weight: .medium)
     }
     .toggleStyle(PlayfulToggleStyle(look: model.look, style: model.currentStyle))
   }
@@ -343,8 +342,10 @@ private struct AnimalWays: View {
       .fixedSize(horizontal: false, vertical: true)
   }
 
-  private func slider(_ key: String, _ icon: CatPartIconKind, _ range: ClosedRange<Double>, _ value: Binding<Double>) -> some View {
-    PlayfulSlider(label: CatLang.tr(key), iconKind: icon, look: model.look, style: model.currentStyle, range: range, value: value)
+  private func slider(_ key: String, _ icon: CatPartIconKind, _ range: ClosedRange<Double>, _ value: Binding<Double>, info: String? = nil)
+    -> some View
+  {
+    PlayfulSlider(label: CatLang.tr(key), info: info, iconKind: icon, look: model.look, style: model.currentStyle, range: range, value: value)
   }
 
   var body: some View {
@@ -358,14 +359,13 @@ private struct AnimalWays: View {
   }
 
   @ViewBuilder private var follow: some View {
-    LazyVGrid(columns: StudioGrid.pairs, spacing: 14) {
+    PairGrid {
       slider("cursor.size", .size, 20...150, $model.size)
       slider("cursor.opacity", .opacity, 0.3...1.0, $model.opacity)
-      slider("cursor.gap", .gap, CatGap.range, $model.gap)
-      slider("cursor.speed", .speed, CatFollower.speeds, $model.speed)
-        .help(CatLang.tr("cursor.speedHelp"))
+      slider("cursor.gap", .gap, CatGap.range, $model.gap, info: "info.gap")
+      slider("cursor.speed", .speed, CatFollower.speeds, $model.speed, info: "cursor.speedHelp")
     }
-    toggle("cursor.typing", $model.hideTyping)
+    toggle("cursor.typing", $model.hideTyping, info: "info.typing")
   }
 
   @ViewBuilder private var life: some View {
@@ -375,10 +375,8 @@ private struct AnimalWays: View {
     note(model.manner.note)
     if model.manner != .follow {
       ClickThroughRow(model: model)
-        .help(CatLang.tr("through.note"))
       PackRow(model: model, tile: tile)
-        .help(CatLang.tr("pack.note"))
-      heading(CatLang.tr("temper.title"))
+      SettingLabel(title: CatLang.tr("temper.title"), info: "info.temper")
       TemperList(model: model, tile: tile)
       FurnitureButtons(model: model, tile: tile)
         .help(CatLang.tr("furniture.note"))
@@ -402,8 +400,8 @@ private struct AnimalWays: View {
       }
       Divider()
     }
-    toggle("cursor.naps", $model.allowNaps)
-    toggle("cursor.reactVolume", $model.reactVolume)
-    toggle("cursor.reactLaunch", $model.reactLaunch)
+    toggle("cursor.naps", $model.allowNaps, info: "info.naps")
+    toggle("cursor.reactVolume", $model.reactVolume, info: "info.reactVolume")
+    toggle("cursor.reactLaunch", $model.reactLaunch, info: "info.reactLaunch")
   }
 }

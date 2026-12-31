@@ -345,7 +345,7 @@ enum CatTemper: String, CaseIterable, Identifiable, Codable {
 }
 
 enum CatPointerStyle: String, CaseIterable, Identifiable, Codable {
-  case none, dot, ring, paw
+  case none, dot, ring
   var id: String { rawValue }
   var label: String { CatLang.tr("pointer.\(rawValue)") }
 }
@@ -1523,6 +1523,15 @@ final class CatModel: ObservableObject {
     self.gap = CatGap.clamp(defaults.double(forKey: CatPrefs.gap))
     self.speed = defaults.double(forKey: CatPrefs.speed)
     self.hideCursor = defaults.bool(forKey: CatPrefs.hideCursor)
+    // the simple paw became a set of pointers
+    if defaults.string(forKey: CatPrefs.pointerStyle) == "paw" {
+      if defaults.bool(forKey: CatPrefs.showDot), (defaults.string(forKey: CatPrefs.pointerPack) ?? "").isEmpty {
+        let color = defaults.string(forKey: CatPrefs.pointerColor) ?? "333333"
+        defaults.set("toe-beans", forKey: CatPrefs.pointerPack)
+        defaults.set(color == "333333" ? "" : color, forKey: CatPrefs.pointerPackColor)
+      }
+      defaults.set(CatPointerStyle.dot.rawValue, forKey: CatPrefs.pointerStyle)
+    }
     let savedShowDot = defaults.bool(forKey: CatPrefs.showDot)
     let savedPointerStyle =
       CatPointerStyle(rawValue: defaults.string(forKey: CatPrefs.pointerStyle) ?? "")

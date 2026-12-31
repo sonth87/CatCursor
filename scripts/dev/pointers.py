@@ -81,3 +81,4 @@ for text, packs in bodies.items():
     'Changed for Cat Cursor: the files of each pack are joined into two and compressed.\n\n'
     + '\n\n'.join(notes) + ''.join(f'\n\n\n===== {label} =====\n\n{text}' for text, label in terms.items()) + '\n')
 print(len(index), 'packs;', len(left_out), 'left out because of their licence:', ' '.join(left_out))
+subprocess.run([sys.executable, pathlib.Path(__file__).with_name('cats.py')], check=True)

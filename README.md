@@ -45,7 +45,7 @@ Cat Cursor lives in your menu bar, or in the tray on Windows. Move slowly to tak
 - **54 looks**: the twelve animals of the zodiac with their relatives, cats, dogs, a crab, an octopus and ten vehicles, the Titanic among them. Leave her alone and she meets her iceberg. Each moves and sounds in its own way.
 - **Things to wear**: a tangerine, a duckling, hats, glasses, a siren for the roof and more.
 - **7 paw effects**: light ribbon, lightning, fire, ice, earthquake, shadow and stardust, from sparse to dense.
-- **171 pointers** from [Fletch](https://github.com/dttdrv/fletch), and simple shapes in any colour, instead of the system arrow (Mac).
+- **Kitty**, **Toe Beans** and **Boop**, a black cat and two paws that are full sets of 23 pointers, and **171 more** from [Fletch](https://github.com/dttdrv/fletch), and simple shapes in any colour, instead of the system arrow (Mac).
 - **22 click effects**: water ripples, cracked ground, rays, swirling streamers, maple leaves, twigs, hearts, confetti and more (Mac).
 - **A studio**: change the coat, eyes, ears, tail, accessories and speech bubble, throw a random coat and keep the ones you like.
 

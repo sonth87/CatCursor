@@ -1,5 +1,29 @@
 [
  {
+  "id": "kitty",
+  "name": "Kitty",
+  "category": "playful",
+  "author": "Cat Cursor",
+  "license": "MIT",
+  "color": "#1E1D22"
+ },
+ {
+  "id": "toe-beans",
+  "name": "Toe Beans",
+  "category": "playful",
+  "author": "Cat Cursor",
+  "license": "MIT",
+  "color": "#F7D7AC"
+ },
+ {
+  "id": "boop",
+  "name": "Boop",
+  "category": "playful",
+  "author": "Cat Cursor",
+  "license": "MIT",
+  "color": "#FFFFFF"
+ },
+ {
   "id": "paws",
   "name": "Paws",
   "category": "playful",

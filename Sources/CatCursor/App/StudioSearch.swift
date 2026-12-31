@@ -74,7 +74,6 @@ enum StudioSearch {
       case .none: "none hide ẩn không 隐藏 无"
       case .dot: "dot chấm tròn 圆点"
       case .ring: "ring circle vòng tròn 圆环"
-      case .paw: "paw cat chân mèo 猫爪"
       }
     return shape.label + " , " + more
   }
@@ -90,7 +89,7 @@ enum StudioSearch {
     "knit": "wool len đan 针织 毛线", "katana": "sword kiếm nhật 武士刀 剑", "beacon": "yellow đèn hiệu vàng 灯塔 黄色",
     "spectrum": "rainbow cầu vồng quang phổ 彩虹 光谱", "magma": "lava dung nham 岩浆", "origami": "giấy gấp 折纸", "hackneyed": "cổ điển 经典",
     "unicorn": "kỳ lân ngựa một sừng 独角兽", "squid": "mực 鱿鱼", "pizza": "bánh 披萨 比萨", "synthwave": "retro hoàng hôn 合成波 复古",
-    "paws": "cat chân mèo 猫爪", "sticker": "blue nhãn dán xanh 贴纸 蓝色", "gel": "red thạch đỏ 凝胶 红色", "pixel": "điểm ảnh 像素",
+    "kitty": "cat black mèo đen con mèo 黑猫 猫咪", "boop": "cat paw white finger chân mèo móng ngón trỏ chỉ tay trắng 猫爪 手指 白色", "toe-beans": "cat paw chân mèo đệm thịt 猫爪 肉垫", "paws": "cat chân mèo 猫爪", "sticker": "blue nhãn dán xanh 贴纸 蓝色", "gel": "red thạch đỏ 凝胶 红色", "pixel": "điểm ảnh 像素",
     "paper": "plane giấy máy bay giấy 纸飞机", "ink": "black mực đen 墨水 黑色", "dot": "chấm tròn 圆点", "line": "nét đường kẻ 线条",
     "wedge": "white nêm trắng 楔形 白色", "needle": "kim 针", "frost": "ice sương giá băng 霜 冰", "bauhaus": "đỏ 包豪斯",
     "amethyst": "purple crystal thạch anh tím 紫水晶", "anchor-points": "vector điểm neo 锚点", "arcana": "tarot sword bí thuật 奥秘 塔罗",

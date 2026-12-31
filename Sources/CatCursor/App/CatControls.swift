@@ -355,6 +355,7 @@ private struct TaperedWedgeShape: Shape {
 /// Custom themed slider supporting both "Red Yarn" and "Golden Cat Parts" looks.
 struct PlayfulSlider: View {
   let label: String
+  var info: String? = nil
   let iconKind: CatPartIconKind
   let look: ThemeLook
   let style: CatStyle
@@ -377,8 +378,7 @@ struct PlayfulSlider: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(label)
-        .font(.system(size: 12.5, weight: .semibold))
+      SettingLabel(title: label, info: info)
         .foregroundStyle(.black)
       GeometryReader { geo in
         let R: CGFloat = look == .yarn ? 18 : 20
@@ -527,13 +527,11 @@ struct ClickThroughRow: View {
 
   var body: some View {
     Toggle(isOn: $model.clickThrough) {
-      Text(CatLang.tr("through.title"))
-        .font(.system(size: 12.5, weight: .semibold))
-        .lineLimit(1)
+      SettingLabel(title: CatLang.tr("through.title"), info: "through.note")
+        .lineLimit(2)
         .minimumScaleFactor(0.8)
     }
     .toggleStyle(PlayfulToggleStyle(look: model.look, style: model.currentStyle))
-    .help(CatLang.tr("through.note"))
   }
 }
 
@@ -648,14 +646,20 @@ struct PackRow: View {
   @ObservedObject var model: CatModel
   var tile = Color.black.opacity(0.06)
   @ObservedObject var thumbs = CatThumbStore.shared
+  @Environment(\.isNarrow) private var narrow
 
   var body: some View {
     let friends = model.friends, useful = model.enabled && model.manner != .follow
-    HStack(spacing: 5) {
+    let stacked = narrow && !friends.isEmpty
+    let row = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 5))
+    row {
       VStack(alignment: .leading, spacing: 1) {
-        Text(CatLang.tr("pack.title"))
-          .font(.system(size: 11.5, weight: .bold))
-          .lineLimit(friends.isEmpty ? 1 : 2)
+        HStack(spacing: 1) {
+          Text(CatLang.tr("pack.title"))
+            .font(.system(size: 11.5, weight: .bold))
+            .lineLimit(friends.isEmpty ? 1 : 2)
+          InfoDot("pack.note")
+        }
         if friends.isEmpty {
           Text(CatLang.tr("pack.hint"))
             .font(.system(size: 10.5))
@@ -664,32 +668,34 @@ struct PackRow: View {
         }
       }
       .minimumScaleFactor(0.8)
-      Spacer(minLength: 2)
-      ForEach(friends) { friend in
-        let title = CatLang.tr("pack.home", ["name": friend.displayTitle])
-        Button {
-          model.invite(friend.id, false)
-        } label: {
-          Image(nsImage: thumbs.image(for: friend, side: 72))
-            .resizable()
-            .interpolation(.high)
-            .scaledToFit()
-            .frame(width: 32, height: 32)
-            .overlay(alignment: .topTrailing) {
-              Image(systemName: "xmark.circle.fill")
-                .font(.system(size: 10))
-                .foregroundStyle(.black.opacity(0.55), .white)
-            }
-            .contentShape(Rectangle())
+      if !stacked { Spacer(minLength: 2) }
+      HStack(spacing: 5) {
+        ForEach(friends) { friend in
+          let title = CatLang.tr("pack.home", ["name": friend.displayTitle])
+          Button {
+            model.invite(friend.id, false)
+          } label: {
+            Image(nsImage: thumbs.image(for: friend, side: 72))
+              .resizable()
+              .interpolation(.high)
+              .scaledToFit()
+              .frame(width: 32, height: 32)
+              .overlay(alignment: .topTrailing) {
+                Image(systemName: "xmark.circle.fill")
+                  .font(.system(size: 10))
+                  .foregroundStyle(.black.opacity(0.55), .white)
+              }
+              .contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .help(title)
+          .accessibilityLabel(title)
         }
-        .buttonStyle(.plain)
-        .help(title)
-        .accessibilityLabel(title)
       }
     }
     .padding(.horizontal, 9)
-    .frame(maxWidth: .infinity)
-    .frame(height: 44)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(height: stacked ? 68 : 44)
     .background(RoundedRectangle(cornerRadius: 12).fill(tile))
     .disabled(!useful)
     .opacity(useful ? 1 : 0.4)
@@ -845,27 +851,6 @@ enum CatPointerArtwork {
       let dotR = max(1.3, s * 0.12)
       c.setFillColor(fillColor.cgColor)
       c.fillEllipse(in: CGRect(x: hotspot.x - dotR, y: hotspot.y - dotR, width: dotR * 2, height: dotR * 2))
-
-    case .paw:
-      let k = s / 18.0
-      let pads: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
-        (0, -3.2 * k, 5.2 * k, 4.2 * k),
-        (-6.2 * k, 1.8 * k, 2.1 * k, 2.8 * k),
-        (-2.2 * k, 5.2 * k, 2.1 * k, 2.8 * k),
-        (2.2 * k, 5.2 * k, 2.1 * k, 2.8 * k),
-        (6.2 * k, 1.8 * k, 2.1 * k, 2.8 * k),
-      ]
-      for (dx, dy, rx, ry) in pads {
-        let r = CGRect(x: hotspot.x + dx - rx, y: hotspot.y + dy - ry, width: rx * 2, height: ry * 2)
-        c.setStrokeColor(borderColor.cgColor)
-        c.setLineWidth(max(2.0, 2.2 * k))
-        c.strokeEllipse(in: r)
-      }
-      for (dx, dy, rx, ry) in pads {
-        let r = CGRect(x: hotspot.x + dx - rx, y: hotspot.y + dy - ry, width: rx * 2, height: ry * 2)
-        c.setFillColor(fillColor.cgColor)
-        c.fillEllipse(in: r)
-      }
     }
     c.restoreGState()
   }
@@ -918,16 +903,18 @@ struct ColorSwatchBar: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 8) {
-        Text(label)
-          .font(.system(size: 12.5, weight: .semibold))
-        if let natural {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          title
           Spacer(minLength: 0)
-          pill(natural, "")
-          if let colorful { pill(colorful, ClickEffectArtwork.colorful) }
+          pills
+        }
+        VStack(alignment: .leading, spacing: 6) {
+          title
+          HStack(spacing: 8) { pills }
         }
       }
-      HStack(spacing: 5) {
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: 26, maximum: 26), spacing: 5)], alignment: .leading, spacing: 5) {
         Button {
           ActiveColorPickerController.shared.open(initialHex: isPlain ? "FF8F1F" : hex) { newHex in
             hex = newHex
@@ -978,6 +965,18 @@ struct ColorSwatchBar: View {
         }
       }
     }
+  }
+
+  private var title: some View {
+    Text(label)
+      .font(.system(size: 12.5, weight: .semibold))
+      .lineLimit(1)
+      .fixedSize()
+  }
+
+  @ViewBuilder private var pills: some View {
+    if let natural { pill(natural, "") }
+    if let colorful { pill(colorful, ClickEffectArtwork.colorful) }
   }
 
   private var isPlain: Bool { hex.isEmpty || hex == ClickEffectArtwork.colorful }

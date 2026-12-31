@@ -18,7 +18,7 @@ struct PointerPage: View {
     let look = model.look
     StudioHero(look: look) {
       about
-        .frame(width: 176)
+        .frame(width: 200)
       preview
       roles
         .frame(width: 366)
@@ -56,9 +56,12 @@ struct PointerPage: View {
       }
       Spacer(minLength: 0)
       Toggle(isOn: $model.hideCursor) {
-        Text(CatLang.tr("pointer.replace"))
-          .font(.system(size: 12, weight: .semibold))
-          .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 0) {
+          Text(CatLang.tr("pointer.replace"))
+            .font(.system(size: 12, weight: .semibold))
+            .fixedSize(horizontal: false, vertical: true)
+          InfoDot("info.replace")
+        }
       }
       .toggleStyle(PlayfulToggleStyle(look: look, style: model.currentStyle))
     }
@@ -172,7 +175,7 @@ struct PointerPage: View {
         .font(.system(size: 12.5))
         .foregroundStyle(look.softText)
     } else {
-      LazyVGrid(columns: StudioGrid.pairs, spacing: 14) {
+      PairGrid {
         if let pack {
           if pack.color != nil {
             ColorSwatchBar(
@@ -211,7 +214,7 @@ struct PointerPage: View {
       }
     }
     if model.clickEffect != .none {
-      HStack(alignment: .top, spacing: 22) {
+      PairGrid {
         ColorSwatchBar(label: CatLang.tr("click.color"), look: look, hex: $model.clickColor, natural: CatLang.tr("click.natural"),
           colorful: CatLang.tr("click.colorful"))
           .onChange(of: model.clickColor) { clicks += 1 }

@@ -133,10 +133,9 @@ private struct GeneralSettings: View {
       .font(.system(size: 13, weight: .bold))
   }
 
-  private func toggle(_ key: String, _ binding: Binding<Bool>) -> some View {
+  private func toggle(_ key: String, _ binding: Binding<Bool>, info: String? = nil) -> some View {
     Toggle(isOn: binding) {
-      Text(CatLang.tr(key))
-        .font(.system(size: 12.5, weight: .medium))
+      SettingLabel(title: CatLang.tr(key), info: info, weight: .medium)
     }
     .toggleStyle(PlayfulToggleStyle(look: model.look, style: model.currentStyle))
   }
@@ -174,7 +173,7 @@ private struct GeneralSettings: View {
 
         Divider()
         heading("general.mac")
-        toggle("cursor.menuColor", $model.coloredMenuIcon)
+        toggle("cursor.menuColor", $model.coloredMenuIcon, info: "info.menuColor")
         toggle("cursor.login", $model.launchAtLogin)
         if let err = model.loginError {
           Text(err)
@@ -343,8 +342,8 @@ struct StudioHero<Content: View>: View {
   }
 }
 
-/// All there is to choose from, and the settings beside it, out of sight. A button floating over the corner of each side slides the
-/// other one in.
+/// All there is to choose from, and the settings beside it. The one in use has two thirds of the width, the other one the rest, with a
+/// button floating over it that lets them change places.
 struct SlidingDesk<Choices: View, Details: View>: View {
   let look: ThemeLook
   @Binding var open: Bool
@@ -357,33 +356,108 @@ struct SlidingDesk<Choices: View, Details: View>: View {
 
   var body: some View {
     GeometryReader { geo in
-      let width = geo.size.width, gap: CGFloat = 18
+      let gap: CGFloat = 14, wide = ((geo.size.width - gap) * 0.66).rounded(), small = max(0, geo.size.width - gap - wide)
       HStack(spacing: gap) {
         choices
-          .frame(width: width)
-          .overlay(alignment: .bottomTrailing) {
-            DeskButton(title: CatLang.tr("desk.customize"), look: look, slide: slide) { SwatchFan(side: 19) }
-            .padding(.bottom, 6)
+          .environment(\.isNarrow, open)
+          .frame(width: open ? small : wide)
+          .overlay(alignment: .bottom) {
+            if open {
+              DeskButton(title: listTitle, look: look, slide: slide) { StudioIconView(icon: listIcon, side: 19) }
+                .padding(.bottom, 6)
+                .transition(.opacity)
+            }
           }
-          .disabled(open)
-          .accessibilityHidden(open)
         details
-          .frame(width: width)
-          .overlay(alignment: .bottomLeading) {
-            DeskButton(title: listTitle, look: look, slide: slide) { StudioIconView(icon: listIcon, side: 19) }
-              .padding(10)
+          .environment(\.isNarrow, !open)
+          .frame(width: open ? wide : small)
+          .overlay(alignment: .bottomTrailing) {
+            if !open {
+              DeskButton(title: CatLang.tr("desk.customize"), look: look, slide: slide) { SwatchFan(side: 19) }
+                .padding(.trailing, 10)
+                .padding(.bottom, 6)
+                .transition(.opacity)
+            }
           }
-          .disabled(!open)
-          .accessibilityHidden(!open)
       }
       .frame(height: geo.size.height)
-      .offset(x: open ? -(width + gap) : 0)
     }
-    .clipped()
   }
 
   private func slide() {
     withAnimation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.1)) { open.toggle() }
+  }
+}
+
+private struct NarrowKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+  /// Whether this side of the desk is the one with a third of the width.
+  var isNarrow: Bool {
+    get { self[NarrowKey.self] }
+    set { self[NarrowKey.self] = newValue }
+  }
+}
+
+/// Sliders and colours side by side, or below each other where there is no room.
+struct PairGrid<Content: View>: View {
+  @ViewBuilder let content: Content
+  @Environment(\.isNarrow) private var narrow
+
+  var body: some View {
+    let column = GridItem(.flexible(), spacing: 22, alignment: .topLeading)
+    LazyVGrid(columns: narrow ? [column] : [column, column], spacing: 14) { content }
+  }
+}
+
+/// A small i that tells more about a setting while the mouse is over it.
+struct InfoDot: View {
+  let text: String
+  @State private var hovering = false
+  @State private var shown = false
+
+  init(_ key: String) { text = CatLang.tr(key) }
+
+  var body: some View {
+    Image(systemName: "info.circle")
+      .font(.system(size: 11.5, weight: .medium))
+      .foregroundStyle(.black.opacity(hovering ? 0.85 : 0.42))
+      .padding(3)
+      .contentShape(Rectangle())
+      .onHover { inside in
+        hovering = inside
+        if !inside { shown = false }
+      }
+      .task(id: hovering) {
+        guard hovering, (try? await Task.sleep(for: .milliseconds(250))) != nil else { return }
+        shown = true
+      }
+      .popover(isPresented: $shown, arrowEdge: .top) {
+        Text(text)
+          .font(.system(size: 12))
+          .foregroundStyle(.black)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(width: 230, alignment: .leading)
+          .padding(12)
+          .preferredColorScheme(.light)
+      }
+      .accessibilityLabel(text)
+  }
+}
+
+/// The name of a setting, with an i after it if there is more to tell.
+struct SettingLabel: View {
+  let title: String
+  var info: String? = nil
+  var weight = Font.Weight.semibold
+
+  var body: some View {
+    HStack(spacing: 2) {
+      Text(title)
+        .font(.system(size: 12.5, weight: weight))
+      if let info { InfoDot(info) }
+    }
+    .frame(minHeight: 18)
   }
 }
 
@@ -462,6 +536,7 @@ struct PartedSettings<Part: Hashable, Content: View>: View {
   @Binding var part: Part
   let reset: () -> Void
   @ViewBuilder let content: Content
+  @Environment(\.isNarrow) private var narrow
 
   var body: some View {
     HStack(spacing: 0) {
@@ -480,7 +555,7 @@ struct PartedSettings<Part: Hashable, Content: View>: View {
         Spacer(minLength: 0)
       }
       .padding(.top, 10)
-      .frame(width: 66)
+      .frame(width: narrow ? 54 : 66)
       .zIndex(1)  // the names lie over the settings
 
       Rectangle()
@@ -491,19 +566,27 @@ struct PartedSettings<Part: Hashable, Content: View>: View {
         HStack {
           Text(groups.joined().first { $0.part == part }?.title ?? "")
             .font(.system(size: 15, weight: .bold))
-          Spacer()
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+          Spacer(minLength: 4)
           Button(action: reset) {
-            Label(CatLang.tr("action.default"), systemImage: "arrow.counterclockwise")
+            if narrow {
+              Image(systemName: "arrow.counterclockwise")
+            } else {
+              Label(CatLang.tr("action.default"), systemImage: "arrow.counterclockwise")
+            }
           }
           .buttonStyle(PlayfulPillButtonStyle(look: look, customFill: look.tile))
+          .help(CatLang.tr("action.default"))
+          .accessibilityLabel(CatLang.tr("action.default"))
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, narrow ? 12 : 16)
         .padding(.top, 10)
         .padding(.bottom, 6)
 
         ScrollView {
           content
-            .padding(.horizontal, 16)
+            .padding(.horizontal, narrow ? 12 : 16)
             .padding(.top, 4)
             .padding(.bottom, 64)  // clear of the button that floats there
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -519,13 +602,11 @@ struct PartedSettings<Part: Hashable, Content: View>: View {
 enum StudioGrid {
   /// Small pictures to choose from.
   static let tiles = [GridItem(.adaptive(minimum: 86, maximum: 130), spacing: 6)]
-  /// Sliders and colours side by side.
-  static let pairs = [GridItem(.flexible(), spacing: 22, alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
 }
 
-/// The list under the card: six in a row, as wide as the window lets them.
+/// The list under the card: as many in a row as there is room for.
 enum ChoiceGrid {
-  static let columns = [GridItem(.adaptive(minimum: 132), spacing: 14)]
+  static let columns = [GridItem(.adaptive(minimum: 120), spacing: 14)]
   static let spacing: CGFloat = 14
 }
 
@@ -585,6 +666,7 @@ struct ChoiceList<Content: View>: View {
   /// What to bring into view when the list appears.
   let chosen: String
   @ViewBuilder let content: Content
+  @Environment(\.isNarrow) private var narrow
 
   var body: some View {
     ScrollViewReader { proxy in
@@ -610,8 +692,14 @@ struct ChoiceList<Content: View>: View {
           .onAppear {
             DispatchQueue.main.async { proxy.scrollTo(chosen, anchor: .center) }
           }
+          .onChange(of: narrow) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+              withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(chosen, anchor: .center) }
+            }
+          }
         }
-        field
+        // there the way back takes its place, unless something is searched for
+        if !narrow || !search.isEmpty { field.padding(.bottom, narrow ? 48 : 0) }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -639,7 +727,8 @@ struct ChoiceList<Content: View>: View {
     }
     .padding(.horizontal, 17)
     .floating()
-    .frame(width: 460)
+    .frame(maxWidth: 460)
+    .padding(.horizontal, 6)
     .padding(.bottom, 6)
   }
 }
