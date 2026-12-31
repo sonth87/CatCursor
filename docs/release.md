@@ -1,13 +1,10 @@
-**The animals have a life of their own.** Choose **Let It Roam** and your animal ignores the pointer and lives on your desktop: it strolls, washes, naps, plays and climbs its tower. Choose **Chase It When Near** and it does the same until the pointer moves close by, then runs after it.
+**The animals can live on your Dock, or on the taskbar.** If the whole screen is too much, let them keep to the upper edge: they walk to and fro there, play, nap and meet as usual. Their things stand in a row and move sideways only, and whatever you let go of falls down onto it.
 
-![A corgi, a tiger cub and a chick run after a ball of yarn](https://raw.githubusercontent.com/sonth87/CatCursor/v3.0.0/docs/images/roam.gif)
+![A corgi, a chick, a Siamese cat and a tiger cub walk and play along the edge of a bar at the bottom of the screen](https://raw.githubusercontent.com/sonth87/CatCursor/v3.1.0/docs/images/dock.gif)
 
-- **Up to six at once**, each with a temper of its own. They wrestle, chase each other and pull on a rope. Pick them up, throw them or pet them.
-- **52 things to put out**, from a cat tower and a pond to a toy mouse that staggers about in a figure of eight, and a ball of yarn in the menu.
-- **174 sets of pointers**, among them three with cats and paws drawn for this app, and simple shapes in any colour.
-- **22 click effects** in any colour, size and opacity.
-- **A new studio and menu**, with search.
-- **Windows is level with the Mac**: all of the above works there too.
+Choose **Let It Roam** or **Chase It When Near**, then click one of the two small signs beside them: a full screen for everywhere, a line at the bottom for the edge only. Everywhere stays the default, and works as it did.
+
+**New since 3.0**: animals with a life of their own, up to six at once, 52 things to put out, 174 sets of pointers and 22 click effects, on the Mac and on Windows.
 
 With **54 looks** and **7 paw effects** as before. Everything in detail: [version history](https://github.com/sonth87/CatCursor/blob/main/CHANGELOG.md).
 

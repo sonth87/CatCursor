@@ -454,6 +454,7 @@ extension CatAgent {
   agent.asleep = false
   model.selectedStyleId = "marmalade"
   model.manner = .roam
+  model.setTemper(.sweet, of: "marmalade")  // a grumpy one may hit the hand that strokes it
   let screen = NSScreen.main!.visibleFrame
   let away = CGPoint(x: screen.minX + 12, y: screen.maxY - 12)  // it never gets that far up
   var clock = 0.0
@@ -635,6 +636,38 @@ extension CatAgent {
       windowNumber: husky.panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
   try await ready()
   precondition(model.pack == ["truck"] && agent.friends.count == 1 && !husky.panel.isVisible, "\(model.pack)")
+
+  // only along the Dock: from wherever they are they fall down onto it, and are picked up and let go above it
+  model.shelf = true
+  model.furniture = [.tower, .ball]
+  agent.yarnBall.toss(from: CGPoint(x: screen.midX, y: screen.midY), accentHex: model.look.accentHex)
+  let edge = screen.minY + 60 * agent.catScale
+  for _ in 0..<420 {
+    agent.furnish()
+    agent.yarnBall.step(dt: 1 / 60.0, pointer: away, leftButtonDown: false)
+    try await frame(away)
+  }
+  for pet in agent.pets { precondition(pet.panel.isVisible && pet.frame.front < edge, "\(pet.style.id) at \(pet.frame.front) of \(screen)") }
+  let tower = agent.furniture.first { $0.kind == .tower }!, ball = agent.toys.toys[.ball]!
+  precondition(tower.isPresent && tower.foot.y < edge && ball.spot.y == Shelf.line(screen, Shelf.toy, scale: agent.catScale) && agent.yarnBall.state!.center.y < edge, "\(tower.foot) \(ball.spot) \(agent.yarnBall.state!)")
+  agent.yarnBall.remove()
+  let shelfHand = chest(agent.lead), press = { (type: NSEvent.EventType, p: CGPoint) in
+    agent.lead.panel.sendEvent(
+      NSEvent.mouseEvent(
+        with: type, location: agent.lead.panel.convertPoint(fromScreen: p), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+        windowNumber: agent.lead.panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+  }
+  try await frame(shelfHand)
+  press(.leftMouseDown, shelfHand)
+  for i in 0..<60 { try await frame(CGPoint(x: shelfHand.x, y: shelfHand.y + CGFloat(i) * 6), buttons: 1) }
+  precondition(agent.lead.frame.held, "Not in the hand")
+  press(.leftMouseUp, CGPoint(x: shelfHand.x, y: shelfHand.y + 354))
+  for _ in 0..<240 { try await frame(away) }
+  precondition(!agent.lead.frame.held && agent.lead.frame.front < edge, "Let go, it stays at \(agent.lead.frame.front)")
+  model.shelf = false
+  model.furniture = []
+  agent.furnish()
+  print("Living on the edge of the Dock passed")
 
   // tied to the pointer again there is only the one
   let truck = agent.friends[0]

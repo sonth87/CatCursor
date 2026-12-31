@@ -72,6 +72,14 @@ Mới có ở bản 3.0. Bạn chọn ngay trong menu cách bạn nhỏ cư xử
 - **Bàn tay của bạn.** Kéo để xách lên, vung tay để ném, bấm để vuốt ve, bấm chuột phải để cho về. Nếu thấy vướng, hãy bật **Bấm xuyên qua chúng**.
 - **Cuộn len** trong menu làm cả đám chạy theo.
 
+### Trên Dock hoặc thanh taskbar
+
+<img src="docs/images/dock.gif" width="880" alt="Chó corgi, gà con, mèo Xiêm và hổ con đi lại, chơi đùa trên mép thanh ở đáy màn hình, trên đó có ao nước và tháp mèo.">
+
+Mới có ở bản 3.1. Nếu không muốn chúng chạy khắp màn hình, bạn có thể cho chúng ở riêng trên mép Dock, hoặc mép thanh taskbar trên Windows. Chúng đi qua đi lại ở đó, vẫn chơi, ngủ và gặp nhau như thường. Đồ đạc xếp thành hàng và chỉ dời ngang, thứ gì bạn thả tay ra sẽ rơi xuống đấy.
+
+Để đổi, chọn **Lang thang** hoặc **Đuổi khi ở gần** rồi bấm một trong hai biểu tượng nhỏ bên cạnh: màn hình tô kín là chạy khắp nơi, một vạch ở đáy là chỉ ở trên mép.
+
 ## Cài đặt
 
 ### macOS

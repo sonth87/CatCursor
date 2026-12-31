@@ -41,6 +41,7 @@ enum CatPrefs {
   static let language = "cat.language"
   static let manner = "cat.manner"
   static let clickThrough = "cat.clickThrough"
+  static let shelf = "cat.shelf"
   static let furniture = "cat.furniture"
   static let pack = "cat.pack"
   static let tempers = "cat.tempers"
@@ -1404,6 +1405,13 @@ final class CatModel: ObservableObject {
       onMannerChange?()
     }
   }
+  /// While they go their own way: only along the edge of the Dock, their things as well, and not all over the screen.
+  @Published var shelf: Bool {
+    didSet {
+      guard !syncingDefaults, shelf != oldValue else { return }
+      defaults.set(shelf, forKey: CatPrefs.shelf)
+    }
+  }
   /// While they go their own way: clicks go through them and their things, so that they are never in the way of any work.
   @Published var clickThrough: Bool {
     didSet {
@@ -1564,6 +1572,7 @@ final class CatModel: ObservableObject {
     self.idleToy = CatIdleToy(rawValue: defaults.string(forKey: CatPrefs.idleToy) ?? "") ?? .yarn
     self.look = ThemeLook(rawValue: defaults.string(forKey: CatPrefs.themeLook) ?? "") ?? .yarn
     self.manner = CatManner(rawValue: defaults.string(forKey: CatPrefs.manner) ?? "") ?? .follow
+    self.shelf = defaults.bool(forKey: CatPrefs.shelf)
     self.clickThrough = defaults.bool(forKey: CatPrefs.clickThrough)
     self.pack = defaults.stringArray(forKey: CatPrefs.pack) ?? []
     self.furniture = Set((defaults.stringArray(forKey: CatPrefs.furniture) ?? []).compactMap(CatFurniture.stored))
@@ -1827,6 +1836,7 @@ final class CatModel: ObservableObject {
 
   func resetLifeToDefault() {
     manner = .follow
+    shelf = false
     clickThrough = false
     furniture = []
     pack = []

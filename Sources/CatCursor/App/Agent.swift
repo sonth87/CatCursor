@@ -545,10 +545,14 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     yarnBall.alpha = model.opacity
     yarnBall.through = shown && model.clickThrough
     toys.through = model.clickThrough
+    yarnBall.shelf = shown && model.shelf
+    toys.shelf = model.shelf
+    wind.shelf = model.shelf
     if !shown { order = [] }
     for piece in furniture {
       if shown && thumbReady && model.furniture.contains(piece.kind) {
         piece.through = model.clickThrough
+        piece.shelf = model.shelf
         let others = furniture.filter { $0 !== piece && $0.isPresent }.map(\.foot)
         piece.show(scale: catScale, accentHex: model.look.accentHex, alpha: model.opacity, others: others, ground: ground(near:))
       } else {
@@ -637,6 +641,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     var scene = RoamScene(
       pointer: pointer, buttons: b, time: time, scale: catScale, opacity: model.opacity, near: model.manner == .near, through: model.clickThrough,
       naps: model.allowNaps, toy: model.idleToy)
+    scene.shelf = model.shelf
     scene.shown = { [weak self] in self.map { $0.active && $0.roaming } ?? false }
     scene.ground = { [weak self] in self?.ground(near: $0) ?? .zero }
     let pressed = b & ~buttons & 7

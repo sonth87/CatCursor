@@ -17,7 +17,7 @@ for (const f of ['pose', 'rig', 'clips', 'controller']) {
   writeFileSync(join(dist, f + '.js'), code);
 }
 // in the order of overlay.html of the Mac app
-const ours = ['critters', 'menagerie', 'companions', 'octopus', 'habits', 'wardrobe', 'vehicles', 'titanic', 'drive', 'trails', 'overlay', 'home', 'yard', 'lands', 'dens', 'postures', 'moves', 'kinmoves', 'instincts', 'playground', 'pairs', 'pastimes', 'haunts', 'roam'];
+const ours = ['critters', 'menagerie', 'companions', 'octopus', 'habits', 'wardrobe', 'vehicles', 'titanic', 'drive', 'trails', 'overlay', 'home', 'yard', 'lands', 'dens', 'postures', 'moves', 'kinmoves', 'instincts', 'playground', 'pairs', 'pastimes', 'haunts', 'shelf', 'roam'];
 for (const f of ours) cpSync(join(root, 'Resources', f + '.js'), join(dist, f + '.js'));
 const mac = [...readFileSync(join(root, 'Resources', 'overlay.html'), 'utf8').matchAll(/src="([^"]+)\.js"/g)].map((m) => m[1]);
 if (mac.join() !== ['pose', 'rig', 'clips', 'controller', ...ours].join()) throw new Error('the Mac app loads other scripts: ' + mac);

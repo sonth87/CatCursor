@@ -5,7 +5,7 @@ globalThis.CatShared = (function () {
   const tauri = window.__TAURI__, invoke = tauri && tauri.core.invoke, me = Math.random().toString(36).slice(2);
   const INSTANT = 2500; // the fastest the animal can be told to run; from here on it simply is at the pointer
   const POWER = { power: 'none', density: 1, powerOpacity: 0.85, powerLength: 1, powerScale: 1, powerColor: '' };
-  const FOLLOW = { size: 100, opacity: 1, gap: 0, speed: INSTANT, typing: false }, LIFE = { manner: 'follow', through: false, furniture: [], company: [], tempers: {}, places: {} };
+  const FOLLOW = { size: 100, opacity: 1, gap: 0, speed: INSTANT, typing: false }, LIFE = { manner: 'follow', through: false, furniture: [], company: [], tempers: {}, places: {}, shelf: false, ledge: {} }; // where the things stand all over the desktop, and on the edge of the taskbar
   const REACTS = { toy: 'yarn', naps: true, reactVolume: true, reactLaunch: true };
   const SHAPE = { replace: false, pointer: 'dot', pointerColor: '333333', pointerBorder: 'FFFFFF', pointerSize: 11, pointerOpacity: 1, pack: '', packColor: '', packScale: 1 };
   const CLICK = { click: 'ring', clickColor: '', clickSize: 1, clickOpacity: 1 }, COMPANY = 5; // so many besides the chosen one

@@ -74,14 +74,14 @@ globalThis.CatScene = (function () {
       this.ticks++; if (this.ticks % this.pace && !held && !this.patted && !this.action && !this.hit && !fresh && this.shown) return;
       const page = this.page; if (wearing !== this.wearing) { this.wearing = wearing; page.setStyle(style); } if (told !== this.told) { this.told = told; page.setConfig({ allowNaps: settings.naps, idleToy: settings.toy }); }
       const g = w.ground(held || !this.frame ? w.p : this.middle(w.p)), struck = this.hit;
-      const more = { id: this.number, temper: settings.tempers[this.which === null ? settings.animal : this.which] || '', near: w.near, hit: struck, ...w.things, others: others.map((c) => JSON.parse(c)) };
+      const more = { id: this.number, temper: settings.tempers[this.which === null ? settings.animal : this.which] || '', near: w.near, shelf: w.shelf, hit: struck, ...w.things, others: others.map((c) => JSON.parse(c)) };
       const a = page.CatRoam.step(w.p.x + FAR, w.p.y + FAR, held ? 1 : this.patted ? 2 : 0, g.l + FAR, g.t + FAR, g.r + FAR, g.b + FAR, w.scale, this.action, more);
       this.patted = false; this.hit = 0; this.action = ''; if (!Array.isArray(a) || a.length !== 25) throw new Error('an animal gives no answer');
       const inHand = !!a[7], f = { state: a[0], held: inHand, x: a[1] - (inHand ? 0 : FAR), y: a[2] - (inHand ? 0 : FAR), trail: [a[3], a[4]], body: a.slice(10, 16), girth: a[16], front: a[17] - FAR, card: a[20] }; this.frame = f; this.pace = max(1, floor(a[8]));
       this.place(w.p); if (!this.shown) { this.shown = true; this.el.style.display = 'block'; }
       if (f.state !== this.state) { const cry = { purr360: 'purr', spinFall: 'fall', roll: 'roll' }[f.state]; if (cry) play(cry); this.state = f.state; }
       const sound = { meow: 'meow', thud: 'tapLeft', roll: 'roll', tap: struck === 2 ? 'tapRight' : 'tapLeft', purr: 'purr' }[a[9]]; if (sound) play(sound);
-      if (a[18] || a[19]) { if (yarn) yarn.kick(a[18], a[19]); if (hypot(a[18], a[19]) > 200) play('yarn'); }
+      if (a[18] || a[19]) { if (yarn) yarn.kick(a[18], a[19], w.shelf); if (hypot(a[18], a[19]) > 200) play('yarn'); }
       if (a[21]) hear(this.number, a.slice(21), w);
     }
   }
@@ -105,15 +105,17 @@ globalThis.CatScene = (function () {
   }
 
   function furnish(w) {
-    const { data } = CatShared, u = w.scale, hex = w.accent, main = w.monitors[0].work, wanted = settings.furniture;
+    const { data } = CatShared, u = w.scale, hex = w.accent, main = w.monitors[0].work, wanted = settings.furniture, { shelf } = w, places = shelf ? settings.ledge : settings.places;
+    const line = (p, units = T.SHELF.toy) => (shelf ? T.edge(w.ground(p), units, u) : undefined); // the edge of the taskbar, if everything is to stay there
     for (const [kind, q] of standing) if (!wanted.includes(kind)) { q.piece.remove(); standing.delete(kind); if (grip && grip.kind === kind) grip = null; }
     for (const kind of wanted) {
       if (!data.standing.includes(kind)) continue; let q = standing.get(kind); if (!q) standing.set(kind, (q = { piece: new Piece(), foot: null, way: 1, until: 0 }));
-      const mine = grip && grip.kind === kind; if (mine) q.foot = { x: w.p.x + grip.dx, y: w.p.y + grip.dy }; if (kind === 'ramp' && !mine && q.foot) q.way = q.foot.x < T.midX(w.ground(q.foot)) ? 1 : -1;
+      const mine = grip && grip.kind === kind; if (q.shelf !== shelf) { q.shelf = shelf; q.home = null; } if (mine) q.foot = { x: w.p.x + grip.dx, y: shelf ? q.foot.y : w.p.y + grip.dy }; if (kind === 'ramp' && !mine && q.foot) q.way = q.foot.x < T.midX(w.ground(q.foot)) ? 1 : -1;
       const quiet = home(kind, u, hex, q.way, 0), used = data.moving.includes(kind) && home(kind, u, hex, q.way, 1), p = (q.until > w.now && used) || quiet; if (!p) continue;
       if (!mine) {
-        const saved = settings.places[kind], others = [...standing].filter(([k, o]) => k !== kind && o.foot && o.piece.shown).map(([, o]) => o.foot);
-        if (!saved && !q.home) q.home = T.free(T.start(kind, main, u), others, main, u); const at = saved ? { x: saved[0], y: saved[1] } : q.home; q.foot = T.within(w.ground(at), at, u, max(60, p.foot[0] / u - 30));
+        const saved = places[kind], others = [...standing].filter(([k, o]) => k !== kind && o.foot && o.piece.shown).map(([, o]) => o.foot);
+        if (!saved && !q.home) q.home = T.free(T.start(kind, main, u), others, main, u, shelf); const at = saved ? { x: saved[0], y: saved[1] } : q.home; q.foot = T.within(w.ground(at), at, u, max(60, p.foot[0] / u - 30), shelf);
+        if (shelf) q.foot.y = line(q.foot, T.footing((p.h - p.foot[1]) / u));
       }
       q.piece.show(p, q.foot.x + p.w / 2 - p.foot[0], q.foot.y + p.h / 2 - p.foot[1], data.flat.includes(kind) ? 1 + max(0, floor(q.foot.y / 10)) : mine ? IN_HAND : layer(q.foot.y), { frame: p.n > 1 ? floor(w.now * 7) % p.n : 0 });
     }
@@ -121,8 +123,8 @@ globalThis.CatScene = (function () {
     for (const kind of T.LOOSE) {
       let q = toys.get(kind); if (!wanted.includes(kind)) { if (q) { q.piece.remove(); q.shade.remove(); toys.delete(kind); if (grip && grip.kind === kind) grip = null; } continue; }
       const high = main.b - main.t; if (!q) toys.set(kind, (q = { toy: new T.Toy(kind, main.l + (main.r - main.l) * T.between(0.3, 0.7), main.b - high * T.between(0.18, 0.42), high * 0.4), piece: new Piece(), shade: new Piece() })); // it drops in from above
-      const t = q.toy, mine = grip && grip.kind === kind; if (mine) { t.carry({ x: w.p.x + grip.dx, y: w.p.y + grip.dy }, w.ground(w.p), u); grip.trace.push([w.now, w.p.x, w.p.y]); while (w.now - grip.trace[0][0] > 0.09) grip.trace.shift(); }
-      t.step(w.dt, w.ground(t), u); if (t.hold === 'mouth') { q.piece.hide(); q.shade.hide(); continue; } // the page of the animal draws it there
+      const t = q.toy, mine = grip && grip.kind === kind; if (mine) { t.carry({ x: w.p.x + grip.dx, y: w.p.y + grip.dy }, w.ground(w.p), u, line(w.p)); grip.trace.push([w.now, w.p.x, w.p.y]); while (w.now - grip.trace[0][0] > 0.09) grip.trace.shift(); }
+      t.step(w.dt, w.ground(t), u, line(t)); if (t.hold === 'mouth') { q.piece.hide(); q.shade.hide(); continue; } // the page of the animal draws it there
       const p = thing(t.hold === 'buried' ? 'mound' : kind, u, hex), m = t.middle(u); if (!p) continue;
       q.piece.show(p, m.x, m.y, mine ? IN_HAND : layer(t.y), { turn: t.turn, wide: Math.abs(t.facing) < 0.2 ? 0.2 : t.facing }); const shade = t.hold !== 'buried' && thing('shade', u, hex);
       if (shade) q.shade.show(shade, t.x + 2 * u, t.y - 1, layer(t.y - 1), { alpha: max(0.25, 1 - t.height / (330 * u)) }); else q.shade.hide();
@@ -131,17 +133,17 @@ globalThis.CatScene = (function () {
     if (!wanted.includes('cones')) { if (cones) for (const p of cones.pieces) p.remove(); cones = null; if (grip && grip.kind === 'cones') grip = null; }
     else {
       if (!cones) cones = { row: new T.Cones(), pieces: Array.from({ length: T.CONES }, () => new Piece()), at: null }; const mine = grip && grip.kind === 'cones', p = thing('cone', u, hex);
-      if (mine) cones.at = { x: w.p.x + grip.dx, y: w.p.y + grip.dy }; else { const s = settings.places.cones, at = s ? { x: s[0], y: s[1] } : T.start('cones', main, u); cones.at = T.within(w.ground(at), at, u, T.GAP * (T.CONES - 1) / 2 + 40); }
+      if (mine) cones.at = { x: w.p.x + grip.dx, y: line(w.p, T.SHELF.thing) ?? w.p.y + grip.dy }; else { const s = places.cones, at = s ? { x: s[0], y: s[1] } : T.start('cones', main, u); cones.at = T.within(w.ground(at), at, u, T.GAP * (T.CONES - 1) / 2 + 40, shelf); }
       cones.row.step(w.dt); if (p) cones.row.all.forEach((c, i) => { const m = T.Cones.middle(c, T.Cones.place(i, cones.at, u), u); cones.pieces[i].show(p, m.x, m.y, mine ? IN_HAND : layer(cones.at.y + c.y), { turn: T.Cones.turn(c) }); });
     }
 
     if (!wanted.includes('butterfly')) { if (wings) wings.piece.remove(); wings = null; }
     else {
-      if (!wings) { hue = floor(Math.random() * 3); wings = { fly: new T.Butterfly(main, u), piece: new Piece() }; } const b = wings.fly; b.step(w.dt, w.ground(b), u, w.threats); const p = wingsOf(hue, u);
+      if (!wings) { hue = floor(Math.random() * 3); wings = { fly: new T.Butterfly(main, u), piece: new Piece() }; } const b = wings.fly; b.step(w.dt, w.ground(b), u, w.threats); if (shelf) { b.y = b.goal.y = line(b); b.vy = 0; } const p = wingsOf(hue, u);
       if (p) wings.piece.show(p, b.x, b.y - b.height, layer(b.y + 2), { frame: max(0, min(p.n - 1, round(b.flap * (p.n - 1)))), turn: b.lean });
     }
     for (let i = leaves.length - 1; i >= 0; i--) {
-      const { leaf: l, piece } = leaves[i]; l.step(w.dt, w.ground(l), u); if (l.gone || !wanted.includes('heap')) { piece.remove(); leaves.splice(i, 1); continue; }
+      const { leaf: l, piece } = leaves[i]; l.step(w.dt, w.ground(l), u); if (shelf) { l.y = line(l); l.vy = 0; } if (l.gone || !wanted.includes('heap')) { piece.remove(); leaves.splice(i, 1); continue; }
       const p = leafOf(l.kind, u); if (p) piece.show(p, l.x, l.y - l.height - 3 * u, layer(l.y - 6), { turn: l.turn, tall: l.face, alpha: l.alpha });
     }
   }
@@ -158,7 +160,7 @@ globalThis.CatScene = (function () {
   function rollYarn(w) {
     if (!settings.yarn) { if (yarn) { yarn = null; ball.style.display = 'none'; } return; }
     if (!ball) { ball = make('canvas', 'thing'); ball.width = ball.height = 128; ball.style.width = ball.style.height = '64px'; }
-    if (!yarn) { yarn = new T.Yarn(w.p.x, w.p.y); play('yarn'); yarn.drawn = ''; } if (yarn.step(w.dt, w.p, w.down, w.ground(yarn))) play('yarn');
+    if (!yarn) { yarn = new T.Yarn(w.p.x, w.p.y); play('yarn'); yarn.drawn = ''; } if (yarn.step(w.dt, w.p, w.down, w.ground(yarn), w.shelf)) play('yarn');
     const key = yarn.spin.toFixed(2) + w.accent, c = ball.getContext('2d'); if (key !== yarn.drawn) { yarn.drawn = key; c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 64, 64); T.drawYarn(c, yarn.spin, w.accent); }
     ball.style.transform = `translate(${yarn.x - 32}px,${yarn.y - 32}px)`; ball.style.zIndex = layer(yarn.y + 13); ball.style.display = 'block';
   }
@@ -179,7 +181,7 @@ globalThis.CatScene = (function () {
   }
   function open() { // the hand lets go
     const g = grip; grip = null; if (!g) return; const q = toys.get(g.kind), foot = g.kind === 'cones' ? cones && cones.at : standing.get(g.kind) && standing.get(g.kind).foot;
-    if (q) { const [a, b] = [g.trace[0], g.trace.at(-1)], s = a && b[0] - a[0], v = s > 0 ? [(b[1] - a[1]) / s, (b[2] - a[2]) / s] : [0, 0]; q.toy.letGo(...v); if (hypot(...v) > 500) play('yarn'); } else if (foot) change({ places: { ...settings.places, [g.kind]: [round(foot.x), round(foot.y)] } });
+    if (q) { const [a, b] = [g.trace[0], g.trace.at(-1)], s = a && b[0] - a[0], v = s > 0 ? [(b[1] - a[1]) / s, (b[2] - a[2]) / s] : [0, 0]; q.toy.letGo(...v, settings.shelf ? 0 : undefined); if (hypot(...v) > 500) play('yarn'); } else if (foot) { const kept = settings.shelf ? 'ledge' : 'places'; change({ [kept]: { ...settings[kept], [g.kind]: [round(foot.x), round(foot.y)] } }); }
   }
 
   // ---------------------------------------------------------------- every frame
@@ -194,7 +196,7 @@ globalThis.CatScene = (function () {
   /* w: p the pointer, down the left button, pressed the buttons that have just gone down on something of ours, own the pointer is over a window of
      ours, hit, action, now, dt, monitors [{ all, work }], the first one the main one. Returns whether the next click is ours. */
   function step(w, roaming) {
-    Object.assign(w, { scale: scaleOf(), accent: CatShared.theme().accent, near: settings.manner === 'near', ground: (p) => T.monitor(w.monitors, p).work }); if (scene.style.opacity !== String(settings.opacity)) scene.style.opacity = settings.opacity;
+    Object.assign(w, { scale: scaleOf(), accent: CatShared.theme().accent, near: settings.manner === 'near', shelf: roaming && !!settings.shelf, ground: (p) => T.monitor(w.monitors, p).work }); if (scene.style.opacity !== String(settings.opacity)) scene.style.opacity = settings.opacity;
     gather(roaming); const mayTake = !w.own && !(roaming && settings.through), target = mayTake && under(w.p, roaming);
     if (w.pressed && target) { if (w.pressed & 1) target.press(); else if (w.pressed & 2) target.dismiss(); } if (!w.down || !mayTake && grip) open();
     rollYarn(w); if (!roaming) { if (standing.size || toys.size || cones || wings) clear(); return holding() || !!target; }

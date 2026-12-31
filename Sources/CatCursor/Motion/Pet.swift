@@ -23,6 +23,8 @@ struct RoamScene {
   var near = false
   /// Clicks go through them, and through all of their things, to whatever is below.
   var through = false
+  /// They keep to the edge of the Dock.
+  var shelf = false
   /// The button that has just gone down, as for `paint`, and something that makes all of them react.
   var hit = 0
   var action = ""
@@ -204,7 +206,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
     let struck = hit
     let script =
       "\(pendingSetup(naps: scene.naps, toy: scene.toy))CatRoam.step(\(p.x),\(p.y),\(touch),\(corner.x),\(corner.y),\(far.x),\(far.y),\(scene.scale),'\(action)',"
-      + "{id:\(number),temper:'\(temper?.rawValue ?? "")',near:\(scene.near),hit:\(hit)\(scene.things),others:[\(others.joined(separator: ","))]})"
+      + "{id:\(number),temper:'\(temper?.rawValue ?? "")',near:\(scene.near)\(scene.shelf ? ",shelf:true" : ""),hit:\(hit)\(scene.things),others:[\(others.joined(separator: ","))]})"
     patted = false
     hit = 0
     action = ""

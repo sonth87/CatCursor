@@ -66,6 +66,8 @@ struct CatMenuPopoverView: View {
             Toggle(isOn: $model.enabled) {
               Text(CatLang.tr(model.enabled ? "state.on" : "state.off"))
                 .font(.system(size: 13, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
             }
             .toggleStyle(PlayfulToggleStyle(look: look, style: style, compact: true))
             .padding(.leading, 12)

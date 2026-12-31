@@ -158,13 +158,18 @@ final class InputTests: XCTestCase {
     model.furniture.remove(.post)
     XCTAssertEqual(CatModel(defaults: defaults).furniture, [.house])
 
+    // all over the screen until it is told to keep to the Dock
+    XCTAssertFalse(model.shelf)
+    model.shelf = true
+    XCTAssertTrue(CatModel(defaults: defaults).shelf)
+
     // clicks go right through them, once that is wanted
     XCTAssertFalse(model.clickThrough)
     model.clickThrough = true
     XCTAssertTrue(CatModel(defaults: defaults).clickThrough)
 
     model.resetLifeToDefault()
-    XCTAssertFalse(model.clickThrough)
+    XCTAssertFalse(model.clickThrough || model.shelf)
     XCTAssertEqual(model.manner, .follow)
     XCTAssertTrue(CatModel(defaults: defaults).furniture.isEmpty)
   }
@@ -212,6 +217,8 @@ final class InputTests: XCTestCase {
       let own = CatManner.allCases.flatMap { [$0.label, $0.note] }
       XCTAssertTrue(zip(own, english).allSatisfy { $0 != $1 }, id)
       for kind in CatFurniture.allCases { XCTAssertFalse(kind.label(for: .cat).hasPrefix("menu."), id) }
+      for key in ["title", "all", "dock", "bar", "all.note", "dock.note", "bar.note"] { XCTAssertFalse(CatLang.tr("floor.\(key)").hasPrefix("floor."), "\(id) \(key)") }
+      XCTAssertTrue(CatLang.tr("floor.dock") != CatLang.tr("floor.bar") && CatLang.tr("floor.dock.note") != CatLang.tr("floor.bar.note"), id)
       for kind in CatFurniture.allCases { XCTAssertFalse(kind.note.hasPrefix("furniture"), id) }
       XCTAssertTrue(zip(CatTemper.allCases.flatMap { [$0.label, $0.note] }, tempers).allSatisfy { $0 != $1 }, id)
       XCTAssertFalse(CatLang.tr("temper.title") == title || CatLang.tr("temper.random") == "Random", id)
@@ -316,6 +323,66 @@ final class InputTests: XCTestCase {
     let glide = rest(&disc), drop = rest(&bone)
     XCTAssertTrue(glide.seconds > 1.4 && glide.seconds < 5 && glide.seconds > 2 * drop.seconds - 0.8 && disc.spot.x > bone.spot.x + 200, "\(glide) \(drop)")
     XCTAssertEqual(sin(bone.turn), 0, accuracy: 0.1, "it lies flat")
+  }
+
+  /// On the edge of the Dock everything falls down to one line and is moved sideways only.
+  @MainActor
+  func testThingsKeepToTheEdgeOfTheDock() {
+    let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), line = Shelf.line(ground, Shelf.toy, scale: 1), dt = 1.0 / 60
+    XCTAssertEqual(line, 94)
+    var clock = 0
+    for kind in LooseToyKind.allCases {
+      var q = LooseToy(kind, at: CGPoint(x: 700, y: 500), height: 200)
+      q.step(dt: dt, ground: ground, scale: 1, line: line)
+      XCTAssertTrue(q.spot.y == line && q.height > 590, "\(kind) falls from where it was, \(q.height)")
+      for _ in 0..<900 { q.step(dt: dt, ground: ground, scale: 1, line: line) }
+      XCTAssertTrue(q.height < (kind == .pearl ? 80 : 1), "\(kind) is still at \(q.height)")
+      q.carry(to: CGPoint(x: 500, y: 400), ground: ground, scale: 1, line: line)
+      XCTAssertTrue(q.middle(1) == CGPoint(x: 500, y: 400) && q.spot.y == line, "\(kind)")
+      q.letGo(CGVector(dx: 700, dy: 300), line: line)
+      var high = 0.0
+      for _ in 0..<1200 {
+        q.step(dt: dt, ground: ground, scale: 1, line: line)
+        clock += 1
+        high = max(high, q.height)
+        XCTAssertEqual(q.spot.y, line, "\(kind)")
+      }
+      XCTAssertTrue(q.spot.x > 560 && high > 300, "\(kind) flies to \(q.spot) over \(high)")
+    }
+    var butterfly = ButterflyFlight(at: CGPoint(x: 700, y: 400), height: 100), far = 0.0
+    for _ in 0..<3600 {
+      butterfly.step(dt: dt, ground: ground, scale: 1, threats: [])
+      butterfly.keep(to: line)
+      far = max(far, abs(butterfly.spot.x - 700))
+      XCTAssertTrue(butterfly.spot.y == line && butterfly.height < 260)
+    }
+    XCTAssertTrue(far > 200)
+
+    let thing = Shelf.line(ground, Shelf.thing, scale: 1)
+    XCTAssertEqual(FurnitureController.inside(ground, CGPoint(x: 700, y: 400), scale: 1, shelf: true), CGPoint(x: 700, y: thing))
+    var all: [CGPoint] = []
+    for _ in 0..<5 { all.append(FurnitureController.free(near: CGPoint(x: 700, y: 300), of: all, in: ground, scale: 1, shelf: true)) }
+    let xs = all.map(\.x).sorted()
+    XCTAssertTrue(all.allSatisfy { $0.y == thing } && zip(xs, xs.dropFirst()).allSatisfy { $1 - $0 >= 150 }, "side by side: \(xs)")
+  }
+
+  /// Whatever the size, a toy on the edge of the Dock comes to rest there, and changing the size does not wake it up.
+  func testToysComeToRestOnTheEdgeAtEverySize() {
+    let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), dt = 1.0 / 60
+    for kind in LooseToyKind.allCases where kind != .pearl {
+      for scale in [0.2, 0.35, 0.6, 0.9, 1, 1.25, 1.5] {
+        var q = LooseToy(kind, at: CGPoint(x: 700, y: 300), height: 0), high = 0.0, line = Shelf.line(ground, Shelf.toy, scale: scale)
+        for i in 0..<1500 {
+          q.step(dt: dt, ground: ground, scale: scale, line: line)
+          if i > 900 { high = max(high, q.height) }
+          XCTAssertEqual(q.spot.y, line, accuracy: 0.001, "\(kind) at \(scale)")
+        }
+        XCTAssertEqual(high, 0, "\(kind) at \(scale) still jumps")
+        line = Shelf.line(ground, Shelf.toy, scale: 0.3)
+        for _ in 0..<300 { q.step(dt: dt, ground: ground, scale: 0.3, line: line) }
+        XCTAssertEqual(q.height, 0, "\(kind) from \(scale) to 0.3")
+      }
+    }
   }
 
   func testAToyBelongsToTheMouthThatHasIt() {

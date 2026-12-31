@@ -153,7 +153,7 @@
   const usual = (...keys) => { const from = S.dressed(S.animal()); return Object.fromEntries(keys.map((k) => [k, from[k]])); };
   const ANIMAL_RESET = {
     coat: () => S.edit(usual('pattern', 'patternSeed', 'fur', 'fur2', 'inner')), face: () => S.edit(usual('eye', 'eyeRight', 'pupil', 'eyeSize', 'pupilSize', 'nose')), shape: () => S.edit(usual('chub', 'head', 'ears', 'earStyle', 'tail', 'fluff')), extras: () => S.edit(usual('accessory', 'accessoryColor')),
-    trail: () => S.change(S.POWER), sticker: () => S.edit(usual('outline', 'outlineWidth', 'word', 'accent')), follow: () => S.change(S.FOLLOW), life: () => S.change({ ...S.LIFE, places: settings.places }), reacts: () => S.change(S.REACTS),
+    trail: () => S.change(S.POWER), sticker: () => S.edit(usual('outline', 'outlineWidth', 'word', 'accent')), follow: () => S.change(S.FOLLOW), life: () => S.change({ ...S.LIFE, places: settings.places, ledge: settings.ledge }), reacts: () => S.change(S.REACTS),
   };
   const animalKey = () => { const s = S.style(); return [s.species, s.pattern === 'solid', s.pattern === 'random', data.uncoloured.includes(s.accessory), settings.power === 'none', settings.patterns.map((p) => p.name).join(), settings.manner === 'follow', S.own() && settings.animal].join('|'); };
 

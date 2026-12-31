@@ -163,7 +163,9 @@ globalThis.CatControls = function (engine) {
 
   // ---------------------------------------------------------------- how it lives
   const free = () => settings.shown && settings.manner !== 'follow';
-  const manners = () => h('div', { className: 'manners' }, ['follow', 'near', 'roam'].map((m) => { const b = h('button', { title: text('manner.' + m + '.note'), on: { click: () => S.change({ manner: m }) } }, sign(m, 18), h('span', { textContent: text('manner.' + m) })); live(() => mark(b, settings.manner === m)); return b; }));
+  /** All over the screen, or only along the edge of the taskbar: two small signs, the words are in their tooltips. */
+  const floors = () => h('div', { className: 'floors' }, [['all', false], ['bar', true]].map(([n, shelf]) => { const name = text('floor.' + n), b = h('button', { title: name + '\n' + text('floor.' + n + '.note'), ariaLabel: name, on: { click: () => S.change({ shelf }) } }, h('i', { className: n })); live(() => mark(b, !!settings.shelf === shelf)); return b; }));
+  const manners = () => { const where = floors(); live(() => { where.hidden = settings.manner === 'follow'; }); return h('div', { className: 'manners' }, ['follow', 'near', 'roam'].map((m) => { const b = h('button', { title: text('manner.' + m + '.note'), on: { click: () => S.change({ manner: m }) } }, sign(m, 18), h('span', { textContent: text('manner.' + m) })); live(() => mark(b, settings.manner === m)); return b; }), where); };
   const through = () => toggle(text('through.title'), [() => settings.through, (v) => S.change({ through: v })], { info: 'through.note' });
   /** On the tile of an animal, while the chosen one goes its own way: let this one out as well, or send it home. */
   function badge(id) {

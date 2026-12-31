@@ -2,6 +2,15 @@
 
 What changed in each version of Cat Cursor, newest first. The files of every version are on the [releases page](https://github.com/sonth87/CatCursor/releases).
 
+## 3.1.0 · 1 January 2027
+
+**The animals can live on your Dock, or on the taskbar.**
+
+- **Only on the Dock, or on the taskbar**: with *Let It Roam* and *Chase It When Near*, the animals can keep to its upper edge instead of the whole screen. They walk to and fro there, their things stand in a row and move sideways only, and whatever you let go of falls down onto it. In *Chase It When Near* they only notice the pointer when it comes close to that edge.
+- **Two small signs** beside *Let It Roam*, in the menu and in the studio, switch between the whole screen and the edge. The whole screen stays the default, and works as it did.
+- Things keep one place on the screen and another on the edge, so nothing has to be put back after switching.
+- The On/Off label in the French menu no longer breaks into two lines.
+
 ## 3.0.0 · 31 December 2026
 
 **The animals have a life of their own.**

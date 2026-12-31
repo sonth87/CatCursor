@@ -16,16 +16,16 @@ function page(id, number) { // one animal
 }
 const task = (p) => (p.S.task ? p.S.task.name : ''), gap = (a, b) => Math.hypot(a.at[0] - b.at[0], (a.at[1] - b.at[1]) / 0.3746);
 /* A frame of all of them. more: ball, house, carton, bowls, post, near as for one; hold: { page: [x, y] } who is in the hand; skip: whose page is late */
-function frame(pack, { pointer = [20, 20], more = {}, hold = null, skip = null, temper = () => '', scale = 1 } = {}) {
+function frame(pack, { pointer = [20, 20], more = {}, hold = null, skip = null, temper = () => '', scale = 1, floor = [0, 0, W, H], low = 14 } = {}) {
   clock += 1000 / 60;
   for (const p of pack) {
     p.ticks = (p.ticks || 0) + 1; const mine = hold && hold.page === p; // drawn as often as it has asked for, as the app does
     if (skip && skip(p) || !mine && p.ticks % (p.pace || 1)) { p.late = (p.late || 0) + 1; continue; } const gone = Math.min(3, 1 + (p.late || 0)); p.late = 0; const others = pack.filter((q) => q !== p && q.card).map((q) => JSON.parse(q.card)), held = hold && hold.page === p, [x, y] = held ? hold.at : pointer;
-    const r = p.box.CatRoam.step(L + x, T + y, held ? 1 : 0, L, T, L + W, T + H, scale, '', { ...more, id: p.number, temper: temper(p), others }); assert.equal(r.length, 25); for (const v of r) assert(typeof v === 'string' || Number.isFinite(v), 'a number got lost: ' + r);
+    const r = p.box.CatRoam.step(L + x, T + y, held ? 1 : 0, L + floor[0], T + floor[1], L + floor[2], T + floor[3], scale, '', { ...more, id: p.number, temper: temper(p), others }); assert.equal(r.length, 25); for (const v of r) assert(typeof v === 'string' || Number.isFinite(v), 'a number got lost: ' + r);
     const d = p.run('shown'), mid = r[7] ? [x + r[1], y + r[2]] : [r[1] - L, r[2] - T], at = [mid[0] + d.dx, mid[1] + d.dy]; p.moved = p.at ? Math.hypot(at[0] - p.at[0], at[1] - p.at[1]) / gone : 0; Object.assign(p, { at, pace: r[8], card: r[20], state: r[0], kick: [r[18], r[19]], touch: r.slice(21), mode: p.S.mode });
     p.story = [...(p.story || []).slice(-11), `${p.S.task ? p.S.task.name + ' ' + (p.S.task.k || '') : '-'} + ${p.S.plan.map((q) => q.name)} | ${p.state} at ${at.map(Math.round)} lure ${Math.round(p.S.H.x - L)},${Math.round(p.S.H.y - T)} pace ${Math.round(p.S.pace)} yaw ${p.S.yaw.toFixed(2)} off ${p.S.o.x.toFixed(1)},${p.S.o.y.toFixed(1)} moved ${p.moved.toFixed(1)}`];
     // it may dart off, but not from one frame to the next, and swing a few px wide of the edge in a turn
-    if (p.mode === 'foot') { assert(at[0] > -14 && at[0] < W + 14 && at[1] > -14 && at[1] < H + 14, `${p.id} left the screen: ${at}`); assert(p.moved < 20 && p.moved - (p.went || 0) < 11.5, `${p.id} jumped ${p.moved.toFixed(1)} while busy with ${task(p)}\n${p.story.join('\n')}\n`); }
+    if (p.mode === 'foot') { assert(at[0] > -low && at[0] < W + low && at[1] > -14 && at[1] < H + low, `${p.id} left the screen: ${at}`); assert(p.moved < 20 && p.moved - (p.went || 0) < 11.5, `${p.id} jumped ${p.moved.toFixed(1)} while busy with ${task(p)}\n${p.story.join('\n')}\n`); }
     p.went = p.mode === 'foot' ? p.moved : 99;
   }
 }

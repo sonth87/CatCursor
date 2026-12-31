@@ -1,6 +1,6 @@
 # Animals that live on the desktop
 
-As released in 3.0.0 on 31 December 2026, for whoever goes on with it. The animals, their things and their habits are shared by both systems; where this names Swift files, `windows/ui/scene.js` and `things.js` do the same on Windows.
+As released in 3.1.0 on 1 January 2027, for whoever goes on with it. The animals, their things and their habits are shared by both systems; where this names Swift files, `windows/ui/scene.js` and `things.js` do the same on Windows.
 
 ## What there is
 
@@ -42,10 +42,23 @@ Six tempers (lazy, playful, curious, shy, sweet, grumpy) decide how active an an
 | `playground.js`, `dens.js` | Tower, bed, tunnel, feather, cloth mouse, catnip, cushion, rope, hydrant: how they are used and drawn |
 | `haunts.js`, `lands.js`, `yard.js` | Places of the other species: pond, sand, mud, hay, drum, campfire and so on |
 | `pairs.js` | Games between two animals |
+| `shelf.js` | Life on the edge of the Dock or taskbar, see below |
 
 In `Sources/CatCursor/Motion`: `Furniture.swift` (which things there are, for whom, where they start), `LooseToys.swift` (what can be thrown and carried), `OnTheWind.swift` (butterfly, leaves), `Pet.swift` and `Roaming.swift` (one window for each animal).
 
 A new thing needs: a drawing in `home.js` or `dens.js`, a case in `CatFurniture` with `suits` and its names in `CatLang`, a task, a wish and a case for being put down on it in `playground.js`, its weight in `instincts.js`, and lines in `TestPlayground.cjs` and `InputTests.swift`.
+
+## Only on the Dock or the taskbar
+
+A second setting for *roam* and *near* (`cat.shelf`, `settings.shelf`). `roam.js` is told `shelf: true` and then asks `shelf.js`; without it none of that code runs, and the animals do exactly what they did before.
+
+- **The lane** is 14 units deep, from 8 to 22 above the edge: enough to pass each other. `w.lane` is where they stroll. `w.box.up` and `w.box.down` let them go farther to get into a thing or round it, and `inside` counts that in; without it a third of the things are never used.
+- **Left out**: the slalom, herding and two dogs going round each other. A dog's laps become dashes to and fro. Everything else works along a line; `TestShelf.cjs` lists which things were used.
+- **Falling**: let go anywhere, an animal drops onto the edge. The same happens when the setting is switched on, or the Dock changes.
+- **Pointer**: in *near* it counts only up to 230 units above the edge.
+- **Things** (`Shelf.swift`, `SHELF` in `things.js`): their feet are 24 units up, flat ones such as the pond higher, so that they do not hang over the Dock. Toys lie at 14 and have a height instead of a place up the screen. Places are kept apart from those on the desktop (`cat.<thing>.shelf`, `settings.ledge`).
+
+Measured, not guessed: before a change to `roam.js` record what a few animals do with a fixed seed and compare afterwards. The old mode must stay the same to the last digit.
 
 ## How to check
 
