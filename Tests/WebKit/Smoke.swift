@@ -440,8 +440,11 @@ extension CatAgent {
   try await frame(hand)
   mouse(.leftMouseDown, at: hand)
   let side: CGFloat = hand.x < screen.midX ? 1 : -1
+  var moved = ProcessInfo.processInfo.systemUptime
   for i in 0..<48 {
-    if i > 40 { hand.x += side * 16 }
+    let now = ProcessInfo.processInfo.systemUptime
+    if i > 40 { hand.x += side * 960 * min(0.05, now - moved) }  // as fast on a slow machine, which has fewer frames a second
+    moved = now
     try await frame(hand, buttons: 1)
   }
   precondition(agent.roam.held)
