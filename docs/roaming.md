@@ -1,6 +1,6 @@
 # Animals that live on the desktop
 
-As released in 3.0.0 on 31 December 2026, for whoever goes on with it. The animals, their things and their habits are shared by both systems; where this names Swift files, `windows/ui/scene.js` and `things.js` do the same on Windows.
+As released in 3.1.0 on 1 January 2027, for whoever goes on with it. The animals, their things and their habits are shared by both systems; where this names Swift files, `windows/ui/scene.js` and `things.js` do the same on Windows.
 
 ## What there is
 

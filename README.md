@@ -66,12 +66,19 @@ New in 3.0. Choose in the menu how your animal treats the pointer.
 
 **Chase It When Near.** It lives the same life until the pointer moves close by, then runs after it. Outrun it and it loses track and goes back to what it was doing.
 
-- **All over the screen, or only on the Dock or taskbar.** There they walk to and fro along its upper edge, things move sideways only, and whatever you let go of falls down onto it.
 - **Up to six at once.** Press **+** on an animal to let it out with the others. They greet, wrestle, chase each other and pull on a rope.
 - **Six tempers**: lazy, playful, curious, shy, affectionate and grumpy.
 - **52 things to put out**, from bowls, beds and boxes to a pond, a campfire and a toy mouse that staggers about in a figure of eight. You are only offered what the animals outside can use. Drag things to move them, throw the ones that roll.
 - **Your hand.** Drag an animal to pick it up, fling it to throw it, click it to pet it, right-click it to send it home. Turn on **Click through them** if they get in the way.
 - **The ball of yarn** in the menu sends everybody running.
+
+### On the Dock or the taskbar
+
+<img src="docs/images/dock.gif" width="880" alt="A corgi, a chick, a Siamese cat and a tiger cub walk and play along the upper edge of a bar at the bottom of the screen, with a pond and a cat tower standing on it.">
+
+New in 3.1. If the whole screen is too much, let them keep to the upper edge of the Dock, or of the taskbar on Windows. They walk to and fro there, play, nap and meet as usual. Their things stand in a row and move sideways only, and whatever you let go of falls down onto it.
+
+To switch, choose **Let It Roam** or **Chase It When Near** and click one of the two small signs beside them: a full screen for everywhere, a line at the bottom for the edge only.
 
 ## Getting started
 
