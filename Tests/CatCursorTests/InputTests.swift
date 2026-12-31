@@ -366,6 +366,25 @@ final class InputTests: XCTestCase {
     XCTAssertTrue(all.allSatisfy { $0.y == thing } && zip(xs, xs.dropFirst()).allSatisfy { $1 - $0 >= 150 }, "side by side: \(xs)")
   }
 
+  /// Whatever the size, a toy on the edge of the Dock comes to rest there, and changing the size does not wake it up.
+  func testToysComeToRestOnTheEdgeAtEverySize() {
+    let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), dt = 1.0 / 60
+    for kind in LooseToyKind.allCases where kind != .pearl {
+      for scale in [0.2, 0.35, 0.6, 0.9, 1, 1.25, 1.5] {
+        var q = LooseToy(kind, at: CGPoint(x: 700, y: 300), height: 0), high = 0.0, line = Shelf.line(ground, Shelf.toy, scale: scale)
+        for i in 0..<1500 {
+          q.step(dt: dt, ground: ground, scale: scale, line: line)
+          if i > 900 { high = max(high, q.height) }
+          XCTAssertEqual(q.spot.y, line, accuracy: 0.001, "\(kind) at \(scale)")
+        }
+        XCTAssertEqual(high, 0, "\(kind) at \(scale) still jumps")
+        line = Shelf.line(ground, Shelf.toy, scale: 0.3)
+        for _ in 0..<300 { q.step(dt: dt, ground: ground, scale: 0.3, line: line) }
+        XCTAssertEqual(q.height, 0, "\(kind) from \(scale) to 0.3")
+      }
+    }
+  }
+
   func testAToyBelongsToTheMouthThatHasIt() {
     let ground = CGRect(x: 0, y: 80, width: 1440, height: 790), at = CGPoint(x: 600, y: 300)
     var bone = LooseToy(.bone, at: at)

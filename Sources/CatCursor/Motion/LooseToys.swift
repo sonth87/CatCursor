@@ -123,7 +123,7 @@ struct LooseToy: Equatable {
     if let line, hold == .free || hold == .buried { settle(on: line) }
     if kind == .mousie {
       scurry(dt: dt, ground: ground, scale: scale)
-      if let line, round != nil {  // of its eight only the to and fro is left
+      if let line, hold == .free {  // of its eight only the to and fro is left
         spot.y = line
         velocity.dy = 0
       }
@@ -136,7 +136,7 @@ struct LooseToy: Equatable {
       height = max(4, height + climb * dt)
       let slow = exp(-dt * 0.9)
       velocity = CGVector(dx: velocity.dx * slow, dy: velocity.dy * slow)
-      move(dt, in: ground)
+      move(dt, in: ground, line: line)
       return
     }
     let air = isInTheAir
@@ -156,7 +156,7 @@ struct LooseToy: Equatable {
     let slow = exp(-dt * (air ? (kind == .disc ? 0.85 : 0.35) : kind == .ball ? 1 : 5))
     velocity.dx *= slow
     velocity.dy *= slow
-    move(dt, in: ground)
+    move(dt, in: ground, line: line)
     switch kind {
     case .pearl: break
     case .ball: turn += velocity.dx * dt / (8.4 * scale)
@@ -168,13 +168,15 @@ struct LooseToy: Equatable {
     if hypot(velocity.dx, velocity.dy) < 4 { velocity = .zero }
   }
 
-  private mutating func move(_ dt: Double, in ground: CGRect) {
+  /// On the edge of the Dock only the ends of the field count: its bottom is higher than the line of a small toy, and would lift it again and again.
+  private mutating func move(_ dt: Double, in ground: CGRect, line: CGFloat?) {
     spot.x += velocity.dx * dt
     spot.y += velocity.dy * dt
     let field = Self.field(ground)
     if spot.x < field.minX || spot.x > field.maxX { velocity.dx *= -0.6 }
     if spot.y < field.minY || spot.y > field.maxY { velocity.dy *= -0.6 }
     spot = ButterflyFlight.clamp(spot, field)
+    if let line { (spot.y, velocity.dy) = (line, 0) }
   }
 
   /// Along an eight, unsteadily, until it is back where it started. Then it lies still for some seconds and sets off again.

@@ -38,26 +38,27 @@ globalThis.CatThings = (function () {
     step(dt, g, u, line) {
       this.bump = 0; if (this.hold === 'mouth' && (this.age += dt) > 0.5) { this.hold = 'free'; this.by = -1; } // whoever had it is gone
       if (line !== undefined && (this.hold === 'free' || this.hold === 'buried')) this.settle(line);
-      if (this.kind === 'mousie') { this.scurry(dt, g, u); if (line !== undefined && this.round) { this.y = line; this.vy = 0; } if (this.round) return; }
+      if (this.kind === 'mousie') { this.scurry(dt, g, u); if (line !== undefined && this.hold === 'free') { this.y = line; this.vy = 0; } if (this.round) return; }
       if (this.hold !== 'free' || this.resting) return;
       if (this.kind === 'pearl') { // it hangs in the air, bobbing up and down
         this.clock += dt; this.climb += (((64 + 7 * sin(this.clock * 1.7)) * u - this.height) * 11 - this.climb * 4) * dt; this.height = max(4, this.height + this.climb * dt);
-        const slow = exp(-dt * 0.9); this.vx *= slow; this.vy *= slow; return this.move(dt, g);
+        const slow = exp(-dt * 0.9); this.vx *= slow; this.vy *= slow; return this.move(dt, g, line);
       }
       const air = this.inTheAir, disc = this.kind === 'disc', ball = this.kind === 'ball';
       if (air) {
         if (disc) this.climb += (-80 * (0.6 + 0.4 * u) - this.climb) * (1 - exp(-dt / 0.7)); else this.climb -= 1500 * dt;
         this.height += this.climb * dt; if (this.height <= 0) { this.height = 0; this.bump = -this.climb; this.climb = ball && this.climb < -130 ? -0.6 * this.climb : 0; }
       }
-      const slow = exp(-dt * (air ? (disc ? 0.85 : 0.35) : ball ? 1 : 5)); this.vx *= slow; this.vy *= slow; this.move(dt, g);
+      const slow = exp(-dt * (air ? (disc ? 0.85 : 0.35) : ball ? 1 : 5)); this.vx *= slow; this.vy *= slow; this.move(dt, g, line);
       if (ball) this.turn += this.vx * dt / (8.4 * u);
       else if (disc) this.turn = air ? inside(this.vx * 0.0005, -0.32, 0.32) : 0;
       else { const half = this.kind === 'mousie' ? 2 * PI : PI; if (air) this.turn += this.vx * dt * 0.016; else this.turn += (round(this.turn / half) * half - this.turn) * (1 - exp(-dt / 0.06)); } // it tumbles, and lies flat in the end
       if (hypot(this.vx, this.vy) < 4) this.vx = this.vy = 0;
     }
-    move(dt, g) {
+    /** On the edge of the taskbar only the ends of the field count: its bottom is higher than the line of a small toy, and would lift it again and again. */
+    move(dt, g, line) {
       this.x += this.vx * dt; this.y += this.vy * dt; const f = field(g);
-      if (this.x < f.l || this.x > f.r) this.vx *= -0.6; if (this.y < f.t || this.y > f.b) this.vy *= -0.6; Object.assign(this, clamp(this, f));
+      if (this.x < f.l || this.x > f.r) this.vx *= -0.6; if (this.y < f.t || this.y > f.b) this.vy *= -0.6; Object.assign(this, clamp(this, f)); if (line !== undefined) { this.y = line; this.vy = 0; }
     }
     /** The cloth mouse, along an eight, unsteadily, until it is back where it started. Then it lies still for some seconds and sets off again. */
     scurry(dt, g, u) {
