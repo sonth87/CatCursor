@@ -175,6 +175,15 @@ func checkInput() {
   if let name = ProcessInfo.processInfo.environment["CAT_GAP_CAPTURE"], let tiff = shot.tiffRepresentation {
     try NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: name))
   }
+  // On its own it gets the usual window and canvas again, in its first frame, or it would be drawn beside its place.
+  agent.model.manner = .roam
+  for i in 0..<3 {
+    agent.updateRoaming(at: first, buttons: 0, time: 20 + Double(i) / 60)
+    while agent.waiting { try await Task.sleep(for: .milliseconds(2)) }
+  }
+  let own = try await agent.web.evaluateJavaScript("canvas.width") as? Double
+  precondition(agent.panel.isVisible && agent.panel.frame.width == RoamingPet.side && own == 960, "\(agent.panel.frame) \(own ?? 0)")
+  agent.model.manner = .follow
   defaults.set(oldGap, forKey: CatPrefs.gap)
   agent.stop()
   print("Wide gap on the live panel passed")
