@@ -2,7 +2,7 @@ name: Windows
 
 on:
   push:
-    branches: [main]
+    branches: [main, roam-prototype]
     paths: ['windows/**', 'Resources/**', 'ThirdParty/**', '.github/workflows/windows.yml']
   pull_request:
     branches: [main]
@@ -38,7 +38,11 @@ jobs:
         run: |
           set -euo pipefail
           npx --yes @tauri-apps/cli@2 icon ../docs/images/icon.png
-          npx --yes @tauri-apps/cli@2 build
+          # what the compiler says is shown with the run, where it can be read without signing in
+          npx --yes @tauri-apps/cli@2 build 2>&1 | tee build.log || {
+            grep -aE -A7 '^(.\[[0-9;]*m)*(error|warning: unused)' build.log | sed $'s/\x1b\\[[0-9;]*m//g' | head -c 24000 | awk 'BEGIN{RS="--\n"}{gsub(/%/,"%25");gsub(/\r/,"");gsub(/\n/,"%0A");print "::error::" $0}' | head -9
+            exit 1
+          }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cat-cursor-windows
