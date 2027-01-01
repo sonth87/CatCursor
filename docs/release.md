@@ -1,10 +1,10 @@
-**The animals can live on your Dock, or on the taskbar.** If the whole screen is too much, let them keep to the upper edge: they walk to and fro there, play, nap and meet as usual. Their things stand in a row and move sideways only, and whatever you let go of falls down onto it.
+**Much lighter on the Mac.** The animals on the desktop no longer need a browser each: in the first minutes one takes about 100 MB of memory instead of 420, six take about 270 instead of 830, for about half the work of the processor. They also walk more smoothly.
 
-![A corgi, a chick, a Siamese cat and a tiger cub walk and play along the edge of a bar at the bottom of the screen](https://raw.githubusercontent.com/sonth87/CatCursor/v3.1.0/docs/images/dock.gif)
+**Each animal has its own voice.** Cats purr, mew, trill, chatter at a butterfly, hiss, yawn and snore. Dogs yip, whine and growl. The switch and the volume for sounds are where they were.
 
-Choose **Let It Roam** or **Chase It When Near**, then click one of the two small signs beside them: a full screen for everywhere, a line at the bottom for the edge only. Everywhere stays the default, and works as it did.
+**Cats wash themselves in many more ways**, tongue and all, and lick each other. Two butterflies now fly round each other, and no two hunts are the same.
 
-**New since 3.0**: animals with a life of their own, up to six at once, 52 things to put out, 174 sets of pointers and 22 click effects, on the Mac and on Windows.
+**New since 3.0**: animals with a life of their own, on the whole screen or on the edge of the Dock or the taskbar only, up to six at once, 52 things to put out, 174 sets of pointers and 22 click effects, on the Mac and on Windows.
 
 With **54 looks** and **7 paw effects** as before. Everything in detail: [version history](https://github.com/sonth87/CatCursor/blob/main/CHANGELOG.md).
 

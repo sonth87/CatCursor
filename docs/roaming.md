@@ -1,6 +1,6 @@
 # Animals that live on the desktop
 
-As released in 3.1.0 on 1 January 2027, for whoever goes on with it. The animals, their things and their habits are shared by both systems; where this names Swift files, `windows/ui/scene.js` and `things.js` do the same on Windows.
+As released in 3.2.1 on 1 January 2027, for whoever goes on with it. The animals, their things and their habits are shared by both systems; where this names Swift files, `windows/ui/scene.js` and `things.js` do the same on Windows.
 
 ## What there is
 
@@ -81,8 +81,10 @@ Measured, not guessed: before a change to `roam.js` record what a few animals do
 |---|---|---|
 | Switched off | 1 %, 160 MB | 1 %, 97 MB |
 | One follows the pointer | 40 %, 430 MB | 12 %, 90 MB |
-| One roams | 34 %, 418 MB | 25 %, 102 MB |
-| Six roam | 101 %, 832 MB | 54 %, 266 MB |
+| One roams | 34 %, 418 MB | 23 %, 99 MB |
+| Six roam | 101 %, 832 MB | 51 %, 270 MB |
+
+This is the first minute or two. The memory then grows for a while and settles: six animals went from 270 to about 335 MB in 12 minutes and were at 340 after 17, three went from 165 to 210 MB in 25 minutes, and another three stayed at 306 to 321 MB from the third to the fourth hour or so. The scripts are not what grows: each animal keeps about 12 MB, the same after 18 minutes as after hours of simulated life. The rest belongs to JavaScriptCore, and collecting more often changes next to nothing.
 
 On the Mac the animals on the desktop need no browser. `Resources/easel.js` is a canvas for the same scripts; it turns every stroke into numbers, and `Sources/CatCursor/Easel` draws them: `Easel.swift` the strokes, `AnimalMind.swift` the scripts of one animal, the thread they all share, and the view. The studio still shows its two stages in WebKit, and Windows draws in WebView2. What the scripts use of a canvas and easel.js does not have yet has to be added there.
 
