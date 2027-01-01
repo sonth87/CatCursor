@@ -377,12 +377,12 @@ extension CatAgent {
   precondition(temper == "lazy", "The page does not know what it is like")
   // the butterfly and the heap: what flies is in windows of its own that let every click through, and a paw moves it
   model.furniture.formUnion([.butterfly, .heap])
-  for _ in 0..<1500 where agent.wind.windows.isEmpty { try await frame(away) }
+  for _ in 0..<1500 where agent.wind.windows.count < 2 { try await frame(away) }
   let heap = agent.furniture.first { $0.kind == .heap }!
-  precondition(agent.wind.windows.count == 1 && heap.isPresent, "No butterfly, or no heap: \(agent.wind.windows.count)")
+  precondition(agent.wind.windows.count == 2 && heap.isPresent, "No butterfly, or no heap: \(agent.wind.windows.count)")
   agent.lead.onTouch?(.burst(6, heap.foot))
   for _ in 0..<40 { try await frame(away) }
-  precondition(agent.wind.leaves.count == 6 && agent.wind.windows.count == 7, "\(agent.wind.leaves.count) leaves fly, \(agent.wind.windows.count) windows")
+  precondition(agent.wind.leaves.count == 6 && agent.wind.windows.count == 8, "\(agent.wind.leaves.count) leaves fly, \(agent.wind.windows.count) windows")
   precondition(agent.wind.windows.allSatisfy { $0.window.ignoresMouseEvents && $0.window.frame.width < 60 && $0.window.contentView?.layer?.sublayers?.first?.contents != nil })
   let leaf = agent.wind.leaves[0], was = leaf.height
   agent.lead.onTouch?(.bat(leaf.id, CGVector(dx: 120, dy: 0), 300))
@@ -796,6 +796,13 @@ extension CatAgent {
     for _ in 0..<50 where clip.bounds.origin.x >= 1 { try await Task.sleep(for: .milliseconds(100)) }  // it glides, on a slow machine for longer
     precondition(clip.bounds.origin.x < 1, "The wheel does not bring the list back")
     precondition(!notch(-3, NSPoint(x: middle.x, y: middle.y + 4000)), "The wheel is taken elsewhere")
+    // a touch mouse or a trackpad, one finger or two straight down: only a page that runs up and down itself may have that
+    let swipe = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -60, wheel2: 0, wheel3: 0)!
+    swipe.setIntegerValueField(.scrollWheelEventScrollPhase, value: 2)
+    let page = scroll.enclosingScrollView, runs = page.map { $0.documentView!.frame.height > $0.contentView.bounds.height + 1 } ?? false
+    precondition(view.turn(NSEvent(cgEvent: swipe)!, at: middle) != runs, "A swipe does not move the list")
+    precondition(runs || clip.bounds.origin.x > 20, "A swipe moves the list by \(clip.bounds.origin.x)")
+    clip.scroll(to: .zero)
     print("wheel moved a list by \(Int(there)) of \(Int(scroll.documentView!.frame.width - clip.bounds.width))")
   }
 }

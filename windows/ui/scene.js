@@ -79,8 +79,8 @@ globalThis.CatScene = (function () {
       this.patted = false; this.hit = 0; this.action = ''; if (!Array.isArray(a) || a.length !== 25) throw new Error('an animal gives no answer');
       const inHand = !!a[7], f = { state: a[0], held: inHand, x: a[1] - (inHand ? 0 : FAR), y: a[2] - (inHand ? 0 : FAR), trail: [a[3], a[4]], body: a.slice(10, 16), girth: a[16], front: a[17] - FAR, card: a[20] }; this.frame = f; this.pace = max(1, floor(a[8]));
       this.place(w.p); if (!this.shown) { this.shown = true; this.el.style.display = 'block'; }
-      if (f.state !== this.state) { const cry = { purr360: 'purr', spinFall: 'fall', roll: 'roll' }[f.state]; if (cry) play(cry); this.state = f.state; }
-      const sound = { meow: 'meow', thud: 'tapLeft', roll: 'roll', tap: struck === 2 ? 'tapRight' : 'tapLeft', purr: 'purr' }[a[9]]; if (sound) play(sound);
+      if (f.state !== this.state) { const cry = { purr360: 'purr', spinFall: 'fall', roll: 'roll' }[f.state]; if (cry) play(cry, this.which); this.state = f.state; }
+      const sound = { meow: 'meow', thud: 'tapLeft', roll: 'roll', tap: struck === 2 ? 'tapRight' : 'tapLeft', purr: 'purr' }[a[9]] || a[9]; if (sound) play(sound, this.which);
       if (a[18] || a[19]) { if (yarn) yarn.kick(a[18], a[19], w.shelf); if (hypot(a[18], a[19]) > 200) play('yarn'); }
       if (a[21]) hear(this.number, a.slice(21), w);
     }
@@ -137,9 +137,10 @@ globalThis.CatScene = (function () {
       cones.row.step(w.dt); if (p) cones.row.all.forEach((c, i) => { const m = T.Cones.middle(c, T.Cones.place(i, cones.at, u), u); cones.pieces[i].show(p, m.x, m.y, mine ? IN_HAND : layer(cones.at.y + c.y), { turn: T.Cones.turn(c) }); });
     }
 
-    if (!wanted.includes('butterfly')) { if (wings) wings.piece.remove(); wings = null; }
+    if (!wanted.includes('butterfly')) { if (wings) { wings.piece.remove(); wings.second.remove(); } wings = null; }
     else {
-      if (!wings) { hue = floor(Math.random() * 3); wings = { fly: new T.Butterfly(main, u), piece: new Piece() }; } const b = wings.fly; b.step(w.dt, w.ground(b), u, w.threats); if (shelf) { b.y = b.goal.y = line(b); b.vy = 0; } const p = wingsOf(hue, u);
+      if (!wings) { hue = floor(Math.random() * 3); wings = { fly: new T.Butterfly(main, u), piece: new Piece(), second: new Piece() }; wings.mate = new T.Mate(wings.fly, u); } const b = wings.fly, m = wings.mate; b.step(w.dt, w.ground(b), u, w.threats); if (shelf) { b.y = b.goal.y = line(b); b.vy = 0; } m.step(w.dt, b, w.ground(b), u, line(b)); const p = wingsOf(hue, u), q = wingsOf((hue + 1) % 3, u);
+      if (q) wings.second.show(q, m.x, m.y - m.height, layer(m.y + 2), { frame: max(0, min(q.n - 1, round(m.flap * (q.n - 1)))), turn: m.lean });
       if (p) wings.piece.show(p, b.x, b.y - b.height, layer(b.y + 2), { frame: max(0, min(p.n - 1, round(b.flap * (p.n - 1)))), turn: b.lean });
     }
     for (let i = leaves.length - 1; i >= 0; i--) {
@@ -191,7 +192,7 @@ globalThis.CatScene = (function () {
     if (!roaming) { while (pets.length) pets.pop().remove(); return; } if (!pets.length) pets.push(new Pet(null)); const wanted = CatShared.friends(), free = pets.filter((p) => p.which !== null && !wanted.includes(p.which));
     for (const which of wanted) if (!pets.some((p) => p.which === which)) { const pet = free.pop(); if (pet) pet.which = which; else pets.push(new Pet(which)); } for (const pet of free) { pet.remove(); pets.splice(pets.indexOf(pet), 1); }
   }
-  function clear() { for (const q of standing.values()) q.piece.remove(); standing.clear(); for (const q of toys.values()) { q.piece.remove(); q.shade.remove(); } toys.clear(); for (const l of leaves) l.piece.remove(); leaves.length = 0; if (cones) for (const p of cones.pieces) p.remove(); if (wings) wings.piece.remove(); cones = wings = grip = null; }
+  function clear() { for (const q of standing.values()) q.piece.remove(); standing.clear(); for (const q of toys.values()) { q.piece.remove(); q.shade.remove(); } toys.clear(); for (const l of leaves) l.piece.remove(); leaves.length = 0; if (cones) for (const p of cones.pieces) p.remove(); if (wings) { wings.piece.remove(); wings.second.remove(); } cones = wings = grip = null; }
 
   /* w: p the pointer, down the left button, pressed the buttons that have just gone down on something of ours, own the pointer is over a window of
      ours, hit, action, now, dt, monitors [{ all, work }], the first one the main one. Returns whether the next click is ours. */

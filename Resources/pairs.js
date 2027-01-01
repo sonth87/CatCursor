@@ -16,6 +16,17 @@
 
     // ---------------------------------------------------------------- how it looks
     const copy = (p, ...names) => { const q = Object.assign({}, p); for (const n of names) if (p[n]) q[n] = Object.assign({}, p[n]); return q; };
+    /* Cats have three ways of it, both of them know which: way 0: both sit, and one licks the other over the ears; 1: an arm round its neck, so that
+       it does not get away; 2: the other one lies there with its eyes shut, and the tongue comes from above */
+    let stood = 0; const towards = (p, far, k) => { const to = (sin(stood) < 0 ? -far : far) - stood; p.root = Object.assign({}, p.root, { yaw: (p.root.yaw || 0) + Math.atan2(sin(to), cos(to)) * k }); return p; }; // half towards the viewer, so that one sees whose tongue that is. stood: the way it faced before
+    const licks = (t, seed, way) => {
+      const l = 0.5 + 0.5 * sin(t * TAU * 2), on = 1 - ss(0.84, 0.88, frac(t / 5.1)) * (1 - ss(0.95, 0.99, frac(t / 5.1))), k = ss(0, 0.4, t), q = sin(t * 0.7 + seed), p = copy(via().sit(t, seed, false), 'head', 'chest', 'mouth', 'eyes', 'legFL', 'legFR');
+      p.chest.z += 5 * k; p.head.z += (way === 2 ? 12 : 9) * k + 1.5 * l * on; p.head.y += ((way === 2 ? -13 : 3) - 3 * l * on) * k; p.head.pitch = ((way === 2 ? 0.42 : 0.16) + 0.16 * l * on) * k; p.head.yaw = 0.14 * q; p.head.roll = (way === 1 ? 0.3 : 0.14) * (0.6 + 0.4 * q) * k; p.mouth.lick = (0.4 + 0.6 * l) * on * k; p.eyes.open = mix(0.9, way === 1 ? 0.5 : 0.06, on * k);
+      if (way) for (const n of way === 1 ? ['legFL'] : ['legFR']) p[n] = { x: (n === 'legFL' ? 1 : -1) * 12, y: (way === 1 ? 33 : 17) * k, z: mix(17, 41, k), curl: 0.1 }; return towards(p, 0.92, k);
+    };
+    const enjoys = (t, seed, way) => {
+      const p = copy(way === 2 ? POSES.sphinx(t, seed, false) : via().sit(t, seed, false), 'head', 'chest', 'eyes'), k = ss(0, 0.5, t), s = floor(seed) % 2 ? 1 : -1; p.head.roll = (s * 0.2 + 0.07 * sin(t * 1.3)) * k; p.head.pitch = (way === 2 ? -0.12 : 0.16 + 0.06 * sin(t * 1.7)) * k; p.head.y -= (way === 1 ? 7 : 3) * k; p.head.z += 2 * k; p.eyes.open = mix(1, 0.05, k); p.eyes.happy = way === 2 ? k : 0; return towards(p, 0.55, k);
+    };
     const washes = (t, seed) => { // its tongue, its teeth or its fingers in the other one's fur
       const G = me(), sits = { cat: 1, big: 1, ape: 1, rat: 1 }[G], p = copy(sits ? via().sit(t, seed, false) : via().stand(t, seed, false), 'head', 'chest', 'mouth', 'eyes', 'dog', 'bird', 'legFL', 'legFR'), on = 1 - 0.85 * ss(0.8, 0.86, frac(t / 4.7)) * (1 - ss(0.94, 1, frac(t / 4.7))), l = 0.5 + 0.5 * sin(t * TAU * (G === 'bird' ? 2.6 : 1.9));
       if (p.bird) { p.bird.hpitch = (p.bird.hpitch || 0) + (0.35 + 0.3 * l) * on; p.bird.hyaw = 0.2 * sin(t * 0.9); return p; }
@@ -41,7 +52,7 @@
        it is over. after(T, c): what it comes to, -> tasks */
     const set = (s) => new Set(s.split(' ')), GAMES = {
       groom: { who: set('cat big dog horse ox goat ape rat bird pig'), near: 60, yes: 0, run(T, c) {
-        if (!T.act0) { if (!c.look(80)) return false; T.act0 = true; T.len = long(5, 16); T.seed = floor(dice() * 9); } const mine = (c.P.n % 2 === 0) === c.host; if (T.mine !== mine) { T.mine = mine; act(mine ? (T.fa = (t) => washes(t, T.seed)) : (T.fb = (t) => washed(t, T.seed))); S.fade = 0.4; if (!mine) S.love = 2.4; if (!mine && !kind()) S.say = 'purr'; }
+        if (!T.act0) { if (!c.look(80)) return false; T.act0 = true; stood = S.yaw; T.len = long(5, 16); T.seed = floor(dice() * 9); } const mine = (c.P.n % 2 === 0) === c.host; if (T.mine !== mine) { T.mine = mine; const way = me() === 'cat' ? (c.o.i + S.me + c.P.n) % 3 : -1; act(mine ? (T.fa = (t) => (way < 0 ? washes(t, T.seed) : licks(t, T.seed, way))) : (T.fb = (t) => (way < 0 ? washed(t, T.seed) : enjoys(t, T.seed, way)))); S.fade = 0.4; if (!mine) S.love = 2.4; if (!mine && !kind()) S.say = 'purr'; }
         T.cost = 0.0005; if (c.host && !T.swap && T.s > T.len * 0.55 && dice() < c.dt * 0.7) { T.swap = true; c.P.n++; } return c.host ? T.s > T.len : T.s > 20; },
         after: (T, c) => (c.host && me() === 'cat' && S.energy > 0.35 && dice() < 0.3 ? [pause(0.2), meet('spar', c.o.i, true)] : [sit(long(3, 14))]) }, // it tends to end in a fight
       nose: { any: 1, near: 64, yes: 0, run(T, c) { if (!T.act0) { if (!c.look(90)) return T.s > 3; T.act0 = true; T.s = 0; T.len = between(0.9, 2.2); act(sniffs); } return T.s > T.len; }, after: () => [dice() < 0.4 ? Wits.quip('sniff') : pause(long(0.3, 1.5))] },
@@ -114,7 +125,7 @@
     // ================================================================ what it would like to do now
     function wishes(w) {
       if (Moves.of(kind()) === null) return {}; const W = {}, E = S.energy, all = w.others.filter(free), can = (n) => all.some((o) => fits(n, o)); if (all.length) {
-        if (can('groom')) W.groom = 1.5; if (can('nose')) W.nose = 0.7; if (E > 0.3) { if (can('circle')) W.circle = 1.5; if (can('tussle')) W.tussle = 2.4 * E; if (can('butt')) W.butt = 1.6 * E; if (can('duel')) W.duel = 1.8 * E; } if (can('dance')) W.dance = 0.9; if (can('stare')) W.stare = me() === 'cat' ? 0.6 : 0.25; }
+        if (can('groom')) W.groom = me() === 'cat' ? 3 : 1.5; if (can('nose')) W.nose = 0.7; if (E > 0.3) { if (can('circle')) W.circle = 1.5; if (can('tussle')) W.tussle = 2.4 * E; if (can('butt')) W.butt = 1.6 * E; if (can('duel')) W.duel = 1.8 * E; } if (can('dance')) W.dance = 0.9; if (can('stare')) W.stare = me() === 'cat' ? 0.6 : 0.25; }
       if (settled(w).length) W.join = 0.9; if (held(w).length) W.evict = 0.35; const F = flock(w); if (F.length && E > 0.3) W.herd = 1.1 * DROVER[kind()] * E; if (calls() && Mind.clips(kind()).howl) W.howl = 0.35; else if (calls()) W.howl = 0.18; return W;
     }
     const ask = (game) => (w) => { const o = choose(w, game); later(...(o ? [meet(game, o.i, true)] : [pause(0.4)])); };

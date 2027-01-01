@@ -18,6 +18,11 @@ Three manners, chosen in the menu: *roam* (the animals live by themselves and ig
 
 Six tempers (lazy, playful, curious, shy, sweet, grumpy) decide how active an animal is and what it likes.
 
+- Small sounds (`mutter` in `roam.js`, voices in `CatSmallTalk.swift`): purring while washed, a question at the bowl, chatter at a butterfly, snoring. Each animal has a voice of its own.
+- Two butterflies fly together; whoever hunts them watches, creeps, rears up, snatches and lets go.
+- The cloth mouse runs one to three rounds, then rests. A cat comes to it when it has stopped, and has had enough after one to three goes.
+- Cats wash a paw, a leg, the belly, a hind leg held up or out, and each other (`moves.js`, `pairs.js`).
+
 ## Rules to keep
 
 - Every species moves and behaves like its own kind. Animals of one group (all dogs, all cattle) may share movements; nothing of a cat on a dog, a bird or a car.
@@ -67,6 +72,10 @@ Measured, not guessed: before a change to `roam.js` record what a few animals do
 - `scripts/dev/cpu.sh`: what one and five animals cost in processor time, in the built app. **Actions → macOS → Run workflow** on a branch does this too, with the smoke test and pictures of the screen, for whoever has no Mac at hand.
 - `scripts/dev/test-swift.sh`: the Swift tests on a Mac without Xcode.
 - The tests in `CONTRIBUTING.md`. Their chance is fixed (`PACK_SEED`, `CHANCE_SEED`), so that they say the same every time; another seed may now and then find two animals too close for a third of a second. `TestPack`, `TestYard` and `TestHaunts` take ten minutes or more each; run them once at the end, and only the part concerned after a failure (`TestHaunts` and `TestPlayground` take a part as an argument).
+
+## What it costs
+
+`scripts/dev/cpu.sh` measures it. Nearly all of the memory belongs to WebKit: the app itself takes about 30 MB, each animal's page about 64 MB, the process that draws 150 to 190 MB. Pictures that would look the same are skipped (`sameAsShown` in `overlay.js`).
 
 ## Open
 

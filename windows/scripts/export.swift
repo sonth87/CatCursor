@@ -27,12 +27,24 @@ func half(_ wav: Data) -> Data {
 
 var done = Set<String>()
 func voice(_ species: CatSpecies, _ effect: CatSoundEffect) throws -> String {
-  let sound = species.voice(effect)
+  try voice(species, sound: species.voice(effect))
+}
+
+/// The voices that are never heard the same way twice running: name, name.2, name.3.
+let lively: Set<CatSoundEffect> = [.meow, .mew, .ask, .trill, .yowl, .yip, .bark]
+/// These are the same from a small animal and a large one.
+let common: Set<CatSoundEffect> = [.purring, .snore, .lap, .yawn, .sneeze, .sniff, .spit, .chatter]
+var several = Set<String>()
+func voice(_ species: CatSpecies, sound: CatSoundEffect) throws -> String {
   let sung = CatVoices.samples(for: sound) != nil
-  let size = sung ? species.voiceSize : CatVoiceSize()
+  let size = sung && !common.contains(sound) ? species.voiceSize : CatVoiceSize()
   let name = size == CatVoiceSize() ? sound.rawValue : "\(sound.rawValue)-\(Int(size.pitch * 100))-\(Int(size.body * 100))"
   if done.insert(name).inserted {
     try half(CatAudio.synthesizeWAV(for: sound, size: size)).write(to: voices.appendingPathComponent(name + ".wav"))
+    if lively.contains(sound) {
+      several.insert(name)
+      for take in 1...2 { try half(CatAudio.synthesizeWAV(for: sound, size: size, take: take)).write(to: voices.appendingPathComponent("\(name).\(take + 1).wav")) }
+    }
   }
   return name
 }
@@ -64,9 +76,13 @@ for style in CatStyle.zodiac {
   let look = try JSONSerialization.jsonObject(with: Data(style.toJSONString().utf8))
   var sounds: [String: String] = [:]
   for effect in [CatSoundEffect.tapLeft, .tapRight, .meow, .purr, .roll, .fall, .yarn] { sounds[effect.rawValue] = try voice(style.species, effect) }
+  var murmurs: [String: [Any]] = [:]
+  for effect in [CatSoundEffect.mew, .ask, .trill, .chatter, .spit, .yowl, .purring, .snore, .lap, .munch, .yawn, .sneeze, .sniff] {
+    if let own = style.species.murmur(effect) { murmurs[effect.rawValue] = [try voice(style.species, sound: own.sound), own.volume] }
+  }
   animals.append([
     "id": style.id, "family": style.species.family.rawValue, "name": words { style.displayTitle },
-    "word": words { style.species.localizedWord }, "style": look, "sounds": sounds,
+    "word": words { style.species.localizedWord }, "style": look, "sounds": sounds, "murmurs": murmurs,
     "patterns": style.species.patterns.map(\.rawValue), "earStyles": style.species.earStyles.map(\.rawValue),
     "hasTail": style.species.hasTail, "hasFluff": style.species.hasFluff,
     "accessories": CatAccessory.choices(for: style.species).map(\.rawValue), "moves": CatPreviewAct.choices(for: style.species).map(\.rawValue),
@@ -96,7 +112,7 @@ let families: [String: [String: String]] = [
 let left = ["style.", "species.", "info.menuColor", "cursor.menuColor"]
 let keys = CatLang.english.strings.keys.filter { k in !left.contains { k.hasPrefix($0) } }
 let data: [String: Any] = [
-  "animals": animals,
+  "animals": animals, "lively": several.sorted(),
   "languages": CatLang.packs.map { ["id": code($0), "name": $0.name] },
   "families": CatSpecies.Family.allCases.map { f in ["id": f.rawValue, "name": families[f.rawValue] ?? [:]] as [String: Any] },
   "powers": CatPower.allCases.map { p in ["id": p.rawValue, "name": words { p.label }] as [String: Any] },

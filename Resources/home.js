@@ -138,7 +138,7 @@
     c.restore();
   }
   const AIR = { // the pictures on their buttons
-    butterfly: (c) => { c.scale(3.1, 3.1); butterfly(c, { x: 0, y: 1, flap: 1, turn: 0.2, alpha: 1, hue: 0 }); },
+    butterfly: (c) => { c.scale(2.3, 2.3); butterfly(c, { x: -5.5, y: 5.5, flap: 1, turn: -0.25, alpha: 1, hue: 1 }); butterfly(c, { x: 5.5, y: -4.5, flap: 0.85, turn: 0.35, alpha: 1, hue: 0 }); },
   };
 
   const ART = { house, carton, post, bowls }; // and what yard.js adds to it

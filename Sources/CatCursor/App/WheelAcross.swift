@@ -33,12 +33,14 @@ final class WheelAcrossView: NSView {
 
   /// Whether the event was a wheel turning over this list, and has been used up.
   func turn(_ event: NSEvent, at point: NSPoint) -> Bool {
-    // Trackpads and touch mice report phases, and can swipe sideways themselves.
-    guard event.phase.isEmpty, event.momentumPhase.isEmpty,
-      abs(event.scrollingDeltaY) > abs(event.scrollingDeltaX),
+    guard abs(event.scrollingDeltaY) > abs(event.scrollingDeltaX),
       let scroll = enclosingScrollView, let document = scroll.documentView,
       scroll.bounds.contains(scroll.convert(point, from: nil))
     else { return false }
+    // Trackpads and touch mice report phases, and can swipe sideways themselves. Up and down belongs to the page behind the list, if that runs at all.
+    if !event.phase.isEmpty || !event.momentumPhase.isEmpty, let page = scroll.enclosingScrollView, let all = page.documentView,
+      all.frame.height > page.contentView.bounds.height + 1
+    { return false }
     let clip = scroll.contentView
     let end = document.frame.width - clip.bounds.width
     guard end > 0 else { return false }

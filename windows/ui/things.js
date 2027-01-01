@@ -12,7 +12,7 @@ globalThis.CatThings = (function () {
   const SHELF = { toy: 14, thing: 24 }, edge = (g, units, u) => g.b - units * u, footing = (below) => max(SHELF.thing, below - 6); // a pond is not to hang over the taskbar
 
   // ---------------------------------------------------------------- toys
-  const LOOSE = ['ball', 'bone', 'disc', 'pearl', 'mousie', 'rope'], ROUND = 4.2;
+  const LOOSE = ['ball', 'bone', 'disc', 'pearl', 'mousie', 'rope'], LAP = 4.6;
   /** What a hand can throw and a mouth can carry. hold: free, hand, mouth, buried. */
   class Toy {
     constructor(kind, x, y, height = 0) { Object.assign(this, { kind, x, y, height, vx: 0, vy: 0, climb: 0, hold: 'free', by: -1, turn: 0, bump: 0, facing: 1, age: 0, clock: 0, wait: 2.5, round: null }); }
@@ -37,8 +37,8 @@ globalThis.CatThings = (function () {
     digUp(u) { if (this.hold === 'buried') Object.assign(this, { hold: 'free', height: 1, climb: 230 * u }); }
     step(dt, g, u, line) {
       this.bump = 0; if (this.hold === 'mouth' && (this.age += dt) > 0.5) { this.hold = 'free'; this.by = -1; } // whoever had it is gone
-      if (line !== undefined && (this.hold === 'free' || this.hold === 'buried')) this.settle(line);
-      if (this.kind === 'mousie') { this.scurry(dt, g, u); if (line !== undefined && this.hold === 'free') { this.y = line; this.vy = 0; } if (this.round) return; }
+      if (line !== undefined && (this.hold === 'free' || this.hold === 'buried') && !this.round) this.settle(line);
+      if (this.kind === 'mousie') { this.scurry(dt, g, u, line); if (this.round) return; }
       if (this.hold !== 'free' || this.resting) return;
       if (this.kind === 'pearl') { // it hangs in the air, bobbing up and down
         this.clock += dt; this.climb += (((64 + 7 * sin(this.clock * 1.7)) * u - this.height) * 11 - this.climb * 4) * dt; this.height = max(4, this.height + this.climb * dt);
@@ -60,20 +60,22 @@ globalThis.CatThings = (function () {
       this.x += this.vx * dt; this.y += this.vy * dt; const f = field(g);
       if (this.x < f.l || this.x > f.r) this.vx *= -0.6; if (this.y < f.t || this.y > f.b) this.vy *= -0.6; Object.assign(this, clamp(this, f)); if (line !== undefined) { this.y = line; this.vy = 0; }
     }
-    /** The cloth mouse, along an eight, unsteadily, until it is back where it started. Then it lies still for some seconds and sets off again. */
-    scurry(dt, g, u) {
+    /** The cloth mouse, once to three times along an eight, unsteadily, and back to where it started. Then it lies still for a while: that is when a cat gets it.
+     * On the edge of the taskbar the eight is a flat one. */
+    scurry(dt, g, u, line) {
       if (this.hold !== 'free' || this.inTheAir || !this.round && (this.vx || this.vy)) { this.round = null; this.wait = 2.5; return; }
-      const f = field(g);
+      const f = field(g), wide = 128 * u, deep = (line === undefined ? 42 : 7) * u;
       if (!this.round) {
-        this.facing = this.facing < 0 ? -1 : 1; if ((this.wait -= dt) > 0) return; const dx = min(96 * u, (f.r - f.l) / 2), dy = min(40 * u, (f.b - f.t) / 2), m = clamp(this, { l: f.l + dx, r: f.r - dx, t: f.t + dy, b: f.b - dy });
-        this.round = { fx: this.x, fy: this.y, mx: m.x, my: m.y, t: 0, way: random() < 0.5 ? 1 : -1 }; return;
+        this.facing = this.facing < 0 ? -1 : 1; this.wait -= dt; this.turn = this.wait < 0.7 ? 0.08 * sin(this.wait * 55) : 0; if (this.wait > 0) return; // it winds itself up
+        const dx = min(wide * 1.05, (f.r - f.l) / 2), dy = min(deep * 1.1, (f.b - f.t) / 2), m = clamp(this, { l: f.l + dx, r: f.r - dx, t: f.t + dy, b: f.b - dy });
+        this.round = { fx: this.x, fy: this.y, mx: m.x, my: m.y, t: 0, laps: 1 + Math.floor(random() * 3), way: random() < 0.5 ? 1 : -1 }; return;
       }
-      const r = this.round; r.t += dt; const k = min(1, r.t / ROUND), a = 2 * PI * k + 0.13 * sin(10 * PI * k), slide = min(1, 5 * k) * min(1, 5 * (1 - k));
-      const next = clamp({ x: r.fx + (r.mx - r.fx) * slide + r.way * 92 * slide * u * sin(a), y: r.fy + (r.my - r.fy) * slide - (32 * sin(2 * a) + 4 * sin(18 * PI * k)) * slide * u }, f);
-      this.vx = (next.x - this.x) / dt; this.vy = (next.y - this.y) / dt; this.x = next.x; this.y = next.y;
+      const r = this.round; r.t += dt; const long = r.laps * LAP, t = min(long, r.t), k = t / LAP, a = 2 * PI * k + 0.13 * sin(10 * PI * k), slide = min(1, t / 1.6) * min(1, (long - t) / 1.6);
+      let next = { x: r.fx + (r.mx - r.fx) * slide + r.way * wide * slide * sin(a), y: (line === undefined ? r.fy + (r.my - r.fy) * slide : line) - (deep * sin(2 * a) + 0.1 * deep * sin(18 * PI * k)) * slide };
+      if (line === undefined) next = clamp(next, f); else next.x = inside(next.x, f.l, f.r); this.vx = (next.x - this.x) / dt; this.vy = (next.y - this.y) / dt; this.x = next.x; this.y = next.y;
       if (abs(this.vx) > 12 * u) this.facing += ((this.vx > 0 ? -1 : 1) - this.facing) * (1 - exp(-dt / 0.05));
       this.turn = 0.13 * sin(r.t * 19) + this.facing * inside(-this.vy * 0.003 / u, -0.4, 0.4);
-      if (k >= 1) { this.round = null; this.vx = this.vy = this.turn = 0; this.wait = between(3, 6); }
+      if (t >= long) { this.round = null; this.vx = this.vy = this.turn = 0; this.wait = between(5, 11); }
     }
   }
   const field = (g) => ({ l: g.l + 16, r: max(g.l + 17, g.r - 16), t: min(g.b - 15, g.t + 60), b: g.b - 14 });
@@ -132,6 +134,17 @@ globalThis.CatThings = (function () {
       this.vx += (dx / d * speed - dy / d * sway - this.vx) * ease(0.24); this.vy += ((dy / d * speed + dx / d * sway) * 0.5 - this.vy) * ease(0.24); this.x += this.vx * dt; this.y += this.vy * dt; Object.assign(this, clamp(this, f));
       const aim = min((land ? 0 : flee ? 185 : 100 + 34 * sin(t * 0.41)) * u, this.y - g.t - 24 * u) + (land ? 0 : (7 * sin(t * 4.3) + 4 * sin(t * 9.7 + 1)) * u);
       this.height = max(0, this.height + (aim - this.height) * ease(land ? 0.8 : 0.3)); this.beat(dt, this.vx, u);
+    }
+  }
+
+  /** The second butterfly: round and round the first one, now close, now wide, and never far. It sits down beside it. */
+  class Mate {
+    constructor(b, u) { Object.assign(this, { x: b.x + 40 * u, y: b.y, height: b.height, flap: 1, lean: 0, angle: between(0, 2 * PI), clock: between(0, 9) }); }
+    step(dt, b, g, u, line) {
+      const t = this.clock += dt, sits = b.mode === 'sit', was = this.x, k = 1 - exp(-dt / (sits ? 0.55 : 0.22)), f = Butterfly.field(g, u); this.angle += dt * (2.5 + 1.3 * sin(t * 0.7)); const a = this.angle, wide = (34 + 16 * sin(t * 0.9)) * u;
+      const to = sits ? { x: b.x + (this.x < b.x ? -25 : 25) * u, y: b.y - 2 * u } : { x: b.x + cos(a) * wide, y: b.y - sin(a) * wide * SE }, high = sits ? 5 * u : b.height + (15 * sin(a * 1.37 + 1) + 5 * sin(t * 7)) * u;
+      this.x = inside(this.x + (to.x - this.x) * k, f.l - 40 * u, f.r + 40 * u); this.y = line ?? inside(this.y + (to.y - this.y) * k, f.t - 12 * u, f.b + 12 * u); this.height = max(0, this.height + (min(high, this.y - g.t - 20 * u) - this.height) * k);
+      const down = sits && this.height < 9 * u; this.flap = down ? 0.55 + 0.45 * sin(t * 2.6) : 0.5 + 0.5 * sin(t * 30); this.lean += ((down ? -0.12 : inside((this.x - was) / max(dt, 0.001) / u * 0.004, -0.5, 0.5)) - this.lean) * (1 - exp(-dt / 0.12));
     }
   }
 
@@ -221,7 +234,7 @@ globalThis.CatThings = (function () {
   /** The monitor a point is on, or the nearest one. */
   function monitor(all, p) { const away = ({ l, t, r, b }) => hypot(max(l - p.x, 0, p.x - r), max(t - p.y, 0, p.y - b)); return all.reduce((a, m) => (away(m.all) < away(a.all) ? m : a)); }
 
-  return { SHELF, edge, footing, LOOSE, Toy, Cones, CONES, GAP, Butterfly, Leaf, MOST, burst, Yarn, drawYarn, start, within, free, monitor, midX, midY, between };
+  return { SHELF, edge, footing, LOOSE, Toy, Cones, CONES, GAP, Butterfly, Mate, Leaf, MOST, burst, Yarn, drawYarn, start, within, free, monitor, midX, midY, between };
 })();
 /** A held button is a drag: resolved without delaying short clicks. */
 globalThis.CatGrip = () => ({

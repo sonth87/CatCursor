@@ -62,6 +62,8 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
   private var mayBeHeld = false
 
   var play: ((CatSoundEffect) -> Void)?
+  /// The small sounds beside its calls.
+  var murmur: ((CatSoundEffect) -> Void)?
   var onKick: ((CGVector) -> Void)?
   var onTouch: ((WindTouch) -> Void)?
   var onFail: ((Error?) -> Void)?
@@ -243,7 +245,8 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
     case "roll": play?(.roll)
     case "tap": play?(struck == 2 ? .tapRight : .tapLeft)
     case "purr": play?(.purr)
-    default: break
+    case "": break
+    default: if let effect = CatSoundEffect(rawValue: next.sound) { murmur?(effect) }
     }
     if next.kick != .zero { onKick?(next.kick) }
     if next.touch != .none { onTouch?(next.touch) }

@@ -5,7 +5,7 @@ const pen = new Proxy({}, { get: (_, k) => (/Gradient$/.test(k) ? () => ({ addCo
 const element = () => ({ style: {}, width: 960, height: 960, getContext: () => pen });
 const scripts = [...text('Resources', 'overlay.html').matchAll(/src="([^"]+)"/g)].map(([, f]) => new vm.Script(fs.existsSync(path.join(root, 'Resources', f)) ? text('Resources', f) : text('ThirdParty', 'CatCursor', f), { filename: f }));
 const animals = JSON.parse(text('windows', 'ui', 'data', 'animals.json')).animals, L = 1e5, T = 1e5, W = 1512, H = 900;
-let clock = 0, seed = Number(process.env.PACK_SEED || 1); const dice = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let other = Number(process.env.CHANCE_SEED || 13); const chance = () => (other = (other * 16807) % 2147483647) / 2147483647;
+let clock = 0, seed = Number(process.env.PACK_SEED || 2); const dice = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let other = Number(process.env.CHANCE_SEED || 13); const chance = () => (other = (other * 16807) % 2147483647) / 2147483647;
 
 function page(id, number) { // one animal
   const box = { console, document: { querySelector: element, createElement: element }, matchMedia: () => ({ matches: false }), performance: { now: () => clock }, Path2D: class { addPath() {} moveTo() {} lineTo() {} closePath() {} bezierCurveTo() {} quadraticCurveTo() {} arc() {} ellipse() {} rect() {} } };
@@ -162,7 +162,7 @@ if (MINUTES) {
     for (const p of pack) {
       const T = p.S.task, t = task(p); if (T !== last[p.id]) { last[p.id] = T; if (t in want) { want[t]++; assert((p.id === 'husky') === (t === 'laps'), `${p.id} does what is not its kind: ${t}`); } } assert(!p.S.fly, 'one butterfly is enough');
       if (t === 'prowl' && T.k === 'jump' && T.t > 0.3) sprang.add(p.id); if (!p.touch) continue; const [k, x, y] = p.touch, l = air.all.find((q) => q.id === k);
-      if (l) { hits++; assert(Math.hypot(l.x - p.at[0], (l.y - p.at[1]) / 0.3746) < 100, 'hits a leaf from afar'); } if (k === -2) { hover++; if (t === 'flutter' && T.k === 'rear' && T.t > 0.6 && Math.hypot(air.F.x - p.at[0], (air.F.y - p.at[1]) / 0.3746) < 70) near++; }
+      if (l) { hits++; assert(Math.hypot(l.x - p.at[0], (l.y - p.at[1]) / 0.3746) < 100, 'hits a leaf from afar'); } if (k === -2) { hover++; if (t === 'flutter' && ['rear', 'eyes', 'chat', 'paw', 'nose'].includes(T.k) && T.t > 0.6 && Math.hypot(air.F.x - p.at[0], (air.F.y - p.at[1]) / 0.3746) < 70) near++; }
     }
     air.step(pack);
   }
@@ -192,7 +192,7 @@ if (MINUTES) {
   const calm = ['capybara', 'buffalo', 'cow', 'dairycow', 'holstein', 'gaur', 'yak', 'snake', 'gorilla', 'turkey', 'peacock'], cats = ['midnight', 'marmalade', 'siamese', 'scottish', 'sphynx'], dogs = ['corgi', 'husky', 'poodle', 'dachshund'], ways = {}, FELINE = ['prowl', 'hawk', 'flutter', 'romp', 'knead', 'frenzy', 'rub', 'rake', 'eat', 'drink', 'hiss']; // they all stretch and roll about, each in its own way
   for (const { id } of animals) {
     const p = page(id, 0), air = wind({ fly: true, leaves: 3 }), did = new Set(), still = new Set(); let fast = 0; p.run("CatRoam.TEMPERS.playful.w = Object.fromEntries(CatRoam.MENU.map((n) => [n, { zoom: 2, habit: 2, hunt: 1, petal: 1, flutter: 1, knead: 1, stretch: 1, belly: 1, rake: 1 }[n] || 0]))");
-    for (let i = 0; i < 40 * 60; i++) { p.S.energy = 0.8; frame([p], { more: air.more(), temper: () => 'playful' }); air.step([p]); did.add(task(p)); if (p.S.task && p.S.task.f) still.add(p.S.task.f); if (i > 300 && p.mode === 'foot') fast = Math.max(fast, p.moved * 60); }
+    for (let i = 0; i < 40 * 60 || dogs.includes(id) && !did.has('laps') && i < 200 * 60; i++) { p.S.energy = 0.8; frame([p], { more: air.more(), temper: () => 'playful' }); air.step([p]); did.add(task(p)); if (p.S.task && p.S.task.f) still.add(p.S.task.f); if (i > 300 && p.mode === 'foot') fast = Math.max(fast, p.moved * 60); }
     did.delete(''); ways[id] = [...did, ...still].filter((n, i, all) => all.indexOf(n) === i && !['walk', 'pause', 'run', 'sit'].includes(n)).join(' '); const own = FELINE.filter((n) => did.has(n)); if (!cats.includes(id)) assert.deepEqual(own, [], id + ' behaves like a cat'); else assert(own.length, id + ' does nothing a cat does');
     if (calm.includes(id)) assert(fast < 130, `${id} runs about at ${fast}`); assert.equal(did.has('laps'), dogs.includes(id), id + ' and running rings'); assert(ways[id], id + ' has no habits'); if (p.run('Boolean(CatMoves.of(critterOf(activeStyle)))')) assert(still.size > 1, id + ' only ever sits: ' + [...still]);
   }

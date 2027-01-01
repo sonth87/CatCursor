@@ -11,7 +11,7 @@
     const yarn = h('button', { className: 'yarn', on: { click: () => S.change({ yarn: !settings.yarn }) } }, h('img', { alt: '' }));
     live(() => { yarn.firstChild.src = 'data/icons/' + (settings.look === 'parts' ? 'yarn' : 'yarn-gold') + '.png'; yarn.title = yarn.ariaLabel = text(settings.yarn ? 'menu.yarnAway' : 'menu.yarnThrow'); yarn.disabled = !settings.shown; mark(yarn, settings.yarn); });
     live(() => { const s = S.style(); title.textContent = s.name || '…'; C.picture(animal, 'body', s); card.style.setProperty('--fur', '#' + s.fur); card.classList.toggle('dark', luma(s.fur) < 0.54); card.classList.toggle('off', !settings.shown); });
-    const head = h('header', {}, h('div', {}, title, h('div', { className: 'line' }, onOff, yarn)), animal, h('small', { textContent: 'v' + (S.data.version || '') }));
+    const head = h('header', {}, h('div', {}, title, h('div', { className: 'line' }, onOff, yarn)), animal, h('button', { className: 'version', title: text('about.title'), ariaLabel: text('about.title'), on: { click: () => { localStorage.setItem('about', '1'); close(); if (S.invoke) S.invoke('studio'); } } }, 'v' + (S.data.version || ''), h('i', { textContent: 'i' })));
 
     const strip = C.across(h('div', { className: 'animals' })); let shown = '';
     live(() => {

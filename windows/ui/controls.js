@@ -208,7 +208,7 @@ globalThis.CatControls = function (engine) {
     for (const [k, v] of Object.entries(on)) root.style.setProperty('--' + k, v); root.lang = S.lang; root.dataset.look = settings.look;
   }
   /** The wheel of an ordinary mouse moves a strip sideways. */
-  const across = (e) => { e.addEventListener('wheel', (w) => { if (!w.deltaX && !w.shiftKey && e.scrollWidth > e.clientWidth) { e.scrollLeft += w.deltaY; w.preventDefault(); } }, { passive: false }); return e; };
+  const across = (e) => { e.addEventListener('wheel', (w) => { if (Math.abs(w.deltaY) > Math.abs(w.deltaX) && !w.shiftKey && e.scrollWidth > e.clientWidth) { e.scrollLeft += w.deltaY; w.preventDefault(); } }, { passive: false }); return e; };
   const global = (key) => [() => settings[key], (v) => S.change({ [key]: v })], sounds = () => [() => settings.sounds, (v) => { S.change({ sounds: v }); if (v) S.play('meow'); }];
   const login = () => [() => !!settings.login, async (v) => { try { S.change({ login: S.invoke ? await S.invoke('login', { on: v }) : v }); } catch (e) { console.error(e); } }];
 

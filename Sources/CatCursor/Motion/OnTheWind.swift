@@ -181,6 +181,46 @@ struct ButterflyFlight {
   static func clamp(_ p: CGPoint, _ r: CGRect) -> CGPoint { CGPoint(x: min(max(p.x, r.minX), r.maxX), y: min(max(p.y, r.minY), r.maxY)) }
 }
 
+/// The second butterfly: round and round the first one, now close, now wide, and never far. It sits down beside it.
+struct ButterflyMate {
+  private(set) var spot: CGPoint
+  private(set) var height: Double
+  private(set) var flap = 1.0
+  private(set) var lean = 0.0
+  private var angle = Double.random(in: 0...(2 * .pi))
+  private var clock = Double.random(in: 0...9)
+
+  var middle: CGPoint { CGPoint(x: spot.x, y: spot.y + height) }
+
+  init(by other: ButterflyFlight, scale: Double) {
+    spot = CGPoint(x: other.spot.x + 40 * scale, y: other.spot.y)
+    height = other.height
+  }
+
+  mutating func step(dt: Double, by other: ButterflyFlight, ground: CGRect, scale: Double, line: CGFloat?) {
+    clock += dt
+    let sits = other.isSitting, was = spot.x
+    angle += dt * (2.5 + 1.3 * sin(clock * 0.7))
+    let wide = (34 + 16 * sin(clock * 0.9)) * scale
+    var goal = CGPoint(x: other.spot.x + cos(angle) * wide, y: other.spot.y + sin(angle) * wide * 0.3746)
+    var high = other.height + (15 * sin(angle * 1.37 + 1) + 5 * sin(clock * 7)) * scale
+    if sits {
+      goal = CGPoint(x: other.spot.x + (spot.x < other.spot.x ? -25 : 25) * scale, y: other.spot.y + 2 * scale)
+      high = 5 * scale
+    }
+    let near = 1 - exp(-dt / (sits ? 0.55 : 0.22))
+    spot.x += (goal.x - spot.x) * near
+    spot.y = line ?? spot.y + (goal.y - spot.y) * near
+    let field = ButterflyFlight.field(ground, scale).insetBy(dx: -40 * scale, dy: -12 * scale)
+    spot = CGPoint(x: min(max(spot.x, field.minX), field.maxX), y: line ?? min(max(spot.y, field.minY), field.maxY))
+    height = max(0, height + (min(high, ground.maxY - spot.y - 20 * scale) - height) * near)
+    let down = sits && height < 9 * scale
+    flap = down ? 0.55 + 0.45 * sin(clock * 2.6) : 0.5 + 0.5 * sin(clock * 30)
+    let tilt = down ? -0.12 : max(-0.5, min(0.5, (spot.x - was) / max(dt, 0.001) / scale * 0.004))
+    lean += (tilt - lean) * (1 - exp(-dt / 0.12))
+  }
+}
+
 /// A leaf out of the heap: it flies up, drifts down, lies about, flies up again when a paw hits it, and is gone after a while.
 struct DriftingLeaf: Identifiable {
   let id: Int
@@ -333,15 +373,17 @@ final class WindPane {
   }
 }
 
-/// The butterfly, while it is wanted, and the leaves that fly out of the heap: they need no care, and nobody can take hold of them.
+/// The two butterflies, while they are wanted, and the leaves that fly out of the heap: they need no care, and nobody can take hold of them.
 @MainActor
 final class WindController {
   typealias Render = (_ script: String, _ done: @escaping @MainActor (Any?) -> Void) -> Void
   static let kinds = [1, 3, 5, 6, 1, 3, 5, 4], hues = 3, most = 12
 
   private(set) var butterfly: ButterflyFlight?
+  /// The animals only care for the first of the two.
+  private(set) var mate: ButterflyMate?
   private(set) var leaves: [DriftingLeaf] = []
-  private let wings = WindPane()
+  private let wings = WindPane(), mateWings = WindPane()
   private var panes: [Int: WindPane] = [:]
   private var spare: [WindPane] = []
   private var art: [String: (image: CGImage, side: CGFloat, count: Int)] = [:]
@@ -359,6 +401,7 @@ final class WindController {
   var windows: [(y: Double, window: NSPanel)] {
     var all = leaves.compactMap { leaf in panes[leaf.id].flatMap { $0.panel.isVisible ? (y: Double(leaf.spot.y) + 6, window: $0.panel) : nil } }
     if let b = butterfly, wings.panel.isVisible { all.append((y: Double(b.spot.y) - 2, window: wings.panel)) }
+    if let m = mate, mateWings.panel.isVisible { all.append((y: Double(m.spot.y) - 2, window: mateWings.panel)) }
     return all
   }
 
@@ -408,6 +451,7 @@ final class WindController {
       panes = [:]
       spare = []
       wings.hide()
+      mateWings.hide()
     }
     let main = NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
     if wanted {
@@ -421,8 +465,19 @@ final class WindController {
         let frame = max(0, min(art.count - 1, Int((b.flap * Double(art.count - 1)).rounded())))
         wings.place(at: b.middle, frame: frame, of: art.count, turn: b.lean, alpha: alpha)
       }
+      if let b = butterfly {
+        var m = mate ?? ButterflyMate(by: b, scale: scale)
+        let here = ground(b.spot)
+        m.step(dt: dt, by: b, ground: here, scale: scale, line: shelf ? Shelf.line(here, Shelf.toy, scale: scale) : nil)
+        mate = m
+        if let art = picture("renderWings(\((hue + 1) % Self.hues),\(scale))", for: mateWings) {
+          mateWings.place(at: m.middle, frame: max(0, min(art.count - 1, Int((m.flap * Double(art.count - 1)).rounded()))), of: art.count, turn: m.lean, alpha: alpha)
+        }
+      }
     } else if butterfly != nil {
       butterfly = nil
+      mate = nil
+      mateWings.hide()
       hue = Int.random(in: 0..<Self.hues)
       wings.hide()
     }
@@ -449,6 +504,7 @@ final class WindController {
 
   func hide() {
     wings.hide()
+    mateWings.hide()
     for pane in panes.values { pane.hide() }
   }
 

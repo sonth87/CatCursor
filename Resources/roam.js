@@ -66,7 +66,7 @@
     const at = { x: side * mix(7, 15, wipe), y: mix(37 + 1.8 * lick, 56 + 7 * rub, wipe), z: mix(33, 30, wipe), curl: mix(0.5, 0.35, wipe) };
     for (const c in at) p[n][c] = mix(p[n][c], at[c], on);
     p.head.pitch = mix(p.head.pitch, mix(0.3 + 0.1 * lick, 0.34 + 0.07 * rub, wipe), on); p.head.yaw = mix(p.head.yaw, side * mix(0.1, -0.2, wipe), on); p.head.roll = mix(p.head.roll, side * mix(0, -0.2, wipe), on);
-    p.head.y -= 3.5 * on; p.eyes.open = 1 - 0.95 * on; p.eyes.happy = 0; return p;
+    p.head.y -= 3.5 * on; p.mouth.lick = (0.5 + 0.45 * lick) * on * (1 - wipe); p.eyes.open = 1 - 0.95 * on; p.eyes.happy = 0; return p;
   }
   // Sitting and taking in the view: the head goes from one thing to the next, quickly and then not at all for a while
   function gaze(t, seed) {
@@ -492,27 +492,53 @@
   }
   const bound = (far) => ({ name: 'leap', led: true, cost: 0.02, begin(w) { this.t = 0; this.a = { x: S.G.x, y: S.G.y }; const d = far * w.scale; this.b = { x: this.a.x + sin(S.yaw) * d, y: this.a.y + cos(S.yaw) * d * SE }; this.gone = !clear(w, this.a, this.b); }, leave() {},
     pose(dt) { const was = this.t; this.t += dt; if (this.gone || this.t > JUMP) return null; if (was < 0.17 && this.t >= 0.17 || was < 0.63 && this.t >= 0.63) { fadeFrom(0.1); if (was > 0.5) S.say = 'thud'; } return jump(this.t, this.a, this.b); } });
-  /* A butterfly comes along. It flutters about over its nose; the cat gets up on its hind legs and beats the air, jumps for it, and never has it:
-     off it goes, now and then with the cat behind it in one long leap */
+  /* A butterfly comes along. What comes of it is open at every step: the cat follows it with its eyes, chatters at it, pats at it with one paw,
+     gets up on its hind legs and beats the air, jumps straight up or far ahead, or has it sitting on its nose; it never gets it. In the end it
+     looks after the butterfly as that flies away, or makes as if it had not wanted it at all.
+     rounds: how often it tries for it; what: the stage it begins with. In ACTS: how much it likes each of them, and what can come right after it */
+  const ACTS = { eyes: 2, chat: 1, paw: 2, rear: 2, snatch: 1.6, hop: 1.1, floor: 1.1, nose: 0.6, low: 1.5 }, AFTER = { eyes: { eyes: 0 }, chat: { chat: 0, eyes: 0.5 }, rear: { snatch: 3, rear: 0, low: 0.3 }, snatch: { snatch: 0.4, rear: 1 }, low: { low: 0 }, nose: { nose: 0, eyes: 2 }, hop: { hop: 0.6 }, paw: { paw: 0, rear: 1.5 }, floor: { floor: 0, paw: 2 } }, TRY = { paw: 1, snatch: 1, hop: 1, floor: 1, leap: 1, rear: 0.5 };
+  const LAST = { nose: 2.9, hop: 1.05 };
   const flutter = (rounds, free) => ({ name: 'flutter', led: true, cost: 0.006,
-    begin(w) { this.k = 'see'; this.t = 0; this.n = 0; this.seed = dice() * 6; if (free) return; const u = w.scale, s = sin(S.yaw) < 0 ? -1 : 1; S.fly = { x: S.G.x + s * 170 * u, y: S.G.y - 120 * u, alpha: 0, hue: floor(dice() * 3), flap: 1, turn: 0 }; },
-    end() { S.o.y -= S.h; S.h = 0; }, leave() { this.gone = true; }, to(k, dur) { this.k = k; this.t = 0; fadeFrom(dur); },
+    begin(w) { this.k = 'see'; this.t = 0; this.n = 0; this.seed = dice() * 6; this.long = between(0.6, 1.7); if (free) return; const u = w.scale, s = sin(S.yaw) < 0 ? -1 : 1; S.fly = { x: S.G.x + s * 170 * u, y: S.G.y - 120 * u, alpha: 0, hue: floor(dice() * 3), flap: 1, turn: 0 }; },
+    end() { S.o.y -= S.h; S.h = 0; }, leave() { this.gone = true; },
+    to(k, dur) { this.k = k; this.t = 0; this.seed = dice() * 6; this.long = k === 'snatch' ? Shape.SNATCH : LAST[k] || (k === 'leap' ? JUMP : k === 'low' ? between(0.6, 1.7) : k === 'gaze' ? 2.1 : between(1.1, 3)); fadeFrom(dur || 0.24); },
+    next(w) {
+      this.n += TRY[this.k] || 0.34; const a = { x: S.G.x, y: S.G.y }, b = forwardOf(a, between(85, 135) * w.scale);
+      if (this.k === 'low' && clear(w, a, b)) { this.a = a; this.b = b; return this.to('leap', 0.12); }
+      if (this.k === 'gaze') return true; if (this.n >= rounds || this.k === 'leap' && dice() < 0.5) return this.to('gaze', 0.25);
+      const W = Object.assign({}, ACTS), L = AFTER[this.k] || {}; for (const k in W) W[k] *= L[k] === undefined ? 1 : L[k]; if (S.energy < 0.3) { W.hop = W.snatch = 0; W.eyes *= 2; } this.to(pick(W), 0.24);
+    },
     pose(dt, w) {
-      if (this.gone || free && !w.fly) return null; this.t += dt; const u = w.scale, F = S.fly || {}, t = this.t, dx = sin(S.yaw), dz = cos(S.yaw) * SE; S.h += (clamp(180 * u - 262, 0, 120) - S.h) * ease(dt, 0.25); // room for it in the window
-      let p, high = 138, out = 36, wide = 9, quick = 0.2;
-      if (this.k === 'see') { p = perk(t, 0); p.head.pitch -= 0.34 * ss(0.15, 0.6, t); high = 116; out = 42; quick = 0.34; if (t > 1.25) this.to('rear', 0.24); }
-      else if (this.k === 'rear') { p = Shape.POSTURES.rear(t, this.seed); wide = 15; if (!this.long) this.long = between(1.5, 3); if (t > this.long) { this.long = 0; this.to('snatch', 0.2); } }
-      else if (this.k === 'snatch') { p = Shape.POSTURES.snatch(t); high = t > 0.34 ? 172 : 140; out = t > 0.34 ? 56 : 32; quick = 0.1; if (t > 0.82 && t - dt <= 0.82) S.say = 'thud'; if (t > Shape.SNATCH) { this.n++; const a = { x: S.G.x, y: S.G.y }, b = forwardOf(a, 125 * u); if (this.n < rounds) this.to('rear', 0.24); else if (dice() < 0.65 && clear(w, a, b)) { this.a = a; this.b = b; this.to('leap', 0.12); } else this.to('gaze', 0.25); } }
-      else if (this.k === 'leap') { p = jump(t, this.a, this.b); high = 92; out = 105; quick = 0.16; if (t > JUMP) this.to('gaze', 0.2); }
-      else { p = perk(1, 0); p.head.pitch -= 0.3; high = 190; out = 120; quick = 0.6; F.alpha = min(F.alpha, 1 - ss(0.1, 0.9, t)); if (t > 1.3) return null; }
-      if (free) { // it is asked to stay just there, over its nose, and off it goes in the end
-        const q = S.clock; if (this.k === 'gaze') { if (!this.off) { this.off = true; S.swat = [-1, dx * 300, dz * 300, 0]; S.flyAt = S.clock + between(12, 30); } }
-        else S.swat = [-2, S.G.x + (dx * out + wide * sin(q * 3.1 + this.seed) + 4 * sin(q * 7.3)) * u, S.G.y + dz * out * u, ((high + 14 * max(0, dz)) * CE - 6 * sin(q * 4.3) - 3 * sin(q * 9.7 + 1)) * u]; return p;
+      if (this.gone || free && !w.fly) return null; this.t += dt; const u = w.scale, F = S.fly || {}, dx = sin(S.yaw), dz = cos(S.yaw) * SE; S.h += (clamp(180 * u - 262, 0, 120) - S.h) * ease(dt, 0.25); // room for it in the window
+      if (this.t > this.long && this.next(w)) return null; const t = this.t, k = this.k, M = g.CatMoves.POSES;
+      let p, high = 138, out = 36, wide = 9, quick = 0.2, side = 0; // where the butterfly is: over the floor, ahead, how far it strays, how fast it gets there, beside
+      if (k === 'see') { p = perk(t, 0); p.head.pitch -= 0.34 * ss(0.15, 0.6, t); high = 116; out = 42; quick = 0.34; }
+      else if (k === 'eyes') { const q = sin(t * 1.9 + this.seed); p = perk(1, 0.62 * q); p.head.pitch -= 0.26 + 0.1 * sin(t * 2.7); high = 122 + 14 * sin(t * 2.7); out = 46; side = 46 * q; quick = 0.26; }
+      else if (k === 'chat') { p = M.chatter(t, this.seed, false); high = 150; out = 52; wide = 16; if (t >= 0.25 && t - dt < 0.25) S.say = 'chatter'; }
+      else if (k === 'paw') { p = M.beckon(t * 1.5, this.seed, false); p.head.pitch -= 0.16; high = 96 + 7 * sin(t * 5); out = 46; side = 14; wide = 6; }
+      else if (k === 'rear') { p = Shape.POSTURES.rear(t, this.seed); wide = 15; }
+      else if (k === 'snatch') { p = Shape.POSTURES.snatch(t); high = t > 0.34 ? 172 : 140; out = t > 0.34 ? 56 : 32; quick = 0.1; if (t > 0.82 && t - dt <= 0.82) S.say = 'thud'; }
+      else if (k === 'hop') { p = M.boing(t, this.seed, false); p.head.pitch -= 0.25; high = t > 0.3 ? 158 : 120; out = 20; quick = 0.12; if (t > 0.64 && t - dt <= 0.64) S.say = 'thud'; }
+      else if (k === 'floor') { const up = t > this.long - 0.45; p = M.dab(t, this.seed, false); high = up ? 120 : 15; out = 50; wide = up ? 9 : 3; quick = up ? 0.2 : 0.3; } // it has sat down before its paws
+      else if (k === 'nose') { // it has sat down on its nose. Do not move ... a-tishoo
+        const s = ss(0, 0.5, t), z = t - 1.75; if (z < 0) { p = perk(0.2, 0); p.head.pitch += 0.1 * s; p.head.roll += 0.1 * s * sin(t * 1.6); p.eyes.open = 1.1; } else { p = M.sneeze(z, 0, false); if (z - dt < 0.72 && z >= 0.72) S.say = 'sneeze'; }
+        const on = z < 0.74; high = on ? 62 : 165; out = on ? 42 : 70; wide = on ? 0.4 : 12; quick = on ? 0.16 : 0.12; }
+      else if (k === 'low') { p = stalk(t); high = 84; out = 104; wide = 14; quick = 0.26; }
+      else if (k === 'leap') { p = jump(t, this.a, this.b); high = 92; out = 105; quick = 0.16; }
+      else { // it has had enough, or the butterfly has: away it flies, for everybody to see
+        if (this.proud === undefined) this.proud = dice() < 0.35; const a = ss(0.1, 1.2, t); p = this.proud && t > 0.8 ? M.chestlick(t - 0.8, this.seed, false) : perk(1, 0.3 * sin(this.seed) * a); if (!(this.proud && t > 0.8)) p.head.pitch -= 0.3; if (this.proud && !this.turned && t > 0.8) { this.turned = true; fadeFrom(0.3); }
+        out = min(50 + 130 * t, 222 / u); high = 120 + 42 * t; wide = 12; quick = 0.3; F.alpha = min(F.alpha, 1 - ss(1.25, 2, t)); }
+      const q = S.clock, px = cos(S.yaw) * side, pz = -sin(S.yaw) * SE * side;
+      if (free) { // it is asked to stay just there, and off it goes in the end
+        if (k === 'gaze') { if (!this.off) { this.off = true; S.swat = [-1, dx * 300, dz * 300, 0]; S.flyAt = S.clock + between(12, 30); } }
+        else S.swat = [-2, S.G.x + (dx * out + px + wide * sin(q * 3.1 + this.seed) + 0.4 * min(wide, 10) * sin(q * 7.3)) * u, S.G.y + (dz * out + pz) * u, ((high + 14 * max(0, dz)) * CE - 0.6 * min(wide, 10) * sin(q * 4.3) - 0.3 * min(wide, 10) * sin(q * 9.7 + 1)) * u]; return p;
       }
-      if (this.k !== 'gaze') F.alpha = min(1, F.alpha + dt * 3.5);
-      const q = S.clock, X = S.G.x + (dx * out + wide * sin(q * 3.1 + this.seed) + 4 * sin(q * 7.3)) * u, Y = S.G.y + (dz * out - (high + 14 * max(0, dz)) * CE + 6 * sin(q * 4.3) + 3 * sin(q * 9.7 + 1)) * u, was = F.x; F.x += (X - F.x) * ease(dt, quick); F.y += (Y - F.y) * ease(dt, quick);
-      F.flap = 0.5 + 0.5 * sin(q * 33); F.turn += (clamp((F.x - was) / dt / u * 0.004, -0.5, 0.5) - F.turn) * ease(dt, 0.12); flying(w); return p;
+      if (k !== 'gaze') F.alpha = min(1, F.alpha + dt * 3.5); const j = min(wide, 10) / 10;
+      const X = S.G.x + (dx * out + px + wide * sin(q * 3.1 + this.seed) + 4 * j * sin(q * 7.3)) * u, Y = S.G.y + (dz * out + pz - (high + 14 * max(0, dz)) * CE + 6 * j * sin(q * 4.3) + 3 * j * sin(q * 9.7 + 1)) * u, was = F.x; F.x += (X - F.x) * ease(dt, quick); F.y += (Y - F.y) * ease(dt, quick);
+      F.flap = k === 'nose' && t > 0.5 && t < 2.45 ? 0.55 + 0.45 * sin(q * 5) : 0.5 + 0.5 * sin(q * 33); F.turn += (clamp((F.x - was) / dt / u * 0.004, -0.5, 0.5) - F.turn) * ease(dt, 0.12); flying(w); return p;
     } });
+  // and then: as if nothing had happened, or in thought, or off to somewhere else
+  const since = () => { const r = dice(); return r < 0.35 ? [pause(0.3), sit(between(3, 6))] : r < 0.6 ? [pause(0.2), clean(between(3, 7))] : r < 0.8 ? [pause(0.4), go((w) => spot(w, 140, 420), between(70, 110))] : [pause(between(0.3, 1))]; };
   const forwardOf = (a, d) => ({ x: a.x + sin(S.yaw) * d, y: a.y + cos(S.yaw) * d * SE });
   const flying = (w) => { const F = S.fly; lens.fly = F && F.alpha > 0 ? { x: (F.x - S.G.x) / w.scale, y: (F.y - S.G.y) / w.scale, flap: F.flap, turn: F.turn, alpha: F.alpha, hue: F.hue } : null; };
   // after the butterfly, with its nose in the air, until it is right below it; if it has sat down somewhere it creeps up to it
@@ -520,7 +546,7 @@
     step(dt, w, t) {
       const F = w.fly, done = (...q) => { S.flyAt = S.clock + between(12, 30); later(...q); return true; }; if (!F) return done(pause(0.5)); if (S.energy < 0.1) { S.tired = true; return done(sit(between(6, 9))); }
       if (t > this.bore) return done(watch((q) => q.fly, between(1.5, 3)), dice() < 0.5 ? sit(between(3, 7)) : pause(0.4)); if (F.low) { S.pace = 0; later(prowl((q) => q.fly, 'fly')); return true; }
-      const off = hunt(dt, w, onFloor(F, w), min(legs(), 330)); S.gaze = 0.34; if (off < 46 * w.scale && S.reached && t > 0.6 && !w.others.some((o) => o.d === 'flutter')) { later(flutter(1 + floor(dice() * 2.6), true), pause(0.3), sit(between(3, 6))); return true; } return false;
+      const off = hunt(dt, w, onFloor(F, w), min(legs(), 330)); S.gaze = 0.34; if (off < 46 * w.scale && S.reached && t > 0.6 && !w.others.some((o) => o.d === 'flutter')) { const r = dice(); if (r < 0.16) later(bound(between(90, 130)), watch((q) => q.fly, between(1, 2.5)), ...since()); else if (r < 0.28) later(watch((q) => q.fly, between(1.5, 4)), flutter(1, true), ...since()); else later(flutter(1 + floor(dice() * 4), true), ...since()); return true; } return false;
     } });
   const leafOf = (id) => (w) => w.leaves.find((l) => l.id === id), mine = (id, task) => Object.assign(task, { use: 'leaf-' + id });
   // a leaf is for one of them: who comes second looks on
@@ -835,7 +861,7 @@
     knead: () => later(Wits.flow({ first: 'knead', sec: Wits.long(6, 26), lean: { loaf: 4, curl: 3, crossed: 3 } })),
     habit: (w) => { later(Wits.table() ? Wits.whim(w) : wheel()); if (dice() < 0.3) later(Wits.table() ? Wits.whim(w) : pause(0.4)); },
     rake: () => later(Wits.quip('rake')),
-    flutter: (w) => { if (w.fly && w.fly.low && span(w.fly, S.G, w) > 90 && !w.blocks.some((r) => cuts(S.G, w.fly, r))) later(prowl((q) => q.fly, 'fly')); else later(w.fly ? hawk() : w.flies ? pause(0.4) : [flutter(1 + floor(dice() * 2.6)), pause(0.3), sit(between(3, 6))]); },
+    flutter: (w) => { if (w.fly && w.fly.low && span(w.fly, S.G, w) > 90 && !w.blocks.some((r) => cuts(S.G, w.fly, r))) later(prowl((q) => q.fly, 'fly')); else later(w.fly ? hawk() : w.flies ? pause(0.4) : [flutter(1 + floor(dice() * 4)), ...since()]); },
     rub: (w) => { const all = rubbed(w), q = all[floor(dice() * all.length)]; later(q ? toBrush(...q) : pause(0.5)); },
     eat: (w) => { later(...(fed(w, -1) ? meal('eat', Wits.long(4, 13)) : [pause(0.5)])); if (kind() && dice() < 0.5) later(...More.after('eat')); },
     drink: (w) => later(fed(w, 1) ? [...meal('drink', Wits.long(3, 9)), ...(kind() && dice() < 0.5 ? More.after('drink') : [])] : pause(0.5)),
@@ -1030,7 +1056,7 @@
     if (S.temper === 'sweet' && lap && !kind() && r < 0.6) { S.winkAt = S.clock + 1.6; later(pause(0.4), sit(between(5, 9))); return; }
     if (kind() || r < 0.4) later(pause(0.5), go((q) => spot(q, 160, 480), 120)); else if (r < 0.75) later(pause(0.4), clean(between(4, 8))); else later(sit(between(3, 6)));
   }
-  const draw = (pose, w) => show(pose, S.G.x - S.A.x, S.G.y - S.A.y, w.scale, false, { speedMag: 0 });
+  const draw = (pose, w) => (lens.lull = S.mode === 'foot' && S.pace < 1 && !(S.task && S.task.led) && hypot(S.o.x, S.o.y) < 0.5, 0) || show(pose, S.G.x - S.A.x, S.G.y - S.A.y, w.scale, false, { speedMag: 0 });
 
   // ================================================================ how it looks
   // tail up for a friend, ears flat when it is put out, a slow blink at somebody it trusts, fur on end: laid over the pose
@@ -1128,6 +1154,28 @@
     launch({ x: 0, y: 0, z: 60 }, 150 * w.scale); S.fadeT = S.fade; S.o = { x: 0, y: 0 };
   }
 
+  // ---------------------------------------------------------------- what it says to itself
+  /* Small sounds beside the calls: purring and snoring in spells, lapping, a mew at play. One at a time, with long pauses between. What they are
+     from each animal, or that it has none, is up to the app: CatSpecies.murmur */
+  const ASIDE = { yawn: 'yawn', yawnlow: 'yawn', lowyawn: 'yawn', sneeze: 'sneeze', sniff: 'sniff', airsniff: 'sniff', flehmen: 'sniff', chatter: 'chatter' }, GAMES = { tag: 0.16, spar: 0.24, wrestle: 0.24, tussle: 0.24, mousie: 0.12, feather: 0.12, bat: 0.1, romp: 0.1, ball: 0.1, fetch: 0.1, frolic: 0.12, tug: 0.16, hawk: 0.08, frenzy: 0.14, play: 0.1 };
+  const PURRS = { sphynx: 1, tiger: 1, panther: 1, leopard: 1, jaguar: 1, cheetah: 1, lion: 1 }, purrs = () => !kind() || !!PURRS[kind()];
+  function mutter(dt, held) {
+    const T = S.task || {}, n = T.name || '', f = T.f || '', now = S.clock, V = S.voice || (S.voice = { was: '', quiet: 0, what: '', left: 0, at: 0, nap: 0, joy: 0, beg: now + between(15, 50), idle: now + between(15, 80) }), fresh = V.was !== n + f; V.was = n + f;
+    const asleep = S.mode === 'foot' && !!(T.asleep || n === 'nap'), happy = !asleep && (S.love > 0 || f === 'knead' || n === 'knead' || n === 'groom'), say = (what, rest) => { S.say = what; V.quiet = now + rest; };
+    if (S.say === 'purr' && kind() && !purrs() && dice() < 0.5) S.say = 'mew'; // not always the same panting
+    if (S.say) { V.quiet = max(V.quiet, now + 1.3); return; } if (held || S.mode !== 'foot') { V.left = 0; return; }
+    if (V.left > 0) { if (!(V.what === 'snore' ? asleep : asleep || happy || now < V.joy)) V.left = 0; else { if (now >= V.at) { V.left--; V.at = now + (V.what === 'snore' ? 3.3 : 3.1); say(V.what, 0.5); } return; } }
+    if (fresh && ASIDE[f]) return say(ASIDE[f], 1.5); if (fresh && n === 'hiss') return say('spit', 1.5); if (now < V.quiet) return;
+    const spell = (what, left) => { V.what = what; V.left = left; V.at = now + 0.4; };
+    if (asleep) { if (!V.nap) V.nap = now + between(2, 9); else if (now > V.nap) { V.nap = now + between(40, 120); spell(purrs() && dice() < 0.7 ? 'purring' : 'snore', 2 + floor(dice() * 4)); } return; } V.nap = 0;
+    if (happy && purrs() && now > V.joy) { V.joy = now + between(7, 11); return spell('purring', 2 + floor(dice() * 2)); }
+    if (n === 'eat' && T.here) return say('munch', between(0.9, 1.5)); if (n === 'drink' && T.here) return say('lap', between(1, 1.4));
+    if (GAMES[n] && dice() < dt * GAMES[n]) { const r = dice(), rough = n === 'spar' || n === 'wrestle' || n === 'tussle'; return say(rough && r < 0.55 ? 'yowl' : r < 0.8 ? 'mew' : 'trill', between(2, 6)); }
+    if (fresh && (n === 'greet' || n === 'nose' || n === 'rub' || n === 'notice') && dice() < 0.4) return say('trill', 2);
+    if (S.hunger > 0.72 && now > V.beg && !T.led && !T.firm) { V.beg = now + between(25, 70); if (!kind() && S.cry === null && !S.act) S.cry = 0; return say('ask', 3); }
+    if (now > V.idle) { V.idle = now + between(50, 150); if (!T.led && !T.firm) say('mew', 3); }
+  }
+
   /* One frame. x, y: the pointer; hand: 1 the animal is held, 2 it has just been clicked; l, t, r, b: the part of the screen it may
    * use. Everything in px of the page, y downwards, and well above zero: the engine knows nothing below it.
    * more: { near: it minds the pointer when that is near, hit: the button just pressed as for paint(), ball: [x, y, vx, vy, held],
@@ -1149,17 +1197,19 @@
     if (w.fly && !inside(w.fly, w.box, 90 * scale)) w.fly = null; w.leaves = w.leaves.filter((q) => inside(q, w.box, 20 * scale));
     lens.covers = o.covers && o.covers.length ? () => (S.mode === 'hand' ? [] : o.covers.filter((q) => q[3] > (S.front || S.G.y) && abs(q[1] - S.A.x) < 240 + 260 * scale && abs(q[2] - S.A.y) < 240 + 260 * scale).map(([n, x, y, , ...rest]) => [n, x - S.A.x, y - S.A.y, ...rest])) : null;
     w.blocks = blocks(w); S.me = o.id || 0; S.temper = o.temper || ''; hear(o.others, dt, w);
-    if (!S.on) { S.on = true; lens.on = true; setRoom(0); S.energy = 0.8 * nature().top; S.cross = S.puff = 0; S.hunger = 0.3 + 0.4 * dice(); S.thirst = 0.3 + 0.4 * dice(); S.fly = null; S.wink = null; S.M = { tail: 0, ears: 0, blink: 0 }; S.past = []; S.places = {}; S.since = S.clock; Wits.reset(); S.news = []; S.keen = 1; S.dull = null; S.tired = false; Object.assign(S.mouse, { x, y, v: 0, eyed: 0 }); S.heard = {}; S.shy = {}; S.sprung = {}; S.wild = {}; S.wary = S.up = S.flyAt = S.leafAt = S.wildAt = S.coneAt = S.rampAt = S.heapAt = S.round = S.stay = S.aside = 0; S.into = null; S.toyAt = {}; S.toyWas = {}; S.carry = null; S.digAt = S.clock + between(20, 60); S.H = { x, y }; appear(S.me ? spot(w, 0, 1e9) : { x: clamp(x, w.box.l, w.box.r), y: clamp(y + 120 * scale, w.box.t, w.box.b) }, w); }
+    if (!S.on) { S.on = true; lens.on = true; setRoom(0); S.energy = 0.8 * nature().top; S.cross = S.puff = 0; S.hunger = 0.3 + 0.4 * dice(); S.thirst = 0.3 + 0.4 * dice(); S.fly = null; S.wink = null; S.M = { tail: 0, ears: 0, blink: 0 }; S.past = []; S.places = {}; S.since = S.clock; Wits.reset(); S.news = []; S.keen = 1; S.dull = null; S.tired = false; Object.assign(S.mouse, { x, y, v: 0, eyed: 0 }); S.heard = {}; S.shy = {}; S.sprung = {}; S.wild = {}; S.wary = S.up = S.flyAt = S.leafAt = S.wildAt = S.coneAt = S.rampAt = S.heapAt = S.round = S.stay = S.aside = 0; S.into = null; S.toyAt = {}; S.toyWas = {}; S.goes = S.fill = 0; S.voice = null; S.carry = null; S.digAt = S.clock + between(20, 60); S.H = { x, y }; appear(S.me ? spot(w, 0, 1e9) : { x: clamp(x, w.box.l, w.box.r), y: clamp(y + 120 * scale, w.box.t, w.box.b) }, w); }
     if (hand === 1 && S.mode !== 'hand') pickUp(w); else if (hand !== 1 && S.mode === 'hand') letGo(w, now);
     if (hand === 2) pat();
     if (S.fly && !(S.mode === 'foot' && S.task && S.task.name === 'flutter')) { const F = S.fly; F.y -= 110 * scale * dt; F.flap = 0.5 + 0.5 * sin(S.clock * 33); if ((F.alpha -= dt * 2.4) <= 0) S.fly = null; } flying(w); // left alone it flies away
     let state = S.mode; if (S.mode !== 'foot') { lens.mark = lens.over = lens.clip = lens.rustle = lens.under = lens.prop = S.jaws = null; S.front = null; } else if (w.shelf && !S.front && !(S.task && S.task.led)) S.front = max(S.G.y, w.box.t + 4 * scale); // on the ledge one is in front of the things, whichever way one looks
     if (S.mode === 'hand') inHand(dt, w, now); else if (S.mode === 'air') inAir(dt, w); else if (S.mode === 'tumble') tumbling(dt, w); else if (S.mode === 'land') landing(dt, w); else state = afoot(dt, w, action) || S.mode; S.is = state; More.carrying(dt, w);
     const held = S.mode === 'hand', sk = shown.sk, body = ['pelvis', 'chest', 'head'].flatMap((k) => { const p = Rig.project(sk[k]); return [shown.dx + p.x * scale, shown.dy + p.y * scale]; });
-    const lazy = S.mode === 'foot' && S.task && S.fadeT > S.fade && hypot(S.o.x, S.o.y) < 0.5 && !S.love && !S.fly && S.cry === null ? S.task.rest || 1 : 1,
+    const calm = S.mode === 'foot' && S.task && !lens.drawn && S.pace < 1 && !S.fly && S.cry === null ? 2 : 1, // nothing to be seen of it: look again a little later
+      lazy = S.mode === 'foot' && S.task && S.fadeT > S.fade && hypot(S.o.x, S.o.y) < 0.5 && !S.love && !S.fly && S.cry === null ? max(calm, S.task.rest || 1) : calm,
       // each of them costs 4 to 12 ms to draw: in company they take turns, and only who runs or hangs in the hand gets every frame, the costly ones not even then (toll: ms)
       n = (o.others || []).length, turns = !n || S.mode !== 'foot' ? lazy : lazy > 1 ? lazy + 1 : S.pace > 170 && n < 3 && S.toll < 6 ? 1 : 2, K = S.push || { x: 0, y: 0 };
     if (lens.drawn) S.toll += (min(60, performance.now() - now) - S.toll) * 0.04;
+    mutter(dt, held);
     return [state, held ? S.o.x : S.A.x, held ? S.o.y : S.A.y, g._catTrailX || 0, g._catTrailY || 0, g._catPawX || 0, g._catPawY || 0, held ? 1 : 0, turns, S.say, ...body, sk.drowned ? 0 : 27 * scale, S.front || S.G.y, K.x, K.y, card(), ...(S.swat || [0, 0, 0, 0])];
   }
   function end() {

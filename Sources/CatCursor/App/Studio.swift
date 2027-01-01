@@ -14,7 +14,6 @@ struct CatSettings: View {
   @State private var pointerOpen: Bool
   @State private var pointerPart: PointerPart
   @State private var showGeneral = false
-  @State private var showAbout = false
 
   /// `initialPart` and `pointerPart` open the settings of their page at once.
   init(model: CatModel? = nil, page: Page = .animal, initialPart: AnimalPart? = nil, pointerPart: PointerPart? = nil) {
@@ -45,21 +44,32 @@ struct CatSettings: View {
     .foregroundStyle(.black)
     .preferredColorScheme(.light)
     .tint(look.accent)
-    .sheet(isPresented: $showAbout) { AboutCard(look: look) }
+    .sheet(isPresented: $model.showAbout) { AboutCard(look: look) }
   }
 
   private var topBar: some View {
     let look = model.look, style = model.currentStyle
     return ZStack {
       HStack(spacing: 8) {
-        Image(nsImage: thumbs.statusBarIcon(for: style))
-          .resizable()
-          .interpolation(.high)
-          .scaledToFit()
-          .frame(width: 24, height: 24)
-          .accessibilityHidden(true)
-        Text("Cat Cursor")
-          .font(.system(size: 16, weight: .bold, design: .rounded))
+        Button {
+          model.showAbout = true
+        } label: {
+          HStack(spacing: 8) {
+            Image(nsImage: thumbs.statusBarIcon(for: style))
+              .resizable()
+              .interpolation(.high)
+              .scaledToFit()
+              .frame(width: 24, height: 24)
+            Text("Cat Cursor")
+              .font(.system(size: 16, weight: .bold, design: .rounded))
+            AboutSign(side: 15)
+              .foregroundStyle(look.softText)
+          }
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(CatLang.tr("about.title"))
+        .accessibilityLabel(CatLang.tr("about.title"))
         Spacer()
         Toggle(isOn: $model.enabled) {
           Text(CatLang.tr(model.enabled ? "state.on" : "state.off"))
@@ -67,6 +77,18 @@ struct CatSettings: View {
         }
         .toggleStyle(PlayfulToggleStyle(look: look, style: style, compact: true))
         .help("⌃⌥⌘C")
+
+        Button {
+          model.showAbout = true
+        } label: {
+          AboutSign(side: 16)
+            .frame(width: 32, height: 32)
+            .background(Circle().fill(look.card))
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(CatLang.tr("about.title"))
+        .accessibilityLabel(CatLang.tr("about.title"))
 
         Button {
           showGeneral.toggle()
@@ -83,7 +105,7 @@ struct CatSettings: View {
         .popover(isPresented: $showGeneral, arrowEdge: .bottom) {
           GeneralSettings(model: model) {
             showGeneral = false
-            showAbout = true
+            model.showAbout = true
           }
         }
       }
@@ -234,6 +256,18 @@ private struct GeneralSettings: View {
   }
 
   private var look: ThemeLook { model.look }
+}
+
+/// The way to what is told about the app, beside its name or its version.
+struct AboutSign: View {
+  let side: CGFloat
+
+  var body: some View {
+    Text(verbatim: "i")
+      .font(.system(size: side * 0.72, weight: .bold, design: .serif))
+      .frame(width: side, height: side)
+      .overlay(Circle().strokeBorder(lineWidth: side * 0.09))
+  }
 }
 
 /// Who made the app, and who else is in it.

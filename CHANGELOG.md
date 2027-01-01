@@ -2,6 +2,18 @@
 
 What changed in each version of Cat Cursor, newest first. The files of every version are on the [releases page](https://github.com/sonth87/CatCursor/releases).
 
+## Next version
+
+- **Each animal has its own voice** when several are out; before, all of them sounded like the chosen one.
+- **New sounds on the desktop**: cats purr when they doze or are petted, mew at play, call for food, trill, chatter at a butterfly, hiss, yawn and snore. Dogs yip, whine and growl. All of them are softer than the calls, and follow the volume and the switch for sounds.
+- **Cats wash themselves in many more ways**, tongue and all: a paw, a foreleg, the belly, the shoulder, a hind leg stretched out or up in the air. They also lick each other, with an arm round the neck or while the other one lies there and enjoys it.
+- **Two butterflies** fly round each other instead of one. Cats no longer hunt them in the same way each time: they watch, pat, jump, creep up, may have one on the nose, or give up.
+- **The toy mouse** runs one to three larger eights and then lies still for a while, which draws a cat that is near. After one to three goes a cat is bored with it for some minutes.
+- **Less work for the computer**: an animal that sits beside a resting pointer is no longer drawn again when nothing has changed, and one that rests or sleeps is drawn less often.
+- **The menu bar on the Mac** has all the quick settings while the studio is open.
+- **About** has a button of its own in the studio, and the whole line with the version or the name opens it.
+- Lists that run sideways in the menu also move with a Magic Mouse or a trackpad turned up and down.
+
 ## 3.1.0 · 1 January 2027
 
 **The animals can live on your Dock, or on the taskbar.**

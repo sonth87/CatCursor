@@ -222,7 +222,7 @@
   function topBar() {
     const face = h('img', { alt: '' }), on = toggle(() => text(settings.shown ? 'state.on' : 'state.off'), global('shown'), { compact: true }); on.title = 'Ctrl+Alt+Shift+C'; live(() => picture(face, 'head', S.style()));
     const pages = h('div', { className: 'pages', role: 'tablist' }, ['animal', 'pointer'].map((p) => { const b = h('button', { title: text('page.' + p), ariaLabel: text('page.' + p), on: { click: () => { page = p; update(); } } }, h('img', { src: 'data/icons/page-' + p + '.png', alt: '', height: 25 })); live(() => mark(b, page === p)); return b; }));
-    const gear = h('button', { className: 'round big', title: text('general.title'), ariaLabel: text('general.title'), on: { click: (e) => { e.stopPropagation(); $('general').hidden = !$('general').hidden; } } }, sign('gear', 19, 1.7)); return [h('div', {}, face, h('b', { textContent: 'Cat Cursor' })), pages, h('div', {}, on, gear)];
+    const gear = h('button', { className: 'round big', title: text('general.title'), ariaLabel: text('general.title'), on: { click: (e) => { e.stopPropagation(); $('general').hidden = !$('general').hidden; } } }, sign('gear', 19, 1.7)); return [h('button', { className: 'who-made', title: text('about.title'), ariaLabel: text('about.title'), on: { click: () => about() } }, face, h('b', { textContent: 'Cat Cursor' }), h('i', { textContent: 'i' })), pages, h('div', {}, on, h('button', { className: 'round big', title: text('about.title'), ariaLabel: text('about.title'), on: { click: () => about() } }, h('i', { className: 'who', textContent: 'i' })), gear)];
   }
   function general() {
     const looks = h('div', { className: 'looks' }, ['yarn', 'parts'].map((l) => { const img = h('img', { alt: '' }), b = h('button', { css: { background: '#' + S.LOOKS[l].page }, on: { click: () => S.change({ look: l }) } }, img, h('span', { textContent: text('look.' + l) })); live(() => { mark(b, settings.look === l); if (l === 'yarn') img.src = 'data/icons/yarn.png'; else picture(img, 'head', S.style()); }); return b; }));
@@ -258,5 +258,7 @@
   };
   addEventListener('resize', lay); addEventListener('contextmenu', (e) => { if (!e.target.matches('input')) e.preventDefault(); });
   stage.stageConfigure({ act, heading }); update(); stage.startStageLoop(); film.contentWindow.startMovesLoop();
+  // the menu at the tray asks for it, before this window is there or after
+  const asked = () => { if (localStorage.getItem('about')) { localStorage.removeItem('about'); about(); } }; addEventListener('storage', asked); asked();
   globalThis.catStudio = { S, perform, show(p, t, o) { page = p; if (t) tab[p] = t; open[p] = !!o; update(); }, about };
 })().catch((e) => console.error(e));

@@ -146,7 +146,9 @@
     const flung = (t) => { const p = Lib.clips.idle.pose(0.02), e = hump(t, 0, 0.14, 0.18, 0.28), f = hump(t, 0.2, 0.3, 0.42, 0.62); p.head.y += -9 * e + 9 * f; p.head.pitch += 0.45 * e - 0.6 * f; p.chest.y += -4 * e + 3 * f; p.eyes.open = 1.1; return p; };
     const mousing = () => ({ name: 'mousie', use: 'toy-mousie', firm: true, keep: true, cost: 0.009,
       begin() { act(null); this.k = 'run'; this.s = this.all = 0; this.n = 0; this.fun = long(8, 32) * nature().bore; S.pace = max(S.pace, 50); }, end() { S.paws = null; act(null); },
-      to(k) { this.k = k; this.s = 0; this.did = false; this.walk = null; this.put = 0; act(null); }, over(...q) { S.toyAt.mousie = S.clock + between(18, 60); S.paws = null; later(...q); return true; },
+      to(k) { this.k = k; this.s = 0; this.did = false; this.walk = null; this.put = 0; act(null); }, 
+      over(...q) { // after one to three goes it has had enough of it for some minutes
+        const b = clamp(nature().bore || 1, 0.5, 2); S.goes = (S.goes || 0) + 1; if (S.goes >= (S.fill = S.fill || 1 + floor(dice() * 3))) { S.goes = S.fill = 0; S.toyAt.mousie = S.clock + between(150, 360) / b; } else S.toyAt.mousie = S.clock + between(8, 25); S.paws = null; later(...q); return true; },
       // it is flung away: into its paws for the length of a frame, and off
       fling(w, x, y, up) { const Q = w.toys.mousie; S.paws = { x: Q.x, y: Q.y }; More.take('mousie', w); this.sent = [x, y, up]; },
       step(dt, w) {

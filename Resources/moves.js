@@ -66,21 +66,50 @@
 
   // ================================================================ washing, the parts there are
   function chestlick(t, seed) { // its own bib: the chin goes down on it, and up with the tongue
-    const u = t * 2.3, l = 0.5 + 0.5 * sin(u * TAU), on = 1 - hump(frac(t / 4.3), 0.84, 0.88, 0.95, 0.99), p = sitting(t, seed); p.head.pitch = mix(0, 0.78 + 0.14 * l, on); p.head.y -= (12 - 3.4 * l) * on; p.head.z += (2 - 1.5 * l) * on; p.chest.y += 2 * on; p.chest.z += 1.5 * on; p.head.roll = 0.1 * sin(t * 0.8 + seed) * on; p.eyes.open = on > 0.5 ? 0.06 : 0.9; p.mouth.open = 0.22 * l * on; return p;
+    const u = t * 2.3, l = 0.5 + 0.5 * sin(u * TAU), on = 1 - hump(frac(t / 4.3), 0.84, 0.88, 0.95, 0.99), p = sitting(t, seed); p.head.pitch = mix(0, 0.78 + 0.14 * l, on); p.head.y -= (12 - 3.4 * l) * on; p.head.z += (2 - 1.5 * l) * on; p.chest.y += 2 * on; p.chest.z += 1.5 * on; p.head.roll = 0.1 * sin(t * 0.8 + seed) * on; p.eyes.open = on > 0.5 ? 0.06 : 0.9; p.mouth.lick = (0.4 + 0.6 * l) * on; return p;
   }
   function flanklick(t, seed) { // round to its side, along the fur
     const l = sin(t * TAU * 2), on = 1 - 0.85 * hump(frac(t / 4.9), 0.86, 0.9, 0.95, 0.99), p = make({ pelvis: { y: 13.5, z: -6 }, chest: { x: -1.5, y: 31, z: 3, roll: -0.1 }, head: { x: 11 * on, y: 45 + 2.5 * l * on, z: mix(13, 3, on), yaw: 1.55 * on, pitch: (0.42 + 0.12 * l) * on, roll: -0.12 * on }, tail: { lift: 0, side: -1.3, curlSide: -1.9, curlUp: 0.15 } });
-    legs(p, [3.5, 0, 17], [-7, 0, 16], [14.5, 0, 6], [-14.5, 0, 6]); p.eyes.open = on > 0.6 ? 0.06 : 0.8; p.mouth.open = 0.15 * max(0, l); return p;
+    legs(p, [3.5, 0, 17], [-7, 0, 16], [14.5, 0, 6], [-14.5, 0, 6]); p.eyes.open = on > 0.6 ? 0.06 : 0.8; p.mouth.lick = on * (0.55 + 0.4 * l); return p;
   }
   function taillick(t, seed) { // it has caught the end of its tail, and holds it down with a paw
     const l = sin(t * TAU * 2.2), p = make({ pelvis: { y: 13, z: -6 }, chest: { x: 1, y: 25, z: 5 }, head: { x: 9, y: 31 + 1.8 * l, z: 18, yaw: 0.75, pitch: 0.62 + 0.1 * l, roll: 0.1 }, tail: { lift: 0, side: 1.5, curlSide: 2.5 + 0.1 * sin(t * 1.7), curlUp: 0.35 } });
-    legs(p, [14, 3 + abs(l), 21, 0.3], [-5, 0, 17], [15, 0, 5], [-14, 0, 6]); p.eyes.open = 0.12; p.mouth.open = 0.16 * max(0, l); return p;
+    legs(p, [14, 3 + abs(l), 21, 0.3], [-5, 0, 17], [15, 0, 5], [-14, 0, 6]); p.eyes.open = 0.12; p.mouth.lick = 0.55 + 0.4 * l; return p;
   }
   function clawclean(t, seed) { // toes spread, a tug at one claw after the other
     const tug = hump(frac(t / 0.9), 0.3, 0.55, 0.62, 0.8), p = sitting(t, seed); p.legFL = { x: 5 + 1.5 * tug, y: 41 - 2 * tug, z: 29 + 2.5 * tug, curl: 0.62 }; p.head.y -= 7 - 1.5 * tug; p.head.z += 5 - 2 * tug; p.head.pitch = 0.34; p.head.yaw = 0.16; p.head.roll = 0.22 + 0.12 * tug; p.eyes.open = 0.25; p.mouth.open = 0.32 - 0.2 * tug; return p;
   }
   function backlick(t, seed) { // over its shoulder, lying down
-    const l = sin(t * TAU * 2.1), p = POSE.loaf(t, seed); p.eyes.open = 0.08; p.head.x = 9; p.head.y = 31 + 1.6 * l; p.head.z = 7; p.head.yaw = 1.7; p.head.pitch = 0.4 + 0.1 * l; p.head.roll = -0.1; p.mouth.open = 0.15 * max(0, l); return p;
+    const l = sin(t * TAU * 2.1), p = POSE.loaf(t, seed); p.eyes.open = 0.08; p.head.x = 9; p.head.y = 31 + 1.6 * l; p.head.z = 7; p.head.yaw = 1.7; p.head.pitch = 0.4 + 0.1 * l; p.head.roll = -0.1; p.mouth.lick = 0.55 + 0.4 * l; return p;
+  }
+  // how a tongue goes along the fur: l, up and down; on: it is at it, and not just looking up for a moment
+  const licks = (t, rate, every) => ({ l: sin(t * TAU * rate), on: 1 - hump(frac(t / every), 0.86, 0.89, 0.95, 0.99) });
+  const tongue = (p, l, on) => { p.eyes.open = on > 0.5 ? 0.06 : 0.9; p.mouth.lick = (0.55 + 0.45 * l) * on; return ears(p, 0.1 * on, 0.1 * on); };
+  function pawlick(t, seed) { // one forepaw up before its mouth, and lick after lick along it, now the back of it and now between the toes
+    const { l, on } = licks(t, 2.4, 4.7), turned = sin(t * 0.9 + seed), p = sitting(t, seed);
+    p.legFR = { x: -13 + 2 * turned, y: mix(38, 43 + 1.5 * l, on), z: 34, curl: 0.1 + 0.2 * turned }; p.head.x = 2 * on; p.head.y -= (4 - 2 * l) * on; p.head.yaw = (0.12 + 0.08 * turned) * on; p.head.pitch = (0.14 + 0.13 * l) * on; p.head.roll = (0.16 + 0.1 * turned) * on; return tongue(p, l, on);
+  }
+  function footlick(t, seed) { // lying like a sphinx, one foreleg held up a little, its nose down on it, all along to the toes
+    const { l, on } = licks(t, 2.3, 5.3), far = 0.5 + 0.5 * sin(t * 0.8 + seed), p = sphinx(t, seed); p.head.x = 3 * on; p.head.y = mix(p.head.y, 33 + 1.8 * l, on); p.head.z = mix(p.head.z, 20 + 3 * far, on); p.head.pitch = (0.3 + 0.13 * l) * on; p.head.yaw = 0.25 * on; p.head.roll = -0.1 * on; p.legFL = { x: 12, y: 9 * on, z: 42, curl: 0.05 }; return tongue(p, l, on);
+  }
+  function legout(t, seed) { // on its behind, one hind leg stretched out straight before it, and down along it goes the tongue
+    const { l, on } = licks(t, 2.2, 5.1), far = 0.5 + 0.5 * sin(t * 0.7 + seed), k = ss(0, 0.4, t), p = make({ pelvis: { x: 3, y: 13, z: -11, roll: -0.08 }, chest: { x: 3, y: 30, z: -4 }, head: { x: mix(0, 2 - 4 * far, on), y: mix(54, 40 + 1.8 * l, on), z: mix(10, 4 + 4 * far, on), yaw: -0.05 * on, pitch: (0.3 + 0.13 * l) * on, roll: 0.14 * on }, tail: { lift: 0, side: 1.2, curlSide: 1.3 + 0.15 * sin(t * 1.3), curlUp: 0.15 } });
+    legs(p, [12, 0, 13], [1, 0, 16], [16, 0, 2], [mix(-14, -33, k), 5 * k, mix(6, 36, k), 0]); return tongue(p, l, on);
+  }
+  function legup(t, seed) { // leaning back on its tail, one hind leg up in the air like a cellist, its face behind it
+    const { l, on } = licks(t, 2.2, 5.6), k = ss(0, 0.45, t), sway = sin(t * 1.3 + seed), p = make({ pelvis: { x: 3, y: 13, z: -3, roll: -0.25 * k }, chest: { x: 8, y: 30, z: -6 }, head: { x: mix(5, 9, on), y: mix(54, 41 + 1.8 * l, on), z: mix(4, 2, on), yaw: -0.1 * on, pitch: (0.24 + 0.13 * l) * on, roll: 0.2 * on }, tail: { lift: 0, side: 0.9, curlSide: 1.2, curlUp: 0.2 + 0.1 * sway } });
+    legs(p, [17, 0, 11], [3, 0, 17], [20, 1, 12, 0.2], [mix(-15, -44 + sway, k), 52 * k, mix(6, 17, k), 0]); return tongue(p, l, on);
+  }
+  function bellylick(t, seed) { // sat down like a bear, leaning back, all four legs out of the way, and its nose in its belly
+    const { l, on } = licks(t, 2.1, 5.9), k = ss(0, 0.45, t), low = 0.5 + 0.5 * sin(t * 0.6 + seed), q = 1.2 * sin(t * 1.9), p = make({ pelvis: { y: 13, z: -2 }, chest: { y: 33, z: -9 }, head: { x: 2 * sin(t * 0.9), y: mix(60, 46 - 3 * low + 2 * l, on), z: mix(2, 7 + 2 * low, on), pitch: (0.42 + 0.14 * l) * on, roll: 0.09 * sin(t * 0.9) }, tail: { lift: 0, side: 0.5, curlSide: 1.3 + 0.2 * sin(t * 1.1), curlUp: 0.1 } });
+    legs(p, [mix(8, 31, k), 24 * k + q, mix(17, 11, k), 0.3], [mix(-8, -31, k), 23 * k - q, mix(17, 11, k), 0.3], [mix(14, 32, k), 17 * k + q, mix(7, 40, k), 0], [mix(-14, -32, k), 16 * k - q, mix(7, 40, k), 0]); return tongue(p, l, on);
+  }
+  function toelick(t, seed) { // sitting, a hind leg lifted straight out before its mouth, and the toes of it one after the other
+    const { l, on } = licks(t, 2.3, 5.4), k = ss(0, 0.45, t), q = sin(t * 1.1 + seed), p = make({ pelvis: { x: 4, y: 13, z: -9, roll: -0.16 * k }, chest: { x: 4, y: 31, z: -2 }, head: { x: mix(0, -3, on), y: mix(54, 46 + 1.8 * l, on), z: mix(11, 13, on), yaw: -0.1 * on, pitch: (0.16 + 0.13 * l) * on, roll: 0.12 * on }, tail: { lift: 0, side: 1.1, curlSide: 1.2, curlUp: 0.15 + 0.1 * q } });
+    legs(p, [13, 0, 13], [4, 0, 16], [17, 0, 2], [mix(-14, -30 + q, k), 31 * k, mix(6, 40, k), 0]); return tongue(p, l, on);
+  }
+  function shoulderlick(t, seed) { // on its side, up on one elbow, and round to its own shoulder
+    const { l, on } = licks(t, 2.2, 5.2), p = draped(t, seed); p.head.x = mix(p.head.x, 2, on); p.head.y = mix(p.head.y, 35 + 1.8 * l, on); p.head.z = mix(p.head.z, 14, on); p.head.yaw = 0.55 * on; p.head.pitch = (0.38 + 0.14 * l) * on; p.head.roll = mix(p.head.roll, -0.1, on); p.legFR = { x: -14, y: 3, z: 36, curl: 0.05 }; return tongue(p, l, on);
   }
   function shakehead(t) { // something in its ear
     const e = hump(t, 0.05, 0.16, 0.62, 0.86), f = t * TAU * 6.4, p = stand(t); p.head.roll += 0.52 * e * sin(f); p.head.x += 1.6 * e * sin(f); p.head.y -= 2 * e; p.chest.roll = 0.09 * e * sin(f - 0.7); for (const [n, s] of [['earL', 1], ['earR', -1]]) { p[n].splay = (p[n].splay || 0) + e * (0.35 + 0.4 * sin(f + s)); } if (e > 0.4) p.eyes.open = 0.05; return p;
@@ -170,7 +199,7 @@
     const k = ss(0.18, 0.5, t), sq = hump(t, 0.44, 0.52, 0.54, 0.8), a = CP.lerp(stand(t), hunker(t, seed), ss(0, 0.22, t)), p = CP.lerp(a, POSE.lounge(t, seed), k); p.root.squash = (p.root.squash || 1) * (1 - 0.1 * sq); return p;
   }
 
-  const POSES = {}; for (const [n, f] of Object.entries({ hipsit, hunker, sphinx, rug, chinrest, draped, periscope, pillow, mask, nod, comma, chestlick, flanklick, taillick, clawclean, backlick, shakehead, shiver, hoop, reachout, sidestretch, airsniff, flehmen, listen, stare, chatter, yawn, yawnlow, sneeze, dab, beckon, bury, cheekrub, scuff, tailchase, sidle, boing, bunnykick, topsy, wriggle, flop })) POSES[n] = both(f);
+  const POSES = {}; for (const [n, f] of Object.entries({ hipsit, hunker, sphinx, rug, chinrest, draped, periscope, pillow, mask, nod, comma, chestlick, flanklick, taillick, clawclean, backlick, pawlick, footlick, legout, legup, bellylick, toelick, shoulderlick, shakehead, shiver, hoop, reachout, sidestretch, airsniff, flehmen, listen, stare, chatter, yawn, yawnlow, sneeze, dab, beckon, bury, cheekrub, scuff, tailchase, sidle, boing, bunnykick, topsy, wriggle, flop })) POSES[n] = both(f);
   POSES.stand = (t) => stand(t); Object.assign(POSES, { prim: POSE.prim, splay: POSE.splay, loaf: POSE.loaf, crossed: POSE.crossed, lounge: POSE.lounge, curl: POSE.curl, dead: POSE.dead, long: POSE.long, sploot: POSE.sploot, limber: POSE.limber, hindlick: POSE.hindlick, itch: POSE.itch, belly: POSE.belly, rake: POSE.rake, knead: POSE.knead, sniff: POSE.sniff, tilt: POSE.tilt });
 
   /* M: one thing to do.
@@ -190,6 +219,7 @@
     curl: M('low', [14, 44], 'sleep', 3, { sleep: 1, stay }), mask: M('low', [12, 36], 'sleep', 0.8, { sleep: 1, stay }), pillow: M('low', [10, 26], 'sleep', 0.7, { sleep: 1, stay }), sploot: M('low', [10, 30], 'sleep', 0.9, { sleep: 1, stay }), comma: M('side', [12, 40], 'sleep', 1.2, { sleep: 1, stay }), long: M('side', [12, 36], 'sleep', 1, { sleep: 1, stay }), dead: M('back', [10, 30], 'sleep', 0.8, { sleep: 1, stay }),
     // washing: never the whole programme, and never in the same order
     wash: M('sit', [3, 9], 'wash', 2.4, { f: 'wash', need: 'wash', still }), hindlick: M('sit', [3.5, 8], 'wash', 1.4, { need: 'wash', still }), chestlick: M('sit', [2.4, 6], 'wash', 1.6, { need: 'wash', still }), flanklick: M('sit', [2.6, 7], 'wash', 1.5, { need: 'wash', still }), taillick: M('sit', [3, 6.5], 'wash', 0.9, { need: 'wash', still }), clawclean: M('sit', [2.7, 6], 'wash', 0.9, { need: 'wash', still }), backlick: M('low', [2.4, 6], 'wash', 1.1, { need: 'wash', still }),
+    pawlick: M('sit', [2.6, 7], 'wash', 2.2, { need: 'wash', still }), footlick: M('low', [2.8, 8], 'wash', 1.7, { need: 'wash', still }), legout: M('sit', [3.5, 9], 'wash', 1.5, { need: 'wash', still }), legup: M('sit', [3.5, 9], 'wash', 1.5, { need: 'wash', still }), bellylick: M('sit', [3.5, 9], 'wash', 1.4, { need: 'wash', still }), toelick: M('sit', [3, 7], 'wash', 1.4, { need: 'wash', still }), shoulderlick: M('side', [3, 8], 'wash', 1.6, { need: 'wash', still }),
     itch: M('sit', [1.8, 4.6], 'wash', 0.7, { need: 'wash', still }), shakehead: M('stand', [0.95], 'wash', 0.5, { still }), shiver: M('stand', [1.25], 'wash', 0.4, { still }),
     // stretching
     limber: M('stand', [6.1], 'stretch', 1.2, { need: 'stretch', still }), hoop: M('stand', [2.7], 'stretch', 1.1, { need: 'stretch', still }), reachout: M('low', [2.5], 'stretch', 1, { need: 'stretch', still }), sidestretch: M('side', [2.8], 'stretch', 1, { need: 'stretch', still }), rake: M('stand', [2.4, 5], 'claw', 0.7, { need: 'claw', still }),

@@ -165,6 +165,27 @@ enum CatSpecies: String, CaseIterable, Identifiable, Codable, Sendable {
   /// What it says when the user never changed the word.
   var localizedWord: String { CatLang.tr(wordKey) }
 
+  /// What it says to itself, see `mutter` in roam.js, and how loud against its calls; nil: of this it makes no sound.
+  func murmur(_ effect: CatSoundEffect) -> (sound: CatSoundEffect, volume: Double)? {
+    let soft: Double = [
+      .purring: 0.5, .snore: 0.35, .lap: 0.5, .munch: 0.45, .mew: 0.6, .ask: 0.85, .trill: 0.6, .chatter: 0.6, .yawn: 0.5, .sneeze: 0.6, .sniff: 0.45, .yowl: 0.6, .spit: 0.8,
+    ][effect] ?? 1
+    switch (family, effect) {
+    case (.vehicle, _): return nil
+    case (.cat, _), (.tiger, .purring), (.tiger, .spit), (.tiger, .chatter), (.tiger, .yawn): return (effect, soft)
+    case (.tiger, .ask), (.tiger, .yowl), (.tiger, .mew): return (.growl, 0.6)
+    case (.dog, .mew), (.dog, .trill): return (.yip, 0.6)
+    case (.dog, .ask), (.dog, .chatter): return (.whine, 0.6)
+    case (.dog, .spit), (.dog, .yowl): return (.growl, 0.7)
+    case (.crab, .mew), (.octopus, .mew), (.snake, .mew): return (voice(.meow), 0.4)
+    case (.crab, _), (.octopus, _), (.snake, _): return nil
+    case (.tiger, .trill), (_, .yawn): return nil
+    case (_, .snore), (_, .sneeze), (_, .sniff), (_, .lap), (_, .munch): return (effect, soft)
+    case (_, .mew), (_, .ask), (_, .trill): return (voice(.meow), effect == .ask ? 0.6 : 0.4)
+    default: return nil
+    }
+  }
+
   /// The same event sounds different from every animal.
   func voice(_ effect: CatSoundEffect) -> CatSoundEffect {
     switch (family, effect) {
@@ -1156,6 +1177,8 @@ final class CatModel: ObservableObject {
   private let defaults: UserDefaults
   private var syncingDefaults = false
 
+  /// The card about the app is open in the studio.
+  @Published var showAbout = false
   @Published var enabled: Bool {
     didSet {
       guard !syncingDefaults else { return }
@@ -1889,11 +1912,17 @@ final class CatModel: ObservableObject {
     }
   }
 
-  func playSound(_ effect: CatSoundEffect) {
+  /// `who`: the animal it comes from, if that is not the chosen one.
+  func playSound(_ effect: CatSoundEffect, of who: CatSpecies? = nil) {
     guard sounds else { return }
-    let species = currentStyle.species
+    let species = who ?? currentStyle.species
     // scrolling goes on for seconds at a time: its sound stays in the background
     CatAudio.shared.play(species.voice(effect), volume: soundVolume * (effect == .roll ? 0.3 : 1), size: species.voiceSize)
+  }
+
+  func playMurmur(_ effect: CatSoundEffect, of species: CatSpecies) {
+    guard sounds, let own = species.murmur(effect) else { return }
+    CatAudio.shared.play(own.sound, volume: soundVolume * own.volume, size: species.voiceSize)
   }
 
   private func saveCustomStyles() {

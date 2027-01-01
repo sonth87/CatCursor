@@ -83,6 +83,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   var now: Double { ProcessInfo.processInfo.systemUptime }
 
   var settingsWindow: NSWindow?
+  private lazy var appMenu = AppMenu(model: model)
   var popoverPanel: CatMenuPopoverPanel?
   var scrollTokens: [Any] = []
   var scrollX = 0.0, scrollY = 0.0
@@ -92,6 +93,8 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   private var lastAnimState = ""
   private var catTrailOffset: CGPoint = .zero
   private var catPawOffset: CGPoint = .zero
+  /// The page has just found nothing to draw; and for how many ticks it has not been asked since.
+  private var atRest = false, restTicks = 0, restSpot: CGPoint = .zero
   private var lastKeyCounter: UInt32 = 0
   private var typingHidden = false
   private var typingFade: CGFloat = 1.0
@@ -168,6 +171,13 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
         self.popoverPanel?.close()
         self.showSettings()
       },
+      onAbout: { [weak self] in
+        guard let self else { return }
+        self.popoverPanel?.close()
+        self.showSettings()
+        // a sheet needs its window to be there first
+        DispatchQueue.main.async { self.model.showAbout = true }
+      },
       onQuit: { [weak self] in
         self?.quit()
       }
@@ -223,6 +233,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
 
   func windowWillClose(_ notification: Notification) {
     guard (notification.object as? NSWindow) === settingsWindow else { return }
+    model.showAbout = false
     settingsWindow?.contentView = nil
     settingsWindow = nil
     NSApp.setActivationPolicy(.accessory)
@@ -589,7 +600,10 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   }
 
   private func welcome(_ pet: RoamingPet) {
-    pet.play = { [weak self] effect in self?.model.playSound(effect) }
+    pet.play = { [weak self, weak pet] effect in self?.model.playSound(effect, of: pet?.style.species) }
+    pet.murmur = { [weak self, weak pet] effect in
+      if let species = pet?.style.species { self?.model.playMurmur(effect, of: species) }
+    }
     pet.onKick = { [weak self] v in
       self?.yarnBall.kick(v)
       if hypot(v.dx, v.dy) > 200 { self?.model.playSound(.yarn) }
@@ -791,13 +805,21 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       catScale: CGFloat(scale),
       masterAlpha: asleep ? 0 : panel.alphaValue,
       style: model.currentStyle)
+    // Nothing moves, neither here nor there: ask again a little later, and at once when something happens.
+    let quiet = atRest && !reset && !held && b == 0 && hit == 0 && scrollX == 0 && scrollY == 0 && action.isEmpty && prefixJS.isEmpty && p == restSpot
+    restSpot = p
+    restTicks = quiet ? restTicks + 1 : 0
+    if restTicks % 3 != 0 {
+      busy = false
+      return
+    }
     var edge = 0
     if let screen = NSScreen.screens.first(where: { $0.frame.contains(p) }) {
       if p.x - screen.frame.minX < 100 * scale { edge = -1 }
       if screen.frame.maxX - p.x < 100 * scale { edge = 1 }
     }
     let script =
-      "\(prefixJS)[paint(\(p.x+100000),\(100000-p.y),\(hit),\(reset),\(orange),\(scale),\(gap),\(held),\(scrollX),\(scrollY),'\(action)',\(edge)),globalThis._catTrailX||0,globalThis._catTrailY||0,globalThis._catPawX||0,globalThis._catPawY||0]"
+      "\(prefixJS)[paint(\(p.x+100000),\(100000-p.y),\(hit),\(reset),\(orange),\(scale),\(gap),\(held),\(scrollX),\(scrollY),'\(action)',\(edge)),globalThis._catTrailX||0,globalThis._catTrailY||0,globalThis._catPawX||0,globalThis._catPawY||0,lens.drawn]"
     hit = 0
     scrollX = 0
     scrollY = 0
@@ -814,6 +836,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
           let py2 = (arr[4] as? NSNumber)?.doubleValue ?? 0
           catTrailOffset = CGPoint(x: tx, y: ty)
           catPawOffset = CGPoint(x: px2, y: py2)
+          atRest = arr.count > 5 && (arr[5] as? NSNumber)?.boolValue == false
         }
       } else {
         stateStr = result as? String
@@ -915,37 +938,10 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   }
 
   private func buildApplicationMenu() {
-    let main = NSMenu()
-    let appItem = NSMenuItem()
-    let editItem = NSMenuItem()
-    let winItem = NSMenuItem()
-    main.items = [appItem, editItem, winItem]
-
-    let appMenu = NSMenu()
-    appMenu.addItem(
-      withTitle: CatLang.tr("menu.customize"), action: #selector(showSettings), keyEquivalent: ",")
-    appMenu.addItem(.separator())
-    appMenu.addItem(
-      withTitle: CatLang.tr("menu.quit"), action: #selector(quit), keyEquivalent: "q")
-    appItem.submenu = appMenu
-
-    let editMenu = NSMenu(title: "Edit")
-    editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
-    editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-    editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-    editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-    editMenu.addItem(
-      withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-    editItem.submenu = editMenu
-
-    let winMenu = NSMenu(title: "Window")
-    winMenu.addItem(
-      withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-    winMenu.addItem(
-      withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)),
-      keyEquivalent: "m")
-    winItem.submenu = winMenu
-
-    NSApp.mainMenu = main
+    appMenu.onCustomize = { [weak self] in self?.showSettings() }
+    appMenu.onYarn = { [weak self] in self?.toggleYarnBall() }
+    appMenu.onQuit = { [weak self] in self?.quit() }
+    appMenu.yarnIsOut = { [weak self] in self?.yarnBall.isPresent ?? false }
+    appMenu.install()
   }
 }

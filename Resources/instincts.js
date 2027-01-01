@@ -21,7 +21,7 @@
     const taste = (what) => { const who = (activeStyle ? activeStyle.id || activeStyle.species : 'cat') + S.me + what; if (!known.has(who)) known.set(who, exp(0.42 * clamp(sqrt(-2 * Math.log(hash(who) + 1e-9)) * cos(TAU * hash(who + '*')), -2.1, 2.1))); return known.get(who); };
 
     // ---------------------------------------------------------------- what it wants
-    const NEEDS = { wash: 120, stretch: 170, claw: 170, social: 110, fun: 90, roam: 55 }; // seconds from none to all of it
+    const NEEDS = { wash: 75, stretch: 170, claw: 170, social: 110, fun: 90, roam: 55 }; // seconds from none to all of it
     const need = (n) => (S.need[n] === undefined ? 0.5 : S.need[n]), sated = (n, by = 0.4) => { if (n) S.need[n] = max(0, need(n) - by); };
     const fresh = (what) => { const h = S.habit[what]; return h ? 1 - 0.92 * exp(-(S.clock - h.at) / h.tau) : 1; };
     const did = (what, tau) => { const h = S.habit[what], n = h ? h.n * exp(-(S.clock - h.at) / 240) + 1 : 1; S.habit[what] = { at: S.clock, n, tau: tau * (0.6 + 0.4 * n) }; };

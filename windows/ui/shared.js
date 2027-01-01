@@ -86,15 +86,17 @@ globalThis.CatShared = (function () {
     if (!clips.has(name)) clips.set(name, fetch('data/voices/' + name + '.wav').then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b)));
     return clips.get(name);
   }
-  async function play(effect) {
-    if (!settings.sounds) return;
-    const now = performance.now() / 1000; if (now - (lastTime[effect] ?? -9) < PAUSE[effect]) return; lastTime[effect] = now;
+  const REST = { ask: 1.1, chatter: 1.1, spit: 1.1, yowl: 1.1, yawn: 1.1, purring: 2.2, snore: 2.2 }; // the small sounds beside the calls
+  /** which: the animal it comes from, if that is not the chosen one. What it says to itself is in `murmurs`, and some animals say nothing. */
+  async function play(effect, which) {
+    if (!settings.sounds) return; const who = which ? kin(named(which) || {}) : animal(), own = who.sounds[effect] ? [who.sounds[effect], effect === 'roll' ? 0.3 : 1] : who.murmurs[effect]; if (!own) return;
+    const now = performance.now() / 1000; if (now - (lastTime[effect] ?? -9) < (PAUSE[effect] ?? REST[effect] ?? 0.5)) return; lastTime[effect] = now;
     try {
       audio = audio || new AudioContext(); if (audio.state === 'suspended') audio.resume();
       const source = audio.createBufferSource(), gain = audio.createGain();
-      source.buffer = await load(animal().sounds[effect]);
+      const take = data.lively.includes(own[0]) ? Math.floor(Math.random() * 3) : 0; source.buffer = await load(own[0] + (take ? '.' + (take + 1) : ''));
       source.playbackRate.value = effect === 'meow' ? 0.96 + 0.08 * Math.random() : 1; // never twice exactly the same
-      gain.gain.value = settings.volume * (effect === 'roll' ? 0.3 : 1);
+      gain.gain.value = settings.volume * own[1];
       source.connect(gain).connect(audio.destination); source.start();
     } catch (e) { console.warn('no sound', e); }
   }

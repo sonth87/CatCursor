@@ -61,6 +61,7 @@ enum CatLang {
     strings: [
       "state.on": "On",
       "state.off": "Off",
+      "menu.show": "Show the Animal",
       "menu.yarnThrow": "Throw a Ball of Yarn",
       "menu.yarnAway": "Put the Yarn Away",
       "menu.sounds": "Sound Effects",
@@ -78,7 +79,7 @@ enum CatLang {
       "menu.post": "Scratching Post",
       "furniture.note": "Drag to move it, right-click to put it away.",
       "furniture.wind": "Drifts about by itself. Click again to put it away.",
-      "menu.butterfly": "Butterfly",
+      "menu.butterfly": "Butterflies",
       "furniture.toy": "Drag it and let go to throw it, and a dog will run after it. Right-click to put it away.",
       "menu.tower": "Cat Tower",
       "menu.catbed": "Cat Bed",
@@ -488,6 +489,7 @@ enum CatLang {
     strings: [
       "state.on": "Bật",
       "state.off": "Tắt",
+      "menu.show": "Hiện con vật",
       "menu.yarnThrow": "Ném cuộn len ra màn hình",
       "menu.yarnAway": "Cất cuộn len đi",
       "menu.sounds": "Hiệu ứng âm thanh",
@@ -505,7 +507,7 @@ enum CatLang {
       "menu.post": "Bàn cào móng",
       "furniture.note": "Kéo để dời chỗ, bấm chuột phải để cất đi.",
       "furniture.wind": "Tự bay quanh màn hình, bấm lần nữa để cất.",
-      "menu.butterfly": "Bướm",
+      "menu.butterfly": "Đôi bướm",
       "furniture.toy": "Kéo rồi thả tay để ném, chó sẽ chạy theo. Bấm chuột phải để cất đi.",
       "menu.tower": "Tháp mèo",
       "menu.catbed": "Ổ mèo",
@@ -918,6 +920,7 @@ enum CatLang {
     strings: [
       "state.on": "开启",
       "state.off": "关闭",
+      "menu.show": "显示动物",
       "menu.yarnThrow": "扔一个毛线球",
       "menu.yarnAway": "收起毛线球",
       "menu.sounds": "音效",
@@ -1345,6 +1348,7 @@ enum CatLang {
     strings: [
       "state.on": "オン",
       "state.off": "オフ",
+      "menu.show": "動物を表示",
       "menu.yarnThrow": "毛糸玉を投げる",
       "menu.yarnAway": "毛糸玉を片付ける",
       "menu.sounds": "効果音",
@@ -1468,6 +1472,7 @@ enum CatLang {
     strings: [
       "state.on": "Activé",
       "state.off": "Désactivé",
+      "menu.show": "Afficher l’animal",
       "menu.yarnThrow": "Lancer une pelote de laine",
       "menu.yarnAway": "Ranger la pelote",
       "menu.sounds": "Effets sonores",
@@ -1485,7 +1490,7 @@ enum CatLang {
       "menu.post": "Griffoir",
       "furniture.note": "Faites glisser pour déplacer, clic droit pour ranger.",
       "furniture.wind": "Vole tout seul. Cliquez encore pour le ranger.",
-      "menu.butterfly": "Papillon",
+      "menu.butterfly": "Papillons",
       "furniture.toy": "Faites glisser puis lâchez pour lancer, le chien court après. Clic droit pour ranger.",
       "menu.tower": "Arbre à chat",
       "menu.catbed": "Panier à chat",
@@ -1580,6 +1585,7 @@ enum CatLang {
     strings: [
       "state.on": "Activado",
       "state.off": "Desactivado",
+      "menu.show": "Mostrar el animal",
       "menu.yarnThrow": "Lanzar ovillo de lana",
       "menu.yarnAway": "Guardar el ovillo",
       "menu.sounds": "Efectos de sonido",
@@ -1597,7 +1603,7 @@ enum CatLang {
       "menu.post": "Rascador",
       "furniture.note": "Arrastra para moverlo, clic derecho para guardarlo.",
       "furniture.wind": "Vuela por su cuenta. Haz clic otra vez para guardarlo.",
-      "menu.butterfly": "Mariposa",
+      "menu.butterfly": "Mariposas",
       "furniture.toy": "Arrastra y suelta para lanzarlo: el perro irá a buscarlo. Clic derecho para guardarlo.",
       "menu.tower": "Árbol para gatos",
       "menu.catbed": "Cama para gatos",

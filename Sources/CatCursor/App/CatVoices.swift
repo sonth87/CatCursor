@@ -254,6 +254,58 @@ enum CatVoices {
 
   /// Found by letting a sound classifier listen, starting from the measured calls below.
   static let tones: [CatSoundEffect: CatVoiceTone] = [
+    .mew: CatVoiceTone(
+      pitch: 1.12, bend: 0.5, low: 0.65, middle: 1.55, high: 0.94, width: 1.65, middleGain: 3,
+      highGain: 1.17, breath: 2.56, rough: -0.4, jitter: 3, shakeRate: 0.62, shake: 0.443,
+      edge: 1.15, force: 1.17, time: 1.4, waver: 0.208, room: 0.131),
+    .trill: CatVoiceTone(
+      pitch: 0.702, bend: 0.634, low: 1.16, middle: 1.55, high: 0.916, width: 1.19, middleGain: 1.67,
+      highGain: 0.527, breath: 1, rough: 0.102, jitter: 1.61, shakeRate: 0.876, shake: 1.1,
+      edge: 0.634, force: 2.34, time: 1.4, waver: 0.215, room: 0.137),
+    .spit: CatVoiceTone(
+      pitch: 1.38, bend: 0.847, low: 1.39, middle: 1.55, high: 0.735, width: 0.5, middleGain: 0.384,
+      highGain: 1.38, breath: 0.388, rough: 0.0461, jitter: 1.12, shakeRate: 1.13, shake: 0.394,
+      edge: 1.14, force: 1.78, time: 1.4, waver: 0, room: 0.0103),
+    .meow: CatVoiceTone(
+      pitch: 1.27, bend: 0.5, low: 1.13, middle: 1.27, high: 1.13, width: 1.23, middleGain: 3,
+      highGain: 0.223, breath: 1.09, rough: -0.0299, jitter: 1.58, shakeRate: 0.671, shake: 2,
+      edge: 0.4, force: 1.21, time: 1.4, waver: 0.413, room: 0.374),
+    .yowl: CatVoiceTone(
+      pitch: 1.26, bend: 0.607, low: 1.24, middle: 1.28, high: 1.35, width: 2.09, middleGain: 2.86,
+      highGain: 0.237, breath: 1.83, rough: 0.116, jitter: 1.39, shakeRate: 0.6, shake: 1.3,
+      edge: 1.62, force: 0.722, time: 1.4, waver: 0.0808, room: 0),
+    .snore: CatVoiceTone(
+      pitch: 1.29, bend: 0.718, low: 0.689, middle: 0.666, high: 1.2, width: 0.549, middleGain: 2.31,
+      highGain: 0.491, breath: 0.898, rough: -0.0253, jitter: 1.25, shakeRate: 1.03, shake: 0.903,
+      edge: 0.938, force: 0.826, time: 0.7, waver: 0.6, room: 0.0498),
+    .ask: CatVoiceTone(
+      pitch: 0.852, bend: 0.812, low: 1.45, middle: 1.24, high: 1.2, width: 0.814, middleGain: 1.47,
+      highGain: 0.199, breath: 0.467, rough: 0.00758, jitter: 1.12, shakeRate: 0.762, shake: 0.998,
+      edge: 0.58, force: 1.88, time: 1.21, waver: 0.203, room: 0.00361),
+    .yip: CatVoiceTone(
+      pitch: 1.02, bend: 0.5, low: 1.17, middle: 1.33, high: 0.727, width: 0.602, middleGain: 0.86,
+      highGain: 0.11, breath: 2.93, rough: -0.31, jitter: 0.5, shakeRate: 1.6, shake: 0.618,
+      edge: 1.86, force: 0.716, time: 1.19, waver: 0.37, room: 0.239),
+    .sneeze: CatVoiceTone(
+      pitch: 0.833, bend: 1.48, low: 0.65, middle: 0.958, high: 1.24, width: 0.5, middleGain: 1.64,
+      highGain: 0.776, breath: 0.792, rough: -0.4, jitter: 1.44, shakeRate: 0.821, shake: 1.5,
+      edge: 2.23, force: 1.72, time: 1.03, waver: 0.00473, room: 0.0768),
+    .chatter: CatVoiceTone(
+      pitch: 0.641, bend: 1.33, low: 0.798, middle: 1.32, high: 1.03, width: 1.77, middleGain: 0.906,
+      highGain: 0.36, breath: 1.01, rough: -0.4, jitter: 2.77, shakeRate: 0.6, shake: 1.81,
+      edge: 2.18, force: 0.6, time: 0.991, waver: 0.013, room: 0.206),
+    .whine: CatVoiceTone(
+      pitch: 1.57, bend: 0.962, low: 0.689, middle: 0.65, high: 0.65, width: 0.954, middleGain: 0.885,
+      highGain: 1.67, breath: 0.711, rough: 0.462, jitter: 1.06, shakeRate: 0.868, shake: 1.02,
+      edge: 2.21, force: 0.965, time: 0.993, waver: 0.485, room: 0.119),
+    .growl: CatVoiceTone(
+      pitch: 1.6, bend: 0.539, low: 0.97, middle: 1.08, high: 0.683, width: 0.5, middleGain: 0.457,
+      highGain: 0.151, breath: 1.61, rough: 0.293, jitter: 0.802, shakeRate: 1.07, shake: 2,
+      edge: 0.867, force: 0.841, time: 1.39, waver: 0.0345, room: 0.037),
+    .yawn: CatVoiceTone(
+      pitch: 1.33, bend: 0.883, low: 1.52, middle: 1.48, high: 1.1, width: 0.514, middleGain: 1.53,
+      highGain: 1.63, breath: 0.372, rough: 0.0876, jitter: 1.3, shakeRate: 0.748, shake: 0.3,
+      edge: 0.936, force: 1.22, time: 1.2, waver: 0.0415, room: 0.0249),
     .howl: CatVoiceTone(
       pitch: 1.33, bend: 1.31, low: 0.924, middle: 1.55, high: 1.29, width: 1.73, middleGain: 1.02, highGain: 0.295,
       breath: 2.12, rough: 0.6, jitter: 1.02, shakeRate: 1.05, shake: 0.359, edge: 0.857, force: 0.884, time: 0.7,
@@ -673,7 +725,9 @@ enum CatVoices {
         v.puff(at: 0, long: 0.42, loud: [(0, 0), (0.4, 1), (1, 0)], mouth: [([(0, 2300), (0.5, 3100), (1, 2400)], 1500, 1.0)], grain: 0.35)
       }
 
-    default: return CatEngines.samples(for: effect, size: size)
+    default:
+      return CatSmallTalk.samples(for: effect, size: s, take: take, seed: seed, tone: tones[effect] ?? CatVoiceTone())
+        ?? CatEngines.samples(for: effect, size: size)
     }
   }
 }

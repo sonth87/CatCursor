@@ -172,7 +172,7 @@
   const mirrored = (p) => { const o = {}; for (const k in p) o[k] = Object.assign({}, p[k]); for (const n of ['ear', 'leg']) for (const k in p) if (k.startsWith(n) && k.endsWith('L')) { const r = k.slice(0, -1) + 'R'; o[k] = Object.assign({}, p[r]); o[r] = Object.assign({}, p[k]); } for (const k in o) for (const c of ['x', 'yaw', 'roll', 'side', 'curlSide', 'lookX']) if (c in o[k]) o[k][c] = -o[k][c] || 0; return o; };
   function hindlick(t) { // one leg in the air like a leg of ham
     const lick = sin(t * TAU * 2.3), rest = bump(frac(t / 4.6), 0.93, 0.07), p = make({ pelvis: { x: -2, y: 13, z: -4, roll: 0.18 }, chest: { x: -1, y: 28, z: 3 }, head: { x: 3, y: 41 + 8 * rest + 0.8 * lick, z: 14, yaw: 0.75, pitch: 0.42 - 0.3 * rest + 0.13 * lick, roll: -0.3 }, tail: { lift: 0, side: -1.0, curlSide: -0.9, curlUp: 0.2 } });
-    legs(p, [1, 0, 19], [-9, 0, 15], [46, 36, 9, 0], [-15, 0, 7]); p.eyes.open = rest > 0.5 ? 0.9 : 0.05; return EARS(p, 0.1, 0.12);
+    legs(p, [1, 0, 19], [-9, 0, 15], [46, 36, 9, 0], [-15, 0, 7]); p.eyes.open = rest > 0.5 ? 0.9 : 0.05; p.mouth.lick = (0.55 + 0.4 * lick) * (1 - rest); return EARS(p, 0.1, 0.12);
   }
   function itch(t) { // it cannot be reached with anything else
     const on = 1 - bump(frac(t / 2.9), 0.94, 0.09), q = t * TAU * 6.5, p = make({ pelvis: { x: -4, y: 14, z: -6 }, chest: { x: -6, y: 28, z: 3 }, head: { x: 6 + 0.5 * on * sin(q), y: 46 + 5 * (1 - on) + 0.6 * on * cos(q), z: 12, yaw: 0.2, pitch: 0.12, roll: -0.68 + 0.3 * (1 - on) + 0.05 * on * sin(q) }, tail: { lift: 0, side: -1.3, curlSide: -1.2 + 0.3 * sin(t * 5) } });

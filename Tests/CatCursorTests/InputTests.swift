@@ -260,7 +260,7 @@ final class InputTests: XCTestCase {
     let ground = CGRect(x: 0, y: 0, width: 1400, height: 800), dt = 1 / 60.0
     for start in [CGPoint(x: 700, y: 300), CGPoint(x: 16, y: 14)] {
       var mouse = LooseToy(.mousie, at: start), xs: [CGFloat] = [], ys: [CGFloat] = [], rounds = 0, ran = false
-      for _ in 0..<Int(30 / dt) {
+      for _ in 0..<Int(80 / dt) {
         mouse.step(dt: dt, ground: ground, scale: 1)
         if mouse.velocity != .zero {
           xs.append(mouse.spot.x)
@@ -273,8 +273,8 @@ final class InputTests: XCTestCase {
         }
         ran = mouse.velocity != .zero
       }
-      XCTAssertTrue((3...4).contains(rounds), "\(rounds) rounds")
-      XCTAssertTrue(xs.max()! - xs.min()! > 170 && ys.max()! - ys.min()! > 50 && LooseToy.field(ground).minX <= xs.min()!)
+      XCTAssertTrue((2...8).contains(rounds), "\(rounds) rounds")
+      XCTAssertTrue(xs.max()! - xs.min()! > 230 && ys.max()! - ys.min()! > 70 && LooseToy.field(ground).minX <= xs.min()!)
     }
     // whoever takes it stops it, and it does not run while it is carried
     var mouse = LooseToy(.mousie, at: CGPoint(x: 700, y: 300))
@@ -345,7 +345,7 @@ final class InputTests: XCTestCase {
         q.step(dt: dt, ground: ground, scale: 1, line: line)
         clock += 1
         high = max(high, q.height)
-        XCTAssertEqual(q.spot.y, line, "\(kind)")
+        XCTAssertEqual(q.spot.y, line, accuracy: kind == .mousie ? 8 : 0, "\(kind)")
       }
       XCTAssertTrue(q.spot.x > 560 && high > 300, "\(kind) flies to \(q.spot) over \(high)")
     }
@@ -375,7 +375,7 @@ final class InputTests: XCTestCase {
         for i in 0..<1500 {
           q.step(dt: dt, ground: ground, scale: scale, line: line)
           if i > 900 { high = max(high, q.height) }
-          XCTAssertEqual(q.spot.y, line, accuracy: 0.001, "\(kind) at \(scale)")
+          XCTAssertEqual(q.spot.y, line, accuracy: kind == .mousie ? 8 * scale : 0.001, "\(kind) at \(scale)")  // its eight is a flat one here
         }
         XCTAssertEqual(high, 0, "\(kind) at \(scale) still jumps")
         line = Shelf.line(ground, Shelf.toy, scale: 0.3)

@@ -9,6 +9,8 @@ enum CatSoundEffect: String, CaseIterable, Sendable {
   case roll
   case fall
   case yarn
+  // Among themselves, see CatSmallTalk
+  case mew, ask, trill, chatter, spit, yowl, purring, snore, lap, yawn, sneeze, sniff, yip, whine, growl
   // Dogs
   case bark, howl, pant, dig
   // The crab
@@ -44,6 +46,9 @@ final class CatAudio: @unchecked Sendable {
       switch effect {
       case .roll: minInterval = 0.3
       case .meow: minInterval = 0.35
+      case .mew, .trill, .yip, .lap, .sniff, .sneeze: minInterval = 0.5
+      case .ask, .chatter, .spit, .yowl, .yawn, .whine, .growl: minInterval = 1.1
+      case .purring, .snore: minInterval = 2.2
       case .purr, .fall, .pant, .bubbles: minInterval = 0.6
       case .dig, .scuttle: minInterval = 0.3
       case .clack, .squeak, .cheep, .slither: minInterval = 0.45
@@ -79,7 +84,7 @@ final class CatAudio: @unchecked Sendable {
 
   /// Sounds that are drawn sample by sample below rather than sung by CatVoices: always the same.
   private static let drawn: Set<CatSoundEffect> = [
-    .tapLeft, .tapRight, .meow, .purr, .roll, .fall, .yarn, .snip, .clack, .bubbles, .scuttle,
+    .tapLeft, .tapRight, .roll, .fall, .yarn, .snip, .clack, .bubbles, .scuttle,
   ]
 
   static func synthesizeWAV(for effect: CatSoundEffect, size: CatVoiceSize = CatVoiceSize(), take: Int = 0) -> Data {
@@ -88,8 +93,6 @@ final class CatAudio: @unchecked Sendable {
     switch effect {
     case .tapLeft: duration = 0.065
     case .tapRight: duration = 0.058
-    case .meow: duration = 0.38
-    case .purr: duration = 0.82
     case .roll: duration = 0.19
     case .fall: duration = 0.52
     case .yarn: duration = 0.14
@@ -105,7 +108,6 @@ final class CatAudio: @unchecked Sendable {
     let count = Int(sampleRate * duration)
     var pcm = [Int16](repeating: 0, count: count)
     var phase = 0.0
-    var phase2 = 0.0
     var seed: UInt32 = 0x9E37_79B9
     // White noise in -1...1, the same every time.
     func noise() -> Double {
@@ -132,25 +134,6 @@ final class CatAudio: @unchecked Sendable {
         phase += 2.0 * .pi * freq / sampleRate
         let env = exp(-t * 58.0) * min(1.0, t / 0.003)
         sample = (0.78 * sin(phase) + 0.22 * sin(phase * 2.3)) * env * 0.55
-
-      case .meow:
-        // Expressive feline "mew~" pitch contour with warm vocal harmonics
-        let rise = min(1.0, u / 0.24)
-        let decay = max(0.0, (u - 0.24) / 0.76)
-        let freq = 510.0 + 310.0 * sin(rise * .pi * 0.5) - 250.0 * pow(decay, 1.35)
-          + 9.0 * sin(t * 36.0)
-        phase += 2.0 * .pi * freq / sampleRate
-        let env = sin(min(1.0, u / 0.12) * .pi * 0.5) * pow(max(0.0, 1.0 - u), 0.75)
-        sample =
-          (0.62 * sin(phase) + 0.26 * sin(phase * 2.0) + 0.12 * sin(phase * 3.0)) * env * 0.48
-
-      case .purr:
-        let rattle = 0.5 + 0.5 * sin(2.0 * .pi * 25.5 * t)
-        let freq = 115.0 + 18.0 * rattle
-        phase += 2.0 * .pi * freq / sampleRate
-        phase2 += 2.0 * .pi * (freq * 1.5) / sampleRate
-        let env = sin(u * .pi)
-        sample = (0.7 * sin(phase) + 0.3 * sin(phase2)) * (0.35 + 0.65 * rattle) * env * 0.34
 
       case .roll:
         let freq = 320.0 + 190.0 * sin(u * .pi) + 45.0 * sin(t * 95.0)

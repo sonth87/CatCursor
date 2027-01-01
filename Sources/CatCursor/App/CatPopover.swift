@@ -43,6 +43,7 @@ struct CatMenuPopoverView: View {
   var isYarnActive: Bool
   var onThrowYarn: () -> Void
   var onCustomize: () -> Void
+  var onAbout: () -> Void = {}
   var onQuit: () -> Void
 
   static let shadowPadding: CGFloat = 18
@@ -99,12 +100,23 @@ struct CatMenuPopoverView: View {
       .padding(.bottom, 6)
       // at the very bottom of the header, without making it any higher
       .overlay(alignment: .bottomLeading) {
-        Text(verbatim: "v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
-          .font(.system(size: 9.5, weight: .medium))
-          .monospacedDigit()
-          .foregroundStyle((isDarkHeader ? Color.white : .black).opacity(0.4))
+        Button(action: onAbout) {
+          HStack(spacing: 4) {
+            Text(verbatim: "v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
+              .font(.system(size: 9.5, weight: .medium))
+              .monospacedDigit()
+            AboutSign(side: 11)
+          }
+          .foregroundStyle((isDarkHeader ? Color.white : .black).opacity(0.55))
           .padding(.leading, 20)
+          .padding(.trailing, 8)
+          .padding(.top, 2)
           .padding(.bottom, 4)
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(CatLang.tr("about.title"))
+        .accessibilityLabel(CatLang.tr("about.title"))
       }
 
       // Lower cream configuration card

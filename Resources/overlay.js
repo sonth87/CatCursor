@@ -419,12 +419,16 @@ function torsoForwardDir(sk) {
 }
 
 // ---------------------------------------------------------------- True Per-Pixel 3D Z-Buffered Coat Shader & Depth Field
-const COAT_N = 240;
-let coatCanvas = null, coatCtx = null, coatImg = null;
-const coatZBuf = new Float32Array(COAT_N * COAT_N);
-const coatMask = new Uint8Array(COAT_N * COAT_N);
-const coatDilateTmp = new Uint8ClampedArray(COAT_N * COAT_N * 4);
+// The coat is worked out dot by dot on a square sheet of COAT_N dots, as fine as the animal is large: a small one needs far fewer of them.
+const coatSheets = new Map();
+let COAT_N, coatCanvas, coatCtx, coatImg, coatZBuf, coatMask, coatMasks, coatDilateTmp;
 const coatGrid = { u0: -90, v0: -115, gs: 1, ready: false };
+function coatSheet(scale) {
+  const n = clamp(20 * Math.ceil(9 * (scale || 1)), 60, 240); if (n === COAT_N) return;
+  let q = coatSheets.get(n); if (!q) coatSheets.set(n, q = { z: new Float32Array(n * n), masks: [0, 1, 2].map(() => new Uint8Array(n * n)), tmp: new Uint8ClampedArray(n * n * 4), canvas: null, ctx: null, img: null });
+  COAT_N = n; coatZBuf = q.z; coatMasks = q.masks; coatMask = q.masks[0]; coatDilateTmp = q.tmp; coatCanvas = q.canvas; coatCtx = q.ctx; coatImg = q.img; coatGrid.ready = false;
+}
+coatSheet(1.5);
 
 function ensureCoatBuffer() {
   if (!coatCanvas && typeof document.createElement === 'function') {
@@ -435,6 +439,7 @@ function ensureCoatBuffer() {
     if (coatCtx && typeof coatCtx.createImageData === 'function') {
       coatImg = coatCtx.createImageData(COAT_N, COAT_N);
     }
+    Object.assign(coatSheets.get(COAT_N), { canvas: coatCanvas, ctx: coatCtx, img: coatImg });
   }
   return coatCtx && coatImg ? coatCtx : null;
 }
@@ -876,7 +881,7 @@ function buildCat3DSurface(sk, pose, style, shadeColors) {
     let srcMask = coatMask;
     for (let pass = 0; pass < 4; pass++) {
       coatDilateTmp.set(pxData);
-      const nextMask = new Uint8Array(srcMask);
+      const nextMask = coatMasks[1 + pass % 2]; nextMask.set(srcMask);
       for (let y = 1; y < COAT_N - 1; y++) {
         const row = y * COAT_N;
         for (let x = 1; x < COAT_N - 1; x++) {
@@ -1319,6 +1324,15 @@ function drawForegroundDetails(c, sk, pose, style, speedMag) {
     c.restore();
   }
 
+  // a cat that washes itself: the tongue, see moves.js
+  const lick = (pose.mouth && pose.mouth.lick) || 0;
+  if (lick > 0.15 && headFront > 0.05) {
+    const a = CatRig.project(skullPt(sk, 0, -6.2, 21)), b = CatRig.project(skullPt(sk, 0, -10 - 5.5 * lick, 22 + 2.5 * lick));
+    c.save(); c.globalAlpha *= clamp(headFront / 0.2, 0, 1); c.lineCap = 'round';
+    for (const [col, w] of [['#9C3A4C', 7], ['#F2878C', 5]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+    c.restore();
+  }
+
   draw3DAccessory(c, sk, pose, style, speedMag, 'front');
 }
 
@@ -1630,6 +1644,7 @@ function drawStyledCat(targetCtx, rawPose, opts, style, extra) {
   const has3DAccessory = Boolean(style.accessory && style.accessory !== 'none');
   // Use true 3D Z-buffered surface shader for non-tabby patterns or custom inner ears
   const needDepthCoat = (pat === 'points' || pat === 'tuxedo' || pat === 'patches' || pat === 'spots') || (pat === 'solid' && hasCustomInner);
+  coatSheet(opts && opts.scale);
   const paintedCoat = (needDepthCoat || has3DAccessory) ? buildCat3DSurface(skPreview, pose, style, needDepthCoat) : false;
 
   // Behind-cat pass of 3D accessories (e.g. flopped Santa hat tail, back of cape, far bow wing)
@@ -1765,7 +1780,7 @@ function setRoom(more) {
 /* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
  * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
  * puff: how far a cat's fur stands on end. clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
-const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, covers: null, drawn: true };
+const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, covers: null, drawn: true, lull: false };
 let shown = null; // the last pose drawn and where, from the middle of the canvas
 
 // A fresh animal at x, y. heading null: the way it always starts
@@ -1833,14 +1848,15 @@ function sameAsShown(sk, pose, dx, dy, scale, covers) {
   for (const n of ['legFL', 'legFR', 'legBL', 'legBR']) if (sk[n]) put(sk[n].foot);
   if (Array.isArray(sk.tail) && sk.tail.length) { put(sk.tail[sk.tail.length >> 1]); put(sk.tail[sk.tail.length - 1]); }
   const e = pose.eyes || {}, h = pose.head || {}, m = pose.mouth; // what a face does, about as far as it shows
-  marks.push((e.open ?? 1) * 6 * scale, (e.lookX || 0) * 3 * scale, (e.lookY || 0) * 3 * scale, (h.yaw || 0) * 14 * scale, (h.pitch || 0) * 14 * scale, (h.roll || 0) * 14 * scale, (typeof m === 'number' ? m : m && m.open || 0) * 6 * scale, ((pose.root && pose.root.yaw) || 0) * 24 * scale);
+  marks.push((e.open ?? 1) * 6 * scale, (e.lookX || 0) * 3 * scale, (e.lookY || 0) * 3 * scale, (h.yaw || 0) * 14 * scale, (h.pitch || 0) * 14 * scale, (h.roll || 0) * 14 * scale, (typeof m === 'number' ? m : m && m.open || 0) * 6 * scale, (m && m.lick || 0) * 6 * scale, ((pose.root && pose.root.yaw) || 0) * 24 * scale);
   for (const n of ['earL', 'earR']) if (pose[n]) marks.push((pose[n].pitch || 0) * 12 * scale, (pose[n].splay || 0) * 12 * scale);
   // wings, coils, claws, wheels and whatever else only one kind has: nobody knows here how far an angle shows, so little is enough. Lists hold places
   const common = marks.length, own = (o, k) => { for (const n in o) { const v = o[n]; if (typeof v === 'number') marks.push(v * k * scale); else if (v && typeof v === 'object') own(v, Array.isArray(v) || ArrayBuffer.isView(v) ? 1 : k); } };
   for (const k in pose) if (!COMMON.has(k)) own({ v: pose[k] }, 20);
   for (const q of covers) marks.push(q[1], q[2], ...q.slice(3).map((v) => v * 20));
-  const busy = lens.under || lens.clip || lens.held || lens.prop || lens.over || lens.mark || lens.fly || lens.rustle || lens.puff > 0.02 || pose.fx && Object.values(pose.fx).some((v) => typeof v === 'number' && v > 0.02);
-  const was = still.marks, same = was && was.length === marks.length && still.style === activeStyle && still.scale === scale && still.canvas === canvas.width && still.busy === !!busy && now - still.at < (busy ? 45 : 95) && marks.every((v, i) => now - still.at < 25 ? i >= common || Math.abs(v - was[i]) < 3 * STIR : Math.abs(v - was[i]) < STIR);
+  const busy = lens.under || lens.clip || lens.held || lens.prop || lens.over || lens.mark || lens.fly || lens.rustle || lens.puff > 0.02 || pose.fx && Object.entries(pose.fx).some(([k, v]) => k !== 'zzz' && k !== 'phase' && typeof v === 'number' && v > 0.02);
+  const dozing = !busy && pose.fx && pose.fx.zzz > 0.02, lull = lens.on ? lens.lull : true; // the letters over a sleeper drift slowly; and who stays where it is can do with fewer pictures
+  const was = still.marks, same = was && was.length === marks.length && still.style === activeStyle && still.scale === scale && still.canvas === canvas.width && still.busy === !!busy && now - still.at < (busy ? 45 : dozing ? 90 : 160) && marks.every((v, i) => now - still.at < (lull ? 58 : 25) ? i >= common || Math.abs(v - was[i]) < 3 * STIR : Math.abs(v - was[i]) < STIR);
   if (!same) Object.assign(still, { marks, at: now, style: activeStyle, scale, canvas: canvas.width, busy: !!busy });
   return same;
 }
@@ -1879,7 +1895,7 @@ function show(pose, dx, dy, scale, orange, extra, trailing = 1) {
   const covers = lens.on && lens.covers ? lens.covers() : []; // what stands in front of it, from the middle of the canvas
   let sk = null;
   lens.drawn = true;
-  if (!lens.on || extra.toy) still.marks = null;
+  if (extra.toy || !lens.on && extra.speedMag > 1) still.marks = null; // on its way with the pointer every picture counts
   else { sk = solveStyled(pose, activeStyle); if (sameAsShown(sk, pose, dx, dy, scale, covers)) lens.drawn = false; }
   if (lens.drawn) sk = render(pose, dx, dy, scale, orange, extra, species, middle, side, covers);
   // Record exact rendered CAT hind-paws & front-paws offsets (relative to the middle of the canvas) so trails attach to the CAT!

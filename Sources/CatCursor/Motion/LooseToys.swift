@@ -28,8 +28,8 @@ struct LooseToy: Equatable {
   private var wait = 2.5, round: Round?
 
   private struct Round: Equatable {
-    var from: CGPoint, middle: CGPoint, t = 0.0, way: Double
-    static let long = 4.2
+    var from: CGPoint, middle: CGPoint, t = 0.0, laps: Double, way: Double
+    static let lap = 4.6
   }
 
   init(_ kind: LooseToyKind, at spot: CGPoint, height: Double = 0) {
@@ -120,13 +120,9 @@ struct LooseToy: Equatable {
       age += dt
       if age > 0.5 { hold = .free }  // whoever had it is gone
     }
-    if let line, hold == .free || hold == .buried { settle(on: line) }
+    if let line, hold == .free || hold == .buried, round == nil { settle(on: line) }
     if kind == .mousie {
-      scurry(dt: dt, ground: ground, scale: scale)
-      if let line, hold == .free {  // of its eight only the to and fro is left
-        spot.y = line
-        velocity.dy = 0
-      }
+      scurry(dt: dt, ground: ground, scale: scale, line: line)
       if round != nil { return }
     }
     guard hold == .free, !isResting else { return }
@@ -179,38 +175,42 @@ struct LooseToy: Equatable {
     if let line { (spot.y, velocity.dy) = (line, 0) }
   }
 
-  /// Along an eight, unsteadily, until it is back where it started. Then it lies still for some seconds and sets off again.
-  private mutating func scurry(dt: Double, ground: CGRect, scale: Double) {
+  /// Once to three times along an eight, unsteadily, and back to where it started. Then it lies still for a while: that is when a cat gets it.
+  /// On the edge of the Dock the eight is a flat one.
+  private mutating func scurry(dt: Double, ground: CGRect, scale: Double, line: CGFloat?) {
     guard hold == .free, !isInTheAir, round != nil || velocity == .zero else {
       round = nil
       wait = 2.5
       return
     }
+    let wide = 128 * scale, deep = (line == nil ? 42 : 7) * scale, field = Self.field(ground)
     guard var r = round else {
       facing = facing < 0 ? -1 : 1
       wait -= dt
+      turn = wait < 0.7 ? 0.08 * sin(wait * 55) : 0  // it winds itself up
       if wait <= 0 {
-        let field = Self.field(ground)
-        let room = field.insetBy(dx: min(96 * scale, field.width / 2), dy: min(40 * scale, field.height / 2))
-        round = Round(from: spot, middle: ButterflyFlight.clamp(spot, room), way: Bool.random() ? 1 : -1)
+        let room = field.insetBy(dx: min(wide * 1.05, field.width / 2), dy: min(deep * 1.1, field.height / 2))
+        round = Round(from: spot, middle: ButterflyFlight.clamp(spot, room), laps: Double(Int.random(in: 1...3)), way: Bool.random() ? 1 : -1)
       }
       return
     }
     r.t += dt
-    let k = min(1, r.t / Round.long), a = 2 * Double.pi * k + 0.13 * sin(10 * .pi * k), slide = min(1, 5 * k) * min(1, 5 * (1 - k))
-    let base = CGPoint(x: r.from.x + (r.middle.x - r.from.x) * slide, y: r.from.y + (r.middle.y - r.from.y) * slide)
-    let next = ButterflyFlight.clamp(
-      CGPoint(x: base.x + r.way * 92 * slide * scale * sin(a), y: base.y + (32 * sin(2 * a) + 4 * sin(18 * .pi * k)) * slide * scale), Self.field(ground))
+    let long = r.laps * Round.lap, t = min(long, r.t), u = t / Round.lap, a = 2 * Double.pi * u + 0.13 * sin(10 * .pi * u)
+    let slide = min(1, t / 1.6) * min(1, (long - t) / 1.6)
+    var next = CGPoint(
+      x: r.from.x + (r.middle.x - r.from.x) * slide + r.way * wide * slide * sin(a),
+      y: (line ?? r.from.y + (r.middle.y - r.from.y) * slide) + (deep * sin(2 * a) + 0.1 * deep * sin(18 * .pi * u)) * slide)
+    if line == nil { next = ButterflyFlight.clamp(next, field) } else { next.x = min(field.maxX, max(field.minX, next.x)) }
     velocity = CGVector(dx: (next.x - spot.x) / dt, dy: (next.y - spot.y) / dt)
     spot = next
     if abs(velocity.dx) > 12 * scale { facing += ((velocity.dx > 0 ? -1 : 1) - facing) * (1 - exp(-dt / 0.05)) }
     turn = 0.13 * sin(r.t * 19) + facing * max(-0.4, min(0.4, velocity.dy * 0.003 / scale))
     round = r
-    if k >= 1 {
+    if t >= long {
       round = nil
       velocity = .zero
       turn = 0
-      wait = .random(in: 3...6)
+      wait = .random(in: 5...11)
     }
   }
 

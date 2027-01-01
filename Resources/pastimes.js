@@ -156,9 +156,10 @@
       step(dt, w, t) { const Q = w.toys.bone; if (!Q || Q.st !== LIE.earth && !this.k) return true; if (!this.k) { if ((turn(dt, w, Q, this) || t > 1.5) && t > 0.3) { this.k = t; act((q) => (q < 1 ? nosing(q) : clips().roll.at(q))); } return false; } if (t < this.k + 1 + this.long) return false; if (Q.st === LIE.earth) S.swat = [-6, NUMBER.bone, 0, 0]; later(pause(0.25), fetch('bone')); return true; }, end() { act(null); } }];
 
     function teased(w) { // the cat's mouse comes flying, or dances about in front of its nose
-      const Q = w.toys.mousie, T = S.task, k = !Q ? '' : Q.st === LIE.hand ? 'hand' : Q.st === LIE.free && (hypot(Q.vx, Q.vy) > 130 * min(1, w.scale) || Q.h > 30 * w.scale) ? 'fly' : '', was = S.toyWas.mousie; S.toyWas.mousie = k; if (k === 'fly' && was === '' && Q.h < 4 * w.scale && S.clock < (S.toyAt.mousie || 0)) return; // it only runs about by itself again
-      if (!k || k === was || !T || T.firm || S.carry || S.pal || S.tired || S.energy < 0.12 || (T.asleep || T.name === 'nap') && span(Q, S.G, w) > 130 || span(Q, S.G, w) > 760 || dice() > 0.8 * (nature().w.hunt === undefined ? 1 : max(0.35, nature().w.hunt))) return;
-      const up = [notice((q) => q.toys.mousie), R.mousing()]; if (T.led) { T.leave(true); S.plan = up; } else { forget(); act(null); later(...up); }
+      const Q = w.toys.mousie, T = S.task, v = Q ? hypot(Q.vx, Q.vy) : 0, tired = S.clock < (S.toyAt.mousie || 0); let k = !Q ? '' : Q.st === LIE.hand ? 'hand' : Q.st === LIE.free && (v > 130 * min(1, w.scale) || Q.h > 30 * w.scale) ? 'fly' : ''; const was = S.toyWas.mousie; if (!k && was === 'fly' && v > 4) k = was; S.toyWas.mousie = k; if (k === 'fly' && was === '' && Q.h < 4 * w.scale && tired) return; // it only runs about by itself again
+      const still = was === 'fly' && !k && Q && Q.st === LIE.free && !tired; // it has stopped: now is the time to creep up to it
+      if (!k && !still || k === was || !T || T.firm || S.carry || S.pal || S.tired || S.energy < 0.12 || (T.asleep || T.name === 'nap') && span(Q, S.G, w) > 130 || span(Q, S.G, w) > 760 || dice() > 0.8 * (nature().w.hunt === undefined ? 1 : max(0.35, nature().w.hunt))) return;
+      const up = [notice((q) => q.toys.mousie), still && span(Q, S.G, w) > 90 ? R.prowl((q) => q.toys.mousie, 'mousie') : R.mousing()]; if (T.led) { T.leave(true); S.plan = up; } else { forget(); act(null); later(...up); }
     }
     /* Is there something to run after? What is thrown, or waved about in front of its nose */
     function heed(dt, w) {
