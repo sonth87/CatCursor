@@ -6,7 +6,7 @@ What changed in each version of Cat Cursor, newest first. The files of every ver
 
 **Lighter on the Mac, and animals with a voice of their own.**
 
-- **Much lighter on the Mac**: the animals on the desktop no longer need a browser each. In the first minutes one takes about 100 MB of memory instead of 420, six take about 270 instead of 830, for about half the work of the processor. Later the memory grows somewhat and settles, for six at about 340 in our test.
+- **Much lighter on the Mac**: the animals on the desktop no longer need a browser each. In the first minutes one takes about 100 MB of memory instead of 420, six take about 270 instead of 830, for about half the work of the processor. Later the memory grows more and more slowly, for six to about 365 after half an hour.
 - **Animals move more smoothly on the Mac**: while they walk they are drawn in almost every frame.
 - **Each animal has its own voice** when several are out; before, all of them sounded like the chosen one.
 - **New sounds on the desktop**: cats purr when they doze or are petted, mew at play, call for food, trill, chatter at a butterfly, hiss, yawn and snore. Dogs yip, whine and growl. All of them are softer than the calls, and follow the volume and the switch for sounds.
