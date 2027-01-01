@@ -50,7 +50,7 @@ PY
   fi
 fi
 cp -R Assets/*.lproj "$resources/"
-cp Resources/overlay.html Resources/{overlay,critters,menagerie,companions,octopus,habits,wardrobe,vehicles,titanic,drive,trails,home,yard,lands,dens,postures,moves,kinmoves,instincts,playground,pairs,pastimes,haunts,shelf,roam}.js "$resources/"
+cp Resources/overlay.html Resources/{easel,overlay,critters,menagerie,companions,octopus,habits,wardrobe,vehicles,titanic,drive,trails,home,yard,lands,dens,postures,moves,kinmoves,instincts,playground,pairs,pastimes,haunts,shelf,roam}.js "$resources/"
 (cd ThirdParty/CatCursor && shasum -a 256 -c SHA256SUMS)
 cp ThirdParty/CatCursor/{pose,rig,clips,controller}.js "$resources/"
 cp Resources/Portraits/{black,orange}.png "$resources/"
@@ -79,7 +79,8 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist" "$resources"/*.lproj/Localizable.strings
-codesign --force --sign - --timestamp=none "$app"
+# the scripts of the animals run in the app itself, and without this permission a good deal slower
+codesign --force --sign - --timestamp=none --entitlements scripts/app.entitlements "$app"
 scripts/verify.sh "$app"
 if [[ -e 'dist/Cat Cursor.app' ]]; then
   mv 'dist/Cat Cursor.app' "$work/previous.app"

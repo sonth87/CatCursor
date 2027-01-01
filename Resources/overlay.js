@@ -1780,7 +1780,7 @@ function setRoom(more) {
 /* What roam.js adds when the animal goes its own way; at rest none of it changes anything.
  * x, y: from the hotspot to where the animal is drawn. toy, awake, nap: what it is up to. pose: has the last word on the pose.
  * puff: how far a cat's fur stands on end. clip: the way into its house, all that is seen of it in there. over: effects that show outside as well. mark: [sign, how strongly] over its head */
-const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, covers: null, drawn: true, lull: false };
+const lens = { on: false, x: 0, y: 0, toy: 'none', awake: false, nap: false, pose: null, puff: 0, clip: null, over: null, mark: null, fly: null, held: null, rustle: null, under: null, prop: null, covers: null, drawn: true, lull: false, brisk: false };
 let shown = null; // the last pose drawn and where, from the middle of the canvas
 
 // A fresh animal at x, y. heading null: the way it always starts
@@ -1856,7 +1856,7 @@ function sameAsShown(sk, pose, dx, dy, scale, covers) {
   for (const q of covers) marks.push(q[1], q[2], ...q.slice(3).map((v) => v * 20));
   const busy = lens.under || lens.clip || lens.held || lens.prop || lens.over || lens.mark || lens.fly || lens.rustle || lens.puff > 0.02 || pose.fx && Object.entries(pose.fx).some(([k, v]) => k !== 'zzz' && k !== 'phase' && typeof v === 'number' && v > 0.02);
   const dozing = !busy && pose.fx && pose.fx.zzz > 0.02, lull = lens.on ? lens.lull : true; // the letters over a sleeper drift slowly; and who stays where it is can do with fewer pictures
-  const was = still.marks, same = was && was.length === marks.length && still.style === activeStyle && still.scale === scale && still.canvas === canvas.width && still.busy === !!busy && now - still.at < (busy ? 45 : dozing ? 90 : 160) && marks.every((v, i) => now - still.at < (lull ? 58 : 25) ? i >= common || Math.abs(v - was[i]) < 3 * STIR : Math.abs(v - was[i]) < STIR);
+  const was = still.marks, same = was && was.length === marks.length && still.style === activeStyle && still.scale === scale && still.canvas === canvas.width && still.busy === !!busy && now - still.at < (busy ? 45 : dozing ? 90 : 160) && marks.every((v, i) => now - still.at < (lens.on && lens.brisk ? 0 : lull ? 58 : 25) ? i >= common || Math.abs(v - was[i]) < 3 * STIR : Math.abs(v - was[i]) < STIR);
   if (!same) Object.assign(still, { marks, at: now, style: activeStyle, scale, canvas: canvas.width, busy: !!busy });
   return same;
 }

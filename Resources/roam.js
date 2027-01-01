@@ -1056,7 +1056,9 @@
     if (S.temper === 'sweet' && lap && !kind() && r < 0.6) { S.winkAt = S.clock + 1.6; later(pause(0.4), sit(between(5, 9))); return; }
     if (kind() || r < 0.4) later(pause(0.5), go((q) => spot(q, 160, 480), 120)); else if (r < 0.75) later(pause(0.4), clean(between(4, 8))); else later(sit(between(3, 6)));
   }
-  const draw = (pose, w) => (lens.lull = S.mode === 'foot' && S.pace < 1 && !(S.task && S.task.led) && hypot(S.o.x, S.o.y) < 0.5, 0) || show(pose, S.G.x - S.A.x, S.G.y - S.A.y, w.scale, false, { speedMag: 0 });
+  // Who walks nods some nine times a second: with two pictures to a nod it seems to shake. Without a browser there is time for all of them
+  const brisk = () => !!g.quickCanvas && S.mode === 'foot' && S.pace > 8 && S.toll < 9;
+  const draw = (pose, w) => (lens.brisk = brisk(), lens.lull = S.mode === 'foot' && S.pace < 1 && !(S.task && S.task.led) && hypot(S.o.x, S.o.y) < 0.5, 0) || show(pose, S.G.x - S.A.x, S.G.y - S.A.y, w.scale, false, { speedMag: 0 });
 
   // ================================================================ how it looks
   // tail up for a friend, ears flat when it is put out, a slow blink at somebody it trusts, fur on end: laid over the pose
@@ -1206,8 +1208,8 @@
     const held = S.mode === 'hand', sk = shown.sk, body = ['pelvis', 'chest', 'head'].flatMap((k) => { const p = Rig.project(sk[k]); return [shown.dx + p.x * scale, shown.dy + p.y * scale]; });
     const calm = S.mode === 'foot' && S.task && !lens.drawn && S.pace < 1 && !S.fly && S.cry === null ? 2 : 1, // nothing to be seen of it: look again a little later
       lazy = S.mode === 'foot' && S.task && S.fadeT > S.fade && hypot(S.o.x, S.o.y) < 0.5 && !S.love && !S.fly && S.cry === null ? max(calm, S.task.rest || 1) : calm,
-      // each of them costs 4 to 12 ms to draw: in company they take turns, and only who runs or hangs in the hand gets every frame, the costly ones not even then (toll: ms)
-      n = (o.others || []).length, turns = !n || S.mode !== 'foot' ? lazy : lazy > 1 ? lazy + 1 : S.pace > 170 && n < 3 && S.toll < 6 ? 1 : 2, K = S.push || { x: 0, y: 0 };
+      // in a browser each of them costs 4 to 12 ms to draw: in company they take turns, and only who runs or hangs in the hand gets every frame, the costly ones not even then (toll: ms)
+      n = (o.others || []).length, turns = !n || S.mode !== 'foot' || brisk() ? lazy : lazy > 1 ? lazy + 1 : S.pace > 170 && n < 3 && S.toll < 6 ? 1 : 2, K = S.push || { x: 0, y: 0 };
     if (lens.drawn) S.toll += (min(60, performance.now() - now) - S.toll) * 0.04;
     mutter(dt, held);
     return [state, held ? S.o.x : S.A.x, held ? S.o.y : S.A.y, g._catTrailX || 0, g._catTrailY || 0, g._catPawX || 0, g._catPawY || 0, held ? 1 : 0, turns, S.say, ...body, sk.drowned ? 0 : 27 * scale, S.front || S.G.y, K.x, K.y, card(), ...(S.swat || [0, 0, 0, 0])];

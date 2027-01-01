@@ -16,5 +16,5 @@ mcache="${CATCURSOR_MODULE_CACHE:-/tmp/catcursor-module-cache}-arm64"
 mkdir -p "$mcache"
 xcrun swiftc -swift-version 6 -module-cache-path "$mcache" \
   "$work/main.swift" "${sources[@]}" -o "$app/Contents/MacOS/CatCursor"
-codesign --force --sign - "$app"
+codesign --force --sign - --entitlements scripts/app.entitlements "$app"
 "$app/Contents/MacOS/CatCursor" -AppleLanguages "(${LANG_CODE:-en})"

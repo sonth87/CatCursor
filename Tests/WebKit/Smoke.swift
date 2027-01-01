@@ -259,10 +259,10 @@ func checkInput() {
     precondition(hypot(agent.panel.frame.midX - first.x, agent.panel.frame.midY - first.y) < 1)
   }
   precondition(agent.panel.frame.width == 560)
-  let wide = try await agent.web.evaluateJavaScript("[canvas.width, Math.hypot(_catPawX, _catPawY)]") as? [Double]
+  let wide = try await agent.view.mind.evaluate("[canvas.width, Math.hypot(_catPawX, _catPawY)]") as? [Double]
   precondition(wide?[0] == 1120 && (wide?[1] ?? 0) > 70, "The animal should keep its distance: \(wide ?? [])")
-  let shot = try await agent.web.takeSnapshot(configuration: nil)
-  if let name = ProcessInfo.processInfo.environment["CAT_GAP_CAPTURE"], let tiff = shot.tiffRepresentation {
+  let shot = await agent.view.mind.snapshot().map { NSImage(cgImage: $0, size: .zero) }
+  if let name = ProcessInfo.processInfo.environment["CAT_GAP_CAPTURE"], let tiff = shot?.tiffRepresentation {
     try NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: name))
   }
   // On its own it gets the usual window and canvas again, in its first frame, or it would be drawn beside its place.
@@ -271,7 +271,7 @@ func checkInput() {
     agent.updateRoaming(at: first, buttons: 0, time: 20 + Double(i) / 60)
     while agent.waiting { try await Task.sleep(for: .milliseconds(2)) }
   }
-  let own = try await agent.web.evaluateJavaScript("canvas.width") as? Double
+  let own = try await agent.view.mind.evaluate("canvas.width") as? Double
   precondition(agent.panel.isVisible && agent.panel.frame.width == RoamingPet.side && own == 960, "\(agent.panel.frame) \(own ?? 0)")
   agent.model.manner = .follow
   defaults.set(oldGap, forKey: CatPrefs.gap)
@@ -309,7 +309,7 @@ extension CatAgent {
     while agent.waiting { try await Task.sleep(for: .milliseconds(1)) }
     try await Task.sleep(for: .milliseconds(12))
   }
-  func js(_ code: String) async throws -> Any? { try await agent.web.evaluateJavaScript(code) }
+  func js(_ code: String) async throws -> Any? { try await agent.view.mind.evaluate(code) }
   func doing() async throws -> String { try await js("(CatRoam.state.task||{}).name||''") as? String ?? "" }
   func chest() -> CGPoint { CGPoint(x: agent.roam.center.x + agent.roam.body[1].x, y: agent.roam.center.y + agent.roam.body[1].y) }
   /// Windows of this app from the front to the back.
@@ -479,7 +479,7 @@ extension CatAgent {
   for _ in 0..<120 { try await frame(away) }
   precondition(agent.panel.isVisible && agent.panel.ignoresMouseEvents && !agent.hiding && !agent.wantsHiddenCursor)
   precondition(agent.roam.pace >= 1 && agent.roam.body.count == 3 && screen.insetBy(dx: -40, dy: -40).contains(chest()))
-  let pixels = try await agent.web.evaluateJavaScript(
+  let pixels = try await agent.view.mind.evaluate(
     "ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v)") as? Bool
   precondition(pixels == true)
 
@@ -600,9 +600,9 @@ extension CatAgent {
   for _ in 0..<120 { try await frame(away) }
   for pet in agent.pets {
     precondition(pet.panel.isVisible && screen.insetBy(dx: -40, dy: -40).contains(chest(pet)), "\(pet.style.id) at \(chest(pet)) of \(screen)")
-    let heard = try await pet.web.evaluateJavaScript("Object.keys(CatRoam.state.seen).length") as? Int
+    let heard = try await pet.view.mind.evaluate("Object.keys(CatRoam.state.seen).length") as? Int
     precondition(heard == 2, "\(pet.style.id) knows of \(heard ?? -1)")
-    let looks = try await pet.web.evaluateJavaScript("critterOf(activeStyle) || 'cat'") as? String
+    let looks = try await pet.view.mind.evaluate("critterOf(activeStyle) || 'cat'") as? String
     precondition(looks == (pet === agent.lead ? "cat" : pet.style.id), "\(looks ?? "-")")
   }
   // the one farther down the floor is in front, unless they have just drawn level
@@ -683,7 +683,7 @@ extension CatAgent {
 
 @MainActor func checkRendering() async throws {
   // while things can be seen through, what a thing covers is left out of whoever stands behind it, and only that
-  let left = try await agent.web.evaluateJavaScript("""
+  let left = try await agent.view.mind.evaluate("""
     (() => { const k = document.createElement('canvas'), c = k.getContext('2d'); k.width = k.height = 300; c.fillRect(0, 0, 300, 300);
       CatHome.hide(c, [['tunnel', 150, 150, 1, 0, 0], ['*ball', 40, 250, 0.4], ['*yarn', 250, 260]], 1);
       return [[150, 110], [40, 250], [250, 260], [10, 10], [150, 280]].map(([x, y]) => c.getImageData(x, y, 1, 1).data[3]); })()
@@ -693,7 +693,7 @@ extension CatAgent {
   sheet.fade(to: 0.5)
   precondition(sheet.renewed(through: true).alphaValue == 0.5)
 
-  let result = try await agent.web.evaluateJavaScript(
+  let result = try await agent.view.mind.evaluate(
     """
     (()=>{
       const states = new Set(), heights=[], pixels=new Set();
@@ -849,7 +849,7 @@ extension CatAgent {
     }
     try captureView(view, suffix: "-new-\(name)")
     // The live panel, in the shipped WebKit: real frame time included.
-    let ms = try await agent.web.evaluateJavaScript(
+    let ms = try await agent.view.mind.evaluate(
       """
       setStyle(\(agent.model.currentStyle.toJSONString()));
       (()=>{ const run=(n)=>{ for(let i=0;i<n;i++) paint(4000+i*9,4000,0,i===0,false,1,30,false,0,0,'',0); };
@@ -861,7 +861,7 @@ extension CatAgent {
   }
   // Everybody: on the live panel, carried, awake and running, in the gallery and in the menu bar
   for b in CatStyle.builtins {
-    let ms = try await agent.web.evaluateJavaScript(
+    let ms = try await agent.view.mind.evaluate(
       """
       setStyle(\(b.toJSONString()));
       (()=>{ const run=(n,drag)=>{ for(let i=0;i<n;i++) paint(4000+i*9,4000,i===3&&!drag?1:0,i===0,false,1,30,drag&&i>2,0,0,'',0); };
@@ -876,7 +876,7 @@ extension CatAgent {
   // The Titanic: her whole story to the bottom of the sea on a clock of its own, then the pointer calls her up again
   let ship = CatStyle.builtins.first { $0.id == "titanic" }!
   for still in [48.0, 57.0, 63.0, 131.0] {
-    let ink = try await agent.web.evaluateJavaScript(
+    let ink = try await agent.view.mind.evaluate(
       """
       setStyle(\(ship.toJSONString()));
       (()=>{ const real=performance.now; let now=real.call(performance), x=9000; performance.now=()=>now;

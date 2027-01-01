@@ -2,7 +2,6 @@ import AppKit
 import Carbon.HIToolbox
 import Darwin
 import SwiftUI
-import WebKit
 
 /// Enables global cursor hiding from a background menu-bar (`LSUIElement` / `.accessory`) app on macOS.
 @MainActor
@@ -44,15 +43,15 @@ enum CGSBackgroundCursor {
 }
 
 @MainActor
-final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSWindowDelegate {
+final class CatAgent: NSObject, NSApplicationDelegate, NSWindowDelegate {
   let model = CatSharedModel.instance
   let panel = NSPanel(
     contentRect: NSRect(x: 0, y: 0, width: 480, height: 480),
     styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-  let web = WKWebView(frame: NSRect(x: 0, y: 0, width: 480, height: 480), configuration: .drawing)
-  private let thumbWeb = WKWebView(frame: NSRect(x: 0, y: 0, width: 160, height: 160), configuration: .drawing)
-  private var thumbReady = false
-  private var thumbQueue: [(CatStyle, Int, CatPicture, @MainActor (NSImage?) -> Void)] = []
+  let view = AnimalView(frame: NSRect(x: 0, y: 0, width: 480, height: 480), mind: AnimalMind(seen: true))
+  /// Draws the small pictures of the menu and the things on the desktop. Only there while there is something to draw.
+  private var sketcher: AnimalMind?
+  private var sketches = 0
 
   let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   let draggingLevel = RoamingPet.draggingLevel
@@ -101,7 +100,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
   private var lastPointerSample: CGPoint = .zero
   private var idleSeconds = 0.0
   /// The animal of this window while it goes its own way, and those that keep it company then.
-  lazy var lead = RoamingPet(number: 0, style: model.currentStyle, panel: panel, web: web, trail: powerTrail)
+  lazy var lead = RoamingPet(number: 0, style: model.currentStyle, panel: panel, view: view, trail: powerTrail)
   private(set) var friends: [RoamingPet] = []
   private var friendCount = 0
   var pets: [RoamingPet] { [lead] + friends }
@@ -280,7 +279,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       guard let self else { return }
       self.stop()
       self.lead.reset()
-      if !self.roaming { self.web.evaluateJavaScript("CatRoam.end()") }
+      if !self.roaming { self.view.evaluate("CatRoam.end()") }
     }
     model.onLookChange = { [weak self] in
       guard let self else { return }
@@ -328,8 +327,8 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     welcome(lead)
     lead.onFail = { [weak self] error in self?.animationFailed(error) }
     let draw: WindController.Render = { [weak self] script, done in
-      guard let self, self.thumbReady else { return done(nil) }
-      self.thumbWeb.evaluateJavaScript(script) { result, _ in done(result) }
+      guard let self else { return done(nil) }
+      self.sketch(script, done)
     }
     wind.render = draw
     toys.render = draw
@@ -347,16 +346,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       self, selector: #selector(switched), name: NSWorkspace.didActivateApplicationNotification,
       object: nil)
 
-    web.navigationDelegate = self
-    thumbWeb.navigationDelegate = self
-    thumbWeb.setValue(false, forKey: "drawsBackground")
-
-    guard let url = Bundle.main.url(forResource: "overlay", withExtension: "html") else {
-      NSLog("Missing animation resources")
-      return
-    }
-    web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
-    thumbWeb.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+    begin()
 
     NSWorkspace.shared.notificationCenter.addObserver(
       self, selector: #selector(sleeping), name: NSWorkspace.willSleepNotification, object: nil)
@@ -398,14 +388,9 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     stop()
   }
 
-  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-    if webView === thumbWeb {
-      thumbReady = true
-      drainThumbnailQueue()
-      CatThumbStore.shared.warmUp(styles: model.allDisplayStyles)
-      refreshStatusIcon()
-      return
-    }
+  private func begin() {
+    CatThumbStore.shared.warmUp(styles: model.allDisplayStyles)
+    refreshStatusIcon()
     ready = true
     lead.restart()
     stop()
@@ -414,18 +399,9 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
       timeInterval: 1 / 60.0, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
     RunLoop.main.add(t, forMode: .common)
     timer = t
-  }
-
-  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-    if webView === thumbWeb {
-      thumbReady = false
-      webView.reload()
-      return
-    }
-    ready = false
-    lead.ready = false
-    stop()
-    webView.reload()
+    let tidy = Timer(timeInterval: 30, repeats: true) { _ in Workshop.shared.tidy() }
+    tidy.tolerance = 10
+    RunLoop.main.add(tidy, forMode: .common)
   }
 
   @objc func quit() {
@@ -561,7 +537,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     wind.shelf = model.shelf
     if !shown { order = [] }
     for piece in furniture {
-      if shown && thumbReady && model.furniture.contains(piece.kind) {
+      if shown && model.furniture.contains(piece.kind) {
         piece.through = model.clickThrough
         piece.shelf = model.shelf
         let others = furniture.filter { $0 !== piece && $0.isPresent }.map(\.foot)
@@ -570,7 +546,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
         piece.hide()
       }
     }
-    guard shown && thumbReady else {
+    guard shown else {
       wind.hide()
       return toys.hide()
     }
@@ -629,7 +605,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
         pet.style = style
       } else {
         friendCount += 1
-        guard let pet = RoamingPet(number: friendCount, style: style) else { return }
+        let pet = RoamingPet(number: friendCount, style: style)
         welcome(pet)
         pet.onFail = { [weak self, weak pet] error in
           NSLog("An animal stopped: %@", String(describing: error))
@@ -824,7 +800,7 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     scrollX = 0
     scrollY = 0
     action = ""
-    web.evaluateJavaScript(script) { [self] result, error in
+    view.evaluate(script) { [self] result, error in
       busy = false
       let stateStr: String?
       if let arr = result as? [Any], let st = arr.first as? String {
@@ -871,39 +847,38 @@ final class CatAgent: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSW
     }
   }
 
-  // MARK: - Offscreen WebKit Thumbnail Generation
+  // MARK: - Small pictures
 
   private func enqueueThumbnailRender(
     style: CatStyle, px: Int, picture: CatPicture, completion: @escaping @MainActor (NSImage?) -> Void
   ) {
-    thumbQueue.append((style, px, picture, completion))
-    drainThumbnailQueue()
+    let js: String
+    switch picture {
+    case .body: js = "renderThumbnail(\(style.toJSONString()), \(px))"
+    case .head: js = "renderStatusHeadIcon(\(style.toJSONString()), \(px))"
+    case .power(let power): js = "renderPower(\(style.toJSONString()), \(px), '\(power.rawValue)')"
+    case .furniture(let kind, let accent): js = "renderHomeIcon(\(px), '\(kind.rawValue)', '#\(accent)')"
+    case .toy(let toy): js = "renderToy(\(style.toJSONString()), \(px), '\(toy.rawValue)')"
+    }
+    sketch(js) { result in
+      guard let url = result as? String, let comma = url.firstIndex(of: ","), let data = Data(base64Encoded: String(url[url.index(after: comma)...]))
+      else { return completion(nil) }
+      completion(NSImage(data: data))
+    }
   }
 
-  private func drainThumbnailQueue() {
-    guard thumbReady, !thumbQueue.isEmpty else { return }
-    let batch = thumbQueue
-    thumbQueue.removeAll()
-    for (style, px, picture, completion) in batch {
-      let js: String
-      switch picture {
-      case .body: js = "renderThumbnail(\(style.toJSONString()), \(px))"
-      case .head: js = "renderStatusHeadIcon(\(style.toJSONString()), \(px))"
-      case .power(let power): js = "renderPower(\(style.toJSONString()), \(px), '\(power.rawValue)')"
-      case .furniture(let kind, let accent): js = "renderHomeIcon(\(px), '\(kind.rawValue)', '#\(accent)')"
-      case .toy(let toy): js = "renderToy(\(style.toJSONString()), \(px), '\(toy.rawValue)')"
-      }
-      thumbWeb.evaluateJavaScript(js) { result, _ in
-        var decodedImage: NSImage?
-        if let dataURL = result as? String,
-          let comma = dataURL.firstIndex(of: ",")
-        {
-          let base64 = String(dataURL[dataURL.index(after: comma)...])
-          if let data = Data(base64Encoded: base64) {
-            decodedImage = NSImage(data: data)
-          }
-        }
-        completion(decodedImage)
+  /// The one that draws them goes again when nothing has been asked of it for a while.
+  private func sketch(_ script: String, _ done: @escaping @MainActor (Any?) -> Void) {
+    let page = sketcher ?? AnimalMind(seen: false)
+    sketcher = page
+    sketches += 1
+    let mine = sketches
+    let hand = Passed(done)
+    page.evaluate(script) { [weak self] result, _ in
+      hand.value(result)
+      guard let self, self.sketches == mine else { return }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+        if let self, self.sketches == mine { self.sketcher = nil }
       }
     }
   }

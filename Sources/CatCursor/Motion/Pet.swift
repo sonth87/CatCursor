@@ -1,16 +1,4 @@
 import AppKit
-import WebKit
-
-extension WKWebViewConfiguration {
-  private static let nothingKept = WKWebsiteDataStore.nonPersistent()
-  /// For a page that only draws and stores nothing. With the usual store WebKit keeps a book of visits for it, on the disk, all
-  /// the time: 7 % of a core.
-  static var drawing: WKWebViewConfiguration {
-    let configuration = WKWebViewConfiguration()
-    configuration.websiteDataStore = nothingKept
-    return configuration
-  }
-}
 
 /// What there is for all of the animals at one moment.
 struct RoamScene {
@@ -39,14 +27,14 @@ struct RoamScene {
 
 /// One animal that goes its own way: a window just around it, the page that draws it and decides for it, and the hand that picks it up.
 @MainActor
-final class RoamingPet: NSObject, WKNavigationDelegate {
+final class RoamingPet: NSObject {
   static let side: CGFloat = 480
   static let draggingLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.draggingWindow)) + 1)
 
   /// 0 is the one that follows the pointer at other times; the page tells the others apart by it.
   let number: Int
   let panel: NSPanel
-  let web: WKWebView
+  let view: AnimalView
   let trail: PowerTrailOverlayController
   var style: CatStyle { didSet { if style != oldValue { styleDirty = true } } }
   private(set) var frame = RoamFrame()
@@ -57,7 +45,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
   private let grabber = GrabView(frame: NSRect(x: 0, y: 0, width: RoamingPet.side, height: RoamingPet.side))
   private var drag = DragGestureState()
   private var pressing = false, patted = false
-  private var hit = 0, action = "", ticks = 0, lastState = ""
+  private var hit = 0, action = "", ticks = 0, asked = 0, lastState = ""
   private var pointer = CGPoint.zero
   private var mayBeHeld = false
 
@@ -70,11 +58,11 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
   /// A right click sends it home, if there is anybody to hear it.
   var onDismiss: (() -> Void)?
 
-  init(number: Int, style: CatStyle, panel: NSPanel, web: WKWebView, trail: PowerTrailOverlayController) {
+  init(number: Int, style: CatStyle, panel: NSPanel, view: AnimalView, trail: PowerTrailOverlayController) {
     self.number = number
     self.style = style
     self.panel = panel
-    self.web = web
+    self.view = view
     self.trail = trail
     super.init()
     panel.isOpaque = false
@@ -86,9 +74,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
     panel.level = .statusBar
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary]
     panel.animationBehavior = .none
-    web.setValue(false, forKey: "drawsBackground")
-    web.underPageBackgroundColor = .clear
-    panel.contentView = web
+    panel.contentView = view
     grabber.autoresizingMask = [.width, .height]
     grabber.onPress = { [weak self] in
       guard let self, self.mayBeHeld else { return }
@@ -97,27 +83,17 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
     }
     grabber.onRelease = { [weak self] in self?.letGo() }
     grabber.onDismiss = { [weak self] in self?.onDismiss?() }
-    web.addSubview(grabber)
+    view.addSubview(grabber)
   }
 
   /// One more, with a window and a page of its own.
-  convenience init?(number: Int, style: CatStyle) {
-    guard let url = Bundle.main.url(forResource: "overlay", withExtension: "html") else { return nil }
+  convenience init(number: Int, style: CatStyle) {
     let rect = NSRect(x: 0, y: 0, width: Self.side, height: Self.side)
     self.init(
       number: number, style: style,
       panel: NSPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false),
-      web: WKWebView(frame: rect, configuration: .drawing), trail: PowerTrailOverlayController())
-    web.navigationDelegate = self
-    web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
-  }
-
-  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { restart() }
-
-  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-    ready = false
-    hide()
-    webView.reload()
+      view: AnimalView(frame: rect, mind: AnimalMind(seen: true)), trail: PowerTrailOverlayController())
+    restart()
   }
 
   /// The page is new and knows nothing yet.
@@ -150,8 +126,6 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
   func leave() {
     ready = false
     hide()
-    web.navigationDelegate = nil
-    web.stopLoading()
     panel.contentView = nil
   }
 
@@ -188,16 +162,17 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
       if panel.ignoresMouseEvents == open { panel.ignoresMouseEvents = !open }
     }
 
+    ticks += 1
     if scene.hit != 0 { hit = scene.hit }
     if !scene.action.isEmpty && !held { action = scene.action }
     if busy {
       if scene.time - lastPaint > 0.35 && panel.isVisible { hide() }
       return
     }
-    ticks += 1
     guard
-      ticks % frame.pace == 0 || held || patted || !action.isEmpty || hit != 0 || styleDirty || configDirty || !panel.isVisible
+      ticks - asked >= frame.pace || held || patted || !action.isEmpty || hit != 0 || styleDirty || configDirty || !panel.isVisible
     else { return }
+    asked = ticks
     busy = true
 
     let floor = scene.ground(held || frame.state.isEmpty ? pointer : frame.center)
@@ -212,7 +187,7 @@ final class RoamingPet: NSObject, WKNavigationDelegate {
     patted = false
     hit = 0
     action = ""
-    web.evaluateJavaScript(script) { [weak self] result, error in
+    view.evaluate(script) { [weak self] result, error in
       guard let self else { return }
       self.busy = false
       guard self.ready else { return }
