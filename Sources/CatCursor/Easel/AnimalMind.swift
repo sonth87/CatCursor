@@ -111,6 +111,9 @@ final class AnimalMind: @unchecked Sendable {
       let picture = Passed(isSeen ? newPicture() : nil)
       DispatchQueue.main.async {
         MainActor.assumeIsolated {
+          // whoever asked moves the window now: both in one go, or the animal changes its pose a frame before it changes its place
+          CATransaction.begin()
+          defer { CATransaction.commit() }
           if let p = picture.value {
             if let show = self.onPicture { show(p) } else { self.takeBack(p.surface) }
           }

@@ -2,6 +2,7 @@
 // and the app draws the whole list at once. Only what the scripts use is here. In a browser this file is not loaded.
 'use strict';
 var window = globalThis;
+globalThis.quickCanvas = true; // a picture takes 2 to 6 ms here
 globalThis.matchMedia = () => ({ matches: app.calm() });
 globalThis.performance = Object.create({ now: () => app.now() });
 globalThis.addEventListener = () => {};

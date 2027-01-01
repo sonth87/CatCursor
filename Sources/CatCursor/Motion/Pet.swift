@@ -45,7 +45,7 @@ final class RoamingPet: NSObject {
   private let grabber = GrabView(frame: NSRect(x: 0, y: 0, width: RoamingPet.side, height: RoamingPet.side))
   private var drag = DragGestureState()
   private var pressing = false, patted = false
-  private var hit = 0, action = "", ticks = 0, lastState = ""
+  private var hit = 0, action = "", ticks = 0, asked = 0, lastState = ""
   private var pointer = CGPoint.zero
   private var mayBeHeld = false
 
@@ -162,16 +162,17 @@ final class RoamingPet: NSObject {
       if panel.ignoresMouseEvents == open { panel.ignoresMouseEvents = !open }
     }
 
+    ticks += 1
     if scene.hit != 0 { hit = scene.hit }
     if !scene.action.isEmpty && !held { action = scene.action }
     if busy {
       if scene.time - lastPaint > 0.35 && panel.isVisible { hide() }
       return
     }
-    ticks += 1
     guard
-      ticks % frame.pace == 0 || held || patted || !action.isEmpty || hit != 0 || styleDirty || configDirty || !panel.isVisible
+      ticks - asked >= frame.pace || held || patted || !action.isEmpty || hit != 0 || styleDirty || configDirty || !panel.isVisible
     else { return }
+    asked = ticks
     busy = true
 
     let floor = scene.ground(held || frame.state.isEmpty ? pointer : frame.center)
