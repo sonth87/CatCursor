@@ -3,6 +3,13 @@ const fs = require('fs'), vm = require('vm'), path = require('path'), assert = r
 const dist = path.join(__dirname, '..', 'dist'), read = (f) => fs.readFileSync(path.join(dist, f));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), scripts = (page) => [...String(read(page)).matchAll(/src="([^"]+\.js)"/g)].map((m) => m[1]);
 
+// chance and the time of day are the same every time, for each page its own
+const SIX = new Date(2027, 0, 1, 18).getTime(); let pages = Number(process.env.PAGE_SEED || 1) * 100;
+function settle(box, clock) {
+  let seed = ++pages * 7919; box.chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647; box.today = () => SIX + clock.now;
+  vm.runInContext('Math.random = chance; { const now = today; Date = class extends Date { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } }; }', box); return box;
+}
+
 /** A page without a browser: what is drawn goes nowhere, everything else is real. */
 function browser(ratio, clock, troubles, drawn, more = {}) {
   const pen = new Proxy({}, { get: (_, k) => (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createConicGradient' ? () => ({ addColorStop() {} }) : k === 'getTransform' ? () => ({ a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 }) : k === 'createImageData' ? (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(4 * w * h) }) : k === 'getImageData' ? (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(4 * w * h).fill(255) }) : k === 'measureText' ? () => ({ width: 40 }) : k === 'clearRect' ? (...a) => drawn.push(a) : () => {}), set: () => true });
@@ -15,7 +22,7 @@ function browser(ratio, clock, troubles, drawn, more = {}) {
     document: { getElementById: (i) => (known[i] = known[i] || element(i === 'cat' || i === 'trail' ? 'canvas' : 'div')), createElement: element, querySelector: () => (known.cat = known.cat || element('canvas')) }, matchMedia: () => ({ matches: false }), performance: { now: () => clock.now }, requestAnimationFrame: () => 0,
     fetch: async (f) => new Response(read(f)), Response, DecompressionStream, btoa, ...more,
   };
-  box.window = box.globalThis = box; return vm.createContext(box);
+  box.window = box.globalThis = box; return settle(vm.createContext(box), clock);
 }
 
 async function run(ratio) {
@@ -62,7 +69,7 @@ async function run(ratio) {
   // ---- on their own: six at once with everything they own; one is taken by hand, one sent home, a house moved
   tell({ styles: [], animal: 'siamese', company: ['corgi', 'tiger', 'pickup', 'peacock', 'hamster'], manner: 'roam', furniture: [...box.CatShared.data.things], size: 100, opacity: 0.6, gap: 0, yarn: true, places: {}, tempers: {} }); box.CatShared.change({});
   assert.equal(new Set(Object.values(settings.tempers)).size, 6, 'each has a temper of its own');
-  const { CatScene } = box; await frame(); await wait(1500); const states = new Set(), seen = new Set();
+  const { CatScene } = box, loaded = async () => { for (let k = 0; k < 3000 && !(CatScene.pets.length && CatScene.pets.every((p) => p.ready)); k++) await wait(10); assert(CatScene.pets.every((p) => p.ready), 'the page of an animal never comes'); }; await frame(); await loaded(); const states = new Set(), seen = new Set();
   for (let k = 0; k < 900; k++) { await frame({ x: 200 + k, y: 200 }); for (const p of CatScene.pets) if (p.frame) { states.add(p.frame.state); seen.add(p.which); assert(Number.isFinite(p.frame.x + p.frame.y + p.zed), 'an animal is nowhere'); } } fine();
   assert.equal(seen.size, 6); assert(states.size > 3, [...states].join()); assert.equal(CatScene.standing.size, box.CatShared.data.standing.filter((k) => box.CatShared.data.things.includes(k)).length); assert.equal(CatScene.toys.size, 6); assert(CatScene.cones && CatScene.wings && CatScene.yarn); assert.equal(cat.style.visibility, 'hidden');
   assert([...CatScene.standing.values()].every((q) => q.piece.shown), 'a thing is missing');
@@ -74,7 +81,7 @@ async function run(ratio) {
   box.CatShared.change({ through: true }); for (let k = 0; k < 10; k++) await frame(); assert.equal(last('sample').grab, false); fine();
   // only along the taskbar: everybody and everything comes down onto it, and a house is moved sideways only, without losing its place on the desktop
   box.CatShared.change({ through: false, company: ['corgi', 'pickup'], furniture: ['tower', 'kennel', 'pond', 'ramp', 'cones', 'ball', 'mousie', 'butterfly', 'heap'], yarn: true, places: { tower: [600, 300] }, ledge: {} }); choose('floor:bar'); assert.equal(settings.shelf, true);
-  const floor = 1032 / ratio; for (let k = 0; k < 600; k++) { await frame({ x: 200 + k, y: 200, buttons: 0 }); if (k === 1) await wait(1500); if (k < 200) continue; for (const p of CatScene.pets) if (p.frame) assert(p.frame.front > floor - 110 && p.frame.front < floor + 40, `${p.which} is at ${p.frame.front - floor}`); for (const [n, q] of [...CatScene.standing]) assert(floor - q.foot.y >= 24 && floor - q.foot.y < 60, n + ' ' + q.foot.y); for (const { toy } of CatScene.toys.values()) if (toy.hold === 'free') assert(Math.abs(toy.y - floor + 14) < 24, `${toy.kind} is at ${toy.y - floor}`); /* let go of by a mouth it is on the line a frame later */ } fine();
+  const floor = 1032 / ratio; for (let k = 0; k < 600; k++) { await frame({ x: 200 + k, y: 200, buttons: 0 }); if (k === 1) await loaded(); if (k < 200) continue; for (const p of CatScene.pets) if (p.frame) assert(p.frame.front > floor - 110 && p.frame.front < floor + 40, `${p.which} is at ${p.frame.front - floor}`); for (const [n, q] of [...CatScene.standing]) assert(floor - q.foot.y >= 24 && floor - q.foot.y < 60, n + ' ' + q.foot.y); for (const { toy } of CatScene.toys.values()) if (toy.hold === 'free') assert(Math.abs(toy.y - floor + 14) < 24, `${toy.kind} is at ${toy.y - floor}`); /* let go of by a mouth it is on the line a frame later */ } fine();
   assert.equal(CatScene.standing.size, 5); assert(CatScene.yarn.y > floor - 200 && CatScene.wings.fly.y === floor - 14 && CatScene.cones.at.y === floor - 24); const tower = CatScene.standing.get('tower'), spot = () => ({ x: tower.foot.x * ratio, y: (tower.foot.y - 60) * ratio });
   tower.piece.touches = (p) => Math.abs(p.x - tower.foot.x) < 30 && Math.abs(p.y - tower.foot.y + 60) < 30; tower.piece.z = 8e6; const stood = { ...tower.foot }; await frame(spot()); await frame({ ...spot(), buttons: 1, taken: 1 }); for (let k = 1; k <= 20; k++) await frame({ x: (stood.x - k * 8) * ratio, y: (stood.y - 60 - k * 10) * ratio, buttons: 1 });
   assert(tower.foot.y === stood.y && Math.abs(tower.foot.x - stood.x + 160) < 1, 'it is moved sideways only'); await frame({ buttons: 0 }); assert.deepEqual(JSON.parse(JSON.stringify([settings.places, Object.keys(settings.ledge)])), [{ tower: [600, 300] }, ['tower']]);
