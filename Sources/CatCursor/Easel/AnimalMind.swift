@@ -14,6 +14,8 @@ final class Workshop: @unchecked Sendable {
   private let loop: CFRunLoop
   /// Shared by all, so that the scripts are only worked out once.
   fileprivate let machine: JSVirtualMachine
+  private let lock = NSLock()
+  private var first: [@Sendable () -> Void] = [], later: [@Sendable () -> Void] = []
 
   private init() {
     let up = DispatchSemaphore(value: 0)
@@ -36,14 +38,20 @@ final class Workshop: @unchecked Sendable {
 
   /// Left to itself it keeps what nobody needs any more until there are hundreds of megabytes of it.
   func tidy() {
-    run { [self] in
+    run(hurry: false) { [self] in
       guard let context = JSContext(virtualMachine: machine) else { return }
       JSGarbageCollect(context.jsGlobalContextRef)
     }
   }
 
-  func run(_ work: @escaping @Sendable () -> Void) {
-    CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) { autoreleasepool(invoking: work) }
+  /// What is in a hurry goes before all that is not: dozens of small pictures for a menu must not hold up an animal on the screen.
+  func run(hurry: Bool, _ work: @escaping @Sendable () -> Void) {
+    lock.withLock { if hurry { first.append(work) } else { later.append(work) } }
+    // one turn for each piece of work, whichever it then is
+    CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) { [self] in
+      let next = lock.withLock { first.isEmpty ? later.removeFirst() : first.removeFirst() }
+      autoreleasepool(invoking: next)
+    }
     CFRunLoopWakeUp(loop)
   }
 }
@@ -64,6 +72,8 @@ final class AnimalMind: @unchecked Sendable {
   private let easel = Easel()
   private var failure: String?
   private var surfaces: [IOSurface] = []
+  /// Those that have been handed out and not come back yet.
+  private var lent: Set<ObjectIdentifier> = []
   private let isSeen: Bool
   private let scripts: [URL]
 
@@ -82,26 +92,28 @@ final class AnimalMind: @unchecked Sendable {
       NSLog("Missing animation resources")
       scripts = []
     }
-    Workshop.shared.run { self.start() }
+    Workshop.shared.run(hurry: seen) { self.start() }
   }
 
   deinit {
     // the last one to let go may be the main thread
     let context = Passed(context)
-    Workshop.shared.run { _ = context }
+    Workshop.shared.run(hurry: false) { _ = context }
     Workshop.shared.tidy()
   }
 
   /// Runs a script and answers on the main thread with what came out of it.
   func evaluate(_ script: String, _ done: (@MainActor @Sendable (Any?, Error?) -> Void)? = nil) {
-    Workshop.shared.run { [self] in
+    Workshop.shared.run(hurry: isSeen) { [self] in
       failure = nil
       let result = Passed(context?.evaluateScript(script)?.toObject())
       let error = failure.map { AnimalError(description: $0) } ?? (context == nil ? AnimalError(description: "The scripts are missing") : nil)
       let picture = Passed(isSeen ? newPicture() : nil)
       DispatchQueue.main.async {
         MainActor.assumeIsolated {
-          if let p = picture.value { self.onPicture?(p) }
+          if let p = picture.value {
+            if let show = self.onPicture { show(p) } else { self.takeBack(p.surface) }
+          }
           done?(error == nil ? result.value : nil, error)
         }
       }
@@ -116,9 +128,15 @@ final class AnimalMind: @unchecked Sendable {
     }.value
   }
 
+  /// Nobody looks at this one any more: it may be drawn over.
+  func takeBack(_ surface: IOSurface) {
+    let id = ObjectIdentifier(surface)
+    Workshop.shared.run(hurry: isSeen) { [self] in lent.remove(id) }
+  }
+
   /// All that is on the canvas now.
   @MainActor func snapshot() async -> CGImage? {
-    await withCheckedContinuation { next in Workshop.shared.run { [self] in next.resume(returning: Passed(easel.picture(0))) } }.value
+    await withCheckedContinuation { next in Workshop.shared.run(hurry: isSeen) { [self] in next.resume(returning: Passed(easel.picture(0))) } }.value
   }
 
   // MARK: - In the workshop
@@ -175,6 +193,7 @@ final class AnimalMind: @unchecked Sendable {
     sheet.fresh = false
     let part = sheet.inked.isNull ? CGRect(x: 0, y: 0, width: 1, height: 1) : sheet.inked.integral.intersection(sheet.whole)
     guard let data = sheet.context.data, let surface = surface(Int(part.width), Int(part.height)) else { return nil }
+    lent.insert(ObjectIdentifier(surface))
     surface.lock(options: [], seed: nil)
     let row = sheet.context.bytesPerRow, x = Int(part.minX), y = Int(part.minY), length = Int(part.width) * 4
     for r in 0..<Int(part.height) { memcpy(surface.baseAddress + r * surface.bytesPerRow, data + (y + r) * row + x * 4, length) }
@@ -185,17 +204,19 @@ final class AnimalMind: @unchecked Sendable {
   /// One that the screen does not need any more, or a new one. Sizes go in steps, as an animal is a little wider one moment than the next.
   private func surface(_ w: Int, _ h: Int) -> IOSurface? {
     let step = 64, width = (w + step - 1) / step * step, height = (h + step - 1) / step * step
-    if let i = surfaces.firstIndex(where: { !$0.isInUse && $0.width >= width && $0.height >= height && $0.width <= width + 128 && $0.height <= height + 128 }) {
+    if let i = surfaces.firstIndex(where: { isFree($0) && $0.width >= width && $0.height >= height && $0.width <= width + 128 && $0.height <= height + 128 }) {
       let s = surfaces.remove(at: i)
       surfaces.append(s)
       return s
     }
-    surfaces.removeAll { !$0.isInUse }
+    surfaces.removeAll(where: isFree)
     guard let s = IOSurface(properties: [.width: width, .height: height, .bytesPerElement: 4, .pixelFormat: kCVPixelFormatType_32BGRA]) else { return nil }
     IOSurfaceSetValue(s as IOSurfaceRef, kIOSurfaceColorSpace, CGColorSpace.sRGB)
     surfaces.append(s)
     return s
   }
+
+  private func isFree(_ s: IOSurface) -> Bool { !lent.contains(ObjectIdentifier(s)) && !s.isInUse }
 }
 
 /// Shows the canvas of an animal, from its own top left corner on, two pixels to a point.
@@ -216,6 +237,10 @@ final class AnimalView: NSView {
   required init?(coder: NSCoder) { fatalError() }
 
   private func show(_ p: AnimalMind.Picture) {
+    // The screen goes on showing the old picture for a frame or two, and does not say so. Drawn over too early, the animal flickers
+    if let old = last?.surface {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [mind] in mind.takeBack(old) }
+    }
     last = p
     CATransaction.begin()
     CATransaction.setDisableActions(true)
