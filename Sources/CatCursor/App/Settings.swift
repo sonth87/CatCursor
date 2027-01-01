@@ -2,6 +2,17 @@ import AppKit
 import SwiftUI
 import WebKit
 
+extension WKWebViewConfiguration {
+  private static let nothingKept = WKWebsiteDataStore.nonPersistent()
+  /// For a page that only draws and stores nothing. With the usual store WebKit keeps a book of visits for it, on the disk, all
+  /// the time: 7 % of a core.
+  static var drawing: WKWebViewConfiguration {
+    let configuration = WKWebViewConfiguration()
+    configuration.websiteDataStore = nothingKept
+    return configuration
+  }
+}
+
 /// Interactive WebKit stage where the user can drag to rotate 360°, show bones, and test all 17 animations.
 struct StagePreviewWebView: NSViewRepresentable {
   let style: CatStyle

@@ -10,7 +10,7 @@ trap '[[ -z $pid ]] || kill "$pid" 2>/dev/null || true; defaults delete "$id" 2>
 app="$work/Probe.app"
 ditto "$source" "$app"
 plutil -replace CFBundleIdentifier -string "$id" "$app/Contents/Info.plist"
-codesign --force --sign - "$app" 2>/dev/null
+codesign --force --sign - --entitlements scripts/app.entitlements "$app" 2>/dev/null
 webs() { ps -axo pid=,comm= | awk '/com.apple.WebKit/ { print $1 }' | sort; }
 # seconds of processor time so far: the app, its pages, the process that draws for them, the window server
 used() {

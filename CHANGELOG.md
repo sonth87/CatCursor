@@ -9,6 +9,7 @@ What changed in each version of Cat Cursor, newest first. The files of every ver
 - **Cats wash themselves in many more ways**, tongue and all: a paw, a foreleg, the belly, the shoulder, a hind leg stretched out or up in the air. They also lick each other, with an arm round the neck or while the other one lies there and enjoys it.
 - **Two butterflies** fly round each other instead of one. Cats no longer hunt them in the same way each time: they watch, pat, jump, creep up, may have one on the nose, or give up.
 - **The toy mouse** runs one to three larger eights and then lies still for a while, which draws a cat that is near. After one to three goes a cat is bored with it for some minutes.
+- **Much lighter on the Mac**: the animals on the desktop no longer need a browser each. One takes about 100 MB of memory instead of 420, six take about 270 instead of 830, for half the work of the processor.
 - **Less work for the computer**: an animal that sits beside a resting pointer is no longer drawn again when nothing has changed, and one that rests or sleeps is drawn less often.
 - **The menu bar on the Mac** has all the quick settings while the studio is open.
 - **About** has a button of its own in the studio, and the whole line with the version or the name opens it.

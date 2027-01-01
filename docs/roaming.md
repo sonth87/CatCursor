@@ -75,7 +75,18 @@ Measured, not guessed: before a change to `roam.js` record what a few animals do
 
 ## What it costs
 
-`scripts/dev/cpu.sh` measures it. Nearly all of the memory belongs to WebKit: the app itself takes about 30 MB, each animal's page about 64 MB, the process that draws 150 to 190 MB. Pictures that would look the same are skipped (`sameAsShown` in `overlay.js`).
+`scripts/dev/cpu.sh` measures it. On an M4, in percent of one core and MB:
+
+| | In the browser (3.1.0) | In the app |
+|---|---|---|
+| Switched off | 1 %, 160 MB | 1 %, 97 MB |
+| One follows the pointer | 40 %, 430 MB | 12 %, 90 MB |
+| One roams | 34 %, 418 MB | 25 %, 102 MB |
+| Six roam | 101 %, 832 MB | 54 %, 266 MB |
+
+On the Mac the animals on the desktop need no browser. `Resources/easel.js` is a canvas for the same scripts; it turns every stroke into numbers, and `Sources/CatCursor/Easel` draws them: `Easel.swift` the strokes, `AnimalMind.swift` the scripts of one animal, the thread they all share, and the view. The studio still shows its two stages in WebKit, and Windows draws in WebView2. What the scripts use of a canvas and easel.js does not have yet has to be added there.
+
+Three things matter for the cost: the soft shadow is counted on a coarse sheet instead of being filled layer by layer, pictures that would look the same are skipped (`sameAsShown` in `overlay.js`), and the scripts are tidied up every half minute. The app needs the permission in `scripts/app.entitlements`; without it the scripts run about seven times slower.
 
 ## Open
 
