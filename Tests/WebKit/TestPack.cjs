@@ -10,7 +10,7 @@ let clock = 0, seed = Number(process.env.PACK_SEED || 2); const dice = () => (se
 function page(id, number) { // one animal
   const box = { console, document: { querySelector: element, createElement: element }, matchMedia: () => ({ matches: false }), performance: { now: () => clock }, Path2D: class { addPath() {} moveTo() {} lineTo() {} closePath() {} bezierCurveTo() {} quadraticCurveTo() {} arc() {} ellipse() {} rect() {} } };
   box.window = box.globalThis = box; vm.createContext(box); for (const s of scripts) s.runInContext(box); const run = (code) => vm.runInContext(code, box);
-  run('drawStyledCat = (c, p) => solveStyled(p, activeStyle)'); box.dice = dice; box.look = animals.find((a) => a.id === id).style; box.chance = chance; run('Math.random = chance; CatRoam.state.hour = 18'); // the same every time, at any time of day
+  run('drawStyledCat = (c, p) => solveStyled(p, activeStyle)'); box.dice = dice; box.look = animals.find((a) => a.id === id).style; box.chance = chance; box.clockNow = () => 1.8e12 + clock; run('Math.random = chance; Date.now = clockNow; CatRoam.state.hour = 18'); // the same every time, at any time of day
   run("CatRoam.dice = dice; setStyle(look); setConfig({ allowNaps: true, idleToy: 'none' })");
   return { id, number, box, run, S: run('CatRoam.state'), card: null, at: null };
 }

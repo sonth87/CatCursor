@@ -2,6 +2,7 @@
 /* What the app does with the toys, the cones and the leaves, as in LooseToys.swift: for the tests, which have no app. World(scale) -> { more, hear, tick } */
 (function (g) {
   const NAMES = ['ball', 'bone', 'disc', 'pearl', 'mousie', 'rope'], SE = 0.374607;
+  let seed = Number(process.env.WORLD_SEED || 5); const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // the same every time
   g.World = (u = 1, box = { l: 1e5, t: 1e5, r: 1e5 + 1512, b: 1e5 + 900 }) => {
     const toys = {}, cones = [], leaves = [], stand = {}, log = [], used = {}; let id = 0; // used: the wheel, the tyre, the fire, and for how much longer
     const W = { toys, cones, leaves, stand, log, used, tint: '#C23A54',
@@ -18,7 +19,7 @@
         else if (a === -6) { const q = toys[NAMES[b]]; if (q && q.st === 3) { log.push(who + ' digs it up'); Object.assign(q, { st: 0, up: 230 * u, h: 1 }); } }
         else if (a === -7) { const q = cones[b]; if (q && !q.down) { log.push(who + ' knocks a cone over'); q.down = 18; q.vx = c; q.vy = d; } }
         else if (a === -11) { const n = ['wheel', 'tyre', 'campfire', 'feather', 'tower'][b]; if (!(used[n] > 0)) log.push(who + ' uses the ' + n); used[n] = 0.45; }
-        else if (a === -9) { log.push('leaves fly'); for (let i = 0; i < b && leaves.length < 12; i++) leaves.push({ id: ++id, x: c, y: d, h: 30 * u, vx: 200 * (Math.random() - 0.5), vy: 90 * (Math.random() - 0.5), up: 200 + 250 * Math.random(), life: 8, age: 0 }); }
+        else if (a === -9) { log.push('leaves fly'); for (let i = 0; i < b && leaves.length < 12; i++) leaves.push({ id: ++id, x: c, y: d, h: 30 * u, vx: 200 * (chance() - 0.5), vy: 90 * (chance() - 0.5), up: 200 + 250 * chance(), life: 8, age: 0 }); }
       },
       tick(dt) {
         for (const n in used) used[n] = Math.max(0, used[n] - dt); const P = toys.pearl; if (P) P.age += dt; // it hangs in the air, and slows down there
@@ -29,9 +30,9 @@
           for (const [c, v, lo, hi] of [['x', 'vx', box.l + 16, box.r - 16], ['y', 'vy', box.t + 60, box.b - 14]]) if (q[c] < lo || q[c] > hi) { q[c] = Math.min(hi, Math.max(lo, q[c])); q[v] *= -0.6; }
         }
         const M = toys.mousie; if (M) { // wound up: one to three eights, then a rest, as in LooseToys.swift
-          if (M.st || M.h > 0 || M.up > 0 || !M.run && (M.vx || M.vy)) { M.run = null; M.wait = 2.5; } else if (!M.run) { if ((M.wait = (M.wait ?? 2.5) - dt) <= 0) M.run = { x: M.x, y: M.y, t: 0, laps: 1 + Math.floor(Math.random() * 3) }; } else {
+          if (M.st || M.h > 0 || M.up > 0 || !M.run && (M.vx || M.vy)) { M.run = null; M.wait = 2.5; } else if (!M.run) { if ((M.wait = (M.wait ?? 2.5) - dt) <= 0) M.run = { x: M.x, y: M.y, t: 0, laps: 1 + Math.floor(chance() * 3) }; } else {
             const r = M.run, k = Math.min(1, (r.t += dt) / (4.6 * r.laps)), a = 2 * Math.PI * k * r.laps, x = Math.min(box.r - 16, Math.max(box.l + 16, r.x + 128 * u * Math.sin(a))), y = Math.min(box.b - 14, Math.max(box.t + 60, r.y + 42 * u * Math.sin(2 * a)));
-            M.vx = (x - M.x) / dt; M.vy = (y - M.y) / dt; M.x = x; M.y = y; if (k >= 1) { M.run = null; M.vx = M.vy = 0; M.wait = 5 + 6 * Math.random(); }
+            M.vx = (x - M.x) / dt; M.vy = (y - M.y) / dt; M.x = x; M.y = y; if (k >= 1) { M.run = null; M.vx = M.vy = 0; M.wait = 5 + 6 * chance(); }
           } }
         for (const c of cones) c.down = Math.max(0, c.down - dt);
         for (const l of leaves) { l.life -= dt; l.age += dt; if (l.h > 0) { l.up += (-72 - l.up) * (1 - Math.exp(-dt / 0.3)); l.h = Math.max(0, l.h + l.up * dt); l.x += l.vx * dt; l.y += l.vy * dt; } } for (let i = leaves.length; i--;) if (leaves[i].life < 0) leaves.splice(i, 1);
